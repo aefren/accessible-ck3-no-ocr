@@ -1010,7 +1010,8 @@ class SheetProtocolTests(unittest.TestCase):
         army = (head + 'realm|scalar|-1|0|AAC_CATEGORY|Señorío y recursos|AAC_TAB|Familia 10|AAC_TEXT|'
                 '\x16danish_huskarls_icon!\x15TOOLTIP:MEN_AT_ARMS_TYPE,huscarl \x15L; Huscarles\x15!\x15!: \x15V; 300\x15!')
         self.assertEqual(parse_sheet(army.encode(), SESSION, CATEGORIES).text, 'Huscarles: 300')
-        self.assertIn('danish_huskarls_icon', csm.unknown_icons)
+        # 0.10.1: el catálogo ya nombra el icono («Huscarles», que no se repite junto a su nombre).
+        self.assertNotIn('danish_huskarls_icon', csm.unknown_icons)
 
     def test_person_relation_detail_is_read_with_commas(self):
         """Run 8ab339ae: «heredero jugable / hijo / Administrador / Caballero» sin pausas claras."""

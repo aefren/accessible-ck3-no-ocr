@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.10.0 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 6 December 2026.
+Mod version: **0.10.1 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 7 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -212,7 +212,7 @@ Bugs recorded in the development log that are still not fixed:
 - **Epidemics**: after closing it with Escape, the window opens again by itself about two seconds later.
 - **Tips**: when closing with Escape a title view opened from Tips, you sometimes hear "Game window not read yet" with no such window, and the next Escape closes Tips.
 - **Quitting the campaign**: with an event open underneath, the confirmation does not respond to the arrow keys.
-- **Events**: when a text contains an icon the mod does not know yet, the element says "This part of the event could not be read". If it is an option, Enter does not choose it, because the mod does not let you choose something it could not read to you. They are fixed case by case; about 450 game icons remain to be recognised.
+- **Events**: when a text contains an icon the mod does not know yet, the element says "This part of the event could not be read". If it is an option, Enter does not choose it, because the mod does not let you choose something it could not read to you. Since 0.10.1 the mod knows every icon the game defines, faith icons included (unknown ones had left "Cradled by Death" and "Far From Home" with no way forward). A game update that adds new icons can bring this back until the mod learns them.
 - **Construction**: "Queued construction" may be announced even though the construction was not queued, and the mod does not read the construction queue yet. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
 - **County view**: Enter on "Selected holding" does nothing and does not say so.
 - **Arranging a marriage**: the faith and possible alliance row takes about 3 seconds to be read (the delay comes from the game).

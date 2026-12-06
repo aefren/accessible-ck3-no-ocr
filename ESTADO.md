@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.10.0 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 6 de diciembre de 2026.
+Versión del mod: **0.10.1 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 7 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -210,7 +210,7 @@ Fallos registrados en el diario de desarrollo que siguen sin corregir:
 - **Pestes**: tras cerrarla con Escape, la ventana vuelve a abrirse sola unos dos segundos después.
 - **Pistas**: al cerrar con Escape una vista de título abierta desde Pistas, a veces se oye «Ventana del juego sin lectura» sin que haya ninguna, y el Escape siguiente cierra Pistas.
 - **Salir de la partida**: con un evento abierto debajo, la confirmación no responde a las flechas.
-- **Eventos**: cuando un texto lleva un icono que el mod aún no conoce, el elemento dice «No se pudo leer este elemento del evento». Si es una opción, Intro no la elige, porque el mod no te deja elegir algo que no ha podido leerte. Se corrigen caso a caso; quedan unos 450 iconos del juego por reconocer.
+- **Eventos**: cuando un texto lleva un icono que el mod aún no conoce, el elemento dice «No se pudo leer este elemento del evento». Si es una opción, Intro no la elige, porque el mod no te deja elegir algo que no ha podido leerte. Desde 0.10.1 el mod conoce todos los iconos que define el juego, también los de las fes (unos desconocidos habían dejado sin salida «Cradled by Death» y «Far From Home»). Una actualización del juego que añada iconos puede volver a provocarlo hasta que el mod los aprenda.
 - **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola, y el mod aún no lee la cola de obras. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
 - **Vista de condado**: Intro sobre «Posesión seleccionada» no hace nada y no lo dice.
 - **Concertar matrimonio**: la fila de fe y alianza posible tarda unos 3 segundos en leerse (el retraso viene del juego).

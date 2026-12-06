@@ -35,6 +35,8 @@ from translation import Environment, game_localize
 import voice_text
 
 PENDING = ROOT / 'tests/translation_pending.json'
+# 0.10.1: nombres ingleses del propio juego con tildes (fes y hombres de armas de ICONS en voice_text_english.py), no español.
+GAME_ENGLISH_NAMES = {'Achamánism', 'Bondí', 'Mandé', 'Táltosism', 'Khyarwé Bön', 'Sadr al-Islam'}
 SESSION = 'translation-test'
 # Herramientas del desarrollador: su salida nunca llega al jugador (el trabajo interno sigue en español).
 EXEMPT = {
@@ -109,7 +111,7 @@ def spanish_texts(path: Path) -> list[str]:
         literals = GUI_LITERAL.findall(value)
         if literals:
             texts += [literal for literal in literals if SPANISH.search(literal) and literal not in gui_text.PHRASES]
-        elif SPANISH.search(value) and value not in gui_text.PHRASES:
+        elif SPANISH.search(value) and value not in gui_text.PHRASES and value not in GAME_ENGLISH_NAMES:
             texts.append(value)
     return texts
 

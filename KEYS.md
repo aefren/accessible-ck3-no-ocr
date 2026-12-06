@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.10.0 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Reviewed on 6 December 2026.
+Mod version: **0.10.1 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Reviewed on 7 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 

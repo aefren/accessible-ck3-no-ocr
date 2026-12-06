@@ -81,7 +81,8 @@ def clean_sheet_text(value: str) -> str:
     value = BATTLE.sub(lambda match: voice_text.t('battle', *match.groups()), FORMAT.sub('', LINK.sub('', value)))
     icons: dict[str, str] = {}
     for icon in set(ICON.findall(value)):
-        meaning = icon_meaning(icon)
+        # 0.10.1: el catálogo ya nombra todos los iconos del juego; los que preceden a su nombre siguen callados aquí.
+        meaning = None if SILENT_ICONS.fullmatch(icon) else icon_meaning(icon)
         if meaning is None:
             if not SILENT_ICONS.fullmatch(icon):
                 unknown_icons.add(icon)

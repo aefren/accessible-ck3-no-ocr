@@ -11,6 +11,8 @@ from build_mod import GAME
 from gui_source import parse
 from collection_model import DESCRIPTION_ICONS, _clean_description
 from control_model import parse_control
+import translation  # noqa: F401  fija el español de las expectativas también al ejecutar este módulo solo (0.10.1)
+import voice_text
 
 
 class DescriptionIconTests(unittest.TestCase):
@@ -191,6 +193,57 @@ class DescriptionIconTests(unittest.TestCase):
             self.assertIn('story_content_icon', icons)
             self.assertTrue({f'{name}_lifestyle_icon' for name in
                              ('diplomacy', 'learning', 'intrigue', 'stewardship', 'martial')} <= icons)
+
+    def test_event_localization_icons_are_supported(self):
+        # 0.10.1: un icono desconocido deja la opción de un evento sin leer y la compañera no deja pasar Intro; con una
+        # sola opción el evento no tiene salida («Cradled by Death», death_icon, sesión 1e6ad624). Se cubren todos los
+        # iconos de los textos de eventos, efectos, condiciones e interacciones, en los dos idiomas del catálogo.
+        for language in ('english', 'spanish'):
+            icons = set()
+            for path in (GAME / 'game/localization' / language).rglob('*.yml'):
+                name = path.as_posix()
+                if any(part in name for part in ('event', 'effects_l', 'triggers_l', 'interaction')):
+                    icons.update(re.findall(r'@([A-Za-z0-9_]+)!', path.read_text(encoding='utf-8-sig')))
+            with self.subTest(language=language):
+                self.assertGreater(len(icons), 100)
+                self.assertTrue({'death_icon', 'hostage', 'weak_hook_icon', 'prison_icon'} <= icons)
+                self.assertFalse(icons - DESCRIPTION_ICONS.keys())
+
+    def test_all_game_text_icons_are_supported(self):
+        # 0.10.1: los iconos de fe no están en la localización: los pone el juego al escribir una fe («Converts to
+        # [catholic_icon] Catolicismo», «Far From Home», sesión a0c8da7f). Se cubren todos los que define la GUI.
+        defined = set()
+        for path in (GAME / 'game/gui').rglob('*.gui'):
+            text = path.read_text(encoding='utf-8-sig', errors='replace')
+            for block in re.findall(r'texticon\s*=\s*\{(.*?)\n\}', text, re.S):
+                match = re.search(r'\bicon\s*=\s*(\w+)', block)
+                if match:
+                    defined.add(match[1])
+        self.assertGreater(len(defined), 900)
+        self.assertTrue({'catholic_icon', 'death_icon', 'resource_wood', 'piety_level_3_icon_islam'} <= defined)
+        self.assertFalse(defined - DESCRIPTION_ICONS.keys())
+
+    def test_far_from_home_option_reads_the_faith(self):
+        # Primera opción de «Far From Home», trama real de la sesión a0c8da7f (CK3 en inglés).
+        raw = ('\x15!\x15indent_newline:6 • Converts to \x16catholic_icon!\x15V; \x15ONCLICK:FAITH,14 '
+               '\x15TOOLTIP:FAITH,catholic \x15L; Catolicismo\x15!\x15!\x15!\x15!\x15!')
+        with voice_text.speaking('english'):
+            self.assertEqual(_clean_description(raw), '• Converts to Catholicism. Catolicismo')
+        with voice_text.speaking('spanish'):
+            self.assertEqual(_clean_description(raw.replace('Converts to', 'Se convierte al')),
+                             '• Se convierte al Catolicismo')
+
+    def test_cradled_by_death_option_reads_the_death_effect(self):
+        # Opción «Such tragic beginnings...» de birth.3012, trama real de la sesión 1e6ad624 (CK3 en inglés).
+        raw = ('\x15S Will Happen\n\x15!\x15indent_newline:0 \x15!\x15indent_newline:3 • You gain '
+               '\x15TOOLTIP:GAME_CONCEPT,stress_gain_i \x16stress_gain_icon!\x15!\x15negative_value 20\x15! '
+               '\x15E; \x15TOOLTIP:GAME_CONCEPT,stress Stress\x15!\x15!\x15!\n\n\x15S Has Happened\n'
+               '\x15!\x15indent_newline:0 \x15!\x15indent_newline:3 • \x16death_icon! '
+               '\x15ONCLICK:CHARACTER,38983 \x15TOOLTIP:CHARACTER,38983 \x15L \x15high Countess\x15! '
+               '\x15high Tailltiu\x15!\x15!\x15!\x15! died\x15!')
+        with voice_text.speaking('english'):
+            self.assertEqual(_clean_description(raw), 'Will Happen\n• You gain 20 Stress\n\nHas Happened\n'
+                                                      '• Character Death. Countess Tailltiu died')
 
 
 if __name__ == '__main__':
