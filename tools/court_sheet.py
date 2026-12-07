@@ -1,4 +1,4 @@
-"""Corte (F5, court_window) navegable con el motor común de hojas (0.3.5, solo lectura).
+"""Corte (F6 desde CK3 1.21; F5 antes; court_window) navegable con el motor común de hojas (0.3.5, solo lectura).
 
 Pestañas nativas (Ctrl+1…3): puestos de la corte, cortesanos e invitados, y
 prisión. Las dos listas son CharacterSelectionList (CourtWindow.GetCourt,

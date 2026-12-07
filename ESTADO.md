@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.10.1 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 7 de diciembre de 2026.
+Versión del mod: **0.10.2 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 8 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -21,6 +21,7 @@ Hasta ahora hay más de 70 ventanas y paneles de la partida con lectura propia, 
 
 - **Windows** y **NVDA**. NVDA es el único lector probado. El acompañante habla a través de la biblioteca Tolk, que en teoría admite otros lectores, pero nadie lo ha comprobado.
 - **CK3 1.21.1.1 de Steam, exactamente esa versión.** El instalador se niega a instalar el mod con otra versión. Tras cada parche del juego hay que esperar a que el mod se adapte.
+- **DLC**: el mod se desarrolla y se prueba con estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire. No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles: el juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
 - **Arranca siempre con `start.bat`**, con NVDA ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
 - **Solo partidas de un jugador.** En multijugador el mod no hace nada.
 - **Idioma**: el mod habla en el idioma del juego si tiene traducción para él: por ahora, inglés y español. Con el juego en cualquier otro idioma usa el inglés. La traducción empezó en 0.9.2 y ya cubre casi todo el mod:
@@ -157,6 +158,8 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 
 - **Probado**: el consejo (F4): cada puesto con su consejero, opinión y habilidad; nombrar y cambiar consejeros; elegir sus tareas.
 - **Probado**: la corte (F6): cortesanos, presos y puestos de la corte (nombrar y sus tareas). Los botones para invitar campeones o pretendientes se leen.
+- **Sin confirmar**: el comercio (F5), desde el lado del gobernante: tus rutas con sus bienes, editarlas y eliminarlas, las rutas por encargo, tus mercados con sus necesidades sin cubrir y tus posesiones, y los mercaderes clientes (encargar una ruta con Ctrl+Intro).
+- **Probado**: la ventana del encargo (mercado, bienes por categoría con su balance, opciones, efectos, respuesta, coste y envío con Ctrl+Intro). En la misma ventana, las opciones del monopolio y el nivel de peaje aún no se leen.
 - **Sin confirmar**: la lectura actual de cada cortesano en tres líneas (identidad, habilidades, casa y rasgos) y ordenar y filtrar cortesanos.
 - **Probado**: la intriga (F7): conjuras, anzuelos y secretos.
 - **Probado**: las facciones (F8): unirse, abandonar, presentar exigencias y crear una facción.
@@ -190,7 +193,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 Esto aún no está disponible, pero llegará en futuras versiones. Va ordenado de más a menos importante para jugar.
 
 1. **Mover ejércitos.** Todavía no se pueden dar órdenes de marcha con el teclado: el juego no ofrece en su interfaz ninguna forma de hacerlo sin el ratón. Hoy la única manera de hacer la guerra es con los **ejércitos automáticos**. Tampoco se puede, desde la ventana del ejército, fusionar varios ejércitos, reorganizarlos ni elegir comandante, porque para eso hay que seleccionar varios ejércitos con el ratón. La ventana de un **asedio** no se lee.
-2. **Comercio (F5)** y la **cola de construcción** (tecla coma), nuevas en 1.21. Los **caminos** de la vista de condado tampoco se leen.
+2. En el **comercio (F5)**, nuevo en 1.21: el **planificador de rutas** (crear o editar una ruta), la **ventana del mercado**, la pestaña de experiencia comercial y el lado del mercader (rutas de beneficio). Tampoco se lee la **cola de construcción** (tecla coma). Los **caminos** de la vista de condado tampoco se leen.
 3. **Buscar en el mapa.** No hay buscador de personajes (C) ni de títulos (V), y los modos de mapa no se leen. Para llegar a un lugar hay que avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
 4. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, inventario y artefactos, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, recaudadores de impuestos, puntos de reunión, la actividad en curso (Alt+A) y los resultados de una guerra.
 5. **Interacciones con ventana propia**: revocar un título, conceder títulos o nombramientos, chantajear o exponer un secreto, convertir en concubina, pedir o conceder un puesto en el consejo o en la corte, comenzar una facción de pretendiente y migrar. Al abrirlas oirás «Ventana del juego sin lectura».

@@ -236,7 +236,9 @@ class NestedRows(Custom):
                  ctrl: tuple[Act, ...] = (), child_ctrl: tuple[Act, ...] = (),
                  child_variants: tuple[Variant, ...] = (), available: str = YES,
                  inspect: tuple[str, ...] | None = None, unfolded: 'str | Callable[[Sheet], str]' = '',
-                 current: tuple[str, str] | None = None, lazy: bool = False, child_lazy: bool = False) -> None:
+                 current: tuple[str, str] | None = None, lazy: bool = False, child_lazy: bool = False,
+                 child_unfolded: 'Callable[[Sheet, str], str] | None' = None, inline: bool = False,
+                 focused_unfolded: 'Callable[[Sheet, str], str] | None' = None, ready: str | None = None) -> None:
         if '/' in key or ':' in key:
             raise ValueError('Clave de lista con separadores.')
         if sum(map(bool, (toggle, action, person))) > 1 or (child_action and child_person):
@@ -259,6 +261,20 @@ class NestedRows(Custom):
         self.inspect = inspect
         # 0.5.12: widgets extra dentro del padre desplegado (los lectores de listas que solo existen con el padre enfocado).
         self.unfolded = unfolded
+        # 0.10.2: lo mismo dentro del hijo enfocado (las necesidades de una posesión de Comercio): recibe la hoja y la
+        # condición de hijo enfocado, y cuelga de un contenedor visible solo con ella.
+        self.child_unfolded = child_unfolded
+        # 0.10.2 (prueba del jugador, encargar una ruta comercial: «coloca los elementos secundarios y el principal en una
+        # sola fila, ya que la lista de bienes a elegir es enorme»): con «inline» cada padre es una sola línea; Derecha entra
+        # en sus hijos y los recorre, Izquierda vuelve atrás, y Arriba y Abajo desde un hijo pasan al padre anterior o al
+        # siguiente. Abajo desde el padre no entra en los hijos.
+        if inline and (not children or actions or expanded or toggle):
+            raise ValueError('Una lista en línea necesita hijos y no admite acciones fijas ni despliegue.')
+        self.inline = inline
+        # Widgets dentro del padre enfocado (INDEX es el padre): el lector de la línea de un padre en línea.
+        self.focused_unfolded = focused_unfolded
+        # Condición para publicar el padre (además de estar enfocado): su línea no se dice hasta que el lector termina.
+        self.ready = ready
         if child_variants and (child_action or child_person or child_text != "''"):
             raise ValueError('Variantes de hijo junto a un hijo único.')
         # 0.6.10: valor actual de la lista como parte del texto del padre («Cultura: francesa»). (condición, texto) se
@@ -361,6 +377,8 @@ class NestedRows(Custom):
         if self.actions:
             content = f'Or({any_of([a.visible for a in self.actions])}, {content})'
         shown = content if self.expanded is None else f'And({self.expanded}, {content})'
+        # En línea, Abajo no entra en los hijos (se llega con Derecha), pero sus widgets existen con el padre recorrido.
+        unfolded_shown, shown = shown, (f'Not({YES})' if self.inline else shown)
         visible = self.visible or YES
         focused = f'And({s.live}, {s.cursor_is(here)})'
         following = join([q(key + '/'), f"IntToString(Add_int32({INDEX}, {ONE}))", q('/f')])
@@ -407,7 +425,22 @@ class NestedRows(Custom):
                 intro(f'{s.p}{key}_open', focused, self.action, self.person, self.toggle) +
                 s.ctrl_buttons(f'{s.p}{key}_ctrl', focused, self.ctrl) +
                 (s.inspect_widgets(f'{s.p}{key}_inspect', focused, self.inspect) if self.inspect is not None else '') +
-                s.publisher(session, f'{s.p}{key}_publish', focused, kind, text, self.detail, *ordinal(self.model)))))
+                s.publisher(session, f'{s.p}{key}_publish', focused if self.ready is None else f'And({focused}, {self.ready})',
+                            kind, text, self.detail, *ordinal(self.model)))))
+        if self.inline:
+            # Derecha: primer hijo (o repetir la línea si no tiene). Izquierda: repetir la línea. «/prev» y «/next» son los
+            # destinos de Arriba y Abajo desde un hijo, resueltos aquí, donde INDEX es el padre.
+            parent += (s.button(f'{s.p}{key}_right', '_right', f'And({nav(focused)}, {has_children})',
+                                [(origin, here), (g, i), (cursor, first_inside), *quiet]) +
+                       s.button(f'{s.p}{key}_right_none', '_right', f'And({nav(focused)}, Not({has_children}))', quiet) +
+                       s.button(f'{s.p}{key}_left', '_left', nav(focused), quiet) +
+                       resolver(s, f'{s.p}{key}_prev', f"Concatenate({here}, '/prev')", [
+                           (cursor, f'Select_CString({first_row}, {previous}, {s.before(self, here)})')]))
+        if self.focused_unfolded:
+            parent += f'''widget = {{ name = {s.p}{key}_focused size = {{ 1 1 }} alwaystransparent = yes
+            visible = "[{focused}]"
+            {self.focused_unfolded(s, focused)}
+        }}'''
 
         if category.edges:
             parent += s.edge_buttons(f'{s.p}{key}', nav(focused), category, [(origin, "''")])
@@ -475,6 +508,20 @@ class NestedRows(Custom):
             resolver(s, f'{s.p}{key}_child_back', f"Concatenate({child}, '/b')", [
                 (cursor, f'Select_CString({child_visible}, {child}, Select_CString({first_row}, {child_previous}, {above}))')]) +
             '')
+        if self.inline:
+            # Arriba y Abajo cambian de padre; Derecha e Izquierda recorren los hijos (Izquierda desde el primero vuelve a la
+            # línea del padre; Derecha en el último lo repite).
+            children = (
+                s.button(f'{s.p}{key}_child_up', '_up', nav(cfocused), [(origin, child), (cursor, f"Concatenate({base}, '/prev')"), *quiet]) +
+                s.button(f'{s.p}{key}_child_down', '_down', nav(cfocused), [(origin, child), (cursor, f"Concatenate({base}, '/next')"), *quiet]) +
+                s.button(f'{s.p}{key}_child_right', '_right', nav(cfocused),
+                         [(origin, child), (cursor, f'Select_CString({more(self.children)}, {child_next}, {child})'), *quiet]) +
+                s.button(f'{s.p}{key}_child_left', '_left', nav(cfocused),
+                         [(origin, child), (cursor, f'Select_CString({first_row}, {child_previous}, {base})'), *quiet]) +
+                resolver(s, f'{s.p}{key}_child_forward', f"Concatenate({child}, '/f')", [
+                    (cursor, f'Select_CString({child_visible}, {child}, Select_CString({more(self.children)}, {child_next}, {base}))')]) +
+                resolver(s, f'{s.p}{key}_child_back', f"Concatenate({child}, '/b')", [
+                    (cursor, f'Select_CString({child_visible}, {child}, Select_CString({first_row}, {child_previous}, {base}))')]))
         if self.child_variants:
             children += s.ctrl_buttons(f'{s.p}{key}_child_ctrl', cfocused, self.child_ctrl)
             for n, variant in enumerate(self.child_variants):
@@ -492,7 +539,10 @@ class NestedRows(Custom):
                          s.ctrl_buttons(f'{s.p}{key}_child_ctrl', cfocused, self.child_ctrl) +
                          s.publisher(session, f'{s.p}{key}_child_publish', cfocused, kind, self.child_text, self.child_detail,
                                      *ordinal(self.children)))
-        if category.edges:
+        if category.edges and self.inline:
+            # En línea, Inicio y Fin desde un hijo van al principio y al final de la categoría, como desde el padre.
+            children += s.edge_buttons(f'{s.p}{key}_child', nav(cfocused), category, [(origin, "''")])
+        elif category.edges:
             # Dentro de las opciones, Inicio y Fin saltan a la primera y a la última, no al borde de la categoría.
             last = join([base, q('/'), f'IntToString(Subtract_int32({size(self.children)}, {ONE}))', q('/b')])
             children += (s.button(f'{s.p}{key}_child_home', '_home', nav(cfocused),
@@ -500,6 +550,11 @@ class NestedRows(Custom):
                          s.button(f'{s.p}{key}_child_end', '_end', nav(cfocused), [(origin, child), (cursor, last), *quiet]))
         if self.inspect is not None:
             children += s.inspect_widgets(f'{s.p}{key}_child_inspect', cfocused, self.inspect)
+        if self.child_unfolded:
+            children += f'''widget = {{ name = {s.p}{key}_child_unfolded size = {{ 1 1 }} alwaystransparent = yes
+            visible = "[{cfocused}]"
+            {self.child_unfolded(s, cfocused)}
+        }}'''
         if self.child_context:
             children = f'''widget = {{ size = {{ 1 1 }} alwaystransparent = yes datacontext = "[{self.child_context}]"
                 {children}
@@ -507,7 +562,7 @@ class NestedRows(Custom):
         extra = self.unfolded(s) if callable(self.unfolded) else self.unfolded
         # La poda va en un widget propio, sin datamodel: así INDEX es el del padre.
         parent += f'''widget = {{ name = {s.p}{key}_unfolded size = {{ 1 1 }} alwaystransparent = yes
-            visible = "[And(EqualTo_string({get(g)}, {i}), {shown})]"
+            visible = "[And(EqualTo_string({get(g)}, {i}), {unfolded_shown})]"
             {fixed}{extra}widget = {{ name = {s.p}{key}_children size = {{ 1 1 }} alwaystransparent = yes
                 datamodel = "[{self.children}]"
                 item = {{ widget = {{ name = {s.p}{key}_child size = {{ 1 1 }} alwaystransparent = yes
@@ -1159,6 +1214,9 @@ class Sheet:
                     self.ctrl_buttons(f'{self.p}{rows.key}_ctrl', focused, rows.ctrl) +
                     self.publisher(session, f'{self.p}{rows.key}_publish', focused, 'row', rows.text, rows.detail,
                                    INDEX, self.size(rows)))
+        if category.edges:
+            # 0.10.2 (interacciones de mercado): Inicio y Fin también desde una fila de lista, no solo desde un dato fijo.
+            body += self.edge_buttons(f'{self.p}{rows.key}', nav, category)
         # Como en las listas nativas, el contexto de la persona va en un hijo de la fila.
         if rows.inspect is not None:
             body += self.inspect_widgets(f'{self.p}{rows.key}_inspect', focused, rows.inspect)

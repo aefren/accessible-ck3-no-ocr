@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.10.1 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Reviewed on 7 December 2026.
+Mod version: **0.10.2 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Reviewed on 8 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -69,11 +69,14 @@ Since CK3 1.21 the 1, 2, 3, 4 and 0 keys do nothing in the main menu: use the ar
 
 - **G**: opens the list of all regions.
 - **Up and Down**: browse. **Enter**: goes into a region, kingdom, duchy or county. **Backspace**: back to the previous level.
-- **Alt+V**: the ruler's sheet. **Shift+V**: their tooltip.
+- **Alt+V**: **selects the ruler of the focused title** (the character who holds it) and opens their sheet. This is how you choose who to play: Enter only goes into the title and does not select anyone. Escape closes the sheet and the ruler stays selected.
+- **Shift+V**: tooltip of the focused title's ruler, without selecting them.
 - **X and Z**: raise and lower the difficulty.
 - **Alt+R**: opens the Rules.
-- **Ctrl+Enter**: starts with the selected character.
+- **Ctrl+Enter**: starts with the ruler you selected with Alt+V. If you have not selected anyone, the mod says so and the campaign does not start.
 - **Escape**: back to the main menu.
+
+In short, to play someone who is not among the suggested characters: G, go down with Up, Down and Enter to their kingdom, duchy or county, Alt+V on that title to select its ruler, Escape to close the sheet, and Ctrl+Enter to start.
 
 ## In the campaign: general keys
 
@@ -114,6 +117,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **F2**: My Realm.
 - **F3**: military.
 - **F4**: council.
+- **F5**: trade. The game only opens it for a ruler with land or with a merchant government; otherwise F5 does nothing.
 - **F6**: court.
 - **F7**: intrigue.
 - **F8**: factions.
@@ -125,7 +129,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **0**: situations.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F5 (trade), F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), C (find character), V (find title), L (legends) and comma (construction queue).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), C (find character), V (find title), L (legends) and comma (construction queue).
 
 ## Events
 
@@ -274,6 +278,10 @@ It opens with Enter on a holding in My Realm, from a tip, with a neighbour (Ctrl
 **Council (F4)**: Enter on a position expands it (sheet, appoint or replace councillor and their tasks); Enter chooses a task. In the candidate list, Enter opens the sheet and **Ctrl+Enter assigns**. Tasks the game asks you to pick on the map apply to the Alt+X county. Ctrl+2 (game) is your liege's council.
 
 **Court (F6)**: Enter on a position expands it (appoint or replace, automation and tasks). When appointing, Enter chooses the candidate and **Ctrl+Enter appoints**. In "Your courtiers", the first rows are Invite Champions and Invite Claimants (Enter opens their detail); Page Down leads to sort and filter, and X resets the filters.
+
+**Trade (F5)**: read from the ruler's side for now. Page Down moves between your routes, commission routes and your markets. Ctrl+1 (game) is Trade Routes and Ctrl+3 is Client Merchants; Ctrl+2, Trade Experience, only exists for merchants and otherwise does nothing. Only a duke or higher can create a distribution route: with a lower rank, Create Route says it is not available and Enter reads the game's reason. Under each route you hear Edit Route, Remove Route (Enter asks for the game's confirmation) and the goods it sells; Shift+V on a suspended route says why. Under each market: View the market, your holdings (Enter folds or unfolds them, like the game's arrow) and its unmet needs; Shift+V on a need says how many of your holdings need it and whether a monopoly exploits it. The holdings of unfolded markets are read at the end of Your markets, each with its priority and the names of its needs. In Clients, Enter opens a merchant's sheet and Ctrl+Enter commissions a trade route. Create Route, Edit Route and View the market open windows that are not read yet, and so is the Trade Experience tab. Escape closes the route planner without changes (the game's Discard); the mod is silent while the planner is open, and says "Route planner, not read yet" when you close it.
+
+**Commission a trade route** (Ctrl+Enter on a client merchant, or the interaction from their menu): in the window's order you hear the interaction, "Select Trade Market" and each market (Enter chooses it), then the goods of the chosen market, one line per category with what the market lacks and the names of its goods ("Alcohol: missing 25.0. Beer, Wine"). Up and Down move between categories; Right and Left move through the goods of the line, each with its balance ("Horses: -8.5", "Cattle. Fulfilled"), and Left from the first good returns to the category. Enter chooses a good, or says why it cannot be chosen. Goods that are alone in their category come in a "Misc." line. Home and End jump to the start and the end of the window. Then the chosen good, the options (Enter toggles the strong hook), the effects, the answer, the cost and the send: Ctrl+Enter commissions the route, or says why not. Escape closes the window. The same window requests a monopoly or a toll exemption: there, the monopoly choices and the toll level say "not read yet".
 
 **Intrigue (F7)**: schemes, hooks and secrets; Enter on a person opens their sheet.
 

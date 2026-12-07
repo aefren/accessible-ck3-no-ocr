@@ -489,4 +489,7 @@ from gui_phrases_english_sheets import PHRASES as _SHEETS  # noqa: E402
 # 0.9.5 (docs/traduccion-condado-0.9.5.md): la vista de condado y sus hojas.
 from gui_phrases_english_county import PHRASES as _COUNTY  # noqa: E402
 
-PHRASES = _merge(PHRASES, _SHEETS, _COUNTY)
+# 0.10.2: hoja de Comercio (F5).
+from gui_phrases_english_trade import PHRASES as _TRADE  # noqa: E402
+
+PHRASES = _merge(PHRASES, _SHEETS, _COUNTY, _TRADE)

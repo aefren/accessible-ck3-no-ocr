@@ -262,6 +262,12 @@ SHEETS = (
               "GetVariableSystem.HasValue('aac_vc_open', 'yes')", 'dialog', 'vassal_contract_sheet',
               'vassal_contract_sheet', 'native-vassal-contract-window/', yields=True, side='any', classes=ALL_CLASSES,
               gui_mode=True),
+    # 0.10.2: interacciones de mercado (encargar una ruta comercial, monopolio, peaje). Sesión fc6c6dde: al abrirla no habló
+    # nada hasta Escape, ni el menú de interacciones de debajo; gui_mode y classes se declaran sin sonda, como transferir vasallo.
+    SheetSpec('trade_interaction', 'trade_interaction_sheet', 'aac_tk_', 'AACTK1', 'aac_trade_interaction_outbox',
+              "GetVariableSystem.HasValue('aac_tk_open', 'yes')", 'dialog', 'trade_interaction_sheet',
+              'trade_interaction_sheet', 'native-trade-interaction-window/', yields=True, side='any', classes=ALL_CLASSES,
+              gui_mode=True),
     SheetSpec('interaction', 'interaction_sheet', 'aac_ia_', 'AACB1', 'aac_interaction_outbox',
               "GetVariableSystem.HasValue('aac_ia_open', 'yes')", 'dialog', 'interaction_sheet', 'interaction_sheet',
               'native-interaction-window/', yields=True, side='any', classes=CLASSES),
@@ -497,6 +503,10 @@ SHEETS = (
     SheetSpec('council', 'council_sheet', 'aac_cn_', 'AACC1', 'aac_council_outbox',
               "IsGameViewOpen('council_window')", 'maintab', 'council_sheet', 'council_sheet', 'native-council-window/',
               yields=True, side=MAIN_TAB_SIDE),
+    # 0.10.2: Comercio (F5 desde CK3 1.21), pestaña principal derecha que el HUD consulta con IsGameViewOpen.
+    SheetSpec('trade', 'trade_sheet', 'aac_tr_', 'AACTR1', 'aac_trade_outbox',
+              "IsGameViewOpen('trade_window')", 'maintab', 'trade_sheet', 'trade_sheet', 'native-trade-window/',
+              yields=True, side=MAIN_TAB_SIDE),
     SheetSpec('court', 'court_sheet', 'aac_ct_', 'AACK1', 'aac_court_outbox',
               "IsGameViewOpen('court_window')", 'maintab', 'court_sheet', 'court_sheet', 'native-court-window/',
               yields=True, side=MAIN_TAB_SIDE),
@@ -580,7 +590,9 @@ outboxes = REGISTRY.outboxes
 
 # 0.6.10: (hoja, categoría) con Inicio, Fin y X (restablecer filtros). Con una de ellas visible se ceden los receptores nativos de
 # Inicio (go_to_capital) y de X (subir la velocidad): no deben actuar a la vez que la hoja. Una prueba comprueba la lista.
-FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'))
+# 0.10.2: la ventana de interacciones de mercado tiene Inicio y Fin (prueba del jugador), sin restablecer.
+FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
+                ('trade_interaction', 'trade_interaction'))
 
 
 def filter_keys_gate() -> str:

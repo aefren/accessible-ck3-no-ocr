@@ -61,12 +61,25 @@ def value(prefix: str, owner: str, column: str, empty: str, error: str) -> str:
             f"Select_CString({failed(prefix, owner)}, {error}, 'Cargando.'))")
 
 
+@dataclass(frozen=True)
+class Kind:
+    """Tipo de elemento de una lista mixta (0.10.2: necesidades de una posesión, bien o categoría).
+
+    Cada tipo tiene su contenedor, visible solo con `condition` y con su `context`, y su texto por columna
+    (`texts`, en el orden de las columnas): así un tipo nunca evalúa el datacontext ni el texto del otro.
+    """
+    condition: str
+    context: str
+    texts: tuple[str, ...]
+
+
 def reader(prefix: str, model: str, owner: str, gate: str, columns: tuple[Column, ...], include: str = YES,
-           item_context: str | None = None) -> str:
+           item_context: str | None = None, kinds: tuple[Kind, ...] = ()) -> str:
     """Widgets del lector: reinicio, un productor por elemento, cierre y reloj de tiempo máximo.
 
     `owner` identifica el objeto de la lista (texto); `gate` es cuándo debe leerse. `include` filtra
-    elementos y `item_context` es un datacontext opcional por elemento (GetTraitForIndex…).
+    elementos y `item_context` es un datacontext opcional por elemento (GetTraitForIndex…). Con `kinds`,
+    cada elemento lleva un productor por tipo, y el texto de las columnas sale del tipo.
     """
     v = lambda n: f'{prefix}_{n}'  # noqa: E731
     same = f"EqualTo_string({get(v('owner'))}, {owner})"
@@ -83,20 +96,31 @@ def reader(prefix: str, model: str, owner: str, gate: str, columns: tuple[Column
     row = f"And({loading}, EqualTo_string({get(v('index'))}, IntToString({index})))"
     row_allowed = f"GetVariableSystem.HasValue('{v('row_allowed')}', 'yes')"
     included = f'And({row_allowed}, {include})'
-    statements = set_value(v('row_allowed'), f"Select_CString({row}, 'yes', '')")
-    for column in columns:
-        current = get(v(column.name))
-        added = join([f"Select_CString(EqualTo_string({current}, ''), '', {column.separator})", column.text])
-        statements += '\n' + set_value(v(column.name), f'Select_CString({included}, Concatenate({current}, {added}), {current})')
-    statements += '\n' + set_value(v('index'), f"Select_CString({row_allowed}, IntToString(Add_int32({index}, '(int32)1')), {get(v('index'))})")
+
+    def producer(condition: str, texts: tuple[str, ...]) -> str:
+        own = row if condition == YES else f'And({row}, {condition})'
+        statements = set_value(v('row_allowed'), f"Select_CString({own}, 'yes', '')")
+        for column, text in zip(columns, texts):
+            current = get(v(column.name))
+            added = join([f"Select_CString(EqualTo_string({current}, ''), '', {column.separator})", text])
+            statements += '\n' + set_value(v(column.name), f'Select_CString({included}, Concatenate({current}, {added}), {current})')
+        statements += '\n' + set_value(v('index'), f"Select_CString({row_allowed}, IntToString(Add_int32({index}, '(int32)1')), {get(v('index'))})")
+        return f'state = {{ name = {prefix}_row trigger_when = "[{own}]" duration = 0.01 {statements} }}'
+
     complete = f"And({loading}, EqualTo_string({get(v('index'))}, IntToString(GetDataModelSize({model}))))"
     bound = f' datacontext = "[{item_context}]"' if item_context else ''
+    if any(len(k.texts) != len(columns) for k in kinds):
+        raise ValueError('Cada tipo necesita un texto por columna.')
+    # Con tipos, un contenedor por tipo: el productor del otro tipo no corre (su contenedor no se ve).
+    content = ''.join(f'''widget = {{ size = {{ 1 1 }} alwaystransparent = yes visible = "[{k.condition}]" datacontext = "[{k.context}]"
+                {producer(k.condition, k.texts)}
+            }}''' for k in kinds) or producer(YES, tuple(c.text for c in columns))
     return f'''state = {{ name = {prefix}_reset trigger_on_create = yes
         trigger_when = "[{reset}]" duration = 0.01 {init}
     }}
     widget = {{ name = {prefix}_rows size = {{ 1 1 }} alwaystransparent = yes datamodel = "[{model}]"
         item = {{ widget = {{ size = {{ 1 1 }} alwaystransparent = yes{bound}
-            state = {{ name = {prefix}_row trigger_when = "[{row}]" duration = 0.01 {statements} }}
+            {content}
         }} }}
     }}
     state = {{ name = {prefix}_complete trigger_when = "[{complete}]" duration = 0.01

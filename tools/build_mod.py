@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.10.1-experimental'
+VERSION = '0.10.2-experimental'
 GAME_VERSION = '1.21.1.1'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
@@ -382,7 +382,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
     # detalle de decisión, el nombramiento de consejero (0.3.6), el matrimonio y dos ventanas de
     # situación (0.3.7), las propuestas y las memorias (0.3.9), llamar a la guerra e intervenir
     # (0.4.2), el enfoque de educación (0.4.3) y la vista del regimiento y los iconos del mapa
-    # (0.4.4), la lista de muertes (0.5) y casa y dinastía (0.5.7) salen sin adaptar, como
+    # (0.4.4), la lista de muertes (0.5), casa y dinastía (0.5.7) y Comercio con su planificador (0.10.2) salen sin adaptar, como
     # las salidas de eventos desactivadas.
     if not details:
         for name in ('window_decisions_detail.gui', 'window_council_potential_councillor.gui', 'interaction_marriage.gui',
@@ -394,7 +394,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
                      'window_menatarms_type_view.gui', 'window_levy.gui', 'window_hired_troops_detail.gui',
                      'window_army_automation_options.gui', 'window_kill_list.gui',
                      'window_dynasty_house_members.gui', 'window_house_aspiration.gui',
-                     'window_house_relation_history.gui', 'window_title_claimants.gui', 'window_tutorial.gui', 'window_diarchy.gui', 'window_rite_creation.gui', 'window_epidemics.gui', 'window_activity_list.gui', 'window_activity_planner.gui', 'window_army.gui', 'window_combat.gui', 'interaction_transfer_vassal.gui',
+                     'window_house_relation_history.gui', 'window_title_claimants.gui', 'window_tutorial.gui', 'window_diarchy.gui', 'window_rite_creation.gui', 'window_epidemics.gui', 'window_activity_list.gui', 'window_activity_planner.gui', 'window_army.gui', 'window_combat.gui', 'window_trade.gui', 'window_trade_route_planner.gui', 'interaction_trade_market.gui', 'interaction_transfer_vassal.gui',
                      'interaction_modify_vassal_window.gui'):
             (output/'gui'/name).write_text((game/'game/gui'/name).read_text(encoding='utf-8-sig'), encoding='utf-8-sig')
         # 0.7.6: widgets de opciones de las decisiones (decision_detail_sheet.OPTION_WIDGETS).

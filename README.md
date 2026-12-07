@@ -9,6 +9,12 @@ Crusader Kings III accessibility for blind players with a screen reader, using t
 
 **The mod speaks the game's language in every window** (English or Spanish; English for any other language). The installer speaks English. Texts that come from the game are read in the game's language. The translation of the mod's own words started in 0.9.2 with the campaign summary, the clock, numbers and the companion's speech; 0.9.3 added the character window (F1), the top panel, events and the menus, 0.9.4 the rest of the windows except the county view, and 0.9.5 the county view.
 
+### Supported DLC
+
+The mod is developed and tested with Crusader Kings III 1.21.1 and these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire.
+
+It has not been tested with Legends of the Dead, Silk & Silver, By God Alone, Coronations or Wandering Nobles. The game works with them, but the windows and events they add may not be read. Cosmetic, art, building and music packs do not change what the mod reads.
+
 Copyright © 2026 Alfred. The code of this project is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License, version 3](LICENSE). It comes with no warranty. Third-party libraries keep their own licenses. Crusader Kings III files are not part of the project: a release package includes adapted copies of some of them, which remain the property of Paradox Interactive and are not under the GPL.
 
 ## En español
@@ -20,9 +26,19 @@ Accesibilidad de Crusader Kings III para jugadores ciegos con lector de pantalla
 - **[Atajos de teclado](ATAJOS.md)**: cómo se maneja el juego con el mod, ventana por ventana.
 - **[Componentes de terceros y sus licencias](COMPONENTES-DE-TERCEROS.md)**.
 
+### DLC compatibles
+
+El mod se desarrolla y se prueba con Crusader Kings III 1.21.1 y estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire.
+
+No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles. El juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
+
 Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes redistribuirlo y modificarlo bajo los términos de la [GNU General Public License, versión 3](LICENSE). Se distribuye sin ninguna garantía. Las bibliotecas de terceros conservan su propia licencia. Los archivos de Crusader Kings III no forman parte del proyecto: el paquete de una release incluye copias adaptadas de algunos de ellos, que siguen siendo de Paradox Interactive y no están bajo la GPL.
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
+
+## 0.10.2: Comercio (F5)
+
+La ventana de Comercio (F5 desde CK3 1.21) se lee, por ahora desde el lado del gobernante. En Rutas comerciales: tus rutas con su estado, sus modificadores y lo que vende cada una de sus mercancías, con Editar y Eliminar ruta (la confirmación del juego se lee) y Crear ruta; las rutas por encargo; y tus mercados con su peaje, sus necesidades sin cubrir, cuántas posesiones tuyas necesitan cada cosa y si un monopolio la explota, y tus posesiones en cada mercado, con el nombre de sus necesidades, que se pliegan y despliegan con Intro como la flecha del juego. En Clientes: los mercaderes con el tamaño de su compañía, si tienen tu carta y el tributo que pagan; Intro abre su ficha y Ctrl+Intro les encarga una ruta comercial. La ventana del encargo se lee: el mercado, los bienes por categoría con su balance, el bien elegido, las opciones, los efectos, el coste y el envío con Ctrl+Intro (en la misma ventana, el monopolio y el peaje todavía no). El planificador de rutas, la ventana del mercado y la pestaña de experiencia comercial todavía no se leen. La instalación lleva también una prueba invisible que dice si el juego deja añadir mercados a una ruta sin el ratón, el primer paso para poder planificar rutas. Detalle en [docs/comercio-0.10.2.md](docs/comercio-0.10.2.md).
 
 ## 0.10.1: todos los iconos del juego
 

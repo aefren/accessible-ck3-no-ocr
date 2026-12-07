@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.10.1 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Revisado el 7 de diciembre de 2026.
+Versión del mod: **0.10.2 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Revisado el 8 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -67,11 +67,14 @@ Desde CK3 1.21 las teclas 1, 2, 3, 4 y 0 del menú principal ya no hacen nada: u
 
 - **G**: abre la lista de todas las regiones.
 - **Arriba y Abajo**: recorren. **Intro**: entra en una región, reino, ducado o condado. **Retroceso**: vuelve al nivel anterior.
-- **Alt+V**: ficha del gobernante. **Mayús+V**: su tooltip.
+- **Alt+V**: **selecciona al gobernante del título enfocado** (el personaje que lo posee) y abre su ficha. Así se elige con quién jugar: Intro solo entra en el título y no selecciona a nadie. Escape cierra la ficha y el gobernante sigue seleccionado.
+- **Mayús+V**: tooltip del gobernante del título enfocado, sin seleccionarlo.
 - **X y Z**: suben y bajan la dificultad.
 - **Alt+R**: abre las Reglas.
-- **Ctrl+Intro**: empieza con el personaje seleccionado.
+- **Ctrl+Intro**: empieza con el gobernante que seleccionaste con Alt+V. Si no has seleccionado a nadie, el mod lo dice y la partida no empieza.
 - **Escape**: sale al menú principal.
+
+En resumen, para jugar con alguien que no está entre los personajes destacados: G, baja con Arriba, Abajo e Intro hasta su reino, ducado o condado, Alt+V sobre ese título para seleccionar a su gobernante, Escape para cerrar la ficha y Ctrl+Intro para empezar.
 
 ## En la partida: teclas generales
 
@@ -112,6 +115,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **F2**: Mi señorío.
 - **F3**: ejército.
 - **F4**: consejo.
+- **F5**: comercio. El juego solo lo abre a un gobernante con tierras o con gobierno de mercader; si no, F5 no hace nada.
 - **F6**: corte.
 - **F7**: intriga.
 - **F8**: facciones.
@@ -123,7 +127,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **0**: situaciones.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F5 (comercio), F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), C (buscar personaje), V (buscar título), L (leyendas) y coma (cola de construcción).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), C (buscar personaje), V (buscar título), L (leyendas) y coma (cola de construcción).
 
 ## Eventos
 
@@ -272,6 +276,10 @@ Se abre con Intro sobre una posesión en Mi señorío, desde una pista, con un v
 **Consejo (F4)**: Intro sobre un puesto lo despliega (ficha, nombrar o cambiar consejero y sus tareas); Intro elige una tarea. En la lista de candidatos, Intro abre la ficha y **Ctrl+Intro asigna**. Las tareas que el juego pide elegir en el mapa se aplican al condado de Alt+X. Ctrl+2 (juego) es el consejo de tu señor.
 
 **Corte (F6)**: Intro sobre un puesto lo despliega (nombrar o sustituir, automatización y tareas). Al nombrar, Intro elige al candidato y **Ctrl+Intro nombra**. En «Tus cortesanos», las primeras filas son Invitar a Campeones e Invitar a pretendientes (Intro abre su detalle); Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
+
+**Comercio (F5)**: se lee desde el lado del gobernante por ahora. Av Pág pasa entre tus rutas, las rutas por encargo y tus mercados. Ctrl+1 (juego) es Rutas comerciales y Ctrl+3 Mercaderes clientes; Ctrl+2, Experiencia comercial, solo existe para los mercaderes y si no, no hace nada. Solo un duque o superior puede crear una ruta de distribución: con un rango menor, Crear ruta dice que no está disponible e Intro lee el motivo del juego. Bajo cada ruta se oyen Editar ruta, Eliminar ruta (Intro pide la confirmación del juego) y los bienes que vende; Mayús+V sobre una ruta suspendida dice por qué. Bajo cada mercado: Ver el mercado, tus posesiones (Intro las pliega o despliega, como la flecha del juego) y sus necesidades sin cubrir; Mayús+V sobre una necesidad dice cuántas posesiones tuyas la necesitan y si la explota un monopolio. Las posesiones de los mercados desplegados se leen al final de Tus mercados, cada una con su prioridad y el nombre de sus necesidades. En Clientes, Intro abre la ficha de un mercader y Ctrl+Intro le encarga una ruta comercial. Crear ruta, Editar ruta y Ver el mercado abren ventanas que todavía no se leen, igual que la pestaña de experiencia comercial. Escape cierra el planificador de rutas sin cambios (el Descartar del juego); el mod calla mientras el planificador está abierto y dice «Planificador de rutas, todavía sin lectura» al cerrarlo.
+
+**Encargar una ruta comercial** (Ctrl+Intro sobre un mercader cliente, o la interacción de su menú): en el orden de la ventana se oyen la interacción, «Elige un mercado» y cada mercado (Intro lo elige), después los bienes del mercado elegido, una línea por categoría con lo que le falta al mercado y los nombres de sus bienes («Cereales: faltan 2,3. Trigo, Arroz»). Arriba y Abajo cambian de categoría; Derecha e Izquierda recorren los bienes de la línea, cada uno con su balance («Trigo: -2,5», «Arroz. Cubierto»), e Izquierda desde el primero vuelve a la categoría. Intro elige un bien o dice por qué no se puede. Los bienes solos en su categoría van en una línea «Varios». Inicio y Fin saltan al principio y al final de la ventana. Después, el bien elegido, las opciones (Intro alterna el anzuelo fuerte), los efectos, la respuesta, el coste y el envío: Ctrl+Intro encarga la ruta o dice por qué no. Escape cierra la ventana. La misma ventana sirve para pedir un monopolio o una exención de peaje: ahí las opciones del monopolio y el nivel de peaje dicen «lectura pendiente».
 
 **Intriga (F7)**: conjuras, anzuelos y secretos; Intro sobre una persona abre su ficha.
 

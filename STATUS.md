@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.10.1 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 7 December 2026.
+Mod version: **0.10.2 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -23,6 +23,7 @@ So far more than 70 in-game windows and panels have their own reading, plus the 
 
 - **Windows** and **NVDA**. NVDA is the only screen reader tested. The companion speaks through the Tolk library, which in theory supports other screen readers, but nobody has checked.
 - **CK3 1.21.1.1 from Steam, exactly that version.** The installer refuses to install the mod with any other version. After each game patch you have to wait for the mod to be adapted.
+- **DLC**: the mod is developed and tested with these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire. It has not been tested with Legends of the Dead, Silk & Silver, By God Alone, Coronations or Wandering Nobles: the game works with them, but the windows and events they add may not be read. Cosmetic, art, building and music packs do not change what the mod reads.
 - **Always start with `start.bat`**, with NVDA already running, not from Steam or the Paradox launcher. Otherwise the companion does not start and you will hear nothing.
 - **Single player only.** In multiplayer the mod does nothing.
 - **Language**: the mod speaks in the game's language when it has a translation for it: English and Spanish for now. With the game in any other language it uses English. The translation started in 0.9.2 and now covers almost all of the mod:
@@ -159,6 +160,8 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 
 - **Tested**: the council (F4): each position with its councillor, opinion and skill; appointing and replacing councillors; choosing their tasks.
 - **Tested**: the court (F6): courtiers, prisoners and court positions (appointing and their tasks). The buttons to invite champions or claimants are read.
+- **Unconfirmed**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter).
+- **Tested**: the commission window (market, trade goods by category with their balance, options, effects, answer, cost and sending with Ctrl+Enter). In the same window, the monopoly choices and the toll level are not read yet.
 - **Unconfirmed**: the current reading of each courtier in three lines (identity, skills, house and traits), and sorting and filtering courtiers.
 - **Tested**: intrigue (F7): schemes, hooks and secrets.
 - **Tested**: factions (F8): joining, leaving, pressing demands and creating a faction.
@@ -192,7 +195,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 These features are not available yet, but they will come in future versions. They are listed from most to least important for playing.
 
 1. **Moving armies.** Marching orders cannot be given with the keyboard yet: the game's interface offers no way to do it without the mouse. Today the only way to wage war is with **automated armies**. From the army window you also cannot merge several armies, reorganise them or choose a commander, because that requires selecting several armies with the mouse. The **siege** window is not read.
-2. **Trade (F5)** and the **construction queue** (comma key), new in 1.21. The **roads** of the county view are not read either.
+2. In **trade (F5)**, new in 1.21: the **route planner** (creating or editing a route), the **market window**, the Trade Experience tab and the merchant's side (profit routes). The **construction queue** (comma key) is not read either. The **roads** of the county view are not read either.
 3. **Searching the map.** There is no character finder (C) or title finder (V), and map modes are not read. To reach a place you move from neighbour to neighbour or open it from a sheet, a tip or your realm.
 4. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, inventory and artifacts, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, tax collectors, rally points, the ongoing activity (Alt+A) and the results of a war.
 5. **Interactions with their own window**: revoking a title, granting titles or appointments, blackmailing or exposing a secret, making someone a concubine, asking for or granting a council or court position, starting a claimant faction and migrating. When you open them you will hear "Game window not read yet".

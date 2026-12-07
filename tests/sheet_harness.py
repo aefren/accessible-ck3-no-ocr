@@ -18,13 +18,14 @@ from gui_source import parse  # noqa: E402
 from protocol import Decoder  # noqa: E402
 from test_gui_diagnostics import GuiEvaluator, literal  # noqa: E402
 
-MARKERS = re.compile(r'_(forward|back|next|first|last|firstk|lastk|wait|skip)$')
+MARKERS = re.compile(r'_(forward|back|next|prev|first|last|firstk|lastk|wait|skip)$')
 
 
 def number(value):
     if isinstance(value, str):
-        match = re.fullmatch(r'\((?:int32|CFixedPoint)\)(-?\d+)', value)
-        return int(match.group(1)) if match else value
+        # 0.10.2: los CFixedPoint con decimales ('(CFixedPoint)-0.1', balance de un bien) son float.
+        match = re.fullmatch(r'\((?:int32|CFixedPoint)\)(-?\d+(?:\.\d+)?)', value)
+        return (float if '.' in match.group(1) else int)(match.group(1)) if match else value
     return value
 
 
@@ -52,6 +53,7 @@ def base_environment() -> dict[str, object]:
         LessThan_int32=lambda a, b: number(a) < number(b), GreaterThan_int32=lambda a, b: number(a) > number(b),
         EqualTo_int32=lambda a, b: number(a) == number(b), Add_int32=lambda a, b: number(a) + number(b),
         Subtract_int32=lambda a, b: number(a) - number(b), GreaterThan_CFixedPoint=lambda a, b: number(a) > number(b),
+        LessThan_CFixedPoint=lambda a, b: number(a) < number(b), NotEqualTo_int32=lambda a, b: number(a) != number(b),
         GetDataModelSize=len, Localize=lambda key: key, GetNullCharacterDataModel=lambda n: [None] * min(5, number(n)),
         GetPlayer=Obj(MakeScope=Obj(Var=lambda key: Obj(GetValue=0))))
 
