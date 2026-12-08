@@ -9,6 +9,7 @@ from pathlib import Path
 
 from gui_source import Block, apply_edits, parse
 import event_names
+import event_situation
 from shortcut_diagnostics import boolean, get, join, set_value
 from gui_text import language_pad
 from campaign_clock import TIMELINE
@@ -32,6 +33,8 @@ EXPANDED = 'PdxGuiFoldOut.IsUnfolded'
 PREVIEW = "And(PdxGuiFoldOut.IsUnfolded, GetVariableSystem.Exists('event_tooltip'))"
 TIP_VISIBLE = "And(PdxGuiFoldOut.IsUnfolded, Or(Not(GetVariableSystem.Exists('event_tooltip')), GetVariableSystem.HasValue('event_tooltip', EventOption.GetText)))"
 FINGERPRINT = join(['EventWindowData.GetTitle', "Localize('double_line_break')", 'EventWindowData.GetDescription', "Localize('double_line_break')", f'IntToString({COUNT})'])
+# Evento enfocado y propio: los widgets de Contienda y Situación solo escriben aac_event_extra con él.
+OWNED = f'And({EVENT_FOCUS}, EqualTo_string({get("aac_event_fingerprint")}, {FINGERPRINT}))'
 
 
 @dataclass(frozen=True)
@@ -640,7 +643,7 @@ def struggle(source: str) -> str:
                     "Localize('double_line_break')", 'Struggle.GetCultureEffect(StrugglePhase.Self, Character.Self)',
                     "Localize('double_line_break')", 'Struggle.GetFaithEffect(StrugglePhase.Self, Character.Self)',
                     "Localize('double_line_break')", 'Struggle.GetOtherEffect(StrugglePhase.Self, Character.Self)'])
-    owned = f'And({EVENT_FOCUS}, EqualTo_string({get("aac_event_fingerprint")}, {FINGERPRINT}))'
+    owned = OWNED
     # Select_CString no cortocircuita. Despachar estados evita evaluar efectos de
     # una fase desde el widget de finalización, donde esa fase puede no existir.
     dispatch = f"Select_CString({owned}, Select_CString(EventWindowCustomWidgetStruggleInfo.IsStartEvent, 'aac_event_struggle_start', 'aac_event_struggle_end'), 'aac_event_struggle_noop')"
@@ -704,6 +707,8 @@ def generate_localization(game: Path, output: Path) -> None:
             if 'Struggle.' in value or 'StrugglePhase.' in value:
                 raise ValueError(f'Contexto de contienda no adaptado: {language}/{key}')
             lines.append(f' AAC_EVENT_{key}:0 {value}')
+        # 0.10.4: el bloque de la Situación (event_situation.py).
+        lines += event_situation.localization_lines(game, language)
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text('\n'.join(lines) + '\n', encoding='utf-8-sig')
@@ -737,6 +742,8 @@ def generate(game: Path, output: Path, session: str, enabled: bool,
                 source = frontend(source)
             if relative == 'gui/event_window_widgets/event_window_widget_struggle_info.gui':
                 source = struggle(source)
+            if relative in event_situation.OUTPUTS:
+                source = event_situation.adapt(source, relative, OWNED)
             if relative in event_names.WIDGETS:
                 source = event_names.adapt(source, relative, session)
             if relative == 'gui/shared/event_windows.gui':

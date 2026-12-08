@@ -35,8 +35,8 @@ class LobbyTextTests(unittest.TestCase):
         self.assertEqual(_clean_description('Ventaja en desierto:\n\x16advantage_icon!+2'),
                          'Ventaja en desierto:\n Ventaja. +2')
         self.assertIn('Ventaja. +2', _clean_description('Desventaja en desierto: \x16advantage_icon!+2'))
-        with self.assertRaisesRegex(ValueError, 'unknown_icon'):
-            _clean_description('\x16unknown_icon!')
+        # 0.10.4: un icono sin nombre en el catálogo se dice con su clave.
+        self.assertEqual(_clean_description('\x16unknown_icon!'), 'Unknown.')
 
     def test_nanzhao_native_descriptions_preserve_effects_without_duplicate_icons(self):
         fixture = json.loads((ROOT / 'tests/fixtures/lobby-text-77e73d08.json').read_text(encoding='utf-8'))
@@ -78,8 +78,7 @@ class LobbyTextTests(unittest.TestCase):
         self.assertIn('Orientación sexual: Bisexual', summary)
         self.assertIn('Género: masculino', summary)
         self.assertTrue(all('\x15' not in i.value and '\x16' not in i.value for i in items))
-        with self.assertRaises(ValueError):
-            _clean_description('\x15UNKNOWN; 3 títulos más')
+        self.assertEqual(_clean_description('\x15UNKNOWN; 3 títulos más'), '3 títulos más')
 
     def test_steppe_traits_and_general_tooltips_preserve_tenets_gold_and_virtue(self):
         fixture = json.loads((ROOT / 'tests/fixtures/lobby-text-53594273.json').read_text(encoding='utf-8'))
@@ -103,10 +102,11 @@ class LobbyTextTests(unittest.TestCase):
         self.assertIn('Virtuoso', virtue)
         self.assertIn('Gran cacica Sarica', virtue)
         self.assertTrue(all('\x15' not in i.value and '\x16' not in i.value for i in items))
-        for invalid in ('\x15ONCLICK:TENET, bad', '\x15TOOLTIP:TENET,tenet-bad Dogma',
-                        '\x15TOOLTIP:UNKNOWN,tenet_warmonger Dogma', '\x16unknown_icon!'):
-            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                _clean_description(invalid)
+        # 0.10.4: enlaces raros o desconocidos se leen por su etiqueta; los iconos sin nombre, por su clave.
+        for odd, label in (('\x15ONCLICK:TENET, bad', 'bad'), ('\x15TOOLTIP:TENET,tenet-bad Dogma', 'Dogma'),
+                           ('\x15TOOLTIP:UNKNOWN,tenet_warmonger Dogma', 'Dogma'), ('\x16unknown_icon!', 'Unknown.')):
+            with self.subTest(odd=odd):
+                self.assertEqual(_clean_description(odd), label)
 
     def test_real_personality_descriptions_keep_effects_and_context(self):
         fixture = json.loads((ROOT / 'tests/fixtures/lobby-text-6c1fedfd.json').read_text(encoding='utf-8'))
@@ -129,13 +129,13 @@ class LobbyTextTests(unittest.TestCase):
                      '+20%', 'Rhodri no rehúye el trabajo duro.'):
             self.assertIn(text, rhodri)
         self.assertTrue(all('\x15' not in i.value and '\x16' not in i.value for i in items))
-        for malformed in ('\x15TOOLTIP:GAME_TRAIT,lazy,-1 Vago',
-                          '\x15TOOLTIP:GAME_TRAIT,lazy,4294967296 Vago',
-                          # 0.7.8.1: RITE,0 es el primer rito de la base de datos (rito romano); un id negativo sigue siendo un error.
-                          '\x15TOOLTIP:RITE,-1 insular', '\x15TOOLTIP:UNKNOWN,x texto',
-                          '\x15unobserved_value +10', '\x16unknown_icon!'):
-            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
-                _clean_description(malformed)
+        # 0.10.4: los argumentos de un enlace no se leen nunca; un formato desconocido tampoco se ve en pantalla.
+        for odd, label in (('\x15TOOLTIP:GAME_TRAIT,lazy,-1 Vago', 'Vago'),
+                           ('\x15TOOLTIP:GAME_TRAIT,lazy,4294967296 Vago', 'Vago'),
+                           ('\x15TOOLTIP:RITE,-1 insular', 'insular'), ('\x15TOOLTIP:UNKNOWN,x texto', 'texto'),
+                           ('\x15unobserved_value +10', '+10'), ('\x16unknown_icon!', 'Unknown.')):
+            with self.subTest(odd=odd):
+                self.assertEqual(_clean_description(odd), label)
 
     def test_haraldr_session_location_links_keep_native_province_name(self):
         fixture = json.loads((ROOT / 'tests/fixtures/lobby-text-4c6ef817.json').read_text(encoding='utf-8'))
@@ -149,9 +149,8 @@ class LobbyTextTests(unittest.TestCase):
         self.assertIn('Þrándheimr', tooltip)
         self.assertIn('Hardrada', tooltip)
         self.assertNotIn('PROVINCE', tooltip)
-        for invalid in ('\x15ONCLICK:PROVINCE,abc texto', '\x15TOOLTIP:PROVINCE,0 texto'):
-            with self.assertRaises(ValueError):
-                _clean_description(invalid)
+        for odd in ('\x15ONCLICK:PROVINCE,abc texto', '\x15TOOLTIP:PROVINCE,0 texto'):
+            self.assertEqual(_clean_description(odd), 'texto')
 
     def test_all_native_card_frames_preserve_labels_and_decode(self):
         fixture = json.loads((ROOT / 'tests/fixtures/lobby-text-06b84385.json').read_text(encoding='utf-8'))
@@ -171,12 +170,18 @@ class LobbyTextTests(unittest.TestCase):
         self.assertNotIn('TOOLTIP', tooltip)
         self.assertTrue(all('\x15' not in i.value for i in items))
 
-    def test_unknown_and_malformed_links_remain_errors(self):
-        for text in ('\x15ONCLICK:CHARACTER,abc Harold', '\x15TOOLTIP:CULTURE,-1 anglosajona',
-                     '\x15TOOLTIP:UNKNOWN,231 texto', '\x15ONCLICK:CHARACTER,0 Harold',
-                     '\x15Lmore texto', '[Character.GetName]'):
-            with self.subTest(text=text), self.assertRaises(ValueError):
-                _clean_description(text)
+    def test_unknown_and_malformed_links_read_their_label(self):
+        # 0.10.4 (sesión 235bb3c9, personajes de «A Never-Waning Moon»): TOOLTIP:GLOSSARY y «G;» dejaban sin leer la
+        # descripción entera. Un enlace es metadato delante de la etiqueta visible, sea cual sea su tipo o argumento.
+        for odd, label in (('\x15ONCLICK:CHARACTER,abc Harold', 'Harold'), ('\x15TOOLTIP:CULTURE,-1 anglosajona', 'anglosajona'),
+                           ('\x15TOOLTIP:UNKNOWN,231 texto', 'texto'), ('\x15ONCLICK:CHARACTER,0 Harold', 'Harold'),
+                           ('\x15Lmore texto', 'texto'),
+                           ('el \x15TOOLTIP:GLOSSARY,KAMPAKU_GLOSS \x15G; Kampaku\x15!\x15! de Japón', 'el Kampaku de Japón')):
+            with self.subTest(odd=odd):
+                self.assertEqual(_clean_description(odd), label)
+        # Lo que el motor no resolvió sigue siendo un error.
+        with self.assertRaises(ValueError):
+            _clean_description('[Character.GetName]')
 
     def test_native_trait_skill_icons_preserve_effects_and_amounts(self):
         self.assertEqual(_clean_description('\x16skill_martial_icon! Marcial: \x15P +2\x15!\n\nDescripción.'),

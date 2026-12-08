@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'companion')]
 from build_mod import GAME
 from gui_source import parse
+import collection_model
 from collection_model import DESCRIPTION_ICONS, _clean_description
 from control_model import parse_control
 import translation  # noqa: F401  fija el español de las expectativas también al ejecutar este módulo solo (0.10.1)
@@ -110,12 +111,11 @@ class DescriptionIconTests(unittest.TestCase):
         self.assertEqual(dogma.split('\n'), [
             '• El rito del insularismo se ha desviado más del rito principal del rito romano, lo que provoca que el fervor\xa0 anual '
             'disminuya más rápido', '• La divergencia aumenta en 5\xa0 Divergencia. ', '• El fervor calcedonio disminuye en 5.0\xa0 Fervor.'])
-        for invalid in ('\x15TOOLTIP:RITE,-1 rito', '\x15ONCLICK:FAITH,x-1 fe', '\x15TOOLTIP:CHARACTER,0 Harold'):
-            with self.assertRaises(ValueError):
-                _clean_description(invalid)
-        for invalid in ('\x15TOOLTIP:SCHEME,0 Asesinato', '\x15TOOLTIP:SCHEME,x Asesinato'):
-            with self.assertRaises(ValueError):
-                _clean_description(invalid)
+        # 0.10.4: un enlace con argumentos raros sigue siendo metadato delante de la etiqueta; se lee la etiqueta.
+        for odd, label in (('\x15TOOLTIP:RITE,-1 rito', 'rito'), ('\x15ONCLICK:FAITH,x-1 fe', 'fe'),
+                           ('\x15TOOLTIP:CHARACTER,0 Harold', 'Harold'), ('\x15TOOLTIP:SCHEME,0 Asesinato', 'Asesinato'),
+                           ('\x15TOOLTIP:SCHEME,x Asesinato', 'Asesinato')):
+            self.assertEqual(_clean_description(odd), label)
         # El texto normal con almohadilla no se toca.
         self.assertEqual(_clean_description('Lema #unidos'), 'Lema #unidos')
 
@@ -129,8 +129,9 @@ class DescriptionIconTests(unittest.TestCase):
                      'Años: 25', 'Años: 23', 'Cultura: danesa', 'Rito: Rito romano'):
             self.assertIn(text, control.value)
         self.assertNotIn('\x15', control.value)
-        with self.assertRaises(ValueError):
-            _clean_description('\x15unknown; Texto')
+        # 0.10.4: un formato desconocido no se ve en pantalla; se retira y se anota.
+        self.assertEqual(_clean_description('\x15unknown; Texto'), 'Texto')
+        self.assertIn('format:unknown', collection_model.unrecognized)
 
     def test_observed_difficulty_and_government_frames_decode(self):
         evidence=json.loads((ROOT/'docs/evidencia/ficha-7208a992-0.1.25.json').read_text(encoding='utf-8'))
@@ -139,8 +140,7 @@ class DescriptionIconTests(unittest.TestCase):
             contract={identity:dict(window=window,section=section,role=role,actions=[],source='observed')}
             control=parse_control(payload.encode(),sid,contract)
             self.assertIn('Media' if field=='difficulty' else 'Feudal',control.value)
-        with self.assertRaises(ValueError):
-            _clean_description('\x15unknown_style Texto')
+        self.assertEqual(_clean_description('\x15unknown_style Texto'), 'Texto')
         for style,text in (('easy','Fácil'),('medium','Media'),('hard','Avanzada')):
             self.assertEqual(_clean_description(f'\x15difficulty_{style} {text}\x15!'),text)
 
@@ -150,8 +150,9 @@ class DescriptionIconTests(unittest.TestCase):
                 with self.subTest(icon=icon, prefix=prefix):
                     self.assertEqual(_clean_description(f'{prefix}{icon}!\n\nRelato completo.'),
                                      meaning + '.\n\nRelato completo.')
-        with self.assertRaisesRegex(ValueError, 'unknown_icon'):
-            _clean_description('\x16unknown_icon!')
+        # 0.10.4: un icono sin nombre en el catálogo se dice con su clave y se anota.
+        self.assertEqual(_clean_description('\x16unknown_icon!'), 'Unknown.')
+        self.assertIn('icon:unknown_icon', collection_model.unrecognized)
 
     def test_all_dates_localization_references_have_supported_icons(self):
         definitions = parse((GAME / 'game/common/bookmarks/bookmarks/00_bookmarks.txt')

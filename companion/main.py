@@ -90,6 +90,7 @@ class Recorder:
 
 
 from event_model import EventActivationWatch, EventMessage, EventReader, is_editing
+import collection_model as game_markup
 
 
 def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path) -> None:
@@ -192,6 +193,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     station = StationProbe(manifest['session'], Mouse(pid)) if manifest.get('station_probe', {}).get('enabled') else None
     dialog_surfaces = {surface for surface, entry in manifest.get('sheets', {}).items() if entry.get('layer') == 'dialog'}
     reported_icons: set[str] = set()
+    reported_markup: set[str] = set()
     last_spoken: tuple[object, ...] | None = None
     spoken_section: str | None = None  # sección del último elemento del menú principal dicho (0.6.22)
     keyboard_error_reported = False
@@ -483,6 +485,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                             item.identity, item.identity, item.section, item.state.enabled, item.name,
                             item.description, item.role, item.value, item.state.checked, item.state.selected,
                             item.state.busy, item.actions, item.source)
+                    from_collection = isinstance(item, CollectionMessage)
                     if isinstance(item, CollectionMessage):
                         recorder.write({'event': 'collection_message', 'message': asdict(item)})
                         view = collections.accept(item)
@@ -493,6 +496,9 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                     if focus.accept(item):
                         stack.remember(item.identity, item.generation, item.revision)
                         collections.observe(item.session, item.window, item.generation, item.revision)
+                        # 0.10.4: al volver a una colección desde otro control se repite el nombre de la sección.
+                        if not from_collection:
+                            collections.section = None
                         last_item = item
                         recorder.write({'event': 'snapshot', 'item': asdict(item), 'foreground': active})
                 for error in decoder.errors:
@@ -501,6 +507,12 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                     recorder.write({'event': 'character_sheet_unknown_icons',
                                     'icons': sorted(sheet_icons.unknown_icons - reported_icons)})
                     reported_icons |= sheet_icons.unknown_icons
+                # 0.10.4: marcas del juego que la limpieza general retiró sin tenerlas catalogadas
+                # (collection_model.unrecognized), de cualquier superficie.
+                if game_markup.unrecognized - reported_markup:
+                    recorder.write({'event': 'markup_unrecognized',
+                                    'markup': sorted(game_markup.unrecognized - reported_markup)})
+                    reported_markup |= game_markup.unrecognized
                 if decoder.errors and stack.path == ('bookmarks', 'character') and last_item is None:
                     notice = voice_text.t('character_field_error')
                     recorder.write({'event': 'character_field_error', 'text': notice})

@@ -41,8 +41,9 @@ class EventProtocolTests(unittest.TestCase):
         self.assertIn('Oro', message.name)
         self.assertNotIn('\x15', message.name)
         self.assertEqual(decoder.errors, [])
-        self.assertEqual(decoder.feed(wire('description', revision='rr', name='\x15UNKNOWN texto')), [])
-        self.assertEqual(len(decoder.errors), 1)
+        # 0.10.4: un formato desconocido se retira como lo hace el juego (lee el nombre hasta el espacio) y se anota.
+        self.assertEqual(decoder.feed(wire('description', revision='rr', name='\x15UNKNOWN texto'))[0].name, 'texto')
+        self.assertEqual(decoder.errors, [])
 
     def decoder(self) -> Decoder:
         return Decoder(SESSION, {}, event_surfaces=contract()['surfaces'])
@@ -76,10 +77,9 @@ class EventProtocolTests(unittest.TestCase):
         decoder = self.decoder()
         self.assertEqual(decoder.feed(wire().replace(b'event-test', b'old-test')), [])
         for frame in (wire(surface='fake'), wire('tooltip', index=0), wire('option', index=2),
-                      wire(preview=True), wire(name='[Unresolved.GetTitle]'),
-                      wire(name='@unknown_icon!')):
+                      wire(preview=True), wire(name='[Unresolved.GetTitle]')):
             self.assertEqual(decoder.feed(frame), [])
-        self.assertEqual(len(decoder.errors), 6)
+        self.assertEqual(len(decoder.errors), 5)
         self.assertTrue(all(e.startswith('AACE1:') for e in decoder.errors))
 
     def test_no_contract_no_event_and_resynchronization_after_broken_frame(self) -> None:
@@ -101,6 +101,70 @@ class EventProtocolTests(unittest.TestCase):
         self.assertIn('Renombre', message.name)
         self.assertIn('Desarrollo', message.name)
         self.assertNotIn('TOOLTIP:', message.name)
+
+    def test_situation_subregion_link_reads_dynastic_cycle_description(self) -> None:
+        # Bytes del debug.log de la sesión dd376a37 (0.10.3): «The Dynastic Cycle — Tension» se rechazaba entero.
+        raw = (b"AACE1|event-test|gggggggggg|rrr|fullscreen_event|description|-1|1|0|0|1|AAC_TEXT|"
+               b"\x15ONCLICK:SITUATION_SUBREGION,0 \x15TOOLTIP:SITUATION_SUB_REGION,0 \x15L; China\x15!\x15!\x15! is an immense "
+               b"and prosperous land.\n\nIn this time of tension, he has failed to inherit his ancestors' virtues. \n\n"
+               b"My role in the never-ending cycle is uncertain.\n\n|AAC_DESCRIPTION||AAC_END|")
+        decoder = self.decoder()
+        message = decoder.feed(b'Running console command: help help ' + raw + b' x')[0]
+        self.assertEqual(decoder.errors, [])
+        self.assertTrue(message.name.startswith('China is an immense and prosperous land.'))
+        self.assertIn("ancestors' virtues.\n\nMy role", message.name)
+        situation = decoder.feed(wire('description', revision='rrrr', name='\x15ONCLICK:SITUATION,7 \x15L; The Dynastic Cycle\x15!'))[0]
+        self.assertEqual(situation.name, 'The Dynastic Cycle')
+        # 0.10.4: en los eventos cualquier enlace bien formado es metadato; se lee la etiqueta, como en pantalla.
+        for n, (text, label) in enumerate((('\x15ONCLICK:CHARACTER,0 Nadie', 'Nadie'),
+                                           ('\x15ONCLICK:SITUATION_FAKE,1 Nada', 'Nada'))):
+            self.assertEqual(decoder.feed(wire('description', revision='r' * (5 + n), name=text))[0].name, label)
+        self.assertEqual(decoder.errors, [])
+
+    def test_situation_block_links_read_in_full(self) -> None:
+        # Mensaje del debug.log de la sesión e5b52e49 (0.10.4): el bloque de la Situación añade los enlaces del grupo
+        # (SITUATION_PARTICIPANT_GROUP_TYPE) y de las fases (SITUATION_PHASE_TYPE, con dos claves).
+        raw = (ROOT/'tests/fixtures/aace1_dynastic_cycle_0.10.4.bin').read_bytes()
+        decoder = self.decoder()
+        message = decoder.feed(b'Running console command: help help ' + raw + b' x')[0]
+        self.assertEqual(decoder.errors, [])
+        for text in ('China is an immense', 'You are in the Unaligned of The Dynastic Cycle.', '\n\nTension Era\n\n',
+                     'If Division is avoided', 'either the Advancement or Expansion Era.', 'My Movement (Unaligned)'):
+            self.assertIn(text, message.name)
+        self.assertNotIn('\x15', message.name)
+
+    def test_any_wellformed_markup_reads_like_the_screen_and_is_logged(self) -> None:
+        # Sesión 6239b007: «The Dynastic Cycle — Advancement» traía OBLIGATION_LEVEL, otro enlace sin catalogar. Desde
+        # 0.10.4 la limpieza de eventos sigue la gramática del motor y anota lo nuevo en lugar de rechazar el texto.
+        import event_model
+        event_model.unrecognized.clear()
+        raw = (ROOT/'tests/fixtures/aace1_dynastic_cycle_advancement_0.10.4.bin').read_bytes()
+        decoder = self.decoder()
+        message = decoder.feed(b'Running console command: help help ' + raw + b' x')[0]
+        self.assertEqual(decoder.errors, [])
+        self.assertIn('Advancement Era', message.name)
+        self.assertNotRegex(message.name, r'[\x00-\x08\x0b-\x1f]|TOOLTIP|ONCLICK')
+        cases = {
+            '\x15TOOLTIP:NEW_LINK_TYPE,a,b,3 Etiqueta\x15!': 'Etiqueta',          # tipo nuevo con varios argumentos
+            '\x15TOOLTIP:lower_case_key Texto\x15!': 'Texto',                      # enlace con clave
+            '\x15new_style;L; Nombre\x15! fin': 'Nombre fin',                      # formatos encadenados nuevos
+            '\x15color:{0.4,0.6,0.3} Verde\x15!': 'Verde',                         # formato con parámetros
+            'Ganas 5 \x16brand_new_icon! hoy': 'Ganas 5 Brand new. hoy',           # icono sin catalogar: su clave
+            'Tienes \x16gold_icon:big! 3': 'Tienes Oro. 3',                         # icono con parámetros
+            '\x15TOOLTIP:BROKEN key with space Texto': 'key with space Texto',      # resto suelto: se quita la marca
+            'Antes\x03después': 'Antes después',                                    # carácter de control suelto
+        }
+        for n, (text, expected) in enumerate(cases.items()):
+            with self.subTest(text=text):
+                self.assertEqual(decoder.feed(wire('description', revision='r' * (2 + n), name=text))[0].name, expected)
+        self.assertEqual(decoder.errors, [])
+        for mark in ('link:NEW_LINK_TYPE', 'format:new_style', 'icon:brand_new_icon'):
+            self.assertIn(mark, event_model.unrecognized)
+        self.assertNotIn('link:OBLIGATION_LEVEL', event_model.unrecognized)  # está en la tabla de ck3.exe
+        self.assertTrue(any(m.startswith('leftover:') for m in event_model.unrecognized))
+        # Lo que el motor no resolvió sigue siendo un error: no hay etiqueta que leer.
+        self.assertEqual(decoder.feed(wire('description', revision='r' * 20, name='[Character.GetName]')), [])
+        self.assertEqual(len(decoder.errors), 1)
 
 
 class EventFocusTests(unittest.TestCase):
@@ -305,6 +369,51 @@ class EventGuiTests(unittest.TestCase):
             self.assertIn('Struggle.GetName', callbacks[0])
             self.assertIn('StrugglePhase.GetName', callbacks[1])
             self.assertIn('Localize', callbacks[-1])
+
+    def test_situation_info_reads_start_text_era_and_movement(self) -> None:
+        """0.10.4 (sesión dd376a37): el bloque «You are in the Unaligned of The Dynastic Cycle» va tras la descripción."""
+        import re
+        from types import SimpleNamespace
+        import event_situation
+        from event_accessibility import OWNED
+        with tempfile.TemporaryDirectory() as directory:
+            generate_localization(GAME, Path(directory))
+            english = (Path(directory)/'localization/english/aac_events_l_english.yml').read_text(encoding='utf-8-sig')
+        catalog = dict(re.findall(r'^ (AAC_EVENT_[A-Z_]+):0 "(.*)"$', english, re.M))
+        self.assertEqual(set(catalog) >= {f'AAC_EVENT_{k}' for k in event_situation.LOCALIZATION}, True)
+        self.assertNotRegex(english, r'\bSituation(?:Phase)?\.|Character\.Custom')
+        self.assertEqual(sorted(event_situation.OUTPUTS), sorted(o for o in read_contract()['outputs'] if 'situation_info' in o))
+        values: dict[str, str] = {}
+
+        def localize(key: str) -> str:
+            text = {'double_line_break': '\n\n'}.get(key, catalog.get(key, key))
+            return re.sub(r"\[GetVariableSystem\.Get\('([a-z_]+)'\)\]", lambda m: values.get(m.group(1), ''), text)
+        unaligned = SimpleNamespace(GetName='Unaligned')
+        other = SimpleNamespace(GetName='Expansion')
+        phase = SimpleNamespace(GetName='Tension', GetType=SimpleNamespace(GetDesc='An era of unrest.'))
+        situation = SimpleNamespace(GetName='The Dynastic Cycle', GetParticipantGroupByCharacter=lambda c: unaligned,
+                                    GetTopSubRegion=SimpleNamespace(GetCurrentPhase=phase),
+                                    GetTopParticipantGroupByKey=lambda k: SimpleNamespace(Self=unaligned if k == 'undecided_movement' else other))
+        environment = {
+            'GetVariableSystem': SimpleNamespace(Get=lambda k: values.get(k, ''), Set=values.__setitem__,
+                                                 HasValue=lambda k, v: values.get(k, '') == v),
+            'Situation': situation, 'Character': SimpleNamespace(Self='player', Custom=lambda key: {'GetMyMovement': 'Unaligned'}[key]),
+            'Localize': localize, 'Concatenate': lambda a, b: a + b, 'Select_CString': lambda c, a, b: a if c else b,
+            'Or': lambda a, b: a or b, 'ObjectsEqual': lambda a, b: a is b, 'NOP': None}
+        for relative in event_situation.OUTPUTS:
+            source = (GAME/'game'/relative).read_text(encoding='utf-8-sig')
+            adapted = parse(event_situation.adapt(source, relative, OWNED))
+            widget = next(b for b in adapted.descendants() if b.get('name') == 'aac_event_situation_info')
+            step = next(b for b in widget.children if b.get('name') == 'aac_event_situation_step')
+            self.assertIn(OWNED, step.get('on_finish'))
+            self.assertIn("'aac_event_situation_noop'", step.get('on_finish'))
+            if relative.endswith('dynastic_cycle.gui'):
+                state = next(b for b in widget.children if b.get('name') == 'aac_event_situation_set')
+                for prop in state.properties:
+                    if prop.key == 'on_start':
+                        eval(prop.value.strip('"')[1:-1], {'__builtins__': {}}, environment)
+        self.assertEqual(values['aac_event_extra'], 'You are in the Unaligned of The Dynastic Cycle.#!\n\nTension Era\n\n'
+                         'An era of unrest.\n\nMy Movement (Unaligned)'.replace('You', '#high You', 1))
 
     def test_home_background_keeps_fixed_shortcut_and_live_enabled(self) -> None:
         source = 'window = { name = hud button = { shortcut = go_to_capital enabled = "[HasGameStartedForTheFirstTime]" onclick = "[OnGoToCapital]" } }'

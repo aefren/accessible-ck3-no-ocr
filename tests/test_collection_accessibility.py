@@ -76,7 +76,7 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(messages[0].row.description, '')
         self.assertFalse(decoder.errors)
 
-    def test_engine_formatting_preserves_paragraphs_and_rejects_unknown_controls(self):
+    def test_engine_formatting_preserves_paragraphs_and_rejects_unresolved_text(self):
         # Formato observado en debug.log, sesión d8653aff, Espadas de la fe.
         description = 'Su guerra santa les ganó el reino de Jerusalén.\n\n\x15bold Esta es la era de las cruzadas.\x15!'
         decoder = Decoder(SESSION, {})
@@ -84,9 +84,13 @@ class CollectionTests(unittest.TestCase):
         self.assertFalse(decoder.errors)
         self.assertEqual(rows[0].row.description,
                          'Su guerra santa les ganó el reino de Jerusalén.\n\nEsta es la era de las cruzadas.')
-        for invalid in ('Texto\x01oculto', '\x15unknown texto\x15!', '[GetUnresolved]', '$unresolved$'):
+        for invalid in ('[GetUnresolved]', '$unresolved$'):
             self.assertFalse(decoder.feed(frame(description=invalid)))
-        self.assertEqual(len(decoder.errors), 4)
+        self.assertEqual(len(decoder.errors), 2)
+        # 0.10.4: un formato desconocido o un carácter de control suelto se retiran; el resto del texto se lee.
+        for odd, text in (('Texto\x01oculto', 'Texto oculto'), ('\x15unknown texto\x15!', 'texto')):
+            self.assertEqual(decoder.feed(frame(description=odd))[0].row.description, text)
+        self.assertEqual(len(decoder.errors), 2)
 
     def test_observed_story_content_icon_and_evaluated_links_keep_meaning(self):
         # Prefijo real de Temüjin en la sesión d8653aff, sin el relato del juego.
@@ -102,8 +106,9 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(rows[0].row.description,
             'Contenido especial de historia. Disponible contenido especial de historia\n'
             'Primer párrafo.\n\nSegundo párrafo.')
-        self.assertFalse(decoder.feed(frame(description='\x16unknown_icon!')))
-        self.assertTrue(decoder.errors)
+        # 0.10.4: un icono sin nombre en el catálogo se dice con su clave.
+        self.assertEqual(decoder.feed(frame(description='\x16unknown_icon!'))[0].row.description, 'Unknown.')
+        self.assertFalse(decoder.errors)
 
     def test_focused_row_announces_complete_description_after_state(self):
         begin = CollectionMessage(SESSION, 'bookmarks', 2, 1, 'scenarios', 'bm_group_1066',
@@ -113,8 +118,34 @@ class CollectionTests(unittest.TestCase):
             'bm_a', 0, True, True, True, 'known', 'La ira del norte',
             'Primer párrafo.\n\nSegundo párrafo.')))
         view = self.model.accept(replace(begin, kind='end'))
-        self.assertIn('Pulsa Intro para seleccionar.\n\nPrimer párrafo.\n\nSegundo párrafo.',
-                      view.description)
+        # 0.10.4 (sesión 235bb3c9): sin «Disponible», que se da por hecho, y con la posición al final, tras la descripción.
+        self.assertEqual(view.description,
+                         'Seleccionado. Pulsa Intro para seleccionar.\n\nPrimer párrafo.\n\nSegundo párrafo.\n\n1 de 1.')
+
+    def test_unavailable_row_says_so_and_position_goes_last(self):
+        begin = CollectionMessage(SESSION, 'bookmarks', 2, 1, 'scenarios', 'bm_group_1066', 'begin', 'stay', 2)
+        self.model.accept(begin)
+        self.model.accept(replace(begin, kind='row', row=CollectionRow('bm_a', 0, True, True, True, 'known', 'A')))
+        self.model.accept(replace(begin, kind='row', row=CollectionRow('bm_b', 1, True, False, False, 'known', 'B', 'Relato.')))
+        self.model.accept(replace(begin, kind='end'))
+        view = self.model.accept(replace(begin, revision=2, kind='navigate', intent='D'))
+        self.assertEqual(view.description, 'No seleccionado. No disponible. No se puede seleccionar.\n\nRelato.\n\n2 de 2.')
+
+    def test_section_name_once_and_silent_reloads(self):
+        # 0.10.4 (sesión 235bb3c9): «Cargando colección. Puedes cambiar de sección…» se repetía al entrar en cada
+        # sección y tras cada Intro. Al entrar se dice solo el nombre; al recargar la misma sección, nada.
+        first = self.model.accept(CollectionMessage(SESSION, 'bookmarks', 2, 1, 'scenarios', 'bm_group_1066',
+                                                    'begin', 'stay', 1))
+        self.assertEqual((first.state, first.name, first.description), ('loading', 'Escenarios', ''))
+        self.model.accept(CollectionMessage(SESSION, 'bookmarks', 2, 1, 'scenarios', 'bm_group_1066', 'end', 'stay', 0))
+        self.assertIsNone(self.model.accept(CollectionMessage(SESSION, 'bookmarks', 2, 2, 'scenarios', 'bm_group_1066',
+                                                              'begin', 'stay', 1)))
+        other = self.model.accept(CollectionMessage(SESSION, 'bookmarks', 2, 3, 'characters', 'bm_a', 'begin', 'stay', 1))
+        self.assertEqual((other.state, other.name), ('loading', 'Personajes destacados'))
+        # Tras pasar por otro control (main.py borra la sección), la misma colección vuelve a decir su nombre.
+        self.model.section = None
+        again = self.model.accept(CollectionMessage(SESSION, 'bookmarks', 2, 4, 'characters', 'bm_a', 'begin', 'stay', 1))
+        self.assertEqual(again.name, 'Personajes destacados')
 
     def test_navigation_reorder_and_generation_preserve_identity(self):
         self.assertEqual(self.deliver(('bm_a', 'bm_b'), 1).identity, 'bm_a')

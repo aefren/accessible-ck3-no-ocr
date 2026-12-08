@@ -1,0 +1,15 @@
+AACE1|event-test|g|r|fullscreen_event|description|-1|1|0|0|1|AAC_TEXT|ONCLICK:SITUATION_SUBREGION,0 TOOLTIP:SITUATION_SUB_REGION,0 L; China!!! is an immense and prosperous land. Endowed with a mandate to reign by Heaven itself, its sovereign must rule justly to retain divine favor, while acts of tyranny risk Heaven's wrath.
+
+In this time of tension, he has failed to inherit his ancestors' virtues. The state has fallen prey to degenerate immorality and wicked ministers of ignoble character. 
+
+My role in the never-ending cycle is uncertain. Heavens will guide me when I'm ready to make a stance.
+
+high You are in the TOOLTIP:SITUATION_PARTICIPANT_GROUP_TYPE,undecided_movement L; Unaligned!! of ONCLICK:SITUATION,0 TOOLTIP:SITUATION,0 L; The Dynastic Cycle!!!.!
+
+TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_instability L; Tension!! Era
+
+This is an E; TOOLTIP:GAME_CONCEPT,dynastic_cycle_era_short Era!! of unrest, but also of opportunity. While corruption, popular unrest, and invasions are a threat, wise rule can reform China. If TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_chaos L; Division!! is avoided, it is possible for China to reach either the TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_advancement L; Advancement!! or TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_expansion L; Expansion!! Era.
+
+China enters this Era from either E; TOOLTIP:GAME_CONCEPT,dynastic_cycle_era_type_stable Stable Era!! if enough E; TOOLTIP:GAME_CONCEPT,situation_catalyst_catalysts Catalysts!! trigger.
+
+My Movement (TOOLTIP:SITUATION_PARTICIPANT_GROUP_TYPE,undecided_movement L; Unaligned!!)|AAC_DESCRIPTION||AAC_END|

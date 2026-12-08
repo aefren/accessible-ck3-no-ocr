@@ -34,11 +34,15 @@ class GeographyNicknameTests(unittest.TestCase):
                             role=control.role, value=control.value)
                 self.assertIn(case['expected_value'], item.speech)
 
-    def test_unknown_or_malformed_metadata_remains_an_error(self) -> None:
+    def test_unknown_or_malformed_metadata_reads_the_label(self) -> None:
+        # 0.10.4: el enlace es metadato delante de la etiqueta visible, sean cuales sean sus argumentos o su tipo.
         for token in ('NICKNAME,nick_young', 'NICKNAME,nick_young,bad',
                       'NICKNAME,nick_young,12extra', 'UNKNOWN,nick_young,12'):
-            with self.subTest(token=token), self.assertRaises(ValueError):
-                _clean_description('\x15TOOLTIP:' + token + ' Apodo\x15!')
+            with self.subTest(token=token):
+                self.assertEqual(_clean_description('\x15TOOLTIP:' + token + ' Apodo\x15!'), 'Apodo')
+        # Lo que el motor no resolvió sigue siendo un error: no hay etiqueta que leer.
+        with self.assertRaises(ValueError):
+            _clean_description('[GetPlayer.GetName] Apodo')
 
 
 if __name__ == '__main__':

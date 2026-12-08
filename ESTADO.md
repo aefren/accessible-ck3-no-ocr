@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.10.3 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 8 de diciembre de 2026.
+Versión del mod: **0.10.4 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 8 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -89,6 +89,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 
 - **Probado**: leer y cerrar la bienvenida del tutorial.
 - **Probado**: elegir fecha, escenario y personaje destacado, con su ficha completa (rasgos, habilidades, linaje, historia, acompañantes) y los tooltips.
+- **Corregido en 0.10.4, sin confirmar**: los personajes destacados de «A Never-Waning Moon» (Japón, 1066) decían «Colección incompleta o no disponible»; ahora se leen sus descripciones. Cada elemento dice ahora su nombre, si está seleccionado, la acción, la descripción y, al final, su posición («1 de 5»), para que la posición ya no corte la descripción. Ya no se dice «Disponible» (solo «No disponible» cuando lo está) y desaparece «Cargando colección»: al entrar en una sección se dice solo su nombre y al recargar la misma tras Intro no se dice nada.
 - **Probado**: elegir cualquier gobernante del mapa recorriendo regiones, reinos, ducados y condados, sin ratón.
 - **Probado**: leer, cambiar y aplicar las Reglas de juego. Las categorías y los preajustes de reglas no están adaptados.
 - **Probado**: consultar la lista de DLC (solo lectura, como en el juego).
@@ -109,6 +110,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 ### Eventos, propuestas y confirmaciones
 
 - **Probado**: los eventos se leen enteros: título, descripción, opciones (también las no disponibles) y sus consecuencias. Puedes consultar a los protagonistas, con su opinión, y abrir su ficha. Funciona también con las cadenas de eventos y con el evento de celebrar corte.
+- **Probado en parte** (corregido en 0.10.4): los eventos de una situación (el ciclo dinástico de China, la Iglesia cristiana, güelfos y gibelinos, la Gran Estepa). La descripción no se podía leer y ahora lee también el bloque de la situación tras la narración: en qué grupo estás, la era o fase con su explicación y tu movimiento. Además, cualquier evento con un enlace, formato o icono desconocido se lee en lugar de quedarse en silencio. Probado con el ciclo dinástico de China («Tension» y «Advancement»); las demás situaciones aún no se han probado.
 - **Probado**: poner nombre a un hijo recién nacido, con las sugerencias del juego.
 - **Probado**: las propuestas que te hace otro personaje (alianza, matrimonio, llamada a la guerra, unirte a una guerra…), con su carta, sus efectos y sus respuestas. **Escape ya no rechaza una propuesta por accidente.**
 - **Probado**: las confirmaciones del juego («¿Seguro que quieres…?»).
@@ -214,7 +216,7 @@ Fallos registrados en el diario de desarrollo que siguen sin corregir:
 - **Pestes**: tras cerrarla con Escape, la ventana vuelve a abrirse sola unos dos segundos después.
 - **Pistas**: al cerrar con Escape una vista de título abierta desde Pistas, a veces se oye «Ventana del juego sin lectura» sin que haya ninguna, y el Escape siguiente cierra Pistas.
 - **Salir de la partida**: con un evento abierto debajo, la confirmación no responde a las flechas.
-- **Eventos**: cuando un texto lleva un icono que el mod aún no conoce, el elemento dice «No se pudo leer este elemento del evento». Si es una opción, Intro no la elige, porque el mod no te deja elegir algo que no ha podido leerte. Desde 0.10.1 el mod conoce todos los iconos que define el juego, también los de las fes (unos desconocidos habían dejado sin salida «Cradled by Death» y «Far From Home»). Una actualización del juego que añada iconos puede volver a provocarlo hasta que el mod los aprenda.
+- **Textos del juego**: desde 0.10.4 el mod ya no deja sin leer un texto por un enlace, un formato o un icono que no conoce, ni en los eventos ni en Nueva partida, los menús, las hojas, las provincias o el reloj: los retira como lo hace el juego y dice el icono por su nombre interno (en inglés, por ejemplo «Imperial grace»), y anota lo nuevo en su registro. Antes, cada tipo nuevo dejaba el texto sin leer y, si era una opción de un evento, Intro no la elegía. Todavía puede salir «No se pudo leer este elemento del evento» si el propio juego no consigue completar un texto.
 - **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola, y el mod aún no lee la cola de obras. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
 - **Vista de condado**: Intro sobre «Posesión seleccionada» no hace nada y no lo dice.
 - **Concertar matrimonio**: la fila de fe y alianza posible tarda unos 3 segundos en leerse (el retraso viene del juego).

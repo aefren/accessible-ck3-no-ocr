@@ -1,0 +1,19 @@
+AACE1|event-test|g|r|fullscreen_event|description|-1|1|0|0|1|AAC_TEXT|ONCLICK:SITUATION_SUBREGION,0 TOOLTIP:SITUATION_SUB_REGION,0 L; China!!! is an immense and prosperous land. Endowed with a mandate to reign by Heaven itself, its sovereign must rule justly to retain divine favor, while acts of tyranny risk Heaven's wrath.
+
+In this time of advancement, great technological progress and accumulation of wealth are expected for everyone in the realm. 
+
+My role in the never-ending cycle is uncertain. Heavens will guide me when I'm ready to make a stance.
+
+high You are in the TOOLTIP:SITUATION_PARTICIPANT_GROUP_TYPE,undecided_movement L; Unaligned!! of ONCLICK:SITUATION,0 TOOLTIP:SITUATION,0 L; The Dynastic Cycle!!!.!
+
+TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_advancement L; Advancement!! Era
+
+In this E; TOOLTIP:GAME_CONCEPT,dynastic_cycle_era_short Era!! the Empire is focusing on improving itself by looking inward: through E; TOOLTIP:GAME_CONCEPT,innovations Innovations!!, cultural excellence, prosperity of the people, and good E; TOOLTIP:GAME_CONCEPT,meritorious Meritorious!! TOOLTIP:RELIGION,confucianism_religion L; Confucian!! governance.
+
+China enters this Era from either E; TOOLTIP:GAME_CONCEPT,dynastic_cycle_era_type_unstable Unstable Era!! if enough E; TOOLTIP:GAME_CONCEPT,situation_catalyst_catalysts Catalysts!! trigger. Therefore, to reform China to this Era from the TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_expansion L; Expansion!! Era, it must first enter the TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_instability L; Tension!! Era.
+
+S Effects:!
+indent_newline:3 • On E; TOOLTIP:GAME_CONCEPT,situation_dynastic_cycle_phase Dynastic Cycle Era!! start E; TOOLTIP:GAME_CONCEPT,son_of_heaven Son of Heaven!! chooses between TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_advancement L; Advancement!! and TOOLTIP:SITUATION_PHASE_TYPE,dynastic_cycle,situation_dynastic_cycle_phase_stability_expansion L; Expansion!!!
+indent_newline:3 • TOOLTIP:OBLIGATION_LEVEL,celestial_provinces,2 L; celestial_metropolitan_administration! Metropolitan Administration!! Unlocked!
+
+My Movement (TOOLTIP:SITUATION_PARTICIPANT_GROUP_TYPE,undecided_movement L; Unaligned!!)|AAC_DESCRIPTION||AAC_END|

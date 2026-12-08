@@ -50,7 +50,8 @@ class CollectionScanTests(unittest.TestCase):
         item = Item('scan-test', 'bookmarks', 2, 2, view.identity, view.identity,
                     'scenarios', True, view.name, view.description)
         self.assertTrue(item.speech.startswith('Espadas de la fe.'))
-        self.assertTrue(item.speech.endswith('Primer párrafo.\n\nEsta es la era de las cruzadas.'))
+        # 0.10.4: la posición va al final, tras la descripción.
+        self.assertTrue(item.speech.endswith('Primer párrafo.\n\nEsta es la era de las cruzadas.\n\n1 de 1.'), item.speech)
 
     def test_observed_rows_complete_scan_and_enable_only_focused_identity(self):
         evidence = json.loads((ROOT / 'docs/evidencia/colecciones-51a70912-revision4.json')

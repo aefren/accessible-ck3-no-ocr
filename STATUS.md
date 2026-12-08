@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.10.3 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
+Mod version: **0.10.4 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -91,6 +91,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 
 - **Tested**: reading and closing the tutorial welcome.
 - **Tested**: choosing the date, scenario and featured character, with their full sheet (traits, skills, lineage, history, companions) and tooltips.
+- **Fixed in 0.10.4, unconfirmed**: the featured characters of "A Never-Waning Moon" (Japan, 1066) said "Collection incomplete or not available"; their descriptions are now read. Each item now says its name, whether it is selected, the action, the description and, at the end, its position ("1 of 5"), so the position no longer interrupts the description. "Available" is no longer said (only "Unavailable" when it applies), and "Loading collection" is gone: entering a section says only its name, and reloading the same section after Enter says nothing.
 - **Tested**: choosing any ruler on the map by browsing regions, kingdoms, duchies and counties, without a mouse.
 - **Tested**: reading, changing and applying the Game Rules. Rule categories and presets are not adapted.
 - **Tested**: viewing the DLC list (read only, as in the game).
@@ -111,6 +112,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 ### Events, proposals and confirmations
 
 - **Tested**: events are read in full: title, description, options (also unavailable ones) and their consequences. You can check the characters involved, with their opinion, and open their sheet. It also works with event chains and with the hold court event.
+- **Partly tested** (fixed in 0.10.4): the events of a situation (China's dynastic cycle, the Christian Church, Guelphs and Ghibellines, the Great Steppe). Their description could not be read; it now also reads the situation block after the narration: which group you are in, the era or phase with its explanation, and your movement. Also, any event with an unknown link, format or icon is read instead of staying silent. Tested with China's dynastic cycle ("Tension" and "Advancement"); the other situations have not been tested yet.
 - **Tested**: naming a newborn child, with the game's suggestions.
 - **Tested**: proposals another character sends you (alliance, marriage, call to war, joining a war…), with their letter, effects and answers. **Escape no longer rejects a proposal by accident.**
 - **Tested**: the game's confirmations ("Are you sure you want to…?").
@@ -216,7 +218,7 @@ Bugs recorded in the development log that are still not fixed:
 - **Epidemics**: after closing it with Escape, the window opens again by itself about two seconds later.
 - **Tips**: when closing with Escape a title view opened from Tips, you sometimes hear "Game window not read yet" with no such window, and the next Escape closes Tips.
 - **Quitting the campaign**: with an event open underneath, the confirmation does not respond to the arrow keys.
-- **Events**: when a text contains an icon the mod does not know yet, the element says "This part of the event could not be read". If it is an option, Enter does not choose it, because the mod does not let you choose something it could not read to you. Since 0.10.1 the mod knows every icon the game defines, faith icons included (unknown ones had left "Cradled by Death" and "Far From Home" with no way forward). A game update that adds new icons can bring this back until the mod learns them.
+- **Game texts**: since 0.10.4 the mod no longer leaves a text unread because of a link, a format or an icon it does not know, in events, New Game, the menus, sheets, provinces or the clock: it removes them the way the game does, says the icon by its internal name (for example "Imperial grace"), and notes the new ones in its log. Before, each new type left the text unread and, if it was an event option, Enter did not choose it. "This part of the event could not be read" can still appear if the game itself fails to complete a text.
 - **Construction**: "Queued construction" may be announced even though the construction was not queued, and the mod does not read the construction queue yet. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
 - **County view**: Enter on "Selected holding" does nothing and does not say so.
 - **Arranging a marriage**: the faith and possible alliance row takes about 3 seconds to be read (the delay comes from the game).

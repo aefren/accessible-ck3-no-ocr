@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 import re
 
-from collection_model import DESCRIPTION_ICONS, _clean_description
+from collection_model import DESCRIPTION_ICONS, _clean_description, unrecognized  # noqa: F401 (unrecognized se reexporta)
 from voice_text import t
 
 EventKind = Literal['campaign', 'title', 'description', 'option', 'tooltip', 'name', 'suggest', 'person']
@@ -13,11 +13,9 @@ EventKind = Literal['campaign', 'title', 'description', 'option', 'tooltip', 'na
 EVENT_ICONS = DESCRIPTION_ICONS
 
 
+# 0.10.4: la limpieza general (gramática del motor, no listas) vive en collection_model y la comparten todas las
+# superficies; `unrecognized` es el mismo conjunto.
 def clean_event_text(value: str) -> str:
-    # Encabezados de efectos observados en la Contienda ibérica (sesión 7a115947).
-    value = re.sub(r'(?:#|\x15)S(?=[ \t\r\n]|$)[ \t]*', '', value)
-    # Tipos nativos adicionales de enlaces evaluados en eventos y Contiendas.
-    value = re.sub(r'\x15(?:ONCLICK|TOOLTIP):(?:FAITH|DYNASTY|HOUSE|STRUGGLE|STRUGGLE_PHASE),[A-Za-z0-9_]+[ \t]+', '', value)
     return _clean_description(value, EVENT_ICONS)
 
 

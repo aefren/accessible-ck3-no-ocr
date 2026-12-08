@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from collections import ChainMap
 from collections.abc import Mapping
 import re
 import time
@@ -86,47 +87,93 @@ GAME_TEXT_FORMATS = '|'.join(sorted('''
 '''.split(), key=len, reverse=True))
 
 
+# 0.10.4 (sesiones dd376a37, e5b52e49 y 6239b007, ciclo dinástico; 235bb3c9, personajes de «A Never-Waning Moon»):
+# la limpieza solo retiraba enlaces, formatos e iconos de listas cerradas y rechazaba el texto entero ante cualquier
+# otro; cada tipo nuevo costaba una prueba del jugador (SITUATION_SUBREGION, OBLIGATION_LEVEL, GLOSSARY, «G;»…). Ahora
+# sigue la gramática del motor en todas las superficies (eventos, Nueva partida, controles, hojas, provincias, reloj):
+# - un enlace es «U+0015 ONCLICK:TIPO,args » o «U+0015 TOOLTIP:TIPO,args »: metadatos delante de la etiqueta visible;
+# - un formato es «U+0015 nombre » (o encadenado, «L;V; »): CK3 lee el nombre hasta el espacio y no lo enseña;
+# - un icono que el catálogo no nombra se dice con su clave («catalyst_icon», «Catalyst»);
+# - lo que quede suelto se retira: nunca se descarta el texto entero, porque una opción sin leer no se puede elegir.
+# Lo que no está catalogado se anota en `unrecognized` y main.py lo escribe en reader.jsonl (markup_unrecognized).
+LINK = re.compile(r'\x15(?:ONCLICK|TOOLTIP):([A-Za-z][A-Za-z0-9_]*)(?:,[^\s\x15]*)?[ \t]+')
+_NAME = r'[A-Za-z_][A-Za-z0-9_]*(?::[^\s\x15;!]+)?'
+FORMAT = re.compile(r'\x15(?!(?:ONCLICK|TOOLTIP):)(' + _NAME + r'(?:;' + _NAME + r')*);?[ \t]*')
+ICON = re.compile(r'([\x16@])([A-Za-z0-9_]+)((?::[A-Za-z0-9_]*)*)!')
+LEFTOVER = re.compile(r'\x15(?:ONCLICK|TOOLTIP):\S*[ \t]*|\x15(?!!)|\x16(?![A-Za-z0-9_]+(?::[A-Za-z0-9_]*)*!)|[\x00-\x08\x0b\x0c\x0e-\x14\x17-\x1f]')
+# Tabla de enlaces de ck3.exe 1.21.1.1 (cadenas «TIPO,» junto a tag_clickable_callbacks.cpp) más los observados con otra
+# forma. Solo sirve para anotar los nuevos en el registro, no para rechazar.
+LINK_TYPES = frozenset('''
+    ACCOLADE ACCOLADE_TYPE ACTIVITY ACTIVITY_TYPE AI_CONSTRUCTION_SCORE AI_PERSONALITY ARMY ARTIFACT BUILDING
+    BUILDING_INSTANCE CHARACTER CONFEDERATION_TYPE COURT_AMENITIES_SETTING COURT_POSITION COURT_POSITION_TYPE COURT_TYPE
+    CULTURE CULTURE_ERA CULTURE_INNOVATION CULTURE_PILLAR CULTURE_TRADITION DECISION DISTRICT DOCTRINE DOMICILE_BUILDING
+    DYNASTY DYNASTY_HOUSE DYNASTY_PERK EPIDEMIC FACTION FAITH FOCUS GAME_CONCEPT GAME_TRAIT GEOGRAPHICAL_REGION GLOSSARY
+    GOVERNMENT_TYPE GREAT_PROJECT HC HOLDING HOLY_ORDER HOLY_SITE HOUSE HOUSE_RELATION_LEVEL HOUSE_UNITY_STAGE
+    INSPIRATION LANDED_TITLE LAW LEASE_CONTRACT_TYPE LEGEND LIFESTYLE LM MEN_AT_ARMS_TYPE NICKNAME OBLIGATION_LEVEL PERK
+    PROVINCE PUPPET_TYPE RELIGION RELIGION_FAMILY RITE RITE_TYPE ROAD ROAD_TIER SCALED_STATIC_MODIFIER SCHEME
+    SCHEME_AGENT_SLOT_TYPE SCHEME_TYPE SECRET SECRET_TYPE SITUATION SITUATION_PARTICIPANT_GROUP_TYPE
+    SITUATION_PHASE_TYPE SITUATION_SUBREGION SITUATION_SUB_REGION SPECIFIC_MEN_AT_ARMS_TYPE STATIC_MODIFIER STRUGGLE
+    STRUGGLE_PHASE SUBJECT_CONTRACT_GROUP TASK_CONTRACT TAX_SLOT_OBLIGATION TENET TERRAIN TITLE TITLE_TYPE
+    TRADE_GOOD_CATEGORY_TYPE TRADE_GOOD_TYPE TRADE_MARKET TRADE_ROUTE TRAVEL_OPTION TRAVEL_PLAN VASSAL_STANCE WAR
+'''.split())
+KNOWN_FORMATS = frozenset(GAME_TEXT_FORMATS.split('|')) | frozenset('''
+    S difficulty_easy difficulty_medium difficulty_hard alert_trial positive_value negative_value bold italic weak P N V
+    EMP low high T F L E X font:TitleFont
+'''.split())
+unrecognized: set[str] = set()
+
+
+def _icon_name(key: str) -> str:
+    words = re.sub(r'^icon_|_icon$', '', key).replace('_', ' ').strip() or key
+    return words[0].upper() + words[1:]
+
+
+def _format(match: re.Match[str]) -> str:
+    for name in match.group(1).split(';'):
+        if (name not in KNOWN_FORMATS and name.lower() not in KNOWN_FORMATS
+                and not re.fullmatch(r'(?:indent_newline|size):[0-9]+', name)):
+            unrecognized.add('format:' + name)
+    return ''
+
+
+def _link(match: re.Match[str]) -> str:
+    if match.group(1) not in LINK_TYPES:
+        unrecognized.add('link:' + match.group(1))
+    return ''
+
+
+def _leftover(match: re.Match[str]) -> str:
+    unrecognized.add('leftover:' + match.group(0).strip().encode('unicode_escape').decode('ascii')[:60])
+    return ' '
+
+
 def _clean_description(value: str, icons: Mapping[str, str] | None = None) -> str:
+    # Sigue siendo un error lo que el motor no resolvió: no hay etiqueta que leer.
     if any(c in value for c in '[]$'):
         raise ValueError('Descripción de colección sin resolver.')
-    # Enlaces ya evaluados: conservar la etiqueta, retirar solo metadatos.
-    # GetUINameNoTooltip conserva el enlace del apodo: clave y personaje
-    # son metadatos; el texto localizado aparece después y debe leerse.
-    value = re.sub(r'\x15TOOLTIP:NICKNAME,[A-Za-z0-9_]+,[0-9]+[ \t]+', '', value)
-    # 0.7.2 (run 258d1d40, «Una conjura en la corte»): \x15TOOLTIP:SCHEME,16777772 dejó la opción sin leer y, como la
-    # compañera no deja elegir a ciegas, Intro no elegía y el juego quedó bloqueado. Se añaden la conjura y otros objetos
-    # con id que pueden salir en un evento (artefacto, actividad, guerra). Un tipo desconocido o un id 0 o no numérico
-    # siguen siendo un error (test_lobby_text). 0.7.6.1 («Malos augurios de Oriel», sesión ea6554ef): el enlace a la
-    # epidemia (\x15ONCLICK:EPIDEMIC,3) dejó sin leer toda la descripción del evento.
-    value = re.sub(r'\x15(?:ONCLICK|TOOLTIP):(?:CHARACTER|CULTURE|TITLE|LANDED_TITLE|PROVINCE|RITE|SCHEME|ARTIFACT|ACTIVITY|WAR|EPIDEMIC),'
-                   r'[1-9][0-9]*[ \t]+', '', value)
-    # 0.7.8.1 (sesión bf8e3ebc, carta de un dogma adoptado): ritos y fes son índices de la base de datos y el primero es 0
-    # («\x15ONCLICK:RITE,0 \x15TOOLTIP:RITE,0 L; rito romano»); la fe enlaza también con su clave
-    # («\x15ONCLICK:FAITH,12 \x15TOOLTIP:FAITH,christian_faith L; calcedonio»). El 0 sigue siendo un error en los demás tipos.
-    value = re.sub(r'\x15(?:ONCLICK|TOOLTIP):(?:RITE|FAITH),(?:0|[1-9][0-9]*)[ \t]+', '', value)
-    value = re.sub(r'\x15(?:ONCLICK|TOOLTIP):FAITH,[A-Za-z_][A-Za-z0-9_]*[ \t]+', '', value)
-    # GAME_TRAIT sin propietario usa el centinela uint32 observado del motor.
-    # Con propietario (tooltip de efecto de un evento, 0.6.9) lleva su id de personaje.
-    value = re.sub(r'\x15TOOLTIP:GAME_TRAIT,[A-Za-z0-9_]+,([1-9][0-9]{0,9})[ \t]+',
-                   lambda match: '' if int(match.group(1)) <= 4294967295 else match.group(0), value)
-    value = re.sub(r'\x15(?:ONCLICK|TOOLTIP):TENET,[A-Za-z0-9_]+[ \t]+', '', value)
-    # 0.6.23 (duelo, sesión 2fc5d921): «\x15L;V; » encadena dos formatos y dejaba «V;» suelto («rasgo V; Herido»).
-    # Evento de corte «Un sitio en la corte» (0.6.23, sesión 65b4fee5): TOOLTIP:COURT_POSITION_TYPE rechazaba las opciones.
-    # Los tipos desconocidos siguen siendo un error (test_lobby_text, test_geography_text).
-    value = re.sub(r'\x15(?:(?:[ELTFV];)+|TOOLTIP:(?:GAME_CONCEPT|GOVERNMENT_TYPE|SCHEME_TYPE|RELIGION|VASSAL_STANCE|STATIC_MODIFIER|COURT_POSITION_TYPE),[A-Za-z0-9_]+|font:TitleFont|size:[0-9]+)[ \t]*', '', value)
-    # CK3 serializa las marcas tipográficas con U+0015 en el log vivo.
-    # Quitar solo formatos conocidos, sin consumir los saltos de párrafo.
+    meanings = DESCRIPTION_ICONS if icons is None else icons
+    value = LINK.sub(_link, value)
+    value = FORMAT.sub(_format, value)
+    # Capa sobre el catálogo, que es perezoso y sigue el idioma del juego (voice_text.Localized): no se copia.
+    extra: dict[str, str] = {}
+    for _, key, _ in set(ICON.findall(value)):
+        if key != 'aptitude' and key not in meanings:
+            unrecognized.add('icon:' + key)
+            extra[key] = _icon_name(key)
+    if extra:
+        meanings = ChainMap(extra, meanings)
+    # Los parámetros de un icono («foo:3») no cambian lo que significa; la aptitud se retira más abajo.
+    value = ICON.sub(lambda m: m.group(0) if m.group(2) == 'aptitude' else m.group(1) + m.group(2) + '!', value)
+    value = LEFTOVER.sub(_leftover, value)
+    # Cierres de formato («U+0015 !») y formatos con almohadilla de los textos sin convertir.
     value = re.sub(r'(?:#|\x15)(?:!|(?:difficulty_(?:easy|medium|hard)|indent_newline:[0-9]+|alert_trial|positive_value|negative_value|bold|italic|weak|P|N|V|EMP|low|high|T|F|L|E|S|X)(?=[ \t\r\n]|$)[ \t]*)',
                    '', value, flags=re.IGNORECASE)
-    # 0.6.23 (duelo, sesión 45aa58b1): \x15BOL no estaba en la lista y se rechazó cada opción. El resto de formatos de
-    # textformatting.gui, solo tras U+0015; un nombre desconocido sigue rechazándose.
-    value = re.sub(rf'\x15(?:{GAME_TEXT_FORMATS})(?=[ \t\r\n]|$)[ \t]*', '', value)
     # Las etiquetas pueden estar dentro de enlaces y estilos: expandir los
     # iconos después de retirar esos metadatos permite detectar duplicados.
     # «Un sitio en la corte» (0.6.23, sesión 91a14fd2): «es \x16aptitude:3:inherit_color!media». El icono de aptitud lleva
     # el nivel como parámetro y el juego escribe el nombre después: se retira el icono.
     value = re.sub(r'\x16aptitude:[0-9]+(?::[A-Za-z_]+)*!', '', value)
-    value = re.sub(r'(?:\x16|@)([A-Za-z0-9_]+)!', lambda match: _describe_icon(match, icons), value)
+    value = re.sub(r'(?:\x16|@)([A-Za-z0-9_]+)!', lambda match: _describe_icon(match, meanings), value)
     # Run 70cfe571 (0.3.10): la fecha corta del juego acaba en espacio duro y se oía «1066 .».
     value = re.sub(r'[ \t\xa0]+([:;,]|\.(?!\.))', r'\1', value)
     if any(ord(c) < 32 and c not in '\r\n\t' for c in value):
@@ -224,6 +271,8 @@ class CollectionStore:
         self.errors: list[str] = []
         self.navigation_key: tuple[int, str, str] | None = None
         self.navigation_count = 0
+        # Sección anunciada por última vez (colección y contexto): una recarga de la misma no se anuncia.
+        self.section: tuple[str, str] | None = None
 
     def observe(self, session: str, window: str, generation: int, revision: int) -> None:
         if session != self.session or (generation, revision) < self.watermark:
@@ -232,6 +281,7 @@ class CollectionStore:
             self.transaction = None
             self.collections.clear()
             self.navigation_key = None
+            self.section = None
         # La ventana suspendida conserva identidad; los datos se reconstruyen
         # en otra generación antes de restaurar una posición.
         if window == 'main':
@@ -271,7 +321,13 @@ class CollectionStore:
             self.observe(m.session, m.window, *stamp)
             self.transaction = Transaction(m)
             self.navigation_key = None
-            return self._view(m, self._label(m.collection), voice_text.t('collection_loading'), 'loading')
+            # 0.10.4 (sesión 235bb3c9): «Loading collection. You can change section…» se repetía al entrar en cada
+            # sección y tras cada Intro. Al cambiar de sección se dice solo su nombre; al recargar la misma, nada: la
+            # fila que llega después ya lo dice todo.
+            if self.section == (m.collection, m.context):
+                return None
+            self.section = (m.collection, m.context)
+            return self._view(m, self._label(m.collection), '', 'loading')
         if m.kind == 'navigate':
             key = (m.collection, m.context)
             if (stamp <= self.watermark or self.transaction is not None
@@ -360,12 +416,15 @@ class CollectionStore:
                  notice: str = '') -> CollectionView:
         row = rows[position]
         self.positions[(m.collection, m.context)] = (row.identity, position)
+        self.section = (m.collection, m.context)
         state = voice_text.t('selected') if row.selected else voice_text.t('not_selected')
-        availability = voice_text.t('available') if row.enabled else voice_text.t('unavailable')
+        # 0.10.4 (sesión 235bb3c9): «Available» sobraba, se da por hecho; solo se dice lo que no se puede elegir.
         action = (str(self.contract[m.collection].get('instruction', voice_text.t('press_enter_select')))
-                  if row.enabled else voice_text.t('cannot_select'))
-        metadata = voice_text.t('collection_row', notice, position + 1, len(rows), state, availability, action)
-        description = f'{metadata}\n\n{row.description}' if row.description else metadata
+                  if row.enabled else voice_text.t('unavailable') + '. ' + voice_text.t('cannot_select'))
+        metadata = voice_text.t('collection_row', notice, state, action)
+        # La posición («1 of 5») va al final, tras la descripción, para no cortarla al pasar de un personaje a otro.
+        position_text = voice_text.t('collection_position', position + 1, len(rows))
+        description = '\n\n'.join(part for part in (metadata, row.description, position_text) if part)
         return self._view(m, row.name, description, 'complete', row.identity)
 
     def expire(self, now: float | None = None) -> CollectionView | None:
