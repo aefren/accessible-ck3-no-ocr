@@ -456,6 +456,16 @@ SHEETS = (
     SheetSpec('county', 'county_sheet', 'aac_co_', 'AACCO1', 'aac_county_outbox',
               "GetVariableSystem.HasValue('aac_co_open', 'yes')", 'maintab', 'county_sheet', 'county_sheet',
               'native-county-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.10.3: ventana de un mercado (trade_market_window, IsGameViewOpen('trade_market_window')). Se abre desde F5, una ruta, el
+    # planificador o el mapa, encima de F5 (antes que las pestañas principales). La sesión 589608d3 mostró que no cambia el modo
+    # de la interfaz; clase de ventana sin comprobar.
+    SheetSpec('trade_market', 'trade_market_sheet', 'aac_tm_', 'AACTM1', 'aac_trade_market_outbox',
+              "IsGameViewOpen('trade_market_window')", 'maintab', 'trade_market_sheet', 'trade_market_sheet',
+              'native-trade-market-window/', yields=True, side='any'),
+    # 0.10.3: planificador de rutas comerciales (cambia el modo de la interfaz; sin _show/_hide: latido y vigilante).
+    SheetSpec('trade_planner', 'trade_planner_sheet', 'aac_tp_', 'AACTP1', 'aac_trade_planner_outbox',
+              "GetVariableSystem.HasValue('aac_tp_open', 'yes')", 'maintab', 'trade_planner_sheet', 'trade_planner_sheet',
+              'native-trade-planner-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
     # 0.8.0: ventana de un ejército (army_window, IsGameViewOpen('army')) y de un combate (combat_window,
     # IsGameViewOpen('combat')). Sonda AACZ1 (sesión e75ce1fe, 10 de noviembre de 2026): ninguna activa clase de ventana
     # ni cambia el modo de la interfaz; Escape cierra una por pulsación. Docs/diseno-vista-ejercito-2026-11-10.md.
@@ -592,7 +602,8 @@ outboxes = REGISTRY.outboxes
 # Inicio (go_to_capital) y de X (subir la velocidad): no deben actuar a la vez que la hoja. Una prueba comprueba la lista.
 # 0.10.2: la ventana de interacciones de mercado tiene Inicio y Fin (prueba del jugador), sin restablecer.
 FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
-                ('trade_interaction', 'trade_interaction'))
+                ('trade_interaction', 'trade_interaction'), ('trade_market', 'market'), ('trade_market', 'goods'),
+                ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'))
 
 
 def filter_keys_gate() -> str:

@@ -1,0 +1,25 @@
+# Diseño: Ver el mercado y planificador de rutas (8 de diciembre de 2026)
+
+Pedido del jugador tras la 0.10.2: «hay que continuar con la vista de view market y el planificador». Estado: **investigado**, sin código todavía. Entrega prevista: 0.10.3 (subir `VERSION`, secciones nuevas en AGENTS y README, `docs/comercio-0.10.3.md`, `check_docs`).
+
+## Ventana del mercado (`window_trade_market.gui`, raíz `trade_market_window`, 4.316 líneas)
+
+- **No cambia el modo de la interfaz**: en la sesión 589608d3 (02:55:38–02:55:40 en `debug.log`) el emisor siguió sacando AACTR1 con la ventana abierta. Es una barra lateral (`layer = middle`, `Window_Size_Sidebar`) que se abre con `OpenGameViewData( 'trade_market_window', TradeMarket )` desde F5, desde los mercados de las rutas de la propia ventana, desde el planificador (`ToggleGameViewData`) y desde el mapa. Apertura de la hoja probable: `IsGameViewOpen('trade_market_window')`, como `army`; registrar como `maintab`, `side='any'`, encima de F5.
+- Contextos de la raíz: `GetPlayer`, `TradeMarketWindow.GetMarket` (TradeMarket), `GetTradeMarketMerchantsList`, `GetNeedsList`, `GetSelectedTradeGoodType`.
+- Cabecera (`hbox_trade_market_header`, plantilla del archivo), dueño (`TRADE_MARKET_OWNER_NAME`, botón de interacciones `market_owner`), capital (`TRADE_MARKET_CAPITAL_LABEL` con `Holding.GetName`), prosperidad media (`TradeMarket.GetAvgProsperity`), modificadores (`TradeMarketWindow.GetTimedModifiers`), contadores que abren subventanas (`market_subwindow`: `trade_posts` con `TradeMarket.GetTitles`, `profit_routes` con `GetProfitRoutes`, `distribution_routes` con `GetDistributionRoutes`), ingresos de peaje y botón de nivel de peaje (solo dueño, subventana `tolls`: `GetAllTollLevels` y `CreateCommandPopup( TradeMarketWindow.ChangeTollLevelCommand )`, líneas 1645–1760, aún sin leer en detalle).
+- Bienes: categorías básicas y no básicas repartidas en columnas (`DataModelFirst`/`SkipFirst`) más los solos en su categoría; cada bien con balance; clic: `TradeMarketWindow.SetSelectedTradeGoodType( TradeGoodType.Self )`. Propuesta: el mismo modo en línea de la 0.10.2 (`NestedRows(inline=True)` con lector `list_text`), Intro elige el bien.
+- Bien elegido: superávit/déficit, precios de compra y venta, pestañas Necesidades/Compradores/Vendedores (Ctrl+1…3 nativas, conservar), comerciantes (`GetActiveSideMerchants`), posesiones con necesidades sin cubrir (`GetPlayerUnmetNeedsForGood/ForCategory`): en Mayús+V, no en filas hijas, por el límite de expresiones.
+- Receptores que chocan: Intro y Alt+C del botón del peaje (`ChangeTollLevelCommand`): cederlos.
+- Quitar de F5 el aviso «Market window, not read yet» al leerla. Instalador: bloque propio con su inventario `Before…`. Frases en `gui_phrases_english_trade.py`; la salida en `TRANSLATED_OUTPUTS`.
+
+## Planificador (`window_trade_route_planner.gui`, raíz `trade_route_planner_window`)
+
+- Cambia el modo de la interfaz (prueba de la sesión fc6c6dde): `gui_mode=True`.
+- `ConfirmTradeRoute` en dos `button_primary` y `Close` en otro: ceder Intro y Alt+C; Confirmar en Ctrl+Intro con las condiciones del juego. Sin verificar que `game_dialog_sheet` lea `confirm_trade_route_confirmation_popup` dentro de una ventana gui_mode.
+- `AddTradeMarketToRoute`, `RemoveTradeMarketFromRoute` y `RouteContainsTradeMarket` compilan con un `TradeMarket` (sonda de la 0.10.2); su efecto no está comprobado. La acción de añadir debe comprobarse sola: capturar `GetDataModelSize(TradeRoutePlanner.GetTradeMarketsOnRoute)` antes y anunciar «añadido» o «no añadido» con un estado retrasado (los callbacks nativos van después del onclick).
+- **Problema principal: de dónde salen los mercados candidatos.** `GetRelevantTradeMarkets` solo trae mercados con posesiones tuyas (al jugador le da 1, y una ruta de distribución necesita 2). Fuentes por orden: (1) `TradeMarketIcon` de `map_icon_layer.gui` con la técnica de casillas del planificador de actividades (`activity_planner_sheet.icon_widgets`) y una sonda de vida como `DBG_ALIVE`, porque no se sabe si hay iconos fuera de la vista; **`map_icon_layer.gui` ya lo adapta `activity_planner_sheet.adapt_icons`: la adaptación de comercio debe encadenarse sobre esa salida**; (2) vasallos con `Character.GetCapitalLocation.GetTradeMarket`; (3) la validez la decide el juego (añadir y comprobar con `RouteContainsTradeMarket`). En `ck3.exe` existen además `GetTradeMarketDomainItems` y `GetTradeMarkets`, sin uso en la GUI nativa (tipo desconocido).
+- Resto de la lectura: bienes (`SetSelectedTradeGoodTypeReplacingCarriedGood`, `AddSelectedTradeGoodTypeToRoute`, `GetRecommendedNeeds`), necesidades que cubre la ruta (`GetRouteNeeds`), longitud, mercados y capacidad (claves con contexto listadas por `survey_window.py`).
+
+## Orden propuesto
+
+Hoja de la ventana del mercado y, en la misma instalación, la lectura del planificador con los candidatos de iconos (con sonda) y el añadir que se comprueba solo: una prueba del jugador resuelve a la vez los iconos y el efecto de añadir.

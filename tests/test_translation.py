@@ -51,7 +51,8 @@ TRANSLATED_OUTPUTS = ('gui/window_character.gui', 'gui/hud.gui', 'gui/frontend_i
                       'gui/window_save_game.gui', 'gui/frontend_load.gui', 'gui/frontend_main.gui',
                       'gui/frontend_bookmarks.gui', 'gui/settings/setting_types.gui', 'gui/window_message_settings.gui',
                       'gui/window_resign_confirmation.gui', 'gui/window_tutorial.gui', 'gui/window_county_view.gui',
-                      'gui/window_trade.gui', 'gui/interaction_trade_market.gui')
+                      'gui/window_trade.gui', 'gui/interaction_trade_market.gui',
+                      'gui/window_trade_market.gui', 'gui/window_trade_route_planner.gui')
 SPANISH = re.compile(r'[áéíóúñÁÉÍÓÚÑ¿¡]|\b(?:de|del|la|las|el|los|en|por|para|con|sin|una?|al|que|sus?|más|años?|intro|'
                      r'mayús|espacio|retroceso|supr|pág|abrir|cerrar|disponible|ninguno|ninguna|sí)\b', re.IGNORECASE)
 GUI_LITERAL = re.compile(r"'([^'\n]*)'")

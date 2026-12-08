@@ -96,6 +96,8 @@
  "tools/title_election_sheet.py": 3,
  "tools/title_sheet.py": 4,
  "tools/trade_interaction_sheet.py": 3,
+ "tools/trade_market_sheet.py": 3,
+ "tools/trade_planner_sheet.py": 3,
  "tools/trade_sheet.py": 2,
  "tools/transfer_vassal_sheet.py": 2,
  "tools/tutorial.py": 4,

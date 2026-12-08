@@ -277,8 +277,10 @@ def adapt_icons(source: str) -> str:
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
+    import map_icons
     hud, windows = main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings)
-    windows[ICONS.removeprefix('game/')] = adapt_icons((game / ICONS).read_text(encoding='utf-8-sig'))
+    # 0.10.3: el mismo archivo lleva también los mercados del planificador de rutas (map_icons).
+    windows[map_icons.RELATIVE] = map_icons.adapt(game)
     return hud, windows
 
 

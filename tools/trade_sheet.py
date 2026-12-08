@@ -20,10 +20,8 @@ Sin leer todavía: estadísticas y competidores del mercader, desglose del máxi
 (solo su número). Las necesidades de cada posesión se leen por nombre con un lector secuencial (list_text) que cuelga
 de la posesión enfocada.
 
-Fase 0 (adapt_planner): el planificador no tiene en su GUI función para añadir un mercado; en ck3.exe aparecen
-AddTradeMarketToRoute, RemoveTradeMarketFromRoute y RouteContainsTradeMarket junto a funciones del planificador. Una
-sonda inerte (botones ocultos y deshabilitados) las usa para que CK3, que carga toda la GUI en el menú, diga en
-error.log si existen y con qué argumentos.
+0.10.3: el planificador de rutas y la ventana del mercado tienen hoja propia (trade_planner_sheet, trade_market_sheet);
+la sonda inerte de la fase 0 (0.10.2) confirmó que AddTradeMarketToRoute y sus parejas compilan con un TradeMarket.
 """
 from __future__ import annotations
 
@@ -33,7 +31,6 @@ import campaign_sheets
 import list_text
 import main_tab_sheet
 from gui_expr import balance, decimal, has_items, num, size
-from gui_source import apply_edits
 from sheet_engine import Act, Category, NestedRows, RowAction, Rows, Scalar, Sheet, Tab, Variant, pending, sheet_options
 from shortcut_diagnostics import get, join, set_value
 
@@ -49,8 +46,6 @@ TABS = (
     Tab('experience', f'{W}.IsShowTradeExperience', "Localize('TRADE_WINDOW_TRADE_EXPERIENCE')"),
     Tab('clients', f'{W}.IsShowClients', "Localize('TRADE_WINDOW_CLIENTS')"),
 )
-UNREAD_PLANNER = "'Planificador de rutas, todavía sin lectura.'"
-UNREAD_MARKET = "'Ventana del mercado, todavía sin lectura.'"
 
 # --- Rutas (widget_distribution_trade_route_item, widget_profit_trade_route_item, widget_commission_trade_route_item) ---
 R = 'TradeRoute'
@@ -67,7 +62,7 @@ GOOD_TEXT = join(['TradeGoodType.GetName', "': '", decimal(f'{R}.GetSellAmountFo
 GOOD_SHOWN = f'{R}.HasAnyTransactionForGood(TradeGoodType.Self)'
 EDIT = RowAction('edit', join(["Localize('EDIT_TRADE_ROUTE_LABEL')", f"Select_CString({R}.IsCommissionRoute, ', no disponible', '')"]),
                  intro=Act(f'{W}.EditTradeRoute(TradeRouteItem.GetTradeRoute)', enabled=f'Not({R}.IsCommissionRoute)',
-                           reason="Localize('CANNOT_EDIT_CONTRACT_TRADE_ROUTE')", said=UNREAD_PLANNER, reread=False),
+                           reason="Localize('CANNOT_EDIT_CONTRACT_TRADE_ROUTE')", reread=False),
                  detail="Localize('EDIT_TRADE_ROUTE_TT')")
 REMOVE = RowAction('remove', "Localize('REMOVE_ROUTE_LABEL')",
                    intro=Act(f'CreateCommandPopup({DESTROY})', enabled=f'IsValidCommand({DESTROY})',
@@ -90,7 +85,7 @@ CREATE = Scalar('create_route', join(["Localize('TRADE_WINDOW_CREATE_ROUTE_BUTTO
                 detail=f"Select_CString({W}.CanPlanNewTradeRoute, Localize('TRADE_WINDOW_CREATE_ROUTE_BUTTON_TT'), "
                        f"{W}.GetPlanNewTradeRouteDisabledTooltip)",
                 action=Act(f'{W}.PlanNewTradeRoute', enabled=f'{W}.CanPlanNewTradeRoute',
-                           reason=f'{W}.GetPlanNewTradeRouteDisabledTooltip', said=UNREAD_PLANNER, reread=False))
+                           reason=f'{W}.GetPlanNewTradeRouteDisabledTooltip', reread=False))
 
 
 def count_label(concept: str, getter: str, maximum: bool = True) -> str:
@@ -134,7 +129,7 @@ NEED_DETAIL = join(["'Posesiones tuyas que lo necesitan: '", num(size(f'{NEED}.G
 NEED_VARIANTS = (Variant(f'Not({NEED}.IsCategory)', join([f'{NEED}.GetTradeGoodType.GetName', NEED_REST]), NEED_DETAIL),
                  Variant(f'{NEED}.IsCategory', join([f'{NEED}.GetCategory.GetName', NEED_REST]), NEED_DETAIL))
 OPEN_MARKET = RowAction('open_market', "'Ver el mercado'",
-                        intro=Act(f"OpenGameViewData('trade_market_window', {M}.Self)", said=UNREAD_MARKET, reread=False))
+                        intro=Act(f"OpenGameViewData('trade_market_window', {M}.Self)", reread=False))  # 0.10.3: la lee trade_market_sheet
 # MARKET_WINDOW_PLAYER_HOLDINGS con su flecha (RelevantTradeMarket.ToggleExpanded); se relee con el nuevo estado.
 FOLD = RowAction('holdings', join(["Localize('MARKET_WINDOW_PLAYER_HOLDINGS')", "': '", num(size(HOLDINGS)),
                                    f"Select_CString({EXPANDED}, ', desplegadas', ', plegadas')"]),
@@ -256,36 +251,6 @@ def adapt_window(source: str, session: str) -> str:
     return main_tab_sheet.adapt_root(source, SHEET, ROOT, MARKERS, session)
 
 
-# --- Fase 0: sonda de carga del planificador (window_trade_route_planner.gui) ---
-PLANNER_SOURCE = 'game/gui/window_trade_route_planner.gui'
-PLANNER_ROOT = 'trade_route_planner_window'
-PLANNER_MARKERS = ('datacontext = "[TradeRoutePlanner.GetTradeRouteDraft]"', 'onclick = "[TradeRoutePlanner.ClearTradeMarkets]"',
-                   'text = "TRADE_ROUTE_PLANNER_MARKET_STOP_HINT"')
-HOME = 'GetPlayer.GetCapitalLocation.GetTradeMarket'
-PROBE_FUNCTIONS = (('add', f'TradeRoutePlanner.AddTradeMarketToRoute( {HOME} )'),
-                   ('remove', f'TradeRoutePlanner.RemoveTradeMarketFromRoute( {HOME} )'))
-PROBE_CHECK = f'TradeRoutePlanner.RouteContainsTradeMarket( {HOME} )'
-
-
-def planner_probe() -> str:
-    """Widgets inertes: nunca visibles ni habilitados. Solo sirven para que CK3 compile las tres expresiones al cargar."""
-    buttons = ''.join(f'''
-        button = {{ name = aac_trade_probe_{key} size = {{ 1 1 }} enabled = no
-            onclick = "[{call}]"
-        }}''' for key, call in PROBE_FUNCTIONS)
-    return f'''widget = {{ name = aac_trade_probe size = {{ 1 1 }} visible = no alwaystransparent = yes{buttons}
-        widget = {{ name = aac_trade_probe_check size = {{ 1 1 }} visible = "[{PROBE_CHECK}]" }}
-    }}'''
-
-
-def adapt_planner(source: str) -> str:
-    block = main_tab_sheet.root_block(source, PLANNER_ROOT)
-    for marker in PLANNER_MARKERS:
-        if marker not in source:
-            raise ValueError(f'Estructura nativa de {PLANNER_ROOT} no reconocida: {marker}')
-    return apply_edits(source, [(block.closing, block.closing, '\n' + planner_probe())])
-
-
 def check_needs(source: str) -> None:
     for marker in NEEDS_MARKERS:
         if marker not in source:
@@ -294,13 +259,11 @@ def check_needs(source: str) -> None:
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
     check_needs((game / NEEDS_SOURCE).read_text(encoding='utf-8-sig'))
-    hud, windows = main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings)
-    planner = adapt_planner((game / PLANNER_SOURCE).read_text(encoding='utf-8-sig'))
-    return hud, {**windows, PLANNER_SOURCE.removeprefix('game/'): planner}
+    return main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings)
 
 
 def contract() -> dict[str, object]:
-    return main_tab_sheet.contract(SPEC, SHEET, tab_source=f'{W}.IsShow…', phase0_probe=[call for _, call in PROBE_FUNCTIONS] + [PROBE_CHECK],
+    return main_tab_sheet.contract(SPEC, SHEET, tab_source=f'{W}.IsShow…',
                                    shortcuts={'tabs': 'Ctrl+1, Ctrl+2 (solo mercader) y Ctrl+3 (nativos)',
                                               'open': 'Intro (ruta: acciones; mercado: ver o plegar posesiones; cliente: ficha F1)',
                                               'commission': 'Ctrl+Intro sobre un cliente: encargar una ruta comercial'})

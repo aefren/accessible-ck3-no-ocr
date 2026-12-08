@@ -1,4 +1,4 @@
-"""Hoja de Comercio 0.10.2 (F5 desde CK3 1.21, window_trade.gui), interacciones de mercado y sonda del planificador."""
+"""Hoja de Comercio 0.10.2 (F5 desde CK3 1.21, window_trade.gui) e interacciones de mercado."""
 from pathlib import Path
 import sys
 import unittest
@@ -383,22 +383,6 @@ class TradeInteractionTests(unittest.TestCase):
         h.press('_ctrl_return', IsCtrlDown=True)
         self.assertEqual(self.log[-1], 'commission')
         self.assertNotIn(('send',), self.log)
-
-
-class PlannerProbeTests(unittest.TestCase):
-    def test_probe_is_inert_and_references_the_three_functions(self):
-        native = (GAME / tr.PLANNER_SOURCE).read_text(encoding='utf-8-sig')
-        adapted = tr.adapt_planner(native)
-        self.assertEqual(adapted.count('aac_trade_probe'), 4)
-        for function in ('AddTradeMarketToRoute', 'RemoveTradeMarketFromRoute', 'RouteContainsTradeMarket'):
-            self.assertIn(f'TradeRoutePlanner.{function}( {tr.HOME} )', adapted)
-        probe = next(b for b in parse(adapted).children if b.get('name') == tr.PLANNER_ROOT)
-        holder = [b for b in probe.children if b.get('name') == 'aac_trade_probe']
-        self.assertEqual(len(holder), 1)
-        self.assertEqual(holder[0].get('visible'), 'no')
-        for button in holder[0].children:
-            if button.kind == 'button':
-                self.assertEqual(button.get('enabled'), 'no')
 
 
 if __name__ == '__main__':

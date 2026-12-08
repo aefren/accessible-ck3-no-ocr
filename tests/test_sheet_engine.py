@@ -308,7 +308,8 @@ class RegistryTests(unittest.TestCase):
         # de guerras, antes que la barra lateral. 0.4.2: llamar a la guerra e intervenir, antes que Ver guerra.
         # 0.4.3: el estilo de vida y el enfoque de educación, tras los mensajes. 0.5: la lista de muertes, tras las memorias. 0.5.7: miembros y casa, tras la lista de muertes.
         # 0.10.2: Comercio (F5 desde 1.21), antes que la Corte; las interacciones de mercado, tras el contrato de vasallaje.
-        main_tabs = ['activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
+        # 0.10.3: la ventana de un mercado y el planificador de rutas, antes que el ejército.
+        main_tabs = ['activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'trade_market', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
                      'intrigue', 'decisions', 'activity_list', 'factions', 'situations', 'epidemics', 'wars', 'outliner']
         dialogs = ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
                    'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
@@ -339,7 +340,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.side == 'any' and s.layer not in ('panel', 'pause')],
                          ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
                           'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
-                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
+                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'trade_market', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
         from gui_expr import any_of
         self.assertIn(f"And(IsRightSubwindowOpen, Not({any_of(unclassified)}))", campaign_sheets.NATIVE_BLOCKER)
         self.assertIn('native', FREE_FOCUS)

@@ -9,3 +9,7 @@ __pycache__/
 # Releases locales (tools/build_release.py)
 /accessible-ck3-no-ocr-*/
 /accessible-ck3-no-ocr-*.zip
+
+# Archivos locales que no son del proyecto: definiciones de agentes y copia de permisos de Windows
+/.claude/agents/implementador.md
+/.codex-git-acl-before.xml
