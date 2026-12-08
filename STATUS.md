@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.10.4 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
+Mod version: **0.11.0 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -162,7 +162,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 
 - **Tested**: the council (F4): each position with its councillor, opinion and skill; appointing and replacing councillors; choosing their tasks.
 - **Tested**: the court (F6): courtiers, prisoners and court positions (appointing and their tasks). The buttons to invite champions or claimants are read.
-- **Unconfirmed**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter).
+- **Tested**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter). As in the game, F5 does not open for a character without land, unless they are a merchant.
 - **Tested**: the commission window (market, trade goods by category with their balance, options, effects, answer, cost and sending with Ctrl+Enter). In the same window, the monopoly choices and the toll level are not read yet.
 - **Tested once by the player**: the market window (owner, capital, prosperity, toll and toll levels, trade posts, routes, trade goods by category with their balance, and the needs and sellers of the chosen good) and, in the route planner, the route, your capital's market (adding it works), capacity, profit and goods. Fixed after that test and **unconfirmed**: the route length (it was silent) and the reason Ctrl+2 or Ctrl+3 gives when the game disables a market tab. Also **unconfirmed**: the planner's best trades on a profit route (on a distribution route the game's list is empty), the buyers list, removing a stop, the recommended goods and confirming with Ctrl+Enter. **Confirmed by the player**: in the planner, "Markets on the map" lists only the markets the route can take, Enter adds one without a mouse and the route is created; Shift+V reads the market's surplus, owner and capital.
 - **Unconfirmed**: the current reading of each courtier in three lines (identity, skills, house and traits), and sorting and filtering courtiers.
@@ -198,7 +198,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 These features are not available yet, but they will come in future versions. They are listed from most to least important for playing.
 
 1. **Moving armies.** Marching orders cannot be given with the keyboard yet: the game's interface offers no way to do it without the mouse. Today the only way to wage war is with **automated armies**. From the army window you also cannot merge several armies, reorganise them or choose a commander, because that requires selecting several armies with the mouse. The **siege** window is not read.
-2. In **trade (F5)**, new in 1.21: adding markets other than your capital's to a route in the **route planner**, the Trade Experience tab and the merchant's side (profit routes). The **construction queue** (comma key) is not read either. The **roads** of the county view are not read either.
+2. **Construction queue and roads.** The **construction queue** (comma key) and the **roads** of the county view are not read yet.
 3. **Searching the map.** There is no character finder (C) or title finder (V), and map modes are not read. To reach a place you move from neighbour to neighbour or open it from a sheet, a tip or your realm.
 4. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, inventory and artifacts, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, tax collectors, rally points, the ongoing activity (Alt+A) and the results of a war.
 5. **Interactions with their own window**: revoking a title, granting titles or appointments, blackmailing or exposing a secret, making someone a concubine, asking for or granting a council or court position, starting a claimant faction and migrating. When you open them you will hear "Game window not read yet".
