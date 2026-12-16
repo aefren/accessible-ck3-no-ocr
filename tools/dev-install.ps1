@@ -45,4 +45,10 @@ try {
     } else {
         Write-Output "Installed $($manifest.version) for CK3 $($manifest.game_version). To start: dev_start.bat (debug mode) or start.bat."
     }
-} catch { Exit-DevError $_ }
+} catch { Exit-DevError $_ } finally {
+    # 0.11.0: la instalación copia el mod al perfil, así que la generación sobra. Sin borrarla,
+    # out/dev-builds acumuló 470 generaciones de unos 150 MB (43 GB).
+    if (-not $script:DevRelease -and $payload -and (Test-Path -LiteralPath $payload)) {
+        Remove-Item -LiteralPath $payload -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
