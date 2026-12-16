@@ -53,7 +53,7 @@ TRANSLATED_OUTPUTS = ('gui/window_character.gui', 'gui/hud.gui', 'gui/frontend_i
                       'gui/window_resign_confirmation.gui', 'gui/window_tutorial.gui', 'gui/window_county_view.gui',
                       'gui/window_trade.gui', 'gui/interaction_trade_market.gui',
                       'gui/window_trade_market.gui', 'gui/window_trade_route_planner.gui',
-                      'gui/window_build_queue.gui')
+                      'gui/window_build_queue.gui', 'gui/window_raid.gui')
 SPANISH = re.compile(r'[áéíóúñÁÉÍÓÚÑ¿¡]|\b(?:de|del|la|las|el|los|en|por|para|con|sin|una?|al|que|sus?|más|años?|intro|'
                      r'mayús|espacio|retroceso|supr|pág|abrir|cerrar|disponible|ninguno|ninguna|sí)\b', re.IGNORECASE)
 GUI_LITERAL = re.compile(r"'([^'\n]*)'")

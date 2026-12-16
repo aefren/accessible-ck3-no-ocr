@@ -73,7 +73,8 @@ GROUP_TEXT = (f"Select_CString({TOGGLED}, Select_CString(GuiActionItem.IsExpande
                       marks('And(Not(GuiActionItem.IsUnimportant), GuiActionItem.HasAnyActionIsDangerous)', 'GuiActionItem.IsRead')])
               + ')')
 # 0.6.9: los consejos reactivos (alertas «?») no tienen «_label» y GetLabel devolvía la clave; ver reactive_advice.py.
-ALERT_TEXT = join([reactive_advice.readable('GUIAlertItem.GetImportantAction.GetLabel'),
+# 1.13.2: tampoco otras diez alertas («action_being_raided_label»); dos de ellas leen el tooltip nativo.
+ALERT_TEXT = join([reactive_advice.readable('GUIAlertItem.GetImportantAction.GetLabel', 'GUIAlertItem.GetTooltip'),
                    "Select_CString(GUIAlertItem.GetImportantActionType.IsDangerous, '. Peligro', '')"])
 TIPS_LABEL = join(["Localize('CURRENT_SITUATION_TIPS')",
                    f"Select_CString(GreaterThan_int32({UNREAD}, {ZERO}), Concatenate(', ', Concatenate(IntToString({UNREAD}), ' sin leer')), '')"])

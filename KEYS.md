@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **1.13.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 16 December 2026.
+Mod version: **1.13.2 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 16 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -271,6 +271,13 @@ It opens with comma (game). The game hides it while a window on the right is ope
 - **B and N (game)**: previous and next army.
 - **G, F, Alt+F, Alt+R and H (game)**: merge, split in half, create a new army, split for siege and stop.
 - **J (disband) does not work** while the mod is reading the army, so you cannot disband it by accident.
+
+**Raid** (Enter on the "Being Raided" alert in Tips, or selecting a raiding army):
+
+- **Up and Down**: time left, progress, raider, defender, soldiers, holding, loot, fort and terrain.
+- **Shift+V**: the end date, the progress breakdown, the fort level breakdown or the terrain's effects.
+- **Enter**: on the raider or the defender, opens their character window; on the holding, selects it; on the loot, unfolds or folds its breakdown; on "Your raiding armies" (only in your own raid), selects them; also "Go there" and "Close".
+- **Escape (game)**: closes the window.
 
 ## War
 

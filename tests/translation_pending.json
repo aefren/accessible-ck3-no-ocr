@@ -79,6 +79,7 @@
  "tools/probe_dlc_ironman.py": 7,
  "tools/proposal_parts.py": 3,
  "tools/province_navigation.py": 1,
+ "tools/raid_sheet.py": 2,
  "tools/realm_laws.py": 1,
  "tools/realm_sheet.py": 7,
  "tools/realm_subjects.py": 3,

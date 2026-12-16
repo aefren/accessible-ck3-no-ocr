@@ -193,6 +193,11 @@ $script:BeforeBuildQueueFiles = @($script:ManagedFiles | Select-Object -Unique)
 $script:BuildQueueFiles = @('gui/window_build_queue.gui')
 $script:ManagedFiles += $script:BuildQueueFiles
 $script:EventFiles += $script:BuildQueueFiles
+# 1.13.2: ventana de una incursión (window_raid.gui, con hoja).
+$script:BeforeRaidFiles = @($script:ManagedFiles | Select-Object -Unique)
+$script:RaidFiles = @('gui/window_raid.gui')
+$script:ManagedFiles += $script:RaidFiles
+$script:EventFiles += $script:RaidFiles
 $script:ManagedFiles = @($script:ManagedFiles | Select-Object -Unique)
 
 # 0.9.1: la carpeta app/ de una release (tools/build_release.py) lleva aac-release.json y su propio Python.
@@ -353,6 +358,7 @@ function Read-DevReceipt($Paths) {
     $beforeTranslationInventory = -not @(Compare-Object ($script:BeforeTranslationFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeSituationInventory = -not @(Compare-Object ($script:BeforeSituationFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeBuildQueueInventory = -not @(Compare-Object ($script:BeforeBuildQueueFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeRaidInventory = -not @(Compare-Object ($script:BeforeRaidFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeTradeMarketInventory = -not @(Compare-Object ($script:BeforeTradeMarketFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeTradeInteractionInventory = -not @(Compare-Object ($script:BeforeTradeInteractionFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeTradeInventory = -not @(Compare-Object ($script:BeforeTradeFiles | Sort-Object) ($names | Sort-Object)).Count
@@ -389,7 +395,7 @@ function Read-DevReceipt($Paths) {
             if (-not @(Compare-Object ($beforeWindows | Sort-Object) ($names | Sort-Object)).Count) { $preWindowsInventory = $true }
         }
     }
-    if (-not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
+    if (-not $beforeRaidInventory -and -not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
     foreach ($relative in $names) {
         $path = Join-Path $Paths.Target $relative
         Assert-NoLinks $path

@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **1.13.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.2 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -269,6 +269,13 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **B y N (juego)**: ejército anterior y siguiente.
 - **G, F, Alt+F, Alt+R y H (juego)**: unir, dividir a la mitad, crear ejército nuevo, dividir para asediar y detener.
 - **J (disolver) no funciona** mientras el mod lee el ejército, para que no lo disuelvas sin querer.
+
+**Incursión** (Intro sobre la alerta «Being Raided» de Pistas, o seleccionar un ejército que saquea):
+
+- **Arriba y Abajo**: tiempo restante, progreso, incursor, defensor, soldados, posesión, botín, fuerte y terreno.
+- **Mayús+V**: la fecha de final, el desglose del progreso, el del nivel de fuerte o los efectos del terreno.
+- **Intro**: sobre el incursor o el defensor, abre su ficha; sobre la posesión, la selecciona; sobre el botín, despliega o pliega su desglose; sobre «Tus ejércitos incursores» (solo en tu incursión), los selecciona; también «Ir allí» y «Cerrar».
+- **Escape (juego)**: cierra la ventana.
 
 ## Guerra
 

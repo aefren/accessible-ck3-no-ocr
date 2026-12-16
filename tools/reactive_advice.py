@@ -1,11 +1,17 @@
-"""Consejos reactivos (alertas «?» de la barra superior): su nombre legible (0.6.9).
+"""Acciones importantes sin «_label» (alertas de la barra superior): su nombre legible (0.6.9; 1.13.2 todas).
 
 Las acciones importantes de tipo «tutorial» (common/important_actions/*reactive_advice*.txt) solo definen la
 clave de localización `<acción>`, `<acción>_desc` y `<acción>_click`: no existe `<acción>_label`. La alerta nativa no
 usa la etiqueta (el icono lleva un tooltip), pero `GetLabel` devuelve la clave sin resolver y la hoja de Pistas la
 leía tal cual («action_reactive_advice_puppets_label», run 6b4e6e37 del 23 de octubre de 2026). La GUI no tiene
 funciones de texto para cortar el sufijo, así que se compara la etiqueta con cada clave conocida y se resuelve la
-clave sin sufijo con Localize. `tests/test_reactive_advice.py` comprueba esta lista contra los archivos del juego.
+clave sin sufijo con Localize.
+
+1.13.2 (sesión 3fe113f7, «action_being_raided_label»): no solo los consejos; otras diez alertas tampoco tienen
+«_label» (ALERTS y SCOPED). Las de SCOPED nombran un gran proyecto (`[great_project.GetName]`) y Localize no recibe
+el contexto: leen el tooltip nativo, que el motor resuelve. `action_laamp_support_expiring_legend` no tiene ninguna
+clave, pero su check_create_action crea otra acción y nunca se muestra. `tests/test_lesson_sheet.py` comprueba las
+tres listas contra los archivos del juego (acciones sin «_label» en la localización inglesa).
 """
 from __future__ import annotations
 
@@ -52,6 +58,14 @@ KEYS = (
     'action_reactive_advice_company_direction', 'action_reactive_advice_sponsor_construction',
     'action_reactive_advice_republican_politics',
 )
+# 1.13.2: alertas sin «_label» que no son consejos, en el orden de los archivos.
+ALERTS = (
+    'action_nominate_successor', 'action_being_raided', 'action_upgrade_dominance', 'action_can_select_house_ambition',
+    'action_elevate_republic_tier', 'action_merchant_company_purpose', 'action_increase_company_size',
+    'action_landless_admin_escape_to_realm',
+)
+# Su nombre lee datos de un ámbito (`[great_project.GetName]`): sin contexto, Localize no lo resuelve.
+SCOPED = ('action_targeted_by_mass_rite_conversion', 'action_targeted_by_grand_campaign')
 BLOCK = re.compile(r'^(\w+)\s*=\s*\{(.*?)^\}', re.S | re.M)
 TUTORIAL = re.compile(r'^\s*type\s*=\s*tutorial\b', re.M)
 
@@ -65,6 +79,34 @@ def game_keys(game: Path) -> tuple[str, ...]:
     return tuple(found)
 
 
-def readable(label: str) -> str:
-    """Etiqueta de la acción: el nombre localizado de un consejo reactivo, o la propia etiqueta."""
-    return chain([(f"EqualTo_string({label}, '{key}_label')", f"Localize('{key}')") for key in KEYS], label)
+LOC_KEY = re.compile(r'^\s*([\w.\-]+):\d*\s+"(.*)"', re.M)
+DATA = re.compile(r'\[[^\]|]*\.')
+
+
+def game_unlabeled(game: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Acciones que no son consejos y no tienen «_label» en inglés: (nombre sin datos, nombre con datos de un ámbito).
+
+    Se omiten las que tampoco tienen nombre (no se muestran: action_laamp_support_expiring_legend).
+    """
+    texts: dict[str, str] = {}
+    for path in sorted((game / 'game/localization/english').rglob('*.yml')):
+        for match in LOC_KEY.finditer(path.read_text(encoding='utf-8-sig')):
+            texts.setdefault(match.group(1), match.group(2))
+    plain: list[str] = []
+    scoped: list[str] = []
+    for path in sorted((game / 'game/common/important_actions').glob('*.txt')):
+        for match in BLOCK.finditer(path.read_text(encoding='utf-8-sig')):
+            key = match.group(1)
+            if TUTORIAL.search(match.group(2)) or f'{key}_label' in texts or key not in texts:
+                continue
+            (scoped if DATA.search(texts[key]) else plain).append(key)
+    return tuple(plain), tuple(scoped)
+
+
+def readable(label: str, tooltip: str | None = None) -> str:
+    """Etiqueta de la acción: el nombre localizado de una acción sin «_label», el tooltip si su nombre lee un ámbito, o
+    la propia etiqueta."""
+    pairs = [(f"EqualTo_string({label}, '{key}_label')", f"Localize('{key}')") for key in (*KEYS, *ALERTS)]
+    if tooltip:
+        pairs += [(f"EqualTo_string({label}, '{key}_label')", tooltip) for key in SCOPED]
+    return chain(pairs, label)

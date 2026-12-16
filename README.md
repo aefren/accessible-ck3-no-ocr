@@ -36,6 +36,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 1.13.2: alertas sin nombre y ventana de una incursión
+
+La alerta «Being Raided» de Pistas se leía como una clave («action_being_raided_label»). Ahora se lee su nombre, y con ella otras nueve alertas que tampoco tenían etiqueta (nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego). Una prueba compara la lista con los archivos del juego para que un parche no traiga otra sin avisar. La ventana de una incursión, que se abre con Intro sobre esa alerta o al seleccionar un ejército que saquea, se lee: tiempo restante, progreso, incursor y defensor, soldados y guarnición, posesión (Intro la selecciona), botín con su desglose, fuerte, terreno con sus efectos, tus ejércitos, Ir allí y Cerrar. Detalle en [docs/incursion-1.13.2.md](docs/incursion-1.13.2.md).
+
 ## 1.13.1: la vista de condado completa y la cola de construcción
 
 La vista de condado ya lee lo que faltaba de la ventana: el camino de la posesión, el tamaño del asentamiento con su tendencia, el mercado de la posesión con su prioridad (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones. Intro sobre el nombre de la baronía abre el título de su condado, como su escudo (antes no hacía nada). En el mercado, el dueño ya no se dice dos veces («tú (tú)»), y Mayús+V sobre el tamaño dice el progreso hacia el nivel siguiente y el tamaño base. La cola de construcción (tecla coma) se lee: las obras activas y en cola, cancelarlas con Ctrl+Intro, lo que espera cada obra con Mayús+V y la reserva; reordenarla solo se puede con el ratón. Además, desaparecen las dos expresiones gigantes de la vista (casi medio millón de caracteres cada una, en Arriba y Abajo): la expresión del movimiento pasa a menos de mil caracteres. Detalle en [docs/vista-condado-1.13.1.md](docs/vista-condado-1.13.1.md).

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **1.13.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
+Mod version: **1.13.2 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -104,6 +104,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: the resource summary: gold with its balance, prestige and fame level, piety and devotion level, renown, soldiers, domain limit and more.
 - **Tested**: moving around the map without a mouse, county by county: the current county with its culture, faith and ruler; the ten neighbouring counties clockwise, with their ruler; opening the view of any of them; going back to the capital. **It is not a free cursor on the map**: you move from neighbour to neighbour.
 - **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip" and "New alert" are announced. The "New diplomatic notice" announcement is **unconfirmed**.
+- **Unconfirmed** (new in 1.13.2): ten alerts that were read as a technical key, such as "action_being_raided_label", now say their name: being raided, nominate a successor, nomadic authority, house ambition, republic tier, company purpose and size, escaping to another realm, and the two great project attacks, which read the game's tooltip.
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
@@ -154,6 +155,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: stationing men-at-arms in a barony of your domain, knowing what the regiment gains in each (with the map click explained above).
 - **Unconfirmed**: automated armies: turning them on and their settings.
 - **Tested**: the window of a selected army and of an ongoing battle, **read only**: status, attrition, supply, commander, troops, phase, advantage, terrain… The game's keys to merge, split or stop armies still work; whether the mod announces them is **unconfirmed**.
+- **Unconfirmed** (new in 1.13.2): the window of a raid, opened with Enter on the "Being Raided" alert or by selecting a raiding army: time left, progress, raider and defender, soldiers and garrison, holding (Enter selects it), loot (Enter unfolds its breakdown), fort level, terrain (Shift+V: its effects), your raiding armies, Go there and Close.
 - **Tested**: declaring war (casus belli, targets, costs) and the list of your wars.
 - **Unconfirmed**: offering or demanding peace with terms, choosing prisoners, the attacker's allies and the declare-war notices.
 - **Unconfirmed**: calling an ally to war and intervening in someone else's war.

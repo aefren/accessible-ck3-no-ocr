@@ -226,6 +226,22 @@ class ReactiveAdviceTests(unittest.TestCase):
     def test_the_list_matches_the_tutorial_actions_of_the_game(self):
         self.assertEqual(reactive_advice.game_keys(GAME), reactive_advice.KEYS)
 
+    def test_the_other_actions_without_label_match_the_game(self):
+        # 1.13.2 (sesión 3fe113f7): «action_being_raided_label». Toda acción sin «_label» tiene que estar en una lista.
+        self.assertEqual(reactive_advice.game_unlabeled(GAME), (reactive_advice.ALERTS, reactive_advice.SCOPED))
+
+    def test_an_alert_without_label_is_resolved_and_a_scoped_one_reads_the_tooltip(self):
+        from test_gui_diagnostics import literal
+        names = {'action_being_raided': '@raid_icon! Being Raided'}
+        expression = reactive_advice.readable('Label', 'Tooltip')
+        for label, expected in (('action_being_raided_label', '@raid_icon! Being Raided'),
+                                ('action_targeted_by_grand_campaign_label', 'Targeted by the Grand Campaign'),
+                                ('You are not Married', 'You are not Married')):
+            value = eval(literal(expression), {'__builtins__': {}},
+                         {'Label': label, 'Tooltip': 'Targeted by the Grand Campaign', 'Localize': lambda key: names.get(key, key),
+                          'EqualTo_string': lambda a, b: a == b, 'Select_CString': lambda c, a, b: a if c else b})
+            self.assertEqual(value, expected)
+
     def test_the_alert_label_of_a_reactive_advice_is_resolved_and_the_rest_is_kept(self):
         h = SheetHarness.__new__(SheetHarness)
         from test_gui_diagnostics import GuiEvaluator, literal
@@ -241,6 +257,9 @@ class ReactiveAdviceTests(unittest.TestCase):
         text = suggestions_panel.ALERT_TEXT
         self.assertIn("EqualTo_string(GUIAlertItem.GetImportantAction.GetLabel, 'action_reactive_advice_puppets_label')", text)
         self.assertIn("Localize('action_reactive_advice_puppets')", text)
+        self.assertIn("Localize('action_being_raided')", text)
+        self.assertIn("EqualTo_string(GUIAlertItem.GetImportantAction.GetLabel, 'action_targeted_by_grand_campaign_label'), "
+                      "GUIAlertItem.GetTooltip", text)
 
 
 if __name__ == '__main__':

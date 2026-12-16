@@ -1023,6 +1023,19 @@ PHRASES = {
     ', pantalla ': ', screen ',
     'Hombres de armas del bando derecho, ': 'Men-at-Arms of the right side, ',
 
+    # --- 1.13.2: incursión (raid_sheet, window_raid.gui; términos de RAID_TROOPS_TOOLTIP y HOLDING_FORT_LEVEL) ---
+    'Final estimado: ': 'Estimated end: ',
+    '. Progreso diario: ': '. Daily progress: ',
+    'Soldados incursores: ': 'Raiding soldiers: ',
+    '. Guarnición: ': '. Garrison: ',
+    'Posesión: ': 'Holding: ',
+    '. Intro: seleccionar la posesión': '. Enter: select the holding',
+    'Nivel de fuerte: ': 'Fort Level: ',
+    'Incursor: ': 'Raider: ',
+    'Defensor: ': 'Defender: ',
+    'Tus ejércitos incursores. Intro: seleccionarlos': 'Your raiding armies. Enter: select them',
+    'Mapa en la incursión': 'Map at the raid',
+
     # --- Ver guerra, declarar guerra, llamar a la guerra (war_overview_sheet, declare_war_sheet, call_ally) ---
     'cautivos abierta': 'captives open',
     'cautivos cerrada': 'captives closed',

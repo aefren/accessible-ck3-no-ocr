@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **1.13.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.2 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -102,6 +102,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: el resumen de recursos: oro con su balance, prestigio y nivel de fama, piedad y nivel de devoción, renombre, soldados, límite de dominio y demás.
 - **Probado**: moverse por el mapa sin ratón, de condado en condado: el condado actual con su cultura, rito y gobernante; los diez condados vecinos en el sentido de las agujas del reloj, con su gobernante; abrir la vista de cualquiera de ellos; volver a la capital. **No es un cursor libre por el mapa**: se avanza de vecino en vecino.
 - **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista» y «Nueva alerta». El aviso «Nuevo aviso diplomático» está **sin confirmar**.
+- **Sin confirmar** (nuevo de 1.13.2): diez alertas que se leían como una clave técnica, como «action_being_raided_label», dicen ahora su nombre: te saquean, nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego.
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
@@ -152,6 +153,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: acantonar hombres de armas en una baronía de tu dominio, sabiendo lo que gana el regimiento en cada una (con el clic de mapa explicado arriba).
 - **Sin confirmar**: los ejércitos automáticos: activarlos y sus ajustes.
 - **Probado**: la ventana de un ejército seleccionado y la de un combate en curso, **solo lectura**: estado, desgaste, suministros, comandante, tropas, fase, ventaja, terreno… Las teclas del juego para unir, dividir o detener ejércitos siguen funcionando; que el mod las anuncie está **sin confirmar**.
+- **Sin confirmar** (nuevo de 1.13.2): la ventana de una incursión, que se abre con Intro sobre la alerta «Being Raided» o al seleccionar un ejército que saquea: tiempo restante, progreso, incursor y defensor, soldados y guarnición, posesión (Intro la selecciona), botín (Intro despliega su desglose), nivel de fuerte, terreno (Mayús+V: sus efectos), tus ejércitos incursores, Ir allí y Cerrar.
 - **Probado**: declarar guerra (casus belli, objetivos, costes) y la lista de tus guerras.
 - **Sin confirmar**: ofrecer o exigir la paz con condiciones, elegir cautivos, los aliados del atacante y los avisos de declarar guerra.
 - **Sin confirmar**: llamar a la guerra a un aliado e intervenir en una guerra ajena.

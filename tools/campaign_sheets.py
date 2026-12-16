@@ -487,6 +487,12 @@ SHEETS = (
     SheetSpec('combat', 'combat_sheet', 'aac_bt_', 'AACBT1', 'aac_combat_outbox',
               "IsGameViewOpen('combat')", 'maintab', 'combat_sheet', 'combat_sheet', 'native-combat-window/',
               yields=True, side='any'),
+    # 1.13.2: ventana de una incursión (raid_window, window_raid.gui): Intro sobre la alerta «Being Raided» o seleccionar un
+    # ejército que saquea. Ningún .gui consulta su vista: apertura por sus _show/_hide (aac_rd_open), como un diálogo. Va
+    # tras la vista de condado y el ejército, que sus botones abren encima. Clase de ventana sin comprobar (sonda AACZ1).
+    SheetSpec('raid', 'raid_sheet', 'aac_rd_', 'AACRD1', 'aac_raid_outbox',
+              "GetVariableSystem.HasValue('aac_rd_open', 'yes')", 'maintab', 'raid_sheet', 'raid_sheet', 'native-raid-window/',
+              yields=True, side='any'),
     # 0.4.4: vista de un regimiento de hombres de armas (Intro sobre un regimiento de F3), encima de F3.
     # Apertura por sus _show/_hide (menatarms_open), como nombrar consejero.
     # 0.4.4: caballeros (Intro sobre «Caballeros» en F3), encima de F3; _show/_hide.
