@@ -29,6 +29,9 @@ import build_mod  # noqa: E402
 
 EXPRESSION = re.compile(r'\[([^\[\]"]*)\]')
 NAME = re.compile(r'\.\s*([A-Za-z_]\w+)|\b([A-Za-z_]\w+)\s*\(')
+# 1.21.2: también las funciones globales sin argumentos ni punto, como PostCommand( GetToggleCompanionAICommand ): el
+# patrón anterior solo veía «.Nombre» y «Nombre(», y esa función retirada pasó la comprobación.
+BARE = re.compile(r'(?<![.\w])([A-Z]\w+)(?!\s*[.(\w])')
 # Funciones que el juego construye o resuelve sin texto propio en el ejecutable (comprobadas a mano).
 KNOWN: frozenset[str] = frozenset()
 
@@ -41,8 +44,8 @@ def used_names(payload: Path) -> dict[str, set[str]]:
         text = path.read_text(encoding='utf-8-sig', errors='replace')
         for expression in EXPRESSION.findall(text):
             expression = re.sub(r"'[^']*'", "''", expression)   # los textos entre comillas no son funciones
-            for dotted, called in NAME.findall(expression):
-                name = dotted or called
+            names = [dotted or called for dotted, called in NAME.findall(expression)] + BARE.findall(expression)
+            for name in names:
                 if name[0].isupper():
                     result.setdefault(name, set()).add(path.relative_to(payload).as_posix())
     return result
@@ -85,6 +88,9 @@ def arity_mismatches(payload: Path, game: Path) -> list[tuple[str, str]]:
 def database_getter(name: str, exe: bytes) -> bool:
     """GetX('clave') se genera a partir de la base de datos de X (CXDatabase) y no está como texto: GetFaithType,
     GetGeographicalRegion o GetBookmarkGroup existen aunque su nombre no aparezca en el ejecutable."""
+    if name.startswith('GetAll') and name.endswith('s'):
+        # 1.21.2 (ahora que se ven los nombres sin paréntesis): GetAllGeographicalRegions, la lista de toda la base de datos.
+        return exe.find(f'{name[6:-1]}Database'.encode()) >= 0
     return name.startswith('Get') and exe.find(f'{name[3:]}Database'.encode()) >= 0
 
 

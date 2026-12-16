@@ -361,6 +361,65 @@ GOOD_ROWS = (
     misc_goods('misc_other', 'GetNonBasicTradeGoodsAloneInNeedCategory'),
 )
 
+# --- resultados de la ruta (1.21.2: vbox_route_needs_summary, solo en rutas de distribución, IsInNeedsMode) ---
+# El juego rehízo el panel: por cada mercado de la ruta (GetRouteEffects, TradeRouteEffects) enseña los efectos que
+# cambia la ruta (modo Resultados: tus posesiones, condados, todo el mercado, personajes y posesiones de otros) o las
+# necesidades que cubre (modo Necesidades: bien o categoría, cubierto por la ruta / sin cubrir). Un botón cambia de modo
+# (ToggleShowRouteNeedsMode) y una casilla limita a tus posesiones (ToggleShowAllRouteNeeds).
+ENOUGH = f'{P}.HasEnoughTradeMarketsOnRoute'
+NO_CHANGES = f'{P}.ShouldShowNoRouteChangesMessage'
+SHOWING_NEEDS = f'{P}.IsShowingRouteNeedsMode'
+IMPACT = f'And({ENOUGH}, Not({NO_CHANGES}))'
+ROUTE_EFFECTS = f'{P}.GetRouteEffects'
+RE = 'TradeRouteEffects'
+TARGET = 'TradeRouteEffectTarget'
+MARKET_NAME = f'{RE}.GetMarket.GetNameNoTooltip'
+TARGET_TEXT = join([f'{TARGET}.GetName', "': '", f'{TARGET}.GetDescription'])
+ALL_MARKET = f"Select_CString(StringIsEmpty({RE}.GetMarketDescription), '', Concatenate('. Todo el mercado: ', {RE}.GetMarketDescription))"
+MODE_TEXT = join(["'Mostrando: '", f"Select_CString({SHOWING_NEEDS}, Localize('TRADE_ROUTE_PLANNER_DISTRIBUTION_NEEDS'), "
+                                   "Localize('TRADE_ROUTE_PLANNER_DISTRIBUTION_RESULTS'))", "'. Intro: cambiar'"])
+OWN_ONLY = f'Not({P}.IsShowingAllRouteNeeds)'
+OWN_TEXT = join(["Localize('MARKET_WINDOW_PLAYER_HOLDINGS')", f"Select_CString({OWN_ONLY}, ': marcado', ': sin marcar')",
+                 "'. Intro: cambiar'"])
+
+
+def effect_section(key: str, label: str, model: str, first: bool = False) -> NestedRows:
+    """Un apartado de efectos (vbox_trade_route_effects_section) de cada mercado: el mercado y lo que cambia."""
+    head = [MARKET_NAME, ALL_MARKET] if first else [MARKET_NAME]
+    return NestedRows(key, ROUTE_EFFECTS, join([*head, "'. '", label, "': '", num(f'GetDataModelSize({RE}.{model})')]),
+                      f'{RE}.{model}', TARGET_TEXT, available=IMPACT, numbered=False,
+                      visible=f'And(Not({SHOWING_NEEDS}), {RE}.HasEffects)' if first else
+                      f'And(Not({SHOWING_NEEDS}), GreaterThan_int32(GetDataModelSize({RE}.{model}), {ZERO}))')
+
+
+ROUTE_NEED = 'TradeRouteNeed'
+COLUMN = f'{ROUTE_NEED}.GetColumn'
+COVERED = join(["': cubre '", decimal(f'{COLUMN}.GetCoveredByDraft'), "' de '", decimal(f'{COLUMN}.GetUnmetNeed'),
+                f"Select_CString({COLUMN}.IsMetByDraft, ', cubierta', '')",
+                f"Select_CString({COLUMN}.IsLostByDraft, ', la ruta la pierde', '')"])
+NEED_VARIANTS = (Variant(f'Not({ROUTE_NEED}.IsCategory)', join([f'{ROUTE_NEED}.GetGood.GetName', COVERED])),
+                 Variant(f'{ROUTE_NEED}.IsCategory', join([f'{ROUTE_NEED}.GetCategory.GetName', COVERED])))
+RESULT_ROWS = (
+    Scalar('not_two', "Localize('TRADE_ROUTE_PLANNER_DISTRIBUTION_NOT_TWO_MARKETS')", f'Not({ENOUGH})'),
+    Scalar('no_changes', f'{P}.GetNoRouteChangesMessage', f'And({ENOUGH}, {NO_CHANGES})'),
+    Scalar('results_mode', MODE_TEXT, IMPACT,
+           f"SelectLocalization({SHOWING_NEEDS}, 'TRADE_ROUTE_PLANNER_DISTRIBUTION_NEEDS_TT', 'TRADE_ROUTE_PLANNER_DISTRIBUTION_RESULTS_TT')",
+           action=Act(f'{P}.ToggleShowRouteNeedsMode',
+                      said=join(["'Mostrando: '", f"Select_CString({SHOWING_NEEDS}, Localize('TRADE_ROUTE_PLANNER_DISTRIBUTION_RESULTS'), "
+                                                  "Localize('TRADE_ROUTE_PLANNER_DISTRIBUTION_NEEDS'))"]))),
+    Scalar('own_only', OWN_TEXT, ENOUGH, "Localize('TRADE_ROUTE_PLANNER_ROUTE_NEEDS_YOUR_HOLDINGS_TT')",
+           action=Act(f'{P}.ToggleShowAllRouteNeeds',
+                      said=join(["Localize('MARKET_WINDOW_PLAYER_HOLDINGS')",
+                                 f"Select_CString({OWN_ONLY}, ': sin marcar', ': marcado')"]))),
+    effect_section('fx_own', "Localize('TRADE_ROUTE_PLANNER_EFFECTS_YOUR_HOLDINGS')", 'GetOwnHoldings', first=True),
+    effect_section('fx_counties', "'Condados'", 'GetCountyTargets'),
+    effect_section('fx_characters', "'Personajes'", 'GetCharacterTargets'),
+    effect_section('fx_others', "Localize('TRADE_ROUTE_PLANNER_EFFECTS_OTHER_HOLDINGS')", 'GetOtherHoldings'),
+    NestedRows('route_needs', ROUTE_EFFECTS, join([MARKET_NAME, "'. Necesidades: '", num(f'GetDataModelSize({RE}.GetNeeds)')]),
+               f'{RE}.GetNeeds', child_variants=NEED_VARIANTS, child_lazy=True, available=IMPACT, numbered=False,
+               visible=f'And({SHOWING_NEEDS}, {RE}.HasNeeds)'),
+)
+
 CREATE = f'{P}.CreateTradeRouteCommand'
 EDIT = f'{P}.EditTradeRouteCommand'
 # Prueba de la 0.10.3: IsValidCommand( EditTradeRouteCommand ) en el enabled de Ctrl+Intro, evaluado en cada fotograma
@@ -392,6 +451,7 @@ CATEGORIES = (
     Category('route', "'Ruta comercial'", ROUTE_ROWS, edges=True),
     Category('map', "'Mercados del mapa'", MAP_ROWS, edges=True),
     Category('trades', "'Mejores comercios'", TRADE_ROWS, available=f'{P}.IsInProfitMode', edges=True),
+    Category('results', "'Resultados de la ruta'", RESULT_ROWS, available=f'{P}.IsInNeedsMode', edges=True),
     Category('goods', "'Bienes'", GOOD_ROWS, edges=True),
 )
 SHEET = Sheet(
@@ -407,7 +467,14 @@ MARKERS = (f'datacontext = "[{P}.GetTradeRouteDraft]"', f'onclick = "[{P}.ClearT
            f'datamodel = "[{D}.GetTradeGoods]"', f'onrightclick = "[{P}.RemoveTradeGoodTypeFromRoute( {G}.Self )]"',
            f'onclick = "[{P}.AddSelectedTradeGoodTypeToRoute]"', f'onclick = "[{P}.AddOrReplaceTradeGoodType( {G}.Self )]"',
            f'datamodel = "[{P}.GetRecommendedNeeds]"', f'datacontext = "[{NEED}.GetTradeGoodType]"',
-           f'name = "{POPUP}"')
+           f'name = "{POPUP}"',
+           # 1.21.2: resultados de la ruta.
+           f'datamodel = "[{ROUTE_EFFECTS}]"', f'onclick = "[{P}.ToggleShowRouteNeedsMode]"',
+           f'onclick = "[{P}.ToggleShowAllRouteNeeds]"', f'datamodel = "[{RE}.GetNeeds]"',
+           f'datamodel = "[{RE}.GetOwnHoldings]"', f'datamodel = "[{RE}.GetCountyTargets]"',
+           f'datamodel = "[{RE}.GetCharacterTargets]"', f'datamodel = "[{RE}.GetOtherHoldings]"',
+           f'text = "[{RE}.GetMarketDescription]"', f'text = "[{P}.GetNoRouteChangesMessage]"',
+           f'datacontext = "[{ROUTE_NEED}.GetColumn]"', f'visible = "[{P}.IsInNeedsMode]"')
 
 
 def adapt_window(source: str, session: str) -> str:

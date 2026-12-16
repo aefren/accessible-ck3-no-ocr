@@ -25,6 +25,7 @@ la sonda inerte de la fase 0 (0.10.2) confirmó que AddTradeMarketToRoute y sus 
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import campaign_sheets
@@ -70,22 +71,46 @@ REMOVE = RowAction('remove', "Localize('REMOVE_ROUTE_LABEL')",
                    visible=f'IsValidCommand({DESTROY})')
 
 
+# 1.21.2: cambiar y quitar una ruta de distribución, y crear una ruta, solo se ven si el jugador puede planificar rutas
+# (CanPlayerPlanTradeRoutes: falso con las rutas de distribución automáticas). Las de beneficio no cambian.
+PLAN = 'CanPlayerPlanTradeRoutes'
+DIST_EDIT = replace(EDIT, visible=PLAN)
+DIST_REMOVE = replace(REMOVE, visible=f'And({PLAN}, IsValidCommand({DESTROY}))')
+
+
 def routes(key: str, model: str, text: str, available: str, actions: tuple[RowAction, ...]) -> NestedRows:
     return NestedRows(key, model, text, GOODS, GOOD_TEXT, detail=ROUTE_DETAIL, context='TradeRouteItem.GetTradeRoute',
                       child_visible=GOOD_SHOWN, available=available, actions=actions)
 
 
-DISTRIBUTION = routes('distribution_routes', f'{W}.GetDistributionRoutes', ROUTE_TEXT, f'Not({PROFIT})', (EDIT, REMOVE))
+DISTRIBUTION = routes('distribution_routes', f'{W}.GetDistributionRoutes', ROUTE_TEXT, f'Not({PROFIT})', (DIST_EDIT, DIST_REMOVE))
 PROFIT_ROUTES = routes('profit_routes', f'{W}.GetProfitRoutes', PROFIT_TEXT, PROFIT, (EDIT, REMOVE))
 NO_ROUTES = Scalar('no_routes', f"Select_CString({PROFIT}, Localize('NO_PROFIT_ROUTES'), Localize('NO_DISTRIBUTION_ROUTES'))",
                    f'Or(And(Not({PROFIT}), Not({has_items(f"{W}.GetDistributionRoutes")})), '
                    f'And({PROFIT}, Not({has_items(f"{W}.GetProfitRoutes")})))')
 CREATE = Scalar('create_route', join(["Localize('TRADE_WINDOW_CREATE_ROUTE_BUTTON')",
-                                      f"Select_CString({W}.CanPlanNewTradeRoute, '', ', no disponible')"]),
+                                      f"Select_CString({W}.CanPlanNewTradeRoute, '', ', no disponible')"]), PLAN,
                 detail=f"Select_CString({W}.CanPlanNewTradeRoute, Localize('TRADE_WINDOW_CREATE_ROUTE_BUTTON_TT'), "
                        f"{W}.GetPlanNewTradeRouteDisabledTooltip)",
                 action=Act(f'{W}.PlanNewTradeRoute', enabled=f'{W}.CanPlanNewTradeRoute',
                            reason=f'{W}.GetPlanNewTradeRouteDisabledTooltip', reread=False))
+
+
+# --- Rutas automáticas (1.21.2, button_toggle_distribution_route_automation junto al título de las rutas) ---
+# El módulo 'distribution_routes' de la IA compañera crea y actualiza las rutas de distribución cada mes
+# (TRADE_WINDOW_AUTOMATE_DISTRIBUTION_ROUTES_TT_DESC). Se ve sin el modo de beneficio o con el módulo ya activo.
+AUTO_COMMAND = "GetToggleCompanionAIModuleCommand('distribution_routes')"
+AUTO_ON = "GetPlayer.HasCompanionAIModule('distribution_routes')"
+AUTO_NAME = "Localize('TRADE_WINDOW_AUTOMATE_DISTRIBUTION_ROUTES')"
+AUTOMATION = Scalar(
+    'route_automation',
+    join([AUTO_NAME, f"Select_CString({AUTO_ON}, ': activadas', ': desactivadas')",
+          f"Select_CString(IsValidCommand({AUTO_COMMAND}), '. Intro: cambiar', Concatenate('. No disponible: ', GetCommandDesc({AUTO_COMMAND})))"]),
+    f'Or(Not({PROFIT}), {AUTO_ON})', "Localize('TRADE_WINDOW_AUTOMATE_DISTRIBUTION_ROUTES_TT')",
+    # Se anuncia el estado al que pasa: el juego aplica el comando después del onclick (como los ejércitos automáticos).
+    action=Act(f'PostCommand( {AUTO_COMMAND} )', enabled=f'IsValidCommand({AUTO_COMMAND})',
+               reason=f'GetCommandDesc({AUTO_COMMAND})',
+               said=join([AUTO_NAME, f"Select_CString({AUTO_ON}, ': desactivadas', ': activadas')"])))
 
 
 def count_label(concept: str, getter: str, maximum: bool = True) -> str:
@@ -99,7 +124,9 @@ ROUTES_LABEL = (f"Select_CString({PROFIT}, {count_label('game_concept_profit_rou
 
 # --- Rutas encargadas (YOUR_ISSUED_COMMISSION_ROUTES_TITLE) y por encargo (YOUR_COMMISSION_ROUTES_TITLE, mercader) ---
 ISSUE, ACCEPT = 'GetPlayer.CanIssueCommissionRoutes', 'GetPlayer.CanAcceptCommissionRoutes'
-COMMISSION_TEXT = join([ROUTE_TEXT, "'. Termina en '", f'{R}.GetCommissionTimeRemaining'])
+# 1.21.2: el juego solo dice cuándo termina el contrato dentro de su periodo de penalización.
+COMMISSION_TEXT = join([ROUTE_TEXT, f"Select_CString({R}.IsCommissionWithinPenaltyPeriod, "
+                                    f"Concatenate('. Termina en ', {R}.GetCommissionTimeRemaining), '')"])
 MERCHANT = RowAction('merchant', join(["'Mercader: '", f'{R}.GetOwner.GetUINameNoTooltip']), person=f'{R}.GetOwner')
 PATRON = RowAction('patron', join(["'Patrón: '", f'{R}.GetCommissioner.GetUINameNoTooltip']), person=f'{R}.GetCommissioner')
 ISSUED = routes('issued_routes', f'{W}.GetIssuedCommissionRoutes', COMMISSION_TEXT, ISSUE, (MERCHANT, REMOVE))
@@ -212,7 +239,7 @@ CLIENT_ROWS = Rows('clients', CLIENTS, CLIENT_TEXT, CLIENT_DETAIL, 'CharacterLis
 NO_CLIENTS = Scalar('no_clients', "Localize('TRADE_WINDOW_CLIENTS_EMPTY')", f'Not({has_items(CLIENTS)})')
 
 CATEGORIES = (
-    Category('routes', ROUTES_LABEL, (DISTRIBUTION, PROFIT_ROUTES, NO_ROUTES, CREATE), tab='routes'),
+    Category('routes', ROUTES_LABEL, (AUTOMATION, DISTRIBUTION, PROFIT_ROUTES, NO_ROUTES, CREATE), tab='routes'),
     Category('commissions', COMMISSIONS_LABEL, (ISSUED, ACCEPTED), available=f'Or({ISSUE}, {ACCEPT})', empty=COMMISSIONS_EMPTY,
              tab='routes'),
     Category('markets', "Localize('YOUR_TRADE_MARKETS_TITLE')", (MARKETS, HOLDING_GROUPS), available='GetPlayer.IsLandedRuler',
@@ -239,7 +266,10 @@ MARKERS = (f'down = "[{W}.IsShowTradeRoutes]"', f'down = "[{W}.IsShowTradeExperi
            'MerchantHasCharterFromScopePatron( Character, GetPlayer )', f'name = "{COMMISSION}"',
            "datacontext = \"[GetDecisionWithKey( 'invite_merchants_decision' )]\"",
            "datacontext = \"[GetDecisionWithKey( 'gdp_sponsor_merchant_company_decision' )]\"",
-           f'onclick = "[{W}.OnDecisionClick( Decision.Self )]"')
+           f'onclick = "[{W}.OnDecisionClick( Decision.Self )]"',
+           # 1.21.2: rutas automáticas y acciones que solo se ven si el jugador puede planificar rutas.
+           f'onclick = "[PostCommand( {AUTO_COMMAND} )]"', f'visible = "[Or( Not( {PROFIT} ), {AUTO_ON} )]"',
+           f'visible = "[{PLAN}]"', 'visible = "[TradeRoute.IsCommissionWithinPenaltyPeriod]"')
 # Lo que la hoja repite de shared/trade_needs.gui (cabecera del mercado, no adaptada).
 NEEDS_SOURCE = 'game/gui/shared/trade_needs.gui'
 NEEDS_MARKERS = (f'datamodel = "[{NEEDS}]"', f'datacontext = "[{M}.GetTollLevelForCharacter( GetPlayer )]"',

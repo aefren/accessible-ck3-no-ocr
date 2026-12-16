@@ -23,7 +23,7 @@ CONTEXTS = {'TradeWindow.GetDistributionRoutes': 'TradeRouteItem', 'TradeWindow.
 DATACONTEXTS = {'TradeRouteItem.GetTradeRoute': 'TradeRoute', 'RelevantTradeMarket.GetMarket': 'TradeMarket',
                 'RelevantTradeMarketHolding.GetBarony': 'Title', 'CharacterListItem.GetCharacter': 'Character',
                 'TradeNeed.GetGood': 'TradeGoodType', 'TradeNeed.GetCategory': 'TradeGoodCategory'}
-LOC = {'TRADE_WINDOW_TRADE_ROUTES': 'Rutas comerciales', 'TRADE_WINDOW_TRADE_EXPERIENCE': 'Experiencia comercial',
+LOC = {'TRADE_WINDOW_TRADE_ROUTES': 'Rutas comerciales', 'TRADE_WINDOW_AUTOMATE_DISTRIBUTION_ROUTES': 'Rutas automáticas', 'TRADE_WINDOW_TRADE_EXPERIENCE': 'Experiencia comercial',
        'TRADE_WINDOW_CLIENTS': 'Clientes', 'game_concept_distribution_routes': 'Rutas de distribución',
        'EDIT_TRADE_ROUTE_LABEL': 'Editar ruta', 'REMOVE_ROUTE_LABEL': 'Eliminar ruta',
        'TRADE_WINDOW_CREATE_ROUTE_BUTTON': 'Crear ruta', 'TRADE_WINDOW_CREATE_ROUTE_BUTTON_TT': 'Planifica una ruta nueva',
@@ -100,6 +100,9 @@ class TradeSheetTests(unittest.TestCase):
         me = player(IsLandedRuler=True, CanIssueCommissionRoutes=False, CanAcceptCommissionRoutes=False)
         env = environment(('trade_window',), self.opened)
         env.update(GetPlayer=me, Localize=lambda key: LOC.get(key, key), CanPlayerUseProfitMode=False,
+                   CanPlayerPlanTradeRoutes=True,  # CK3 1.21.2
+                   GetToggleCompanionAIModuleCommand=lambda module: Obj(name=f'auto {module}'),
+                   PostCommand=lambda command: self.log.append(('post', command.name)),
                    IsValidCommand=lambda command: True, GetCommandDesc=lambda command: '',
                    CreateCommandPopup=lambda command: self.popups.append(command.name),
                    OpenGameViewData=lambda view, data: self.log.append((view, data.GetNameNoTooltip)),
@@ -113,8 +116,14 @@ class TradeSheetTests(unittest.TestCase):
     def test_routes_in_native_order_with_goods_and_actions(self):
         h = self.h
         h.claim()
+        # CK3 1.21.2 (0.11.1): la primera fila es el botón de automatizar las rutas de distribución.
         self.assertEqual(h.speak(), 'Pestaña Rutas comerciales. Tus Rutas de distribución: 1 de 2. '
-                                    'Ruta de la sal. Suspendida. Modificadores: 1. 1 de 1.')
+                                    'Rutas automáticas: desactivadas. Intro: cambiar.')
+        h.press('confirm')
+        self.assertEqual(self.log, [('post', 'auto distribution_routes')])
+        self.assertEqual(h.announce(), 'Rutas automáticas: activadas.')
+        self.log.clear()
+        self.assertEqual(h.speak('_down'), 'Ruta de la sal. Suspendida. Modificadores: 1.')
         self.assertEqual(h.speak('_down'), 'Editar ruta.')
         h.press('confirm')
         self.assertEqual(self.log, [('edit', 'Ruta de la sal')])

@@ -102,4 +102,21 @@ PHRASES = {
     'Ningún mercado del mapa que la ruta pueda tomar. Iconos vivos: ': 'No market on the map the route can take. Live icons: ',
     ', con estandarte: ': ', with banner: ',
     'Hay más mercados en el mapa de los que caben en esta lista': 'There are more markets on the map than fit in this list',
+
+    # --- CK3 1.21.2 (0.11.1): rutas automáticas, resultados de la ruta y monopolio de una interacción ---
+    ': activadas': ': enabled',
+    ': desactivadas': ': disabled',
+    'Resultados de la ruta': 'Route results',
+    'Mostrando: ': 'Showing: ',
+    '. Todo el mercado: ': '. Entire market: ',
+    'Condados': 'Counties',
+    ': cubre ': ': covers ',
+    ', cubierta': ', met',
+    ', la ruta la pierde': ', lost by the route',
+    ': marcado': ': checked',
+    'Mercado: ': 'Market: ',
+    '. Dueño: ': '. Owner: ',
+    'Cubre ': 'Covers ',
+    'Monopolio elegido: ': 'Chosen monopoly: ',
+    'Monopolios que puedes elegir. Intro: elegir': 'Monopolies you can choose. Enter: choose',
 }

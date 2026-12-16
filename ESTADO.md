@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.11.0 experimental**. Versión del juego: **Crusader Kings III 1.21.1.1**. Estado revisado el 8 de diciembre de 2026.
+Versión del mod: **0.11.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -20,7 +20,7 @@ Hasta ahora hay más de 70 ventanas y paneles de la partida con lectura propia, 
 ## Antes de empezar: requisitos y límites
 
 - **Windows** y **NVDA**. NVDA es el único lector probado. El acompañante habla a través de la biblioteca Tolk, que en teoría admite otros lectores, pero nadie lo ha comprobado.
-- **CK3 1.21.1.1 de Steam, exactamente esa versión.** El instalador se niega a instalar el mod con otra versión. Tras cada parche del juego hay que esperar a que el mod se adapte.
+- **CK3 1.21.2 de Steam, exactamente esa versión.** El instalador se niega a instalar el mod con otra versión. Tras cada parche del juego hay que esperar a que el mod se adapte.
 - **DLC**: el mod se desarrolla y se prueba con estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire. No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles: el juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
 - **Arranca siempre con `start.bat`**, con NVDA ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
 - **Solo partidas de un jugador.** En multijugador el mod no hace nada.
@@ -44,7 +44,7 @@ Hasta ahora hay más de 70 ventanas y paneles de la partida con lectura propia, 
 Lo normal es usar el paquete de una release: un zip con `install.bat`, `start.bat` y `uninstall.bat`. Lleva todo lo que necesita, así que no hay que instalar nada más. Su archivo `LEEME.txt` repite estos pasos.
 
 1. Descomprime el zip en una carpeta tuya, por ejemplo en Documentos, y no dentro de la carpeta del juego. Conserva esa carpeta mientras uses el mod: `start.bat` y `uninstall.bat` la necesitan.
-2. Cierra CK3 y ejecuta `install.bat`. Busca el juego en tus bibliotecas de Steam, comprueba que es la versión 1.21.1.1, copia el mod en la carpeta de mods del juego (dentro de Documentos) y lo activa. Tarda unos 20 segundos. Al terminar dice el resultado y espera a que pulses una tecla.
+2. Cierra CK3 y ejecuta `install.bat`. Busca el juego en tus bibliotecas de Steam, comprueba que es la versión 1.21.2, copia el mod en la carpeta de mods del juego (dentro de Documentos) y lo activa. Tarda unos 20 segundos. Al terminar dice el resultado y espera a que pulses una tecla.
 3. Para jugar, abre NVDA y ejecuta `start.bat`. Arranca CK3 y el acompañante.
 4. Para desinstalar, cierra CK3 y ejecuta `uninstall.bat`. Retira el mod y lo desactiva. Tus partidas y tus otros mods se conservan.
 
@@ -69,7 +69,7 @@ Los mensajes del instalador están en inglés (desde 0.10.0), sea cual sea el id
 
 ### Aviso sobre la versión 1.21 del juego
 
-Casi todo lo marcado como «Probado» se probó con CK3 1.20. El 5 de diciembre de 2026 el mod se adaptó a la 1.21.1. Esa adaptación se comprobó con las pruebas automáticas y en el juego se han vuelto a probar la ficha de personaje (F1), Pistas, concertar matrimonio, los distritos y la construcción de la vista de condado, y Actividades. El resto debería funcionar igual, pero no se ha vuelto a probar en 1.21. Las ventanas que el parche cambió mucho (residencia, caballeros, inventario y libro de cuentas) no se han revisado a fondo.
+Casi todo lo marcado como «Probado» se probó con CK3 1.20. El 5 de diciembre de 2026 el mod se adaptó a la 1.21.1. Esa adaptación se comprobó con las pruebas automáticas y en el juego se han vuelto a probar la ficha de personaje (F1), Pistas, concertar matrimonio, los distritos y la construcción de la vista de condado, y Actividades. El resto debería funcionar igual, pero no se ha vuelto a probar en 1.21. Las ventanas que el parche cambió mucho (residencia, caballeros, inventario y libro de cuentas) no se han revisado a fondo. El 16 de diciembre de 2026 el mod se adaptó a la 1.21.2, comprobado solo con las pruebas automáticas: los ejércitos automáticos, el resumen de Ejército (F3), nombrar a un hijo, los distritos y la construcción de la vista de condado, las tropas contratadas, Comercio (F5), el planificador de rutas y la ventana de una interacción siguen los cambios del parche, y no se han vuelto a probar en el juego.
 
 ### Qué oyes ante una ventana que el mod no lee
 

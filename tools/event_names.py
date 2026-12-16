@@ -112,6 +112,9 @@ class Row:
     label: str          # CString evaluable solo si está disponible (o ya capturada)
     action: str         # expresión de onclick
     capture: str = ''   # si no, expresión que se captura en una variable antes de leerla
+    # 1.21.2: acciones alternativas (condición, onclick), un botón por cada una con su condición en el enabled
+    # (los onclick apilados en un botón se ejecutan todos). Vacío: un solo botón con action.
+    choices: tuple[tuple[str, str], ...] = ()
 
 
 def cursor(slot: int) -> str:
@@ -122,21 +125,25 @@ def child_rows() -> tuple[Row, ...]:
     female = 'Character.IsFemale'
     family = 'Culture.ShouldSuggestFamilyName'
 
-    def parent(male: str, fem: str, valid: str, what: str, base: str) -> tuple[str, str, str]:
+    def parent(male: str, fem: str, what: str) -> tuple[str, str, tuple[tuple[str, str], ...]]:
         both = f"Select_CString({female}, '{what[1]}', '{what[0]}')"
+        # 1.21.2: el widget nativo pone el nombre del familiar con SetCurrentNameFromCharacter( familiar ); un personaje
+        # no se elige con Select_CString, así que hay una acción para el niño y otra para la niña.
         return (f'And({family}, Or(And({female}, {fem}.IsValid), And(Not({female}), {male}.IsValid)))',
                 join([f"'Como su '", both, "', '", f"Localize(Select_CString({female}, {fem}.GetFirstNameBase, {male}.GetFirstNameBase))"]),
-                f"{CONTROLLER}.SetCurrentNameCultural(Select_CString({female}, {fem}.GetFirstNameBase, {male}.GetFirstNameBase))")
+                ((f'Not({female})', f'{CONTROLLER}.SetCurrentNameFromCharacter( {male} )'),
+                 (female, f'{CONTROLLER}.SetCurrentNameFromCharacter( {fem} )')))
     # (hombre, mujer): padre/madre, abuelo/abuela paternos y maternos, como en el widget nativo.
     specs = (('Character.GetFather', 'Character.GetMother', ('padre', 'madre')),
              ('Character.GetFather.GetFather', 'Character.GetFather.GetMother', ('abuelo paterno', 'abuela paterna')),
              ('Character.GetMother.GetFather', 'Character.GetMother.GetMother', ('abuelo materno', 'abuela materna')))
     rows = []
     for index, (male, fem, what) in enumerate(specs, start=1):
-        avail, label, action = parent(male, fem, '', what, '')
-        rows.append(Row(index, avail, label, action, capture=label))
+        avail, label, choices = parent(male, fem, what)
+        rows.append(Row(index, avail, label, '', capture=label, choices=choices))
+    # 1.21.2: GetRandomAvailableAncestorName ya no existe; el botón nativo llama a SetCurrentNameFromRandomAncestor.
     rows.append(Row(4, 'Culture.ShouldSuggestAncestorName', "'Un antepasado al azar'",
-                    f'{CONTROLLER}.SetCurrentNameCultural({CONTROLLER}.GetRandomAvailableAncestorName)'))
+                    f'{CONTROLLER}.SetCurrentNameFromRandomAncestor'))
     rows.append(Row(5, f'Character.GetFaith.HasReservedNames({female})',
                     "Concatenate('Un nombre al azar de la fe ', Character.GetFaith.GetAdjectiveNoTooltip)",
                     f'{CONTROLLER}.SetCurrentNameCultural({CONTROLLER}.GetRandomAvailableFaithName)'))
@@ -317,9 +324,13 @@ def widgets(rows: tuple[Row, ...], pope: bool, session: str) -> str:
     activations = ''
     for r in rows:
         gate = f'And({live}, And({at(r.slot)}, And({r.avail}, {ea.PLAIN})))'
-        activations += f'''button = {{ name = aac_event_nm_choose_{r.slot} size = {{ 1 1 }} alpha = 0
-            shortcut = confirm shortcut = confirm_2 enabled = "[{gate}]"
-            onclick = "[{r.action}]"
+        choices = r.choices or (("'(bool)yes'", r.action),)
+        for n, (condition, action) in enumerate(choices):
+            suffix = f'_{n}' if r.choices else ''
+            enabled = f'And({gate}, {condition})' if r.choices else gate
+            activations += f'''button = {{ name = aac_event_nm_choose_{r.slot}{suffix} size = {{ 1 1 }} alpha = 0
+            shortcut = confirm shortcut = confirm_2 enabled = "[{enabled}]"
+            onclick = "[{action}]"
             {stmt(vset("'aac_event_sig'", "''"), 'onclick')} }}'''
     return f'''widget = {{ name = aac_event_nm_reader size = {{ 1 1 }} alwaystransparent = yes
         {keys} {begin} {activations} {housekeeping} {published}

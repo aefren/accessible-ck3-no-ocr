@@ -53,7 +53,7 @@ class HiredTroopTests(unittest.TestCase):
             def Hire(self):
                 log.append('hire')
 
-        captain = Obj(GetUINameNoTooltip='Capitán Ulf', GetID=9, IsValid=True, IsPlayerInteractionShown=lambda key: False,
+        captain = Obj(GetUINameNoTooltip='Capitán Ulf', GetID=9, IsValid=True, GetGovernment=Obj(HasMechanic=lambda key: False), IsPlayerInteractionShown=lambda key: False,
                       IsPlayerInteractionValid=lambda key: False, GetPlayerInteractionTooltip=lambda key: '')
         regiment = Obj(IsLevies=False, GetMenAtArmsType=MAA, GetCurrentSoldiers=300, GetTotalSoldiers=300)
         item = Item(GetNameNoTooltip='Compañía Varega', GetCurrentSoldiers=800, IsHiredByPlayer=False, IsHired=False,
@@ -91,7 +91,7 @@ class HiredTroopTests(unittest.TestCase):
         company = Obj(IsHiredByLocalPlayer=True, CanBeRaised=True, GetCulture=Obj(GetName='escocesa'),
                       GetHomeCounty=Obj(GetNameNoTier='Dunbar'), GetCostDesc='181 de oro', GetHireDurationDesc='3 años',
                       GetHiredTimeLeft='2 años')
-        captain = Obj(GetUINameNoTooltip='Capitán Ulf', GetID=9, IsValid=True, IsPlayerInteractionShown=lambda key: False,
+        captain = Obj(GetUINameNoTooltip='Capitán Ulf', GetID=9, IsValid=True, GetGovernment=Obj(HasMechanic=lambda key: False), IsPlayerInteractionShown=lambda key: False,
                       IsPlayerInteractionValid=lambda key: False, GetPlayerInteractionTooltip=lambda key: '')
         item = Item(GetNameNoTooltip='Compañía Varega', GetCurrentSoldiers=800, IsHiredByPlayer=True, IsHired=True,
                     IsHolyOrder=False, IsAdministrativeArmy=False, IsHireableRuler=False, IsMercenaryCompany=True,

@@ -39,6 +39,7 @@ CATEGORIES = (
         *parts.chosen(),
         *parts.candidates(f'{W}.GetCharacterList.GetList'),
         *parts.targets(),
+        *parts.monopoly(),
         parts.scheme(),
         *parts.effects(),
         parts.options(),
@@ -58,7 +59,7 @@ VARIABLES = SHEET.variables() + (main_tab_sheet.seen(SHEET),)
 MARKERS = (f'onclick = "{SEND}"', f'enabled = "[{W}.CanSend]"', 'vbox_interaction_character_list = {',
            'hbox_character_interaction_acceptance = {', 'vbox_character_interaction_effects = {',
            f'datamodel = "[{W}.GetOptionItems]"', f'datacontext = "[{W}.GetCharacterList]"',
-           f'text = "[{W}.GetCostDescription]"')
+           f'text = "[{W}.GetCostDescription]"', 'vbox_trade_monopoly_picker = {}')
 
 
 def adapt_window(source: str, session: str) -> str:

@@ -102,6 +102,7 @@ def interaction_window(test, me, other, items, options, log, name='Pedir alianza
                   GetRecipientSecondaryLabel='Cónyuge', GetActorSecondaryLabel='', CanChangeActorCharacter=False,
                   CanRevertActorCharacter=False, CanChangeRecipientCharacter=True, CanRevertRecipientCharacter=False,
                   GetPrompt='Elige con quién', GetCharacterList=Obj(GetList=items), UsesTitleTarget=False,
+                  UsesTradeMonopolyTarget=False, HasSelectedTradeMonopoly=False, GetTradeMonopolies=[],  # CK3 1.21.2
                   UsesArtifactTarget=False, UsesMaaTarget=False, GetSelectedTitle=Obj(IsValid=False), HasSelectedArtifact=False,
                   HasSelectedMaa=False, ShouldShowScheme=False, GetEffectsDescription=effects(test, me, other),
                   GetOptionItems=options, HasExclusiveOptions=False, ShouldShowAnswer=True, IsForcedToAccept=False,

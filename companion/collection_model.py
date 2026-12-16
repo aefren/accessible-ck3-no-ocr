@@ -101,7 +101,7 @@ _NAME = r'[A-Za-z_][A-Za-z0-9_]*(?::[^\s\x15;!]+)?'
 FORMAT = re.compile(r'\x15(?!(?:ONCLICK|TOOLTIP):)(' + _NAME + r'(?:;' + _NAME + r')*);?[ \t]*')
 ICON = re.compile(r'([\x16@])([A-Za-z0-9_]+)((?::[A-Za-z0-9_]*)*)!')
 LEFTOVER = re.compile(r'\x15(?:ONCLICK|TOOLTIP):\S*[ \t]*|\x15(?!!)|\x16(?![A-Za-z0-9_]+(?::[A-Za-z0-9_]*)*!)|[\x00-\x08\x0b\x0c\x0e-\x14\x17-\x1f]')
-# Tabla de enlaces de ck3.exe 1.21.1.1 (cadenas «TIPO,» junto a tag_clickable_callbacks.cpp) más los observados con otra
+# Tabla de enlaces de ck3.exe 1.21.1.1 y 1.21.2, sin cambios (cadenas «TIPO,» junto a tag_clickable_callbacks.cpp) más los observados con otra
 # forma. Solo sirve para anotar los nuevos en el registro, no para rechazar.
 LINK_TYPES = frozenset('''
     ACCOLADE ACCOLADE_TYPE ACTIVITY ACTIVITY_TYPE AI_CONSTRUCTION_SCORE AI_PERSONALITY ARMY ARTIFACT BUILDING

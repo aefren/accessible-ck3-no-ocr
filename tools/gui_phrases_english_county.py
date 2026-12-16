@@ -135,7 +135,6 @@ PHRASES = {
     ', en ruinas': ', ruined',
     ', inactivo': ', inactive',
     ', construyendo un edificio': ', constructing a building',
-    ', se puede mejorar un edificio': ', a building can be upgraded',
     ', se puede construir un edificio': ', a building can be built',
     ', recomendado': ', recommended',
     '. Ctrl+Intro: cancelar': '. Ctrl+Enter: cancel',
@@ -201,4 +200,12 @@ PHRASES = {
     # --- Tipo de una posesión nueva (holding_type_sheet) ---
     'Sin tipos de posesión.': 'No holding types.',
     'Construyendo la posesión: ': 'Constructing the holding: ',
+
+    # --- CK3 1.21.2 (0.11.1): martillos «cuando se pueda pagar» e impedimentos de construcción ---
+    ', se puede construir o mejorar un edificio': ', a building can be built or upgraded',
+    ', se podrá construir o mejorar un edificio cuando puedas pagarlo': ', a building can be built or upgraded once affordable',
+    ', se podrá construir un distrito cuando puedas pagarlo': ', a district can be built once affordable',
+    ', se podrá construir cuando puedas pagarlo': ', can be built once affordable',
+    ', se podrá mejorar cuando puedas pagarlo': ', can be upgraded once affordable',
+    '. Hay impedimentos: Mayús+V': '. There are obstacles: Shift+V',
 }

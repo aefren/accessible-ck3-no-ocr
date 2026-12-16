@@ -47,12 +47,13 @@ class AutomationTests(unittest.TestCase):
         view.UnsetSettingFlag = lambda name: log.append('unset ' + name)
         view.__class__.ApplySettings = property(lambda self: log.append('apply'))
         view.__class__.Close = property(lambda self: log.append('close'))
-        player = Obj(HasCompanionAI=True, CanRaid=False, HasBarterGoods=False)
+        # CK3 1.21.2 (0.11.1): la IA acompañante se divide en módulos; esta hoja lee el de guerra.
+        player = Obj(HasCompanionAIModule=lambda module: module == 'warfare', CanRaid=False, HasBarterGoods=False)
         env = environment((), [], ArmyAutomationOptionsView=view, GetPlayer=player)
         env['Localize'] = lambda key: LOC.get(key, key)
         env['SelectLocalization'] = lambda condition, yes, no: yes if condition else no
         env['PostCommand'] = lambda command: log.append('toggle')
-        env['GetToggleCompanionAICommand'] = 'cmd'
+        env['GetToggleCompanionAIModuleCommand'] = lambda module: 'cmd' if module == 'warfare' else None
         self.h = harness(self, au, {}, **env)
         self.h.e.values['aac_au_open'] = 'yes'
 

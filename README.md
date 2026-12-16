@@ -11,7 +11,7 @@ Crusader Kings III accessibility for blind players with a screen reader, using t
 
 ### Supported DLC
 
-The mod is developed and tested with Crusader Kings III 1.21.1 and these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire.
+The mod is developed and tested with Crusader Kings III 1.21.2 and these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire.
 
 It has not been tested with Legends of the Dead, Silk & Silver, By God Alone, Coronations or Wandering Nobles. The game works with them, but the windows and events they add may not be read. Cosmetic, art, building and music packs do not change what the mod reads.
 
@@ -28,13 +28,17 @@ Accesibilidad de Crusader Kings III para jugadores ciegos con lector de pantalla
 
 ### DLC compatibles
 
-El mod se desarrolla y se prueba con Crusader Kings III 1.21.1 y estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire.
+El mod se desarrolla y se prueba con Crusader Kings III 1.21.2 y estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire.
 
 No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles. El juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
 
 Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes redistribuirlo y modificarlo bajo los términos de la [GNU General Public License, versión 3](LICENSE). Se distribuye sin ninguna garantía. Las bibliotecas de terceros conservan su propia licencia. Los archivos de Crusader Kings III no forman parte del proyecto: el paquete de una release incluye copias adaptadas de algunos de ellos, que siguen siendo de Paradox Interactive y no están bajo la GPL.
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
+
+## 0.11.1: el mod funciona con CK3 1.21.2
+
+El mod vuelve a instalarse con la versión 1.21.2 del juego. Sin estos cambios se habrían quedado mudos los ejércitos automáticos, el resumen de Ejército (F3), la ventana de nombrar a un hijo y los distritos de la vista de condado, porque el parche cambió las funciones que leían. Novedades del parche que ya se leen: en Comercio (F5), la primera fila de Rutas comerciales activa o desactiva las rutas automáticas con Intro; el planificador de rutas de distribución tiene la categoría Resultados de la ruta, con lo que cambia la ruta en cada mercado o las necesidades que cubre (Intro cambia de modo); la ventana de una interacción que pide un monopolio comercial lo deja elegir; en la construcción, el tipo de distrito, «se podrá construir cuando puedas pagarlo» y los impedimentos, con Mayús+V. Detalle en [docs/port-ck3-1.21.2-0.11.1.md](docs/port-ck3-1.21.2-0.11.1.md).
 
 ## 0.11.0: segunda release pública
 

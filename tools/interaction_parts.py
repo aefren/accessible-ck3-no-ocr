@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import character_list
 from gui_expr import YES, signed, tenths, whole
-from sheet_engine import Act, NestedRows, Rows, Scalar
+from sheet_engine import Act, NestedRows, Rows, Scalar, Variant
 from shortcut_diagnostics import join
 
 W = 'CharacterInteractionConfirmationWindow'
@@ -102,6 +102,56 @@ def targets() -> tuple[Scalar, ...]:
         result.append(Scalar(f'target_{key}', join([f"'{label}: '", value, pending]), f'And({uses}, {has})'))
         result.append(Scalar(f'target_{key}_none', f"'{label}: ninguno{pending[1:]}", f'And({uses}, Not({has}))'))
     return tuple(result)
+
+
+# --- monopolio comercial (1.21.2: vbox_trade_monopoly_picker, p. ej. romper un monopolio comercial de las repúblicas) ---
+TM = 'TradeMonopoly'
+
+
+def monopoly_text(prefix: str) -> tuple[tuple[str, str], ...]:
+    """(condición, texto) de un monopolio según su cobertura y su dueño, como vbox_interaction_trade_monopoly_info.
+
+    Cada dato solo existe en su caso (la categoría en uno incompleto, el dueño en su tipo): un texto por combinación,
+    porque Select_CString no cortocircuita.
+    """
+    name = f"Select_CString(StringIsEmpty({prefix}.GetName), '', Concatenate({prefix}.GetName, '. '))"
+    market = join(["'Mercado: '", f'{prefix}.GetTradeMarket.GetNameNoTooltip'])
+    coverages = ((f'{prefix}.IsComplete', "Localize('game_concept_complete_monopoly')"),
+                 (f'Not({prefix}.IsComplete)', join(["'Cubre '", f'{prefix}.GetTradeGoodCategoryType.GetName'])))
+    owners = ((f'{prefix}.HasOwningCharacter', f'{prefix}.GetOwningCharacter.GetUINameNoTooltip'),
+              (f'{prefix}.HasOwningTitle', f'{prefix}.GetOwningTitle.GetNameNoTooltip'),
+              (f'{prefix}.HasOwningConfederation', f'{prefix}.GetOwningConfederation.GetName'),
+              (f'Nor3({prefix}.HasOwningCharacter, {prefix}.HasOwningTitle, {prefix}.HasOwningConfederation)', None))
+    result = []
+    for cover, cover_text in coverages:
+        for owner, owner_text in owners:
+            tail = ["'. Dueño: '", owner_text] if owner_text else []
+            result.append((f'And({cover}, {owner})', join([name, market, "'. '", cover_text, *tail])))
+    return tuple(result)
+
+
+def monopoly() -> tuple:
+    """El monopolio elegido y la lista para elegir otro (Intro, como el clic: SetSelectedTradeMonopoly y cierra la lista)."""
+    uses = f'{W}.UsesTradeMonopolyTarget'
+    has = f'{W}.HasSelectedTradeMonopoly'
+    # La condición de una fila se evalúa siempre (cursor y contenedor lazy), en todas las interacciones: no puede leer el
+    # monopolio elegido, nulo sin elección. Por eso una sola fila con HasSelectedTradeMonopoly y, dentro (lazy), solo el
+    # nombre y el mercado, que todo monopolio tiene; cobertura y dueño se oyen en su fila de la lista («, elegido»).
+    selected = f'{W}.GetSelectedTradeMonopoly'
+    chosen = [Scalar('target_monopoly', join(["'Monopolio elegido: '",
+                                              f"Select_CString(StringIsEmpty({selected}.GetName), '', Concatenate({selected}.GetName, '. '))",
+                                              "'Mercado: '", f'{selected}.GetTradeMarket.GetNameNoTooltip']),
+                     f'And({uses}, {has})', lazy=True)]
+    none = Scalar('target_monopoly_none', "Localize('CHARACTER_INTERACTION_NO_TARGET_SELECTED')", f'And({uses}, Not({has}))')
+    pick = Act(f'{W}.SetSelectedTradeMonopoly( {TM}.Self )',
+               then=("GetVariableSystem.Clear( 'character_interaction_change_trade_monopoly' )",),
+               said=join(["'Elegido: '", f'{TM}.GetTradeMarket.GetNameNoTooltip']))
+    picked = f"Select_CString(ObjectsEqual({W}.GetSelectedTradeMonopoly, {TM}.Self), ', elegido', '')"
+    rows = Rows('monopolies', f'{W}.GetTradeMonopolies', "''", available=uses, lazy=True,
+                variants=tuple(Variant(condition, join([text, picked]), action=pick)
+                               for condition, text in monopoly_text(TM)))
+    label = Scalar('monopolies_label', "'Monopolios que puedes elegir. Intro: elegir'", uses)
+    return (*chosen, none, label, rows)
 
 
 def scheme() -> Scalar:

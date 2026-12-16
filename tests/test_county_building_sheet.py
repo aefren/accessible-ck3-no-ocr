@@ -63,7 +63,9 @@ def btype(name, level=1, description='', effects=''):
     """Un BuildingType o DistrictType: su nombre depende de la provincia (CalcTriggeredNameNoTooltip)."""
     return Loose(CalcTriggeredNameNoTooltip=lambda province: name, GetLevel=level, GetDescription=description,
                  GetEffectDescriptionAtProvinceWithoutNeedsOrMarketEffect=lambda who, province: effects,
-                 GetGameplayDescription=f'Descripción de {name}')
+                 GetGameplayDescription=f'Descripción de {name}',
+                 # CK3 1.21.2 (0.11.1): el tipo de distrito bajo su nombre (district_type_subheader).
+                 GetDistrictTypeText='Distrito rural')
 
 
 def potential_item(name, cost='100', can=True, queue=True, prestige=None):
@@ -210,7 +212,7 @@ class DistrictSheetTests(unittest.TestCase):
 
     def test_district_lists_its_buildings_and_opens_them(self):
         h = self.make()
-        self.assertEqual(h.speak(), 'Distrito agrícola. Casillas de edificio ocupadas: 2 de 3.')
+        self.assertEqual(h.speak(), 'Distrito agrícola. Distrito rural. Casillas de edificio ocupadas: 2 de 3.')
         self.assertEqual([h.speak('_down') for _ in range(5)], [
             'Edificio principal: Granjas, se puede mejorar ya. Intro: abrir.',
             'Casilla 1: Molino, se puede mejorar ya. Intro: abrir.',
@@ -226,11 +228,11 @@ class DistrictSheetTests(unittest.TestCase):
     def test_new_district_builds_or_queues_with_ctrl_enter(self):
         h = self.make(IsSelectingNewDistrict=True, IsViewingNewDistrict=True)
         self.assertEqual(h.speak(), 'Distritos posibles. Construir. Elige uno.')
-        self.assertEqual(h.speak('_down'), 'Distrito minero, coste 300, tiempo 2 años. Ctrl+Intro: construir.')
+        self.assertEqual(h.speak('_down'), 'Distrito minero, Distrito rural, coste 300, tiempo 2 años. Ctrl+Intro: construir.')
         h.press('_ctrl_return', IsCtrlDown=True)
         self.assertEqual(self.log, ['queue Distrito minero'])
         self.assertEqual(h.announce(), 'Construcción iniciada: Distrito minero.')
-        self.assertEqual(h.speak('_down'), 'Puerto, coste 500, tiempo 2 años. Ctrl+Intro: poner en cola.')
+        self.assertEqual(h.speak('_down'), 'Puerto, Distrito rural, coste 500, tiempo 2 años. Ctrl+Intro: poner en cola.')
         h.press('_ctrl_return', IsCtrlDown=True)
         self.assertEqual(self.log[-1], 'queue Puerto')
         self.assertEqual(h.announce(), 'Obra en cola: Puerto.')
@@ -252,7 +254,7 @@ class DistrictSheetTests(unittest.TestCase):
         self.view.IsViewingNewDistrict = False
         h.settle()
         jump = h.publish()
-        self.assertEqual(jump.speech, 'Distrito. Distrito agrícola. Casillas de edificio ocupadas: 2 de 3.')
+        self.assertEqual(jump.speech, 'Distrito. Distrito agrícola. Distrito rural. Casillas de edificio ocupadas: 2 de 3.')
         # La compañera dice el salto detrás de la confirmación (sale 0,2–0,4 s después) en vez de cortarla.
         self.assertTrue(follows_confirmation((said.surface, said.notice, 10.0), jump, 10.4))
         self.assertFalse(follows_confirmation((said.surface, said.notice, 10.0), jump, 12.0))
@@ -323,7 +325,7 @@ class DistrictSheetTests(unittest.TestCase):
 
     def test_choosing_a_building_jumps_to_its_category(self):
         h = self.make()
-        self.assertEqual(h.speak(), 'Distrito agrícola. Casillas de edificio ocupadas: 2 de 3.')
+        self.assertEqual(h.speak(), 'Distrito agrícola. Distrito rural. Casillas de edificio ocupadas: 2 de 3.')
         self.view.IsSelectingConstruction = True
         h.settle()
         self.assertEqual(h.speak(), 'Edificio. Mansiones, nivel 2.')

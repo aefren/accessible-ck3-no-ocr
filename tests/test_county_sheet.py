@@ -33,8 +33,8 @@ def district(state: str, name: str = '', **flags) -> Obj:
     values = dict(IsEmptySlot=state.startswith('empty'), IsDistrictButtonEnabled=state != 'empty_closed',
                   CanConstructDistrict=state == 'empty', IsInQueue=state == 'queued', IsConstructing=state == 'building',
                   IsDistrictRuined=state == 'ruined', IsRebuilding=False, IsDistrictInactive=False, IsDistrictDisabled=False,
-                  IsOperational=state == 'built', IsConstructingBuilding=False, HasImmediatelyUpgradableBuilding=False,
-                  HasImmediatelyConstructableBuilding=False, IsRecommendedConstruction=False, CanShowCancel=state in ('queued', 'building'),
+                  IsOperational=state == 'built', IsConstructingBuilding=False, HasConstructableBuildingOnceAffordable=False,
+                  HasImmediatelyConstructableBuilding=False, CanConstructAnyDistrictOnceAffordable=False, IsRecommendedConstruction=False, CanShowCancel=state in ('queued', 'building'),
                   CanCancel=True, GetCancelTooltip='Cancelar', GetCannotHaveDistrictReason='Hace falta más prosperidad',
                   GetRemainingConstructionTime='3 meses', GetDistrictTypeText='Distrito agrícola', GetDistrictRuinedDesc='Ruinas',
                   GetDistrictDisabledDesc='', OnClick=None, CancelConstruction=None, name=name)
@@ -155,7 +155,7 @@ class World:
         self.baronies = [Barony(self, 0, 'Carisbrooke', 'Castillo'), Barony(self, 1, 'Newport', 'Ciudad'),
                          Barony(self, 2, 'Yarmouth', 'Sin posesión')]
         self.districts = [
-            [district('built', 'Castillo', HasImmediatelyUpgradableBuilding=True), district('building', 'Granjas'),
+            [district('built', 'Castillo', HasImmediatelyConstructableBuilding=True), district('building', 'Granjas'),
              district('queued', 'Mercado'), district('ruined', 'Cantera'), district('empty'), district('empty_closed')],
             [district('built', 'Ciudad')], [district('built', 'Nada')]]
         self.view = View(self)
@@ -342,7 +342,7 @@ class CountyTests(unittest.TestCase):
         for _ in range(3):
             h.speak('zoom_in')
         spoken = h.speak('zoom_in')
-        self.assertEqual(spoken, 'Distritos. Distrito de la posesión: Castillo, se puede mejorar un edificio. Intro: abrir.')
+        self.assertEqual(spoken, 'Distritos. Distrito de la posesión: Castillo, se puede construir o mejorar un edificio. Intro: abrir.')
         rows = [h.speak('_down') for _ in range(6)]
         self.assertEqual(rows, [
             'Gran edificio: Gran mezquita, en ruinas. Intro: abrir.',

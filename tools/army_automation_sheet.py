@@ -1,7 +1,7 @@
 """Ajustes de los ejércitos automáticos (army_automation_options_view, AACAU1) con el motor de hojas (0.5).
 
 CK3 ofrece desde la 1.15 que la IA reclute, mueva y combata con tus ejércitos
-(GetToggleCompanionAICommand, la casilla de la cabecera de F3). Mientras no hay control manual
+(GetToggleCompanionAIModuleCommand('warfare') desde 1.21.2, la casilla de la cabecera de F3). Mientras no hay control manual
 del ejército es la forma de hacer guerras, así que el mod lo expone entero reutilizando lo del juego:
 
 - F3 (military_sheet): «Ejércitos automáticos: activados/desactivados» (Intro cambia el estado,
@@ -28,9 +28,13 @@ ROOT = 'army_automation_options_view'
 NOTICES = ('', 'open', 'category', 'native', 'nativekey')
 W = 'ArmyAutomationOptionsView'
 FEATURE = "Localize('ARMY_AUTOMATION_FEATURE_NAME')"
-ON = 'GetPlayer.HasCompanionAI'
+# CK3 1.21.2 divide la IA compañera en módulos (button_toggle_automation): 'warfare' son los ejércitos y
+# 'distribution_routes' las rutas de distribución (trade_sheet). HasCompanionAI y GetToggleCompanionAICommand ya no los
+# usa la GUI nativa; el segundo no existe en ck3.exe.
+MODULE = "'warfare'"
+ON = f'GetPlayer.HasCompanionAIModule({MODULE})'
 # Intro en F3 y en esta hoja. Se anuncia el estado al que pasa (el juego lo aplica tras el onclick).
-TOGGLE = Act('PostCommand( GetToggleCompanionAICommand )',
+TOGGLE = Act(f'PostCommand( GetToggleCompanionAIModuleCommand({MODULE}) )',
              said=join([FEATURE, f"Select_CString({ON}, ': desactivados', ': activados')"]))
 STATUS = join([FEATURE, f"Select_CString({ON}, ': activados', ': desactivados')"])
 STATUS_DETAIL = "Localize('MV_AUTOMATION_TOGGLE_TT')"

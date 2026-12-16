@@ -88,6 +88,8 @@ def building_states(label: str) -> tuple[Variant, ...]:
     return (
         Variant(empty, join([label, "'casilla vacía'",
                              f"Select_CString({B}.CanConstructAnyBuildingImmediately, ', se puede construir ya', '')",
+                             # 1.21.2: build_new_once_affordable_icon.
+                             f"Select_CString({B}.CanConstructAnyBuildingOnceAffordable, ', se podrá construir cuando puedas pagarlo', '')",
                              f"Select_CString({B}.IsBuildingButtonEnabled, '. Intro: elegir un edificio', ', no disponible')"]),
                 tooltip, Act(f'{B}.OnClick', enabled=f'{B}.IsBuildingButtonEnabled', reason=tooltip, reread=False)),
         Variant(queued, join([label, "'obra en cola. Intro: abrir'"]), tooltip, open_),
@@ -95,13 +97,17 @@ def building_states(label: str) -> tuple[Variant, ...]:
         Variant(built, join([label, f'{B}.GetCurrentOrConstrucingBuilding.GetNameNoTooltip',
                              f"Select_CString({B}.IsBuildingDisabled, ', desactivado', '')",
                              f"Select_CString({B}.CanUpgradeImmediately, ', se puede mejorar ya', '')",
+                             # 1.21.2: widget_icon_can_upgrade_building, segundo martillo (HOLDING_BUILDING_CAN_UPGRADE_ONCE_AFFORDABLE).
+                             f"Select_CString({B}.CanUpgradeOnceAffordable, ', se podrá mejorar cuando puedas pagarlo', '')",
                              f"Select_CString({B}.IsRecommendedConstruction, ', recomendado', '')", "'. Intro: abrir'"]),
                 tooltip, open_),
     )
 
 
 DISTRICT = (
-    Scalar('district_name', join([name_of(f'{W}.GetViewedDistrictType'), "'. Casillas de edificio ocupadas: '",
+    # 1.21.2: district_type_subheader, el tipo del distrito (GetDistrictTypeText) bajo su nombre.
+    Scalar('district_name', join([name_of(f'{W}.GetViewedDistrictType'), "'. '", f'{W}.GetViewedDistrictType.GetDistrictTypeText',
+                                  "'. Casillas de edificio ocupadas: '",
                                   num(f'{W}.CalcNumOccupiedBuildSlots'), "' de '", num(f'{W}.EstimateTotalNumAvailableBuildSlots')]),
            IN_DISTRICT),
     # El edificio principal es el primero de GetBuildingItems (la ventana solo muestra de ese modelo el principal).
@@ -157,15 +163,23 @@ def queue(item: str, name: str, clear: str) -> Act:
                said=join([f"Select_CString({item}.CanConstruct, 'Construcción iniciada: ', 'Obra en cola: ')", name]))
 
 
+def HINDRANCE(item: str) -> str:  # noqa: N802
+    """El tooltip del icono de impedimentos (1.21.2), delante del detalle, solo si el juego lo muestra."""
+    return f"Select_CString({item}.IsHinderedFromConstruction, Concatenate({item}.GetConstructionHindranceTooltip, '. '), '')"
+
+
 PD = 'GUIPotentialDistrictItem'
 PD_POTENTIAL = f'{PD}.AccessAsPotentialItem'
 PD_NAME = name_of(f'{PD}.GetDistrictType')
 NEW_DISTRICTS = (
     Scalar('nd_title', join([f'{W}.GetTracksViewLabel', "'. '", f'{W}.GetTracksViewPrompt']), NEW_DISTRICT),
     Rows('potential_districts', f'{W}.GetPotentialDistricts', "''", available=NEW_DISTRICT, lazy=True,
-         variants=potential_costs(PD, PD_POTENTIAL, PD_NAME,
-                                  join([f'{PD}.GetTooltip(GetPlayer.Self)', "'. '", f'{PD}.GetDistrictType.GetGameplayDescription']),
-                                  "''"),
+         # 1.21.2: el tipo bajo el nombre (GetDistrictTypeText) y el aviso de impedimentos que no son de dinero
+         # (IsHinderedFromConstruction, icono con GetConstructionHindranceTooltip junto a los botones).
+         variants=potential_costs(PD, PD_POTENTIAL, join([PD_NAME, "', '", f'{PD}.GetDistrictType.GetDistrictTypeText']),
+                                  join([HINDRANCE(PD), f'{PD}.GetTooltip(GetPlayer.Self)', "'. '",
+                                        f'{PD}.GetDistrictType.GetGameplayDescription']),
+                                  f"Select_CString({PD}.IsHinderedFromConstruction, '. Hay impedimentos: Mayús+V', '')"),
          ctrl=(queue(PD, PD_NAME, 'selected_potential_district'),)),
     Scalar('nd_close', "'Cerrar la construcción. Intro: cerrar'", NEW_DISTRICT, action=Act(CLOSE, reread=False)),
 )
@@ -275,9 +289,12 @@ TRACK = (
            available(IN_TRACK, f'{TR}.IsCurrentBuildingSelected', f'{TR}.CanReplace'), f'{TR}.GetReplaceTooltip',
            ctrl=(Act(f'{TR}.Replace', reread=False, said="'Reemplazando el edificio'"),)),
     *NEXT_COSTS,
+    # 1.21.2: icono de impedimentos que no son de dinero junto al botón de construir (GUITrackItem). Va en la fila de
+    # construir y no en una propia: cada fila añade su condición al cursor de la hoja, que pasaría de 128 KB.
     Scalar('construct', join([CONSTRUCT_VERB, name_of(NEXT),
-                              f"Select_CString({CAN_QUEUE}, '. Ctrl+Intro', Concatenate('. No disponible: ', {NEXT_TOOLTIP}))"]),
-           available(IN_TRACK, CONSTRUCT_SHOWN), NEXT_TOOLTIP,
+                              f"Select_CString({CAN_QUEUE}, '. Ctrl+Intro', Concatenate('. No disponible: ', {NEXT_TOOLTIP}))",
+                              f"Select_CString({TR}.IsHinderedFromConstruction, '. Hay impedimentos: Mayús+V', '')"]),
+           available(IN_TRACK, CONSTRUCT_SHOWN), join([HINDRANCE(TR), NEXT_TOOLTIP]),
            ctrl=(Act(f'{TR}.OnClick', enabled=CAN_QUEUE, reason=NEXT_TOOLTIP, reread=False,
                      said=join([f"Select_CString({CAN_BUILD}, 'Construcción iniciada: ', 'Obra en cola: ')", name_of(NEXT)])),)),
     Scalar('great_project', "'Ver el gran proyecto de mejora. Intro: abrirlo'",

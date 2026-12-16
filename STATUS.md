@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.11.0 experimental**. Game version: **Crusader Kings III 1.21.1.1**. Status reviewed on 8 December 2026.
+Mod version: **0.11.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -22,7 +22,7 @@ So far more than 70 in-game windows and panels have their own reading, plus the 
 ## Before you start: requirements and limits
 
 - **Windows** and **NVDA**. NVDA is the only screen reader tested. The companion speaks through the Tolk library, which in theory supports other screen readers, but nobody has checked.
-- **CK3 1.21.1.1 from Steam, exactly that version.** The installer refuses to install the mod with any other version. After each game patch you have to wait for the mod to be adapted.
+- **CK3 1.21.2 from Steam, exactly that version.** The installer refuses to install the mod with any other version. After each game patch you have to wait for the mod to be adapted.
 - **DLC**: the mod is developed and tested with these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire. It has not been tested with Legends of the Dead, Silk & Silver, By God Alone, Coronations or Wandering Nobles: the game works with them, but the windows and events they add may not be read. Cosmetic, art, building and music packs do not change what the mod reads.
 - **Always start with `start.bat`**, with NVDA already running, not from Steam or the Paradox launcher. Otherwise the companion does not start and you will hear nothing.
 - **Single player only.** In multiplayer the mod does nothing.
@@ -46,7 +46,7 @@ So far more than 70 in-game windows and panels have their own reading, plus the 
 The usual way is the release package: a zip with `install.bat`, `start.bat` and `uninstall.bat`. It carries everything it needs, so there is nothing else to install. Its `README.txt` file repeats these steps.
 
 1. Unzip it into a folder of your own, for example in Documents, not inside the game folder. Keep that folder while you use the mod: `start.bat` and `uninstall.bat` need it.
-2. Close CK3 and run `install.bat`. It looks for the game in your Steam libraries, checks that it is version 1.21.1.1, copies the mod into the game's mod folder (inside Documents) and enables it. It takes about 20 seconds. When it finishes it says the result and waits for you to press a key.
+2. Close CK3 and run `install.bat`. It looks for the game in your Steam libraries, checks that it is version 1.21.2, copies the mod into the game's mod folder (inside Documents) and enables it. It takes about 20 seconds. When it finishes it says the result and waits for you to press a key.
 3. To play, start NVDA and run `start.bat`. It starts CK3 and the companion.
 4. To uninstall, close CK3 and run `uninstall.bat`. It removes the mod and disables it. Your saves and your other mods are kept.
 
@@ -71,7 +71,7 @@ The installer's messages are in English (since 0.10.0), whatever the language of
 
 ### Note about game version 1.21
 
-Almost everything marked "Tested" was tested with CK3 1.20. On 5 December 2026 the mod was adapted to 1.21.1. That adaptation was checked with the automated tests, and in the game the character window (F1), Tips, arranging a marriage, the districts and construction of the county view, and Activities have been tested again. The rest should work the same, but has not been tested again in 1.21. The windows the patch changed a lot (domicile, knights, inventory and the ledger) have not been reviewed in depth.
+Almost everything marked "Tested" was tested with CK3 1.20. On 5 December 2026 the mod was adapted to 1.21.1. That adaptation was checked with the automated tests, and in the game the character window (F1), Tips, arranging a marriage, the districts and construction of the county view, and Activities have been tested again. The rest should work the same, but has not been tested again in 1.21. The windows the patch changed a lot (domicile, knights, inventory and the ledger) have not been reviewed in depth. On 16 December 2026 the mod was adapted to 1.21.2, checked with the automated tests only: automated armies, the Army summary (F3), naming a child, the districts and construction of the county view, hired troops, Trade (F5), the route planner and the interaction window follow the patch's changes, and have not been tested again in the game.
 
 ### What you hear for a window the mod does not read
 

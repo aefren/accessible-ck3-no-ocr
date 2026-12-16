@@ -78,7 +78,8 @@ LANDED = "Not(Or(Or(IsLandlessAdventurer(GetPlayer), GetPlayer.IsLandlessRuler),
 REFILL = "GetPlayer.GetGovernment.HasRule('conditional_maa_refill')"
 # 0.5: con los ejércitos automáticos activados el juego no deja reclutar y lo dice en el tooltip
 # (RP_ARMY_AUTOMATION_RAISES_INSTEAD); la fila lo dice con ese texto en vez de «no disponible ahora».
-UNAVAILABLE = (f"Select_CString(GetPlayer.HasActiveCompanionAISetting('raise_armies'), "
+# 1.21.2: HasActiveCompanionAISetting pasa a HasActiveWarfareAutomationSetting (hud.gui, window_military.gui).
+UNAVAILABLE = (f"Select_CString(GetPlayer.HasActiveWarfareAutomationSetting('raise_armies'), "
                f"Concatenate(': ', Localize('RP_ARMY_AUTOMATION_RAISES_INSTEAD')), ': no disponible ahora')")
 SUMMARY = Category('summary', "'Resumen'", (
     Scalar('soldiers', join(["Localize('MV_TOTAL_SOLDIERS')", "': '", f'{C}.GetSoldierCountString', UNRAISED]),

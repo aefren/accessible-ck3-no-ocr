@@ -18,7 +18,11 @@ CONTEXTS = {f'{P}.GetTradeMarketsOnRoute': 'TradeMarket', f'{D}.GetTradeGoods': 
             f'{P}.GetRecommendedTradeGoodTypes': 'RecommendedGood', f'{P}.GetBestTrades': 'RecommendedGood', f'{P}.GetRecommendedNeeds': 'TradeMarketRealmNeed',
             'GetBasicNeedTradeGoodCategories': C, 'GetNonBasicNeedTradeGoodCategories': C, f'{C}.GetTradeGoodTypes': G,
             "DataModelFirst(GetBasicNeedTradeGoodCategories, '(int32)1')": C,
-            'GetBasicTradeGoodsAloneInNeedCategory': G, 'GetNonBasicTradeGoodsAloneInNeedCategory': G}
+            'GetBasicTradeGoodsAloneInNeedCategory': G, 'GetNonBasicTradeGoodsAloneInNeedCategory': G,
+            # CK3 1.21.2 (0.11.1): resultados de la ruta.
+            f'{P}.GetRouteEffects': 'TradeRouteEffects', 'TradeRouteEffects.GetNeeds': 'TradeRouteNeed',
+            **{f'TradeRouteEffects.{m}': 'TradeRouteEffectTarget'
+               for m in ('GetOwnHoldings', 'GetCountyTargets', 'GetCharacterTargets', 'GetOtherHoldings')}}
 RIGHT_CLICK = 'Clic derecho para abrir la ventana del mercado'
 DATACONTEXTS = {'RecommendedGood.GetTradeGoodType': G, 'TradeMarketRealmNeed.GetTradeGoodType': G}
 LOC = {'TRADE_MARKET_MISC_CATEGORY': 'Varios', 'TRADE_ROUTE_PLANNER_MORE_TRADABLE_GOODS': 'Otros bienes negociables',
@@ -121,6 +125,9 @@ class TradePlannerSheetTests(unittest.TestCase):
         cereals = Obj(GetName='Cereales', GetTradeGoodTypes=[wheat, rice])
         self.planner = Planner(
             self, IsInProfitMode=False, IsEditingTradeRoute=False, GetMaxTradeMarketsOnRoute=4,
+            # CK3 1.21.2 (0.11.1): resultados de la ruta (solo con IsInNeedsMode; test_route_results los abre).
+            IsInNeedsMode=False, ShouldShowNoRouteChangesMessage=False,
+            GetNoRouteChangesMessage='Sin cambios', IsShowingRouteNeedsMode=False, IsShowingAllRouteNeeds=True, GetRouteEffects=[],
             GetCurrentRouteLengthBreakdown=Obj(GetFixedPointValue=12), GetMaxRouteLengthBreakdown=Obj(GetFixedPointValue=30),
             IsOverMaxRouteLength=False, GetTradeCapacityOnRoute=10, GetCurrentProfit=0,
             GetMaxTradeGoodsOnRoute=2, IsPrimaryGood=lambda kind: kind is salt, HasStartMarket=True,
@@ -263,6 +270,33 @@ class TradePlannerSheetTests(unittest.TestCase):
         h.speak()
         h.speak('zoom_in')   # mercados del mapa
         self.assertEqual(h.speak('zoom_in'), 'Bienes. Bienes transportados: 1 de 2.')
+
+    def test_route_results_by_market_and_needs_mode(self):
+        # CK3 1.21.2 (0.11.1): en una ruta de distribución, tras los mercados del mapa, los resultados de la ruta
+        # (GetRouteEffects): el modo, la casilla de tus posesiones y lo que cambia en cada mercado.
+        needs = [Obj(IsCategory=False, GetGood=good('Grano'),
+                     GetColumn=Obj(GetCoveredByDraft=2, GetUnmetNeed=5, IsMetByDraft=True, IsLostByDraft=False))]
+        effects = Obj(GetMarket=self.bergen, GetMarketDescription='', HasEffects=True, HasNeeds=True, GetNeeds=needs,
+                      GetOwnHoldings=[Obj(GetName='Granja', GetDescription='Prosperidad +1')],
+                      GetCountyTargets=[], GetCharacterTargets=[], GetOtherHoldings=[])
+        self.planner.__dict__.update(IsInNeedsMode=True, GetRouteEffects=[effects])
+        self.stops.append(self.home)   # con menos de dos mercados se oye el aviso del juego
+        h = self.h
+        h.claim()
+        h.speak()
+        h.speak('zoom_in')   # mercados del mapa
+        self.assertEqual(h.speak('zoom_in'), 'Resultados de la ruta. Mostrando: TRADE_ROUTE_PLANNER_DISTRIBUTION_RESULTS. Intro: cambiar.')
+        self.assertEqual(h.speak('_down'), 'MARKET_WINDOW_PLAYER_HOLDINGS: sin marcar. Intro: cambiar.')
+        self.assertEqual(h.speak('_down'), 'Mercado de Bergen. TRADE_ROUTE_PLANNER_EFFECTS_YOUR_HOLDINGS: 1.')
+        self.assertEqual(h.speak('_down'), 'Granja: Prosperidad +1.')
+        # Modo Necesidades: los efectos se ocultan y aparecen las necesidades que cubre la ruta.
+        self.planner.__dict__['IsShowingRouteNeedsMode'] = True
+        h.speak('_up')
+        h.speak('_up')
+        self.assertEqual(h.speak('_up'), 'Mostrando: TRADE_ROUTE_PLANNER_DISTRIBUTION_NEEDS. Intro: cambiar.')
+        h.speak('_down')
+        self.assertEqual(h.speak('_down'), 'Mercado de Bergen. Necesidades: 1.')
+        self.assertEqual(h.speak('_down'), 'Grano: cubre 2,0 de 5,0, cubierta.')
 
     def test_best_trades_without_markets_say_what_the_game_says(self):
         self.planner.__dict__['IsInProfitMode'] = True   # la categoría solo existe en rutas de beneficio

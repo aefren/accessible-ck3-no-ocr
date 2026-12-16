@@ -398,14 +398,19 @@ def district_states(item: str, label: str) -> list[tuple[str, str, str, str]]:
         f"Select_CString({item}.IsDistrictInactive, ', inactivo', '')",
         f"Select_CString({item}.IsDistrictDisabled, ', desactivado', '')",
         f"Select_CString(And({item}.IsOperational, {item}.IsConstructingBuilding), ', construyendo un edificio', '')",
-        f"Select_CString({item}.HasImmediatelyUpgradableBuilding, ', se puede mejorar un edificio', '')",
-        f"Select_CString({item}.HasImmediatelyConstructableBuilding, ', se puede construir un edificio', '')",
+        # 1.21.2 retira HasImmediatelyUpgradableBuilding: el martillo del distrito (widget_icon_can_construct_in_district)
+        # dice «construcción nueva posible» con HasImmediatelyConstructableBuilding y, en otro color, la misma cuando se
+        # pueda pagar (HasConstructableBuildingOnceAffordable).
+        f"Select_CString({item}.HasImmediatelyConstructableBuilding, ', se puede construir o mejorar un edificio', '')",
+        f"Select_CString({item}.HasConstructableBuildingOnceAffordable, ', se podrá construir o mejorar un edificio cuando puedas pagarlo', '')",
         f"Select_CString({item}.IsRecommendedConstruction, ', recomendado', '')"])
     disabled_desc = join([f"Select_CString({item}.IsDistrictInactive, Localize('DISTRICT_INACTIVE_DESC'), '')",
                           f"Select_CString({item}.IsDistrictDisabled, {item}.GetDistrictDisabledDesc, '')"])
     return [
         ('empty_open', f'And({empty}, {item}.IsDistrictButtonEnabled)',
          join([label, "'casilla vacía'", f"Select_CString({item}.CanConstructDistrict, ', se puede construir un distrito', '')",
+               # 1.21.2: build_new_district_once_affordable_icon.
+               f"Select_CString({item}.CanConstructAnyDistrictOnceAffordable, ', se podrá construir un distrito cuando puedas pagarlo', '')",
                "'. Intro: elegir un distrito'"]),
          "Localize('DISTRICT_TT_EMPTY_EXPLANATION')"),
         ('empty_closed', f'And({empty}, Not({item}.IsDistrictButtonEnabled))',

@@ -482,7 +482,7 @@ class EventGuiTests(unittest.TestCase):
 
     def test_frozen_contract_includes_all_background_receivers_and_event_sources(self) -> None:
         frozen = read_contract()
-        self.assertEqual(frozen['game_version'], '1.21.1.1')
+        self.assertEqual(frozen['game_version'], '1.21.2')
         self.assertIn('gui/hud.gui', frozen['outputs'])
         self.assertIn('gui/shared/event_windows.gui', frozen['outputs'])
         for provider in PROVIDERS:
@@ -894,7 +894,8 @@ class NameRowTests(unittest.TestCase):
             self.assertIn('aac_nm_reg', patched)
         child = event_names.adapt((GAME/'game'/event_names.WIDGETS[0]).read_text(encoding='utf-8-sig'), event_names.WIDGETS[0], SESSION)
         pope = event_names.adapt((GAME/'game'/event_names.WIDGETS[1]).read_text(encoding='utf-8-sig'), event_names.WIDGETS[1], SESSION)
-        self.assertEqual(child.count('aac_event_nm_choose_'), 6)
+        # CK3 1.21.2 (0.11.1): padre y madre tienen un botón por sexo del hijo (SetCurrentNameFromCharacter).
+        self.assertEqual(child.count('aac_event_nm_choose_'), 9)
         self.assertEqual(pope.count('aac_event_nm_choose_'), 2)
 
 

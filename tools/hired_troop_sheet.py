@@ -73,6 +73,9 @@ RULER_COST = join(["'Coste de contratación: '", f'{H}.GetHireableRulerCost'])
 ADMIN_COST = join(["'Coste: '", f'{H}.GetAdminReassignCost'])
 EXTEND_TEXT = join(["Localize('HIRED_TROOPS_VIEW_MC_EXTEND')",
                     f"Select_CString({H}.CanBeExtended, ': Ctrl+Intro', Concatenate('. No disponible: ', {H}.GetExtendTooltip))"])
+# 1.21.2: un ejército administrativo de una república no tiene gobernador ni coste de reasignación (leader_details y
+# admin_cost_area); la condición es la nativa, que la ventana evalúa siempre.
+REPUBLIC_ADMIN = f"And({H}.IsAdministrativeArmy, {H}.GetTitle.GetHolder.GetGovernment.HasMechanic( 'republic' ))"
 REG = 'HiredTroopRegiment'
 REGIMENT = join([f"Select_CString({REG}.IsLevies, Localize('LEVIES_LABEL'), {REG}.GetMenAtArmsType.GetNameNoTooltip)", "': '",
                  num(f'{REG}.GetCurrentSoldiers'), "' de '", num(f'{REG}.GetTotalSoldiers')])
@@ -82,10 +85,12 @@ CATEGORIES = (
         Scalar('origin', ORIGIN, f'{H}.IsMercenaryCompany'),
         Scalar('ruler_origin', RULER_ORIGIN, f'{H}.IsHireableRuler'),
         Scalar('admin_origin', ADMIN_ORIGIN, f'{H}.IsAdministrativeArmy'),
-        Scalar('leader', join([LEADER_LABEL, "': '", f'{LEADER}.GetUINameNoTooltip']), f'{LEADER}.IsValid', person=LEADER),
+        Scalar('leader', join([LEADER_LABEL, "': '", f'{LEADER}.GetUINameNoTooltip']), f'And({LEADER}.IsValid, Not({REPUBLIC_ADMIN}))',
+               person=LEADER),
         Scalar('company_cost', COMPANY_COST, f'{H}.IsMercenaryCompany'),
         Scalar('ruler_cost', RULER_COST, f'And({H}.IsHireableRuler, Not({H}.IsHiredByPlayer))'),
-        Scalar('admin_cost', ADMIN_COST, f'And({H}.IsAdministrativeArmy, And(GetPlayer.IsIndependentRuler, Not({H}.IsHiredByPlayer)))',
+        Scalar('admin_cost', ADMIN_COST, f'And({H}.IsAdministrativeArmy, And(GetPlayer.IsIndependentRuler, And(Not({H}.IsHiredByPlayer), '
+                                         f'Not({REPUBLIC_ADMIN}))))',
                detail=f'{H}.GetAdminReassignCostTooltip'),
         Scalar('hire', HIRE_TEXT, f'Not({H}.IsHiredByPlayer)', detail=REASON, ctrl=HIRE),
         Scalar('raise', RAISE_TEXT, f'And({H}.IsMercenaryCompany, {H}.IsHiredByPlayer)',

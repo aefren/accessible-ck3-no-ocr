@@ -51,7 +51,7 @@ LOC = {
 
 
 def player(**values) -> Obj:
-    base = dict(GetID=1, HasCompanionAI=False, HasActiveCompanionAISetting=lambda key: False, MakeScope=Obj(Var=lambda key: Obj(GetValue=0)), Custom=lambda key: key,
+    base = dict(GetID=1, HasCompanionAIModule=lambda module: False, HasActiveWarfareAutomationSetting=lambda key: False, MakeScope=Obj(Var=lambda key: Obj(GetValue=0)), Custom=lambda key: key,
                 GetLiege=Obj(Custom=lambda key: 'Reino'), GetTopLiege=Obj(Custom=lambda key: 'Imperio'), GetCourt=[])
     return Obj(**{**base, **values})
 
@@ -801,7 +801,7 @@ class MilitaryTests(unittest.TestCase):
 
     def test_raise_says_why_with_automation_on(self):
         # 0.5: con los ejércitos automáticos el juego no deja reclutar; la fila usa su propio texto.
-        self.game_player.HasActiveCompanionAISetting = lambda key: key == 'raise_armies'
+        self.game_player.HasActiveWarfareAutomationSetting = lambda key: key == 'raise_armies'
         h = self.h
         h.claim()
         for _ in range(7):
