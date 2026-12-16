@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **1.13.0 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -139,7 +139,8 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
-- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Sin confirmar** (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V.
+- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Probado** en 1.13.1 (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V.
+- **Probado** (nuevo de 1.13.1): en la vista de condado, el tamaño del asentamiento y el mercado de la posesión (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones, e Intro sobre el nombre de la baronía, que abre la vista del título de su condado (antes, Intro sobre la posesión seleccionada no hacía nada). **Sin confirmar**: el camino de la posesión (la probada no tenía) y la **cola de construcción** (coma) con obras: obras activas y en cola, cancelarlas con Ctrl+Intro y la reserva. Abrirla sin obras está probado. Reordenar la cola necesita el ratón.
 - **Probado**: la vista de un título (ducado, reino, imperio): titular, vasallos, sucesión y pretendientes.
 - **Sin confirmar**: las acciones de la vista de título (crear, usurpar, destruir, hacer primario).
 - **Probado**: las tareas de consejo que el juego pide elegir en el mapa, como Inventar derechos o Integrar título: se aplican al condado en el que estás.
@@ -196,18 +197,17 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 Esto aún no está disponible, pero llegará en futuras versiones. Va ordenado de más a menos importante para jugar.
 
 1. **Mover ejércitos.** Todavía no se pueden dar órdenes de marcha con el teclado: el juego no ofrece en su interfaz ninguna forma de hacerlo sin el ratón. Hoy la única manera de hacer la guerra es con los **ejércitos automáticos**. Tampoco se puede, desde la ventana del ejército, fusionar varios ejércitos, reorganizarlos ni elegir comandante, porque para eso hay que seleccionar varios ejércitos con el ratón. La ventana de un **asedio** no se lee.
-2. **Cola de construcción y caminos.** Todavía no se leen la **cola de construcción** (tecla coma) ni los **caminos** de la vista de condado.
-3. **Buscar en el mapa.** No hay buscador de personajes (C) ni de títulos (V), y los modos de mapa no se leen. Para llegar a un lugar hay que avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
-4. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, inventario y artefactos, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, recaudadores de impuestos, puntos de reunión, la actividad en curso (Alt+A) y los resultados de una guerra.
-5. **Interacciones con ventana propia**: revocar un título, conceder títulos o nombramientos, chantajear o exponer un secreto, convertir en concubina, pedir o conceder un puesto en el consejo o en la corte, comenzar una facción de pretendiente y migrar. Al abrirlas oirás «Ventana del juego sin lectura».
-6. **Decisiones que piden elegir** un personaje, un condado, un rito o un título.
-7. **Sucesión y tesoro**: cambiar la ley de sucesión, nombrar heredero (solo se anuncia), las leyes provinciales y el presupuesto del tesoro.
-8. **Fe y cultura**: hibridar o reformar una cultura, convertirse a otra fe, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
-9. **Corte real**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente».
-10. **Corte**: el puesto de consejo del cónyuge, que en 1.21 aparece en la lista de puestos, no se lee; por eso los puestos ya no dicen «1 de N».
-11. **Actividades**: la ventana de invitados, la de intención y el panel de viaje del planificador. Además, el lugar donde está tu personaje no aparece en la lista de lugares.
-12. **Ejército**: los cambios de fase y el final de un combate no se anuncian solos; hay que recorrer la ventana.
-13. **Otros**: el diseñador de gobernantes, personalizar el retrato, multijugador, las categorías y preajustes de reglas, Empezar y Reglas de juego desde el Personaje de la semana, y los títulos eclesiásticos, órdenes sagradas y compañías de mercenarios en la vista de título.
+2. **Buscar en el mapa.** No hay buscador de personajes (C) ni de títulos (V), y los modos de mapa no se leen. Para llegar a un lugar hay que avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
+3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, inventario y artefactos, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, recaudadores de impuestos, puntos de reunión, la actividad en curso (Alt+A) y los resultados de una guerra.
+4. **Interacciones con ventana propia**: revocar un título, conceder títulos o nombramientos, chantajear o exponer un secreto, convertir en concubina, pedir o conceder un puesto en el consejo o en la corte, comenzar una facción de pretendiente y migrar. Al abrirlas oirás «Ventana del juego sin lectura».
+5. **Decisiones que piden elegir** un personaje, un condado, un rito o un título.
+6. **Sucesión y tesoro**: cambiar la ley de sucesión, nombrar heredero (solo se anuncia), las leyes provinciales y el presupuesto del tesoro.
+7. **Fe y cultura**: hibridar o reformar una cultura, convertirse a otra fe, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
+8. **Corte real**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente».
+9. **Corte**: el puesto de consejo del cónyuge, que en 1.21 aparece en la lista de puestos, no se lee; por eso los puestos ya no dicen «1 de N».
+10. **Actividades**: la ventana de invitados, la de intención y el panel de viaje del planificador. Además, el lugar donde está tu personaje no aparece en la lista de lugares.
+11. **Ejército**: los cambios de fase y el final de un combate no se anuncian solos; hay que recorrer la ventana.
+12. **Otros**: el diseñador de gobernantes, personalizar el retrato, multijugador, las categorías y preajustes de reglas, Empezar y Reglas de juego desde el Personaje de la semana, y los títulos eclesiásticos, órdenes sagradas y compañías de mercenarios en la vista de título.
 
 ## Fallos conocidos
 
@@ -217,8 +217,7 @@ Fallos registrados en el diario de desarrollo que siguen sin corregir:
 - **Pistas**: al cerrar con Escape una vista de título abierta desde Pistas, a veces se oye «Ventana del juego sin lectura» sin que haya ninguna, y el Escape siguiente cierra Pistas.
 - **Salir de la partida**: con un evento abierto debajo, la confirmación no responde a las flechas.
 - **Textos del juego**: desde 0.10.4 el mod ya no deja sin leer un texto por un enlace, un formato o un icono que no conoce, ni en los eventos ni en Nueva partida, los menús, las hojas, las provincias o el reloj: los retira como lo hace el juego y dice el icono por su nombre interno (en inglés, por ejemplo «Imperial grace»), y anota lo nuevo en su registro. Antes, cada tipo nuevo dejaba el texto sin leer y, si era una opción de un evento, Intro no la elegía. Todavía puede salir «No se pudo leer este elemento del evento» si el propio juego no consigue completar un texto.
-- **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola, y el mod aún no lee la cola de obras. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
-- **Vista de condado**: Intro sobre «Posesión seleccionada» no hace nada y no lo dice.
+- **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
 - **Concertar matrimonio**: la fila de fe y alianza posible tarda unos 3 segundos en leerse (el retraso viene del juego).
 - **Configuración**: si mantienes pulsada Izquierda o Derecha en un deslizador, suena muchas veces, pero el valor solo avanza un paso cada pocos segundos. Pulsa una vez por paso.
 - **Traducción del juego**: en el desglose de la opinión, la relación de casa se oye sin su nivel. Es un fallo de la traducción española de CK3, que también se ve en pantalla.

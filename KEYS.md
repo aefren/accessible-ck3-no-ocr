@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **1.13.0 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 16 December 2026.
+Mod version: **1.13.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 16 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -127,9 +127,10 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **Ctrl+Alt+R**: personal beliefs.
 - **P**: epidemics.
 - **0**: situations.
+- **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), C (find character), V (find title), L (legends) and comma (construction queue).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), C (find character), V (find title), and L (legends).
 
 ## Events
 
@@ -228,8 +229,21 @@ It opens with Enter on a holding in My Realm, from a tip, with a neighbour (Ctrl
 - **Left and Right**: previous and next barony.
 - **Enter on "De jure…"**: opens the title's view.
 - **Enter on the Summary buttons**: go to the county capital, go back, next holding, customise title.
+- **Statistics**: after prosperity, the county's production and its possible production, and the unmet needs of your holdings in the county's market; the hidden ones come after "And N more".
+- **Selected holding**: Enter on the barony's name opens the title view of its county, like clicking its coat of arms. After the terrain you hear the road, with its level and whether it is improving or deteriorating; Shift+V reads its effects, its rules and when it will change. Before the tax come the settlement size with its monthly trend (Enter expands the breakdown; Shift+V reads the level's effects, the progress towards the next level and the size baseline) and the holding's market with its priority: **Enter opens the market window**, and Shift+V explains the priority.
 - **Districts**: Enter opens a district or chooses a new one in an empty slot; Ctrl+Enter cancels a construction.
 - **Inside construction**: Page Up and Page Down move between the district, the chosen building and the lists of what can be built; Enter chooses; **Ctrl+Enter builds, upgrades or queues the construction**; Enter on "Close construction" goes back to the view. Since CK3 1.21.2 the district says its type after its name, slots and buildings say "can be built once affordable" or "can be upgraded once affordable", and when something other than money prevents building you hear "There are obstacles: Shift+V": Shift+V reads them.
+
+## Construction queue (comma)
+
+It opens with comma (game). The game hides it while a window on the right is open (F2 to F8). It can be open together with the county view: if you open it on top of the view, the queue takes the focus, and when it closes the view takes it back.
+
+- **Page Up and Page Down**: Active, Queue and Reserve, as in the window. The first line, which you hear when it opens, says how many constructions are active and queued.
+- **Up and Down**: the constructions: what is being built and where; under construction, the progress and the time left; queued, its position in its holding's queue. **Shift+V** on a queued construction: what it is waiting for.
+- **Enter**: the game's click on the construction ("Click to select"); then the mod closes the queue, so that the window the click opens is read. **Ctrl+Enter**: cancels it or removes it from the queue; if the game does not allow it, you hear why.
+- **Reserve**: one line per category with the amount reserved. Enter moves to the next of the window's buttons: None, 100, 250, 500 and back to None. Anything reserved is not spent on starting queued constructions.
+- Reordering the queue is only possible by dragging with the mouse: the mod does not offer it.
+- **Escape** (game): closes it.
 
 ## Title view
 

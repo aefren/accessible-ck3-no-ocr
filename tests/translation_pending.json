@@ -13,6 +13,7 @@
  "tools/battle_summary_sheet.py": 5,
  "tools/bookmark_accessibility.py": 1,
  "tools/build_mod.py": 8,
+ "tools/build_queue_sheet.py": 2,
  "tools/campaign_clock.py": 1,
  "tools/character_details.py": 7,
  "tools/character_sheet.py": 16,

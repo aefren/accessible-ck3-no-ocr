@@ -72,6 +72,45 @@ def sheet(**options) -> Sheet:
     return Sheet(**values)
 
 
+class LinkedMovesTests(unittest.TestCase):
+    """1.13.1: Arriba/Abajo enlazados (Sheet.linked) recorren igual que la cadena de siempre y crecen de forma lineal."""
+
+    def build(self, linked: bool, count: int = 6) -> Sheet:
+        segments = [Scalar(f's{n}', f"'Dato {n}'", f'View.Shown{n}') for n in range(count)]
+        segments.insert(3, Rows('list', 'View.GetItems', 'Item.GetName'))
+        categories = (Category('main', "'Principal'", tuple(segments)),
+                      Category('other', "'Otra'", (Scalar('lone', "'Solo'"),)))
+        return sheet(categories=categories, fixed_count=2, linked=linked)
+
+    def walk(self, linked: bool, shown: set[int], items: list[str]) -> list[str]:
+        view = Obj(GetItems=[Obj(GetName=name) for name in items], **{f'Shown{n}': n in shown for n in range(6)})
+        h = SheetHarness(self, self.build(linked), SESSION, {'View.GetItems': 'Item'}, environment=dict(
+            View=view, IsGameViewOpen=lambda name: name == 'military'))
+        h.claim()
+        spoken = [h.speak()]
+        spoken += [h.speak('_down') for _ in range(9)]
+        spoken += [h.speak('_up') for _ in range(9)]
+        return spoken
+
+    def test_linked_moves_read_like_the_chained_ones(self):
+        for shown, items in (({0, 1, 2, 3, 4, 5}, ['Uno', 'Dos']), ({0, 2, 5}, []), ({1, 4}, ['Uno']), ({0}, [])):
+            with self.subTest(shown=shown, items=items):
+                self.assertEqual(self.walk(True, shown, items), self.walk(False, shown, items))
+
+    def test_linked_moves_grow_linearly(self):
+        sizes = {}
+        for count in (6, 24):
+            s = self.build(True, count) if count == 6 else sheet(categories=(Category('main', "'Principal'", tuple(
+                Scalar(f's{n}', f"'Dato {n}'", f'View.Shown{n}') for n in range(count))),), fixed_count=1, linked=True)
+            statements = s.linked_statements('down').split('\n')
+            sizes[count] = (len(s.root_moves('down')), max(map(len, statements)))
+        # El salto se resuelve con una sola lectura dinámica: no crece con los datos; cada sentencia mira a un solo vecino.
+        self.assertLess(sizes[24][0], 600)
+        self.assertLess(sizes[24][1], 2 * sizes[6][1])
+        self.assertIn("GetVariableSystem.Get(Concatenate('aac_mv_nx_', GetVariableSystem.Get('aac_mv_cursor')))",
+                      self.build(True).root_moves('down'))
+
+
 class FilterViewTests(unittest.TestCase):
     def test_every_sheet_with_edges_or_reset_is_listed_in_filter_views(self):
         """0.6.10: la cesión de Inicio y X a la hoja depende de esta lista."""
@@ -308,8 +347,9 @@ class RegistryTests(unittest.TestCase):
         # de guerras, antes que la barra lateral. 0.4.2: llamar a la guerra e intervenir, antes que Ver guerra.
         # 0.4.3: el estilo de vida y el enfoque de educación, tras los mensajes. 0.5: la lista de muertes, tras las memorias. 0.5.7: miembros y casa, tras la lista de muertes.
         # 0.10.2: Comercio (F5 desde 1.21), antes que la Corte; las interacciones de mercado, tras el contrato de vasallaje.
-        # 0.10.3: la ventana de un mercado y el planificador de rutas, antes que el ejército.
-        main_tabs = ['activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'trade_market', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
+        # 0.10.3: la ventana de un mercado y el planificador de rutas, antes que el ejército. 1.13.1: el mercado, antes que la vista
+        # de condado (su botón del mercado lo abre encima), y la cola de construcción tras él.
+        main_tabs = ['activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
                      'intrigue', 'decisions', 'activity_list', 'factions', 'situations', 'epidemics', 'wars', 'outliner']
         dialogs = ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
                    'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
@@ -340,7 +380,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.side == 'any' and s.layer not in ('panel', 'pause')],
                          ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
                           'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
-                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'county', 'trade_market', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
+                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'army', 'combat', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
         from gui_expr import any_of
         self.assertIn(f"And(IsRightSubwindowOpen, Not({any_of(unclassified)}))", campaign_sheets.NATIVE_BLOCKER)
         self.assertIn('native', FREE_FOCUS)

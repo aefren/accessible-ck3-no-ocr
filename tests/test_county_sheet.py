@@ -92,7 +92,14 @@ class View(Loose):
     @property
     def GetProvince(self):
         b = self.barony
-        return Loose(GetCounty=self.world.county, GetTitle=Obj(GetNameNoTierNoTooltip=b.name, IsCountyCapital=b.index == 0),
+        w = self.world
+        title = Obj(GetNameNoTierNoTooltip=b.name, IsCountyCapital=b.index == 0, GetID=100 + b.index, GetTradeMarket=w.market,
+                    GetDeJureLiege=Obj(GetNameNoTooltip='Earldom de Wight', Self='c_wight'), Self=b.name)
+        return Loose(GetCounty=self.world.county, GetTitle=title,
+                   # 1.13.1: camino, tamaño del asentamiento y mercado.
+                   GetHighestTierRoad=w.road, GetOtherRoadsDescription='', GetProvinceSizeLevel=3, GetProvinceSizeLevelMax=9,
+                   GetProvinceSizeValue=4.14, GetNextSizeLevelValue=6, GetProvinceSizeBaseline=5.2, GetTradeMarket=w.market, GetCountyCapitalProvince=Obj(GetTradeMarket=w.market),
+                   Self='province',
                    HasActiveSiege=False, HasActiveRaid=False, IsRealmCapital=False, IsOccupied=False, HasFort=b.index == 0,
                    GetFortLevel=2, GetEpidemicResistance=15, GetFaithsWithHolySiteInHoldingDesc='',
                    GetLoot=Obj(), GetLootTooltip='Botín', RazeHolding=lambda who: 'raze',
@@ -158,6 +165,13 @@ class World:
             [district('built', 'Castillo', HasImmediatelyConstructableBuilding=True), district('building', 'Granjas'),
              district('queued', 'Mercado'), district('ruined', 'Cantera'), district('empty'), district('empty_closed')],
             [district('built', 'Ciudad')], [district('built', 'Nada')]]
+        # 1.13.1: sin camino por defecto (nivel 0, sin cambios: el juego no lo muestra) y un mercado.
+        self.road = Obj(IsValid=True, GetTier=0, GetMaxTier=3, IsImproving=False, IsDeteriorating=False, GetNameNoTooltip='Sendero',
+                        GetTierEffectsDescription=lambda tier: '+5 % de suministros', GetTierRulesDescription=lambda tier: '',
+                        GetTradeRouteCount=1, GetTimeUntilTierChange='2 años')
+        self.market = Obj(IsValid=True, GetNameNoTooltip='Mercado de Wessex', Self='market',
+                          GetFulfillmentPriorityForBarony=lambda title: 1, GetFulfillmentPriorityForCounty=lambda title: 2,
+                          GetFulfillmentPriorityInCounty=lambda title: 1)
         self.view = View(self)
 
 
@@ -181,12 +195,20 @@ class CountyTests(unittest.TestCase):
                 'HoldingView.GetCountyHoldings': 'GUICountyHolding', co.RARE_STATUSES: 'HoldingStatus', 'HoldingView.GetHoldingModifiers': 'ModifierItem',
                 'HoldingView.GetDistricts': 'GUIDistrictItem', 'ValueBreakdown.GetSubValues': 'ValueBreakdown',
                 CONTROL_MODEL: 'ValueBreakdown', PROSPERITY_MODEL: 'ValueBreakdown', OPINION_MODEL: 'ValueBreakdown', FERTILITY_MODEL: 'ValueBreakdown',
-                'HoldingView.AccessPlagueResistanceBreakdown.GetSubValues': 'ValueBreakdown'}
+                'HoldingView.AccessPlagueResistanceBreakdown.GetSubValues': 'ValueBreakdown',
+                # 1.13.1: producción, necesidades del mercado y desglose del tamaño.
+                'HoldingView.GetProductionItems': 'GUIProductionItem',
+                'HoldingView.GetProvince.GetCounty.GetPotentialTradeGoodTypes': 'TradeGoodType',
+                'HoldingView.GetMarketNeeds': 'TradeMarketRealmNeed', 'HoldingView.GetHiddenMarketNeeds': 'TradeMarketRealmNeed',
+                'HoldingView.AccessCountyBreakdowns.AccessProvinceSizeChange(HoldingView.GetProvince.Self).GetSubValues': 'ValueBreakdown'}
 
     # Los datos con contexto (Scalar.context): la expresión del datacontext y el nombre de tipo con que se llama dentro.
     DATACONTEXTS = {**{f'HoldingView.GetGUI{kind}District': 'GUIDistrictItem'
                        for kind in ('Holding', 'Resource', 'TradePost', 'DuchyCapital', 'Special', 'Great', 'Entrepot')},
-                    'HoldingView.GetProvince': 'Province', 'HoldingView.GetTitle': 'Title', 'Title.GetLessee': 'Character'}
+                    'HoldingView.GetProvince': 'Province', 'HoldingView.GetTitle': 'Title', 'Title.GetLessee': 'Character',
+                    'HoldingView.GetProvince.GetHighestTierRoad': 'Road', 'HoldingView.GetProvince.GetTradeMarket': 'TradeMarket',
+                    'HoldingView.GetProvince.GetTitle': 'Title',
+                    'HoldingView.GetProvince.GetCountyCapitalProvince.GetTradeMarket': 'TradeMarket'}
 
     def setUp(self):
         self.w = World()
@@ -206,7 +228,11 @@ class CountyTests(unittest.TestCase):
             AccessControl=lambda county: breakdown('+0,5', sub_value('Base', '+0,5')),
             AccessProsperityChange=lambda county: breakdown('+1', sub_value('Edificios', '+1', [sub_value('Mercado', '+1')])),
             AccessFertilityChange=lambda county: breakdown('+1', sub_value('Rebaño', '+1')),
-            AccessOpinion=lambda county: breakdown('-5', sub_value('Impuestos', '-3'), sub_value('Religión', '-2')))
+            AccessOpinion=lambda county: breakdown('-5', sub_value('Impuestos', '-3'), sub_value('Religión', '-2')),
+            AccessProvinceSizeChange=lambda province: breakdown('+0,2', sub_value('Base', '+0,2')))
+        view.GetProductionItems = []
+        view.GetMarketNeeds = []
+        view.GetHiddenMarketNeeds = []
         view.AccessPlagueResistanceBreakdown = breakdown('15', sub_value('Base', '15'))
         view.IsInFaction = False
         view.GetSupplyLimit = 4960
@@ -235,7 +261,12 @@ class CountyTests(unittest.TestCase):
                           EqualTo_int32=lambda a, b: number(a) == number(b), Modulo_int32=lambda a, b: number(a) % number(b),
                           Abs_int32=lambda v: abs(number(v)), Divide_int32=lambda a, b: number(a) // number(b),
                           FixedPointToInt=lambda v: int(round(number(v), 6)),
-                          Multiply_CFixedPoint=lambda a, b: number(a) * number(b), LessThan_int32=lambda a, b: number(a) < number(b))
+                          Multiply_CFixedPoint=lambda a, b: number(a) * number(b), LessThan_int32=lambda a, b: number(a) < number(b),
+                          GreaterThan_int32=lambda a, b: number(a) > number(b),
+                          GetProvinceSizeLevelNameNoTooltip=lambda level: 'Aldea',
+                          GetProvinceSizeModifierByLevel=lambda level: Obj(GetDescWithBulletPointEffects='+10 % de levas.'),
+                          DefaultOnCoatOfArmsClick=lambda ident: self.w.log.append(('title', ident)),
+                          OpenGameViewData=lambda view, target: self.w.log.append((view, target)))
         env['GetPlayer'] = w.player
         self.h = harness(self, co, self.CONTEXTS, self.DATACONTEXTS, **env)
         with_toggle(self.h)
@@ -291,7 +322,7 @@ class CountyTests(unittest.TestCase):
         self.assertEqual((w.selected, w.log), (1, ['Newport']))
         self.assertEqual(h.e.values['aac_co_cat'], 'holding')
         self.assertEqual(h.e.values['aac_co_cursor'], 'barony')
-        self.assertEqual(h.speak(), 'Posesión seleccionada. Newport, Tu posesión Ciudad.')
+        self.assertEqual(h.speak(), 'Posesión seleccionada. Newport, Tu posesión Ciudad. Intro: abrir el título del condado.')
         self.beat()
         h.press('_right')
         self.assertEqual(w.selected, 2)
@@ -316,7 +347,7 @@ class CountyTests(unittest.TestCase):
         h.hud_pulse()
         self.assertEqual(self.w.selected, 2)
         self.assertEqual(h.e.values['aac_co_cursor'], 'barony_free')
-        self.assertEqual(h.speak(), 'Posesión seleccionada. Yarmouth, sin titular.')
+        self.assertEqual(h.speak(), 'Posesión seleccionada. Yarmouth, sin titular. Intro: abrir el título del condado.')
 
     def test_only_the_statuses_the_window_shows_are_read(self):
         """CK3 1.21 deja el terreno en GetHoldingStatuses sin mostrarlo: era un elemento mudo tras «Terreno»."""
@@ -457,6 +488,71 @@ class CountyTests(unittest.TestCase):
         # OpenFromViewHistory es una función global sin paréntesis: el evaluador no la registra, solo se comprueba la lectura.
         self.goto('back', 'summary')
         self.assertEqual(h.speak(), 'Volver a la vista anterior. Intro: volver.')
+
+    def holding_lines(self, count=40):
+        self.goto('barony', 'holding')
+        spoken = [self.h.speak()]
+        spoken += [self.h.speak('_down') for _ in range(count)]
+        return [line for line in spoken if line]
+
+    def test_barony_name_opens_its_title_with_enter(self):
+        """1.13.1: Intro sobre «Posesión seleccionada» hace el clic del escudo de la baronía (fallo conocido desde 0.9.0)."""
+        h = self.h
+        self.goto('barony', 'holding')
+        self.assertEqual(h.speak(), 'Carisbrooke, Tu posesión Castillo, capital del condado. Intro: abrir el título del condado.')
+        h.press('confirm')
+        self.assertEqual(self.w.log, [('title', '')])
+
+    def test_road_is_read_like_the_window(self):
+        """1.13.1: el camino solo se lee con nivel o con un cambio en curso, como hbox_holding_road_indicator."""
+        h = self.h
+        self.assertFalse(any(line.startswith('Camino') for line in self.holding_lines()))
+        self.w.road.GetTier = 1
+        self.w.road.IsImproving = True
+        self.goto('road', 'holding')
+        self.assertEqual(h.speak(), 'Camino: Sendero, nivel 1 de 3, mejorando.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True),
+                         '+5 % de suministros. Rutas comerciales activas: 1. Mejorará en 2 años.')
+        self.assertEqual(h.speak('_up'), 'Terreno: Colinas.')
+
+    def test_settlement_size_and_market_follow_the_window(self):
+        """1.13.1: tamaño del asentamiento con su desglose y botón del mercado (Intro abre la ventana del mercado)."""
+        h = self.h
+        lines = self.holding_lines()
+        self.assertIn('Tamaño del asentamiento: Aldea, nivel 3 de 9. Tendencia mensual: +0,2. Intro: desplegar el desglose.', lines)
+        self.assertIn('Mercado: Mercado de Wessex. Prioridad 1. Intro: ver el mercado.', lines)
+        self.goto('size', 'holding')
+        h.speak()
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), '+10 % de levas. Progreso del tamaño: 4 de 6. Tamaño base: 5')
+        self.goto('market', 'holding')
+        h.speak()
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True),
+                         'Carisbrooke es la posesión número 1 en cubrir sus necesidades en Mercado de Wessex. Earldom de Wight '
+                         'es el condado número 2 en ser atendido y, dentro de él, Carisbrooke es la posesión número 1.')
+        h.press('confirm')
+        self.assertEqual(self.w.log, [('trade_market_window', 'market')])
+        # Sin mercado válido, el botón no está.
+        self.w.market.IsValid = False
+        self.assertFalse(any(line.startswith('Mercado') for line in self.holding_lines()))
+
+    def test_production_and_market_needs_follow_the_prosperity(self):
+        """1.13.1: producción, producción posible y necesidades sin cubrir, como en la cabecera de la ventana."""
+        h = self.h
+        view = self.w.view
+        view.GetProductionItems = [Obj(GetTradeGoodType=Obj(GetName='Lana'), GetProductionBreakdown=Obj(GetValue='+60'))]
+        self.w.county.GetPotentialTradeGoodTypes = [Obj(GetName='Sal')]
+        need = lambda name, unmet: Obj(IsCategory=False, GetTradeGoodType=Obj(GetName=name), GetTotalUnmet=unmet,
+                                       GetHoldings=[1, 2], IsExploited=False)
+        view.GetMarketNeeds = [need('Grano', 3)]
+        view.GetHiddenMarketNeeds = [need('Pieles', 1)]
+        self.goto('prosperity', 'stats')
+        h.speak()
+        spoken = [h.speak('_down') for _ in range(7)]
+        self.assertEqual(spoken, ['Producción: Lana +60.', 'Producción posible: Sal.',
+                                  'Necesidades sin cubrir de tus posesiones en Mercado de Wessex: 1.',
+                                  'Grano: faltan 3,0.', 'Y 1 más:', 'Pieles: faltan 1,0.', 'Cultura: anglosajona.'])
+        self.assertEqual(h.speak('_up'), 'Pieles: faltan 1,0.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Posesiones tuyas que lo necesitan: 2')
 
     def test_dejure_titles_open_their_view_with_enter(self):
         """0.6.7: Intro sobre un título de iure llama al clic del escudo nativo (DefaultOnCoatOfArmsClick)."""

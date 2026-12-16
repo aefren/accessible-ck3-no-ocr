@@ -52,7 +52,8 @@ TRANSLATED_OUTPUTS = ('gui/window_character.gui', 'gui/hud.gui', 'gui/frontend_i
                       'gui/frontend_bookmarks.gui', 'gui/settings/setting_types.gui', 'gui/window_message_settings.gui',
                       'gui/window_resign_confirmation.gui', 'gui/window_tutorial.gui', 'gui/window_county_view.gui',
                       'gui/window_trade.gui', 'gui/interaction_trade_market.gui',
-                      'gui/window_trade_market.gui', 'gui/window_trade_route_planner.gui')
+                      'gui/window_trade_market.gui', 'gui/window_trade_route_planner.gui',
+                      'gui/window_build_queue.gui')
 SPANISH = re.compile(r'[áéíóúñÁÉÍÓÚÑ¿¡]|\b(?:de|del|la|las|el|los|en|por|para|con|sin|una?|al|que|sus?|más|años?|intro|'
                      r'mayús|espacio|retroceso|supr|pág|abrir|cerrar|disponible|ninguno|ninguna|sí)\b', re.IGNORECASE)
 GUI_LITERAL = re.compile(r"'([^'\n]*)'")
@@ -241,15 +242,14 @@ class GeneratedPhraseTests(unittest.TestCase):
                 self.assertEqual(dict(translate_gui.spanish_tokens(self.gui(relative))), {})
 
     def test_county_view_is_translated_and_its_cursor_does_not_grow(self):
-        # 0.9.5: la vista de condado se traduce; sus dos onclick gigantes del cursor (test_expression_budget) no llevan
-        # texto, así que el paso final no los toca.
+        # 0.9.5: la vista de condado se traduce. 1.13.1: sus dos onclick gigantes del cursor (447.619 y 478.066 caracteres)
+        # pasan a una cadena enlazada de vecinos (Sheet.linked) y ninguna expresión del archivo llega a 128 KB.
         text = self.gui('gui/window_county_view.gui')
         for phrase in ('Baronías', 'Distritos posibles', 'Sin tipos de posesión.'):
             self.assertIn(f"Localize('{gui_text.PREFIX}{gui_text.phrase_key(phrase)}')", text)
         giants = [expression for expression in translate_gui.expressions(text) if len(expression) > 128 * 1024]
-        self.assertEqual(len(giants), 2)
-        for expression in giants:
-            self.assertNotIn(f"Localize('{gui_text.PREFIX}p", expression)
+        self.assertEqual(giants, [])
+        self.assertIn("GetVariableSystem.Get(Concatenate('aac_co_nx_', GetVariableSystem.Get('aac_co_cursor')))", text)
 
     def test_localization_files_carry_the_phrases(self):
         key = f"{gui_text.PREFIX}{gui_text.phrase_key('Ubicación: ')}"

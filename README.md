@@ -36,6 +36,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 1.13.1: la vista de condado completa y la cola de construcción
+
+La vista de condado ya lee lo que faltaba de la ventana: el camino de la posesión, el tamaño del asentamiento con su tendencia, el mercado de la posesión con su prioridad (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones. Intro sobre el nombre de la baronía abre el título de su condado, como su escudo (antes no hacía nada). En el mercado, el dueño ya no se dice dos veces («tú (tú)»), y Mayús+V sobre el tamaño dice el progreso hacia el nivel siguiente y el tamaño base. La cola de construcción (tecla coma) se lee: las obras activas y en cola, cancelarlas con Ctrl+Intro, lo que espera cada obra con Mayús+V y la reserva; reordenarla solo se puede con el ratón. Además, desaparecen las dos expresiones gigantes de la vista (casi medio millón de caracteres cada una, en Arriba y Abajo): la expresión del movimiento pasa a menos de mil caracteres. Detalle en [docs/vista-condado-1.13.1.md](docs/vista-condado-1.13.1.md).
+
 ## 1.13.0: tercera release pública, para CK3 1.21.2
 
 Reúne la adaptación a CK3 1.21.2 (0.11.1). Es urgente: con el juego actualizado, el paquete 0.11.0 no se puede usar. El número 1.13.0 lo decidió el jugador; el mod sigue siendo experimental. `STATUS.md` y `ESTADO.md` añaden lo nuevo de 1.21.2 (rutas automáticas, Resultados de la ruta, monopolio en las interacciones, tipo de distrito, «cuando puedas pagarlo» e impedimentos) como sin confirmar. Las notas de la release, en inglés, explican cómo actualizar desde 0.11.0. Detalle en [docs/release-1.13.0.md](docs/release-1.13.0.md).

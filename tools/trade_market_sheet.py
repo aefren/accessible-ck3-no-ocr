@@ -52,7 +52,9 @@ def percent(rate: str) -> str:
 
 
 # --- el mercado (hbox_trade_market_header y la cabecera de la ventana) ---
-OWNER_TEXT = join(["'Dueño del mercado: '", 'Character.GetShortUIName', "Select_CString(Character.IsLocalPlayer, ' (tú)', '')"])
+# 1.13.1 (prueba del jugador): GetShortUIName ya da «tú» para el jugador y la hoja decía «tú (tú)»; el nombre es el de
+# MARKET_TT_MARKET_OWNER (GetNameNoTooltip), como el comandante de army_sheet.
+OWNER_TEXT = join(["'Dueño del mercado: '", 'Character.GetNameNoTooltip', "Select_CString(Character.IsLocalPlayer, ' (tú)', '')"])
 CAPITAL = join(["'Capital del mercado: '", 'Holding.GetName'])
 PROSPERITY = join(["'Prosperidad media: '", whole(f'{M}.GetAvgProsperity')])
 TOLL_TEXT = join(["'Peaje: '", 'TollLevel.GetName',

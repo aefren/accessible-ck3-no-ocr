@@ -450,18 +450,30 @@ SHEETS = (
     SheetSpec('holding_type', 'holding_type_sheet', 'aac_hy_', 'AACHY1', 'aac_holding_type_outbox',
               "GetVariableSystem.HasValue('aac_hy_open', 'yes')", 'maintab', 'holding_type_sheet', 'holding_type_sheet',
               'native-holding-type-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.10.3: ventana de un mercado (trade_market_window, IsGameViewOpen('trade_market_window')). Se abre desde F5, una ruta, el
+    # planificador o el mapa, encima de F5 (antes que las pestañas principales). La sesión 589608d3 mostró que no cambia el modo
+    # de la interfaz; clase de ventana sin comprobar.
+    # 1.13.1: también desde la vista de condado (botón del mercado de la posesión), que puede seguir abierta debajo: va antes
+    # que la vista, como la construcción y el tipo de posesión, para tomar el foco encima de ella.
+    SheetSpec('trade_market', 'trade_market_sheet', 'aac_tm_', 'AACTM1', 'aac_trade_market_outbox',
+              "IsGameViewOpen('trade_market_window')", 'maintab', 'trade_market_sheet', 'trade_market_sheet',
+              'native-trade-market-window/', yields=True, side='any'),
+    # 1.13.1: cola de construcción (build_queue_window, la coma). Su propio visible la oculta con una ventana derecha abierta
+    # (F2…F8) y la apertura de la hoja es la misma condición. La vista de condado no es derecha (sonda AACZ1 de la sesión
+    # a39d268f: county=1 con todas las clases a 0) y se ve a la vez: la cola va antes que ella para tomar el foco al abrirse
+    # encima, e Intro sobre una obra cierra la cola tras el clic nativo. Va bajo F1, que puede abrirse encima. Sonda AACZ1
+    # de la prueba del jugador (sesión e9653490, cola abierta desde la partida): «C1 I1 M0», las dos clases centrales; las
+    # declara para no ceder ante sí misma.
+    SheetSpec('build_queue', 'build_queue_sheet', 'aac_bq_', 'AACBQ1', 'aac_build_queue_outbox',
+              "And(IsGameViewOpen('build_queue'), And(Not(IsGameViewOpen('barbershop')), Not(IsRightWindowOpen)))", 'maintab',
+              'build_queue_sheet', 'build_queue_sheet', 'native-build-queue-window/', yields=True, side='any',
+              classes=CLASSES),
     # 0.5.2: vista de condado (holding_view). Se abre desde F2, una pista, Alt+X o Ctrl+Mayús+1…0 y va encima de
     # las pestañas principales (por eso antes que F2…F8) pero debajo de F1: Intro sobre un titular abre su ficha y
     # F1 toma el foco. Clase de ventana sin comprobar: las centrales no la bloquean (la sonda AACZ1 lo dirá).
     SheetSpec('county', 'county_sheet', 'aac_co_', 'AACCO1', 'aac_county_outbox',
               "GetVariableSystem.HasValue('aac_co_open', 'yes')", 'maintab', 'county_sheet', 'county_sheet',
               'native-county-window/', yields=True, side='any', classes=ALL_CLASSES),
-    # 0.10.3: ventana de un mercado (trade_market_window, IsGameViewOpen('trade_market_window')). Se abre desde F5, una ruta, el
-    # planificador o el mapa, encima de F5 (antes que las pestañas principales). La sesión 589608d3 mostró que no cambia el modo
-    # de la interfaz; clase de ventana sin comprobar.
-    SheetSpec('trade_market', 'trade_market_sheet', 'aac_tm_', 'AACTM1', 'aac_trade_market_outbox',
-              "IsGameViewOpen('trade_market_window')", 'maintab', 'trade_market_sheet', 'trade_market_sheet',
-              'native-trade-market-window/', yields=True, side='any'),
     # 0.10.3: planificador de rutas comerciales (cambia el modo de la interfaz; sin _show/_hide: latido y vigilante).
     SheetSpec('trade_planner', 'trade_planner_sheet', 'aac_tp_', 'AACTP1', 'aac_trade_planner_outbox',
               "GetVariableSystem.HasValue('aac_tp_open', 'yes')", 'maintab', 'trade_planner_sheet', 'trade_planner_sheet',
@@ -601,9 +613,11 @@ outboxes = REGISTRY.outboxes
 # 0.6.10: (hoja, categoría) con Inicio, Fin y X (restablecer filtros). Con una de ellas visible se ceden los receptores nativos de
 # Inicio (go_to_capital) y de X (subir la velocidad): no deben actuar a la vez que la hoja. Una prueba comprueba la lista.
 # 0.10.2: la ventana de interacciones de mercado tiene Inicio y Fin (prueba del jugador), sin restablecer.
+# 1.13.1: faltaba Resultados de la ruta (0.11.1): su Inicio y el nativo (ir a la capital) actuaban a la vez.
 FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
                 ('trade_interaction', 'trade_interaction'), ('trade_market', 'market'), ('trade_market', 'goods'),
-                ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'))
+                ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'),
+                ('trade_planner', 'results'))
 
 
 def filter_keys_gate() -> str:

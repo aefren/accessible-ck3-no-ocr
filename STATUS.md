@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **1.13.0 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
+Mod version: **1.13.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -141,7 +141,8 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
-- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Unconfirmed** (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V.
+- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Tested** in 1.13.1 (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V.
+- **Tested** (new in 1.13.1): in the county view, the holding's settlement size and market (Enter opens the market window), the county's production and the unmet market needs of your holdings, and Enter on the barony's name, which opens the title view of its county (before, Enter on the selected holding did nothing). **Unconfirmed**: the holding's road (the tested holding had none) and the **construction queue** (comma) with constructions in it: active and queued constructions, cancelling them with Ctrl+Enter and the reserve. Opening it with nothing queued was tested. Reordering the queue needs the mouse.
 - **Tested**: a title's view (duchy, kingdom, empire): holder, vassals, succession and claimants.
 - **Unconfirmed**: the title view's actions (create, usurp, destroy, make primary).
 - **Tested**: council tasks that the game asks you to pick on the map, such as Fabricate Claim or Integrate Title: they apply to the county you are in.
@@ -198,18 +199,17 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 These features are not available yet, but they will come in future versions. They are listed from most to least important for playing.
 
 1. **Moving armies.** Marching orders cannot be given with the keyboard yet: the game's interface offers no way to do it without the mouse. Today the only way to wage war is with **automated armies**. From the army window you also cannot merge several armies, reorganise them or choose a commander, because that requires selecting several armies with the mouse. The **siege** window is not read.
-2. **Construction queue and roads.** The **construction queue** (comma key) and the **roads** of the county view are not read yet.
-3. **Searching the map.** There is no character finder (C) or title finder (V), and map modes are not read. To reach a place you move from neighbour to neighbour or open it from a sheet, a tip or your realm.
-4. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, inventory and artifacts, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, tax collectors, rally points, the ongoing activity (Alt+A) and the results of a war.
-5. **Interactions with their own window**: revoking a title, granting titles or appointments, blackmailing or exposing a secret, making someone a concubine, asking for or granting a council or court position, starting a claimant faction and migrating. When you open them you will hear "Game window not read yet".
-6. **Decisions that ask you to choose** a character, a county, a faith or a title.
-7. **Succession and treasury**: changing the succession law, designating an heir (only announced), provincial laws and the treasury budget.
-8. **Faith and culture**: hybridising or reforming a culture, converting to another faith, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
-9. **Royal court**: the Grandeur, Artifacts and Visuals tabs say "Reading pending".
-10. **Court**: the spouse's council position, which in 1.21 appears in the list of positions, is not read; that is why positions no longer say "1 of N".
-11. **Activities**: the guest window, the intent window and the planner's travel panel. Also, the place where your character is does not appear in the list of locations.
-12. **Army**: phase changes and the end of a battle are not announced on their own; you have to browse the window.
-13. **Others**: the ruler designer, portrait customisation, multiplayer, rule categories and presets, Start and Game Rules from the Character of the Week, and theocratic titles, holy orders and mercenary companies in the title view.
+2. **Searching the map.** There is no character finder (C) or title finder (V), and map modes are not read. To reach a place you move from neighbour to neighbour or open it from a sheet, a tip or your realm.
+3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, inventory and artifacts, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, tax collectors, rally points, the ongoing activity (Alt+A) and the results of a war.
+4. **Interactions with their own window**: revoking a title, granting titles or appointments, blackmailing or exposing a secret, making someone a concubine, asking for or granting a council or court position, starting a claimant faction and migrating. When you open them you will hear "Game window not read yet".
+5. **Decisions that ask you to choose** a character, a county, a faith or a title.
+6. **Succession and treasury**: changing the succession law, designating an heir (only announced), provincial laws and the treasury budget.
+7. **Faith and culture**: hybridising or reforming a culture, converting to another faith, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
+8. **Royal court**: the Grandeur, Artifacts and Visuals tabs say "Reading pending".
+9. **Court**: the spouse's council position, which in 1.21 appears in the list of positions, is not read; that is why positions no longer say "1 of N".
+10. **Activities**: the guest window, the intent window and the planner's travel panel. Also, the place where your character is does not appear in the list of locations.
+11. **Army**: phase changes and the end of a battle are not announced on their own; you have to browse the window.
+12. **Others**: the ruler designer, portrait customisation, multiplayer, rule categories and presets, Start and Game Rules from the Character of the Week, and theocratic titles, holy orders and mercenary companies in the title view.
 
 ## Known bugs
 
@@ -219,8 +219,7 @@ Bugs recorded in the development log that are still not fixed:
 - **Tips**: when closing with Escape a title view opened from Tips, you sometimes hear "Game window not read yet" with no such window, and the next Escape closes Tips.
 - **Quitting the campaign**: with an event open underneath, the confirmation does not respond to the arrow keys.
 - **Game texts**: since 0.10.4 the mod no longer leaves a text unread because of a link, a format or an icon it does not know, in events, New Game, the menus, sheets, provinces or the clock: it removes them the way the game does, says the icon by its internal name (for example "Imperial grace"), and notes the new ones in its log. Before, each new type left the text unread and, if it was an event option, Enter did not choose it. "This part of the event could not be read" can still appear if the game itself fails to complete a text.
-- **Construction**: "Queued construction" may be announced even though the construction was not queued, and the mod does not read the construction queue yet. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
-- **County view**: Enter on "Selected holding" does nothing and does not say so.
+- **Construction**: "Queued construction" may be announced even though the construction was not queued. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
 - **Arranging a marriage**: the faith and possible alliance row takes about 3 seconds to be read (the delay comes from the game).
 - **Settings**: if you hold Left or Right on a slider it sounds many times, but the value only moves one step every few seconds. Press once per step.
 - **Game translation**: in the opinion breakdown, the house relation is heard without its level. It is a bug in CK3's Spanish translation, also visible on screen.

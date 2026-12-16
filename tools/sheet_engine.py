@@ -690,9 +690,13 @@ class Sheet:
                  confirm: tuple[Act, ...] = (), ceded: tuple[str | tuple[str, str, str], ...] = (),
                  jumps: tuple[tuple[str, ...], ...] = (), confirm_ready: tuple[str, str] | None = None,
                  menu: str | None = None, pause: bool = False, submenu: str | None = None,
-                 typing: str | None = None, section_edges: bool = False) -> None:
+                 typing: str | None = None, section_edges: bool = False, linked: bool = False) -> None:
         # 0.6.18: Ctrl+Inicio y Ctrl+Fin saltan al primer y último elemento de la categoría actual (F1, cultura, fe…).
         self.section_edges = section_edges
+        # 1.13.1: Arriba y Abajo desde un dato fijo leen su vecino de una cadena de variables (linked_statements) en vez
+        # de encadenar la presencia de todos los segmentos siguientes por cada dato (root_moves crecía con el cuadrado de
+        # los datos: 478.066 caracteres en la vista de condado, docs/vista-condado-1.13.1.md).
+        self.linked = linked
         self.yields = yields            # cede ante ventanas nativas sin lectura (campaign_sheets)
         # 0.3.8: Mayús+Intro abre el menú de interacciones de la persona enfocada; fuera de una
         # persona, el de este personaje (F1: el mostrado). Decisión del jugador del 12 de octubre.
@@ -1009,8 +1013,43 @@ class Sheet:
         return ([s.key for c in self.categories for s in c.segments if isinstance(s, Scalar)] +
                 [f'empty:{c.key}' for c in self.categories])
 
+    def linked_var(self, direction: str, key: str) -> str:
+        return self.v(('nx_' if direction == 'down' else 'pv_') + key)
+
+    def linked_statements(self, direction: str, event: str = 'onclick') -> str:
+        """Cadena enlazada de vecinos por categoría (1.13.1, Sheet.linked).
+
+        Abajo: nx_<clave> es la primera entrada del primer segmento presente tras <clave>, o '' si no hay ninguno; se
+        calcula de atrás hacia delante, y cada sentencia solo mira al segmento siguiente y a su variable. Arriba: pv_<clave>,
+        la última entrada del segmento presente anterior, de delante hacia atrás. Así cada sentencia es corta y el total
+        crece con el número de segmentos, no con su cuadrado. Va en el onclick del botón, antes de mover el cursor (como
+        precompute en Re Pág/Av Pág): no hay valores de un pulso anterior.
+        """
+        lines = []
+        for category in self.categories:
+            segments = category.segments if direction == 'up' else tuple(reversed(category.segments))
+            neighbour = None
+            for segment in segments:
+                if neighbour is None:
+                    value = "''"
+                else:
+                    entry = self.first_entry(neighbour) if direction == 'down' else self.last_entry(neighbour)
+                    value = f'Select_CString({self.present(neighbour)}, {entry}, {get(self.linked_var(direction, neighbour.key))})'
+                lines.append(set_value(self.linked_var(direction, segment.key), value, event))
+                neighbour = segment
+        return '\n'.join(lines)
+
+    def linked_moves(self, direction: str) -> str:
+        """Arriba/Abajo enlazados: el vecino del dato del cursor, o el mismo dato en el borde de la categoría."""
+        found = f"GetVariableSystem.Get(Concatenate('{self.linked_var(direction, '')}', {self.g('cursor')}))"
+        stay = f"Select_CString(EqualTo_string({found}, ''), {self.g('cursor')}, {found})"
+        # Una categoría vacía va a su primera entrada precalculada (el ciclo de 0,2 s y Re Pág/Av Pág la escriben).
+        return chain([(self.cursor_is(f"'empty:{c.key}'"), get(self.first_var(c.key))) for c in self.categories], stay)
+
     def root_moves(self, direction: str) -> str:
         """Arriba/Abajo con el cursor en un dato fijo o en una categoría vacía."""
+        if self.linked:
+            return self.linked_moves(direction)
         options = []
         for category in self.categories:
             for segment in category.segments:
@@ -1462,9 +1501,11 @@ class Sheet:
         moves = [*self.quiet()]
         keys = (
             self.button(f'{self.p}up', '_up', f'And({self.keys_live}, And({PLAIN}, {self._scalar_cursor()}))',
-                        [(self.v('cursor'), self.root_moves('up')), *moves]) +
+                        [(self.v('cursor'), self.root_moves('up')), *moves],
+                        before=self.linked_statements('up') if self.linked else '') +
             self.button(f'{self.p}down', '_down', f'And({self.keys_live}, And({PLAIN}, {self._scalar_cursor()}))',
-                        [(self.v('cursor'), self.root_moves('down')), *moves]) +
+                        [(self.v('cursor'), self.root_moves('down')), *moves],
+                        before=self.linked_statements('down') if self.linked else '') +
             self.button(f'{self.p}previous', 'zoom_out', f'And({self.keys_live}, {PLAIN})', self.move(self.page('previous'), notice="'category'"),
                         before=self.precompute('onclick')) +
             self.button(f'{self.p}next', 'zoom_in', f'And({self.keys_live}, {PLAIN})', self.move(self.page('next'), notice="'category'"),

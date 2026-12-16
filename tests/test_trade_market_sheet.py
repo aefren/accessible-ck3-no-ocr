@@ -97,7 +97,7 @@ class TradeMarketSheetTests(unittest.TestCase):
         luxury = Obj(GetName='Lujo', GetTradeGoodTypes=[silk, spices])
         balances = {'Trigo': -2.5, 'Arroz': 0.5, 'Sal': 3, 'Seda': 1.25}
         low, normal = toll('Peaje bajo', 0, 0.05, 0.03), toll('Peaje normal', 1, 0.1, 0.07)
-        me = person('Harold', 1, IsLocalPlayer=True, GetShortUIName='Harold')
+        me = person('Harold', 1, IsLocalPlayer=True, GetShortUIName='tú', GetNameNoTooltip='Harold')
         self.trader = person('Nemoj', 2, GetUINameNotMeNoTooltip='Nemoj')
         roads = Obj(GetNameNoTooltip='Ruta del ámbar', GetOwner=Obj(GetShortUIName='Nemoj'))
         self.market = Obj(
@@ -188,7 +188,7 @@ class TradeMarketSheetTests(unittest.TestCase):
         self.assertEqual(h.speak('_end'), 'Rutas de beneficio: 0.')
 
     def test_foreign_market_hides_the_tolls(self):
-        self.market.__dict__['GetOwner'] = person('Nemoj', 2, GetShortUIName='Nemoj')
+        self.market.__dict__['GetOwner'] = person('Nemoj', 2, GetShortUIName='duque Nemoj', GetNameNoTooltip='Nemoj')
         h = self.h
         h.claim()
         self.assertEqual(h.speak(), 'Dueño del mercado: Nemoj.')

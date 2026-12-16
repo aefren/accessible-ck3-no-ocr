@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **1.13.0 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -125,9 +125,10 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **Ctrl+Alt+R**: creencias personales.
 - **P**: pestes.
 - **0**: situaciones.
+- **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), C (buscar personaje), V (buscar título), L (leyendas) y coma (cola de construcción).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), C (buscar personaje), V (buscar título) y L (leyendas).
 
 ## Eventos
 
@@ -226,8 +227,21 @@ Se abre con Intro sobre una posesión en Mi señorío, desde una pista, con un v
 - **Izquierda y Derecha**: baronía anterior y siguiente.
 - **Intro sobre «De iure…»**: abre la vista del título.
 - **Intro sobre los botones del Resumen**: ir a la capital del condado, volver, siguiente posesión, personalizar título.
+- **Estadísticas**: tras la prosperidad, la producción del condado y su producción posible, y las necesidades sin cubrir de tus posesiones en el mercado del condado; las ocultas van tras «Y N más».
+- **Posesión seleccionada**: Intro sobre el nombre de la baronía abre la vista del título de su condado, como el clic en su escudo. Tras el terreno se oye el camino, con su nivel y si mejora o se deteriora; Mayús+V lee sus efectos, sus reglas y cuándo cambiará. Antes del impuesto van el tamaño del asentamiento con su tendencia mensual (Intro despliega el desglose; Mayús+V lee los efectos del nivel, el progreso hacia el siguiente y el tamaño base) y el mercado de la posesión con su prioridad: **Intro abre la ventana del mercado**, y Mayús+V explica la prioridad.
 - **Distritos**: Intro abre un distrito o elige uno nuevo en una casilla vacía; Ctrl+Intro cancela una obra.
 - **Dentro de la construcción**: Re Pág y Av Pág pasan entre el distrito, el edificio elegido y las listas de lo que se puede construir; Intro elige; **Ctrl+Intro construye, mejora o pone la obra en cola**; Intro sobre «Cerrar la construcción» vuelve a la vista. Desde CK3 1.21.2 el distrito dice su tipo tras el nombre, las casillas y los edificios dicen «se podrá construir cuando puedas pagarlo» o «se podrá mejorar cuando puedas pagarlo», y si algo que no es el dinero impide construir se oye «Hay impedimentos: Mayús+V»: Mayús+V los lee.
+
+## Cola de construcción (coma)
+
+Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8). Puede estar abierta a la vez que la vista de condado: si la abres encima de la vista, la cola toma el foco, y al cerrarse la vista lo recupera.
+
+- **Re Pág y Av Pág**: Activa, Cola y Reserva, como en la ventana. La primera línea, que se oye al abrirla, dice cuántas obras hay activas y en cola.
+- **Arriba y Abajo**: las obras: qué se construye y dónde; en construcción, el progreso y el tiempo que queda; en cola, su puesto en la cola de su posesión. **Mayús+V** sobre una obra en cola: lo que está esperando.
+- **Intro**: el clic del juego sobre la obra («Clic para seleccionar»); después el mod cierra la cola, para que se lea la ventana que abre el clic. **Ctrl+Intro**: la cancela o la quita de la cola; si el juego no lo permite, se oye el motivo.
+- **Reserva**: una línea por categoría con la cantidad reservada. Intro pasa al siguiente botón de la ventana: Ninguna, 100, 250, 500 y otra vez Ninguna. Lo reservado no se gasta en empezar obras en cola.
+- Reordenar la cola solo se puede arrastrando con el ratón: el mod no lo ofrece.
+- **Escape** (juego): la cierra.
 
 ## Vista de título
 

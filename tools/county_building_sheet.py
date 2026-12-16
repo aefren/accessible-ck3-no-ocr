@@ -370,7 +370,7 @@ class DistrictSheet(Sheet):
 
 SHEET = DistrictSheet(
     **sheet_options(SPEC), root=W, root_widget='aac_county_building_sheet', identity="'county_building'",
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, jumps=JUMPS,
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, jumps=JUMPS, linked=True,
     foreign_roots=('holding_view', 'holding_type_selection_view', 'holding_tracks_view'),
     ceded=('[GUITrackItem.OnClick]', '[GUITrackItem.ShowGreatProjectUpgrade]', f'[CreateCommandPopup( {GREAT_REBUILD} )]',
            '[GUIPotentialDistrictItem.Queue]', '[GUIPotentialBuildingItem.Queue]', '[GUITrackItem.OnCurrentBuildingClick]',

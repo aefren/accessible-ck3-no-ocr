@@ -21,10 +21,11 @@ from pathlib import Path
 import campaign_sheets
 import main_tab_sheet
 from breakdown_parts import Breakdowns
-from gui_expr import ONE, PLAIN, INDEX, YES, any_of, balance, more, num, plus, tick, whole, decimal
+from gui_expr import ONE, PLAIN, INDEX, YES, any_of, balance, has_items, more, num, plus, tick, whole, decimal
 from sheet_engine import Act, Category, Rows, Scalar, Sheet, Variant, sheet_options
 from shortcut_diagnostics import get, join, set_value
 from gui_text import t
+import trade_sheet
 
 SPEC = campaign_sheets.spec('county')
 SOURCE = 'game/gui/window_county_view.gui'
@@ -66,7 +67,9 @@ PROSPERITY_CHANGE = f'{BREAKDOWNS}.AccessProsperityChange({C}.Self)'
 OPINION = f'{BREAKDOWNS}.AccessOpinion({C}.Self)'
 PLAGUE = f'{W}.AccessPlagueResistanceBreakdown'
 FERTILITY_CHANGE = f'{BREAKDOWNS}.AccessFertilityChange({C}.Self)'
-BD = Breakdowns('aac_co_ex_', ('control', 'prosperity', 'opinion', 'plague', 'fertility'))
+# 1.13.1: el tamaño del asentamiento (province_size_cooltip) se despliega como los demás.
+SIZE_CHANGE = f'{BREAKDOWNS}.AccessProvinceSizeChange({P}.Self)'
+BD = Breakdowns('aac_co_ex_', ('control', 'prosperity', 'opinion', 'plague', 'fertility', 'size'))
 hint, expander, breakdown_rows = BD.hint, BD.act, BD.rows
 
 
@@ -154,6 +157,28 @@ CULTURE_DETAIL = join(["'Aceptación cultural: '", whole(f'{CULTURE}.GetAcceptan
                        f'{CULTURE}.GetAcceptanceChangelog({PLAYER_CULTURE})'])
 RITE = f'{C}.GetRite'
 RITE_DETAIL = join([f'{RITE}.GetNameNoTooltip', "', rito de la fe '", f'{RITE}.GetFaith.GetAdjective'])
+PRODUCTION_ITEMS = f'{W}.GetProductionItems'
+POTENTIAL_GOODS = f'{C}.GetPotentialTradeGoodTypes'
+PRODUCTION = (
+    Rows('production_rows', PRODUCTION_ITEMS, join(["'Producción: '", 'GUIProductionItem.GetTradeGoodType.GetName', "' '",
+                                                  'GUIProductionItem.GetProductionBreakdown.GetValue'])),
+    Rows('potential_goods', POTENTIAL_GOODS, join(["'Producción posible: '", 'TradeGoodType.GetName'])),
+)
+# Necesidades sin cubrir de tus posesiones en el mercado del condado (COUNTY_MARKET_NEEDS_TOOLTIP_HEADER y su lista
+# HoldingView.GetMarketNeeds); las que no caben salen en HOLDING_VIEW_MARKET_NEEDS_HIDDEN («…y N más»). Cada necesidad se
+# lee como en Comercio (F5): el bien o la categoría y lo que falta; Mayús+V, tus posesiones que la necesitan.
+NEEDS_MARKET = f'{P}.GetCountyCapitalProvince.GetTradeMarket'
+MARKET_NEEDS_MODEL = f'{W}.GetMarketNeeds'
+HIDDEN_NEEDS_MODEL = f'{W}.GetHiddenMarketNeeds'
+MARKET_NEEDS = (
+    Scalar('market_needs', join(["'Necesidades sin cubrir de tus posesiones en '", 'TradeMarket.GetNameNoTooltip', "': '",
+                                 num(f'GetDataModelSize({MARKET_NEEDS_MODEL})')]),
+           has_items(MARKET_NEEDS_MODEL), lazy=True, context=NEEDS_MARKET),
+    Rows('market_need_rows', MARKET_NEEDS_MODEL, "''", variants=trade_sheet.NEED_VARIANTS, lazy=True),
+    Scalar('hidden_needs', join(["'Y '", num(f'GetDataModelSize({HIDDEN_NEEDS_MODEL})'), "' más:'"]),
+           has_items(HIDDEN_NEEDS_MODEL)),
+    Rows('hidden_need_rows', HIDDEN_NEEDS_MODEL, "''", variants=trade_sheet.NEED_VARIANTS, lazy=True),
+)
 STATS = (
     # 0.9.0: en CK3 1.21 la vista pone opinión popular, control y prosperidad, en ese orden.
     Scalar('opinion', join(["'Opinión popular: '", f'{OPINION}.GetValue', hint('opinion')]),
@@ -176,6 +201,11 @@ STATS = (
                         f'{C}.GetProsperityProgressOutOfMax']),
            action=expander('prosperity')),
     breakdown_rows('prosperity', PROSPERITY_CHANGE),
+    # 1.13.1: producción y necesidades del mercado, tras la prosperidad como en la ventana (widget_top_county_info_vertical_
+    # no_indicator con county_production_tooltip y county_market_needs_tooltip). Cada bien producido con su desglose
+    # (production_row) y los bienes que el condado podría producir (potential_trade_goods).
+    *PRODUCTION,
+    *MARKET_NEEDS,
     # Intro abre la ventana de facciones (F7, que tiene su hoja); la vista se cierra para que esa hoja tome el foco.
     Scalar('faction', join(["'El condado apoya a la facción '", f'{W}.GetFaction.GetName', "'. Intro: ir a las facciones'"]),
            f'{W}.IsInFaction', join(["'¡En facción '", f'{W}.GetAllFactionNames', "' en mi contra!'"]),
@@ -250,6 +280,46 @@ STATUS_KINDS = (
     ('HoldingStatus.IsLegend', join(["'Leyenda: '", 'HoldingStatus.GetLegend.GetName']),
      'HoldingStatus.GetLegend.GetName'),
 )
+# 1.13.1: Intro sobre el nombre de la posesión hace el clic de su escudo (coa_title_medium, DefaultOnCoatOfArmsClick con
+# HoldingView.GetTitle). En las capitales probadas, el escudo abrió la vista del título del condado (0.4.4, Salisbury →
+# Earldom de Wiltshire; prueba del jugador de 1.13.1: Dún Pádraig → Earldom de Ulster), que lee title_sheet; la fila lo
+# dice. Sin comprobar en una baronía que no sea la capital.
+# Antes callaba (fallo conocido de 0.9.0).
+BARONY_OPEN = Act('DefaultOnCoatOfArmsClick(Title.GetID)', reread=False)
+# Camino más alto de la baronía (hbox_holding_road_indicator y road_tooltip), con la condición nativa completa: el juego
+# muestra el camino con nivel o mientras mejora o se deteriora.
+ROAD = f'{P}.GetHighestTierRoad'
+ROAD_SHOWN = (f"And({ROAD}.IsValid, Or(GreaterThan_int32({ROAD}.GetTier, '(int32)0'), "
+              f"Or({ROAD}.IsImproving, {ROAD}.IsDeteriorating)))")
+ROAD_TEXT = join(["'Camino: '", 'Road.GetNameNoTooltip', "', nivel '", num('Road.GetTier'), "' de '", num('Road.GetMaxTier'),
+                  "Select_CString(Road.IsImproving, ', mejorando', Select_CString(Road.IsDeteriorating, ', deteriorándose', ''))"])
+ROAD_DETAIL = join(['Road.GetTierEffectsDescription(Road.GetTier)', "' '", 'Road.GetTierRulesDescription(Road.GetTier)',
+                    "'. Rutas comerciales activas: '", num('Road.GetTradeRouteCount'),
+                    "Select_CString(Road.IsImproving, Concatenate('. Mejorará en ', Road.GetTimeUntilTierChange), "
+                    "Select_CString(Road.IsDeteriorating, Concatenate('. Se deteriorará en ', Road.GetTimeUntilTierChange), ''))",
+                    "'. '", f'{P}.GetOtherRoadsDescription'])
+# Tamaño del asentamiento (province_size_cooltip: PROVINCE_SIZE_CURRENT_LEVEL, sus efectos y la tendencia mensual).
+SIZE_LEVEL = f'{P}.GetProvinceSizeLevel'
+SIZE_TEXT = join(["'Tamaño del asentamiento: '", f'GetProvinceSizeLevelNameNoTooltip({SIZE_LEVEL})', "', nivel '",
+                  num(SIZE_LEVEL), "' de '", num(f'{P}.GetProvinceSizeLevelMax'), "'. Tendencia mensual: '",
+                  f'{SIZE_CHANGE}.GetValue', hint('size')])
+# Progreso y base, como el tooltip del modo de mapa del tamaño (SETTLEMENT_SIZE_MAPMODE_SETTLED): «Progreso: X/Y. Base: Z».
+SIZE_DETAIL = join([f'GetProvinceSizeModifierByLevel({SIZE_LEVEL}).GetDescWithBulletPointEffects',
+                    "'. Progreso del tamaño: '", whole(f'{P}.GetProvinceSizeValue'), "' de '",
+                    whole(f'{P}.GetNextSizeLevelValue'), "'. Tamaño base: '", whole(f'{P}.GetProvinceSizeBaseline')])
+# Botón del mercado de la posesión (county_trade_market_button): prioridad de la baronía en su mercado
+# (HOLDING_MARKET_BUTTON_TT y HOLDING_MARKET_PRIORITY_EXPLAINED); Intro abre la ventana del mercado como el clic nativo, y la
+# lee trade_market_sheet encima de la vista.
+MARKET_SHOWN = f'And({W}.GetTitle.HasHolder, {P}.GetTitle.GetTradeMarket.IsValid)'
+MARKET_TEXT = join(["'Mercado: '", 'TradeMarket.GetNameNoTooltip', "'. Prioridad '",
+                    num('TradeMarket.GetFulfillmentPriorityForBarony(Title.Self)'), "'. Intro: ver el mercado'"])
+MARKET_DETAIL = join(['Title.GetNameNoTierNoTooltip', "' es la posesión número '",
+                      num('TradeMarket.GetFulfillmentPriorityForBarony(Title.Self)'), "' en cubrir sus necesidades en '",
+                      'TradeMarket.GetNameNoTooltip', "'. '", 'Title.GetDeJureLiege.GetNameNoTooltip', "' es el condado número '",
+                      num('TradeMarket.GetFulfillmentPriorityForCounty(Title.GetDeJureLiege.Self)'),
+                      "' en ser atendido y, dentro de él, '", 'Title.GetNameNoTierNoTooltip', "' es la posesión número '",
+                      num('TradeMarket.GetFulfillmentPriorityInCounty(Title.Self)'), "'.'"])
+MARKET_OPEN = Act("OpenGameViewData('trade_market_window', TradeMarket.Self)", reread=False)
 # 0.9.0 (CK3 1.21): invierno, terreno y regimiento acantonado, en el orden de la ventana (county_holding_status_winter,
 # _terrain y _maa; tooltips PROVINCE_VIEW_TOOLTIP_WINTER, HOLDING_TERRAIN_TOTAL_TOOLTIP y VIEW_MAA_ORIGIN_TT). Los caminos
 # (Road), nuevos en 1.21, aún no se leen.
@@ -261,6 +331,7 @@ PROVINCE_TERRAIN = (
            join(["'Severidad invernal: '", f'{P}.GetWinterSeverityName', "'. '", f'{P}.GetWinterEffectsDesc'])),
     Scalar('terrain', join(["'Terreno: '", f'{P}.GetTerrain.GetNameNoTooltip']), YES,
            join([f'{P}.GetTerrain.GetNameNoTooltip', "'. '", f'{P}.GetTerrainTooltipFor(GetPlayer)'])),
+    Scalar('road', ROAD_TEXT, ROAD_SHOWN, ROAD_DETAIL, lazy=True, context=ROAD),
     Scalar('stationed', join(["'Hombres de armas acantonados aquí: '", f'{STATIONED}.GetName']),
            f'And({W}.GetHolder.IsLocalPlayer, {STATIONED}.IsValid)',
            join(["'Regimiento acantonado: '", f'{STATIONED}.GetName', "'. Se ve en el Ejército (F3).'"]), lazy=True),
@@ -282,10 +353,13 @@ FIND_SHOWN = (f'And(And(ObjectsEqual({W}.GetTitle.GetHolder, GetPlayer), {W}.Get
 HOLDING = (
     Scalar('barony', join([f'{P}.GetTitle.GetNameNoTierNoTooltip', "', '", f'{W}.GetHoldingDesc',
                            f"Select_CString({REALM_CAPITAL}, ', capital de tu reino', "
-                           f"Select_CString({COUNTY_CAPITAL}, ', capital del condado', ''))"]), HAS_HOLDER,
+                           f"Select_CString({COUNTY_CAPITAL}, ', capital del condado', ''))", "'. Intro: abrir el título del condado'"]),
+           HAS_HOLDER,
            f"Select_CString({REALM_CAPITAL}, Localize('game_concept_realm_capital_desc'), "
-           f"Select_CString({COUNTY_CAPITAL}, Localize('game_concept_county_capital_desc'), ''))"),
-    Scalar('barony_free', join([f'{P}.GetTitle.GetNameNoTierNoTooltip', "', sin titular'"]), f'Not({HAS_HOLDER})'),
+           f"Select_CString({COUNTY_CAPITAL}, Localize('game_concept_county_capital_desc'), ''))",
+           action=BARONY_OPEN, context=f'{W}.GetTitle'),
+    Scalar('barony_free', join([f'{P}.GetTitle.GetNameNoTierNoTooltip', "', sin titular. Intro: abrir el título del condado'"]),
+           f'Not({HAS_HOLDER})', action=BARONY_OPEN, context=f'{W}.GetTitle'),
     # 0.6.6: terreno, invierno y demás estados de la posesión justo tras su nombre (antes eran lo último de la categoría).
     *PROVINCE_TERRAIN,
     STATUS_ROWS,
@@ -336,6 +410,11 @@ HOLDING = (
                              f"Select_CString({W}.GetTitle.IsLeasedOut, Concatenate('. Arrendatario: ', "
                              f"Concatenate({LESSEE}.GetUINameNoTooltip, Concatenate('. Titular: ', "
                              f"{W}.GetTitle.GetHolder.GetUINameNoTooltip))), '')"]), person=LESSEE),
+    # 1.13.1: el tamaño y el mercado, en la fila de la columna de la posesión que va antes del impuesto.
+    Scalar('size', SIZE_TEXT, HAS_HOLDING, SIZE_DETAIL, action=expander('size')),
+    breakdown_rows('size', SIZE_CHANGE, HAS_HOLDING),
+    Scalar('market', MARKET_TEXT, MARKET_SHOWN, MARKET_DETAIL, action=MARKET_OPEN, lazy=True,
+           context=(f'{P}.GetTradeMarket', f'{P}.GetTitle')),
     # 0.9.0: CK3 1.21 cambió el tooltip del impuesto por un desglose sin texto propio.
     Scalar('tax', join(["'Impuesto: '", hundredths(f'{H}.GetIncome')]), f'And({HAS_HOLDING}, Not({BARTER}))'),
     Scalar('barter', join(["'Bienes de trueque: '", hundredths(f'{H}.GetBarterGoodsIncome')]),
@@ -521,6 +600,8 @@ class CountySheet(Sheet):
 SHEET = CountySheet(
     **sheet_options(SPEC), root=W, root_widget='aac_county_sheet', identity=f'{T}.GetKey',
     categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES,
+    # 1.13.1: Arriba/Abajo enlazados (Sheet.linked); antes, dos onclick de 447.619 y 478.066 caracteres.
+    linked=True,
     # 0.9.0: en CK3 1.21 la construcción es la subventana district_view de holding_view, hecha con tipos del archivo.
     foreign_roots=('holding_tracks_view', 'holding_type_selection_view', 'district_view', 'window_county_sub_window',
                    'hbox_track_item_action_row', 'button_building_track_current_standard'))
