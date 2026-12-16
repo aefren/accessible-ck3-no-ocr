@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.11.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.0 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 

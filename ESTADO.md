@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.11.1 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.0 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -139,7 +139,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
-- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola).
+- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Sin confirmar** (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V.
 - **Probado**: la vista de un título (ducado, reino, imperio): titular, vasallos, sucesión y pretendientes.
 - **Sin confirmar**: las acciones de la vista de título (crear, usurpar, destruir, hacer primario).
 - **Probado**: las tareas de consejo que el juego pide elegir en el mapa, como Inventar derechos o Integrar título: se aplican al condado en el que estás.
@@ -160,15 +160,15 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 
 - **Probado**: el consejo (F4): cada puesto con su consejero, opinión y habilidad; nombrar y cambiar consejeros; elegir sus tareas.
 - **Probado**: la corte (F6): cortesanos, presos y puestos de la corte (nombrar y sus tareas). Los botones para invitar campeones o pretendientes se leen.
-- **Probado**: el comercio (F5), desde el lado del gobernante: tus rutas con sus bienes, editarlas y eliminarlas, las rutas por encargo, tus mercados con sus necesidades sin cubrir y tus posesiones, y los mercaderes clientes (encargar una ruta con Ctrl+Intro). Como en el juego, F5 no se abre con un personaje sin tierras, salvo que sea mercader.
+- **Probado**: el comercio (F5), desde el lado del gobernante: tus rutas con sus bienes, editarlas y eliminarlas, las rutas por encargo, tus mercados con sus necesidades sin cubrir y tus posesiones, y los mercaderes clientes (encargar una ruta con Ctrl+Intro). Como en el juego, F5 no se abre con un personaje sin tierras, salvo que sea mercader. **Sin confirmar** (nuevo de CK3 1.21.2): activar y desactivar las rutas automáticas con Intro.
 - **Probado**: la ventana del encargo (mercado, bienes por categoría con su balance, opciones, efectos, respuesta, coste y envío con Ctrl+Intro). En la misma ventana, las opciones del monopolio y el nivel de peaje aún no se leen.
-- **Probado una vez por el jugador**: la ventana del mercado (dueño, capital, prosperidad, peaje y niveles de peaje, puestos comerciales, rutas, bienes por categoría con su balance, y necesidades y vendedores del bien elegido) y, en el planificador de rutas, la ruta, el mercado de tu capital (añadirlo funciona), capacidad, beneficio y bienes. Corregido tras esa prueba y **sin confirmar**: la longitud de la ruta (estaba muda) y el motivo que dicen Ctrl+2 o Ctrl+3 cuando el juego deshabilita una pestaña del mercado. También **sin confirmar**: los mejores comercios del planificador en una ruta de beneficio (en una de distribución la lista del juego llega vacía), la lista de compradores, quitar una parada, los bienes recomendados y confirmar con Ctrl+Intro. **Confirmado por el jugador**: en el planificador, «Mercados del mapa» lista solo los mercados que la ruta puede tomar, Intro añade uno sin ratón y la ruta se crea; Mayús+V lee el excedente, el dueño y la capital del mercado.
+- **Probado una vez por el jugador**: la ventana del mercado (dueño, capital, prosperidad, peaje y niveles de peaje, puestos comerciales, rutas, bienes por categoría con su balance, y necesidades y vendedores del bien elegido) y, en el planificador de rutas, la ruta, el mercado de tu capital (añadirlo funciona), capacidad, beneficio y bienes. Corregido tras esa prueba y **sin confirmar**: la longitud de la ruta (estaba muda) y el motivo que dicen Ctrl+2 o Ctrl+3 cuando el juego deshabilita una pestaña del mercado. También **sin confirmar**: los mejores comercios del planificador en una ruta de beneficio (en una de distribución la lista del juego llega vacía), la lista de compradores, quitar una parada, los bienes recomendados y confirmar con Ctrl+Intro. **Confirmado por el jugador**: en el planificador, «Mercados del mapa» lista solo los mercados que la ruta puede tomar, Intro añade uno sin ratón y la ruta se crea; Mayús+V lee el excedente, el dueño y la capital del mercado. También **sin confirmar** (nuevo de CK3 1.21.2): «Resultados de la ruta» en una ruta de distribución.
 - **Sin confirmar**: la lectura actual de cada cortesano en tres líneas (identidad, habilidades, casa y rasgos) y ordenar y filtrar cortesanos.
 - **Probado**: la intriga (F7): conjuras, anzuelos y secretos.
 - **Probado**: las facciones (F8): unirse, abandonar, presentar exigencias y crear una facción.
 - **Probado en parte**: las decisiones (F9) y su detalle, también las que tienen opciones, como Aislar capital. Falta probar elegir una opción y tomar la decisión.
 - **Probado**: la corte real: encabezado, pestañas, Salón del Trono y celebrar corte.
-- **Probado**: casi todas las interacciones con otros personajes (pedir alianza, invitar a la corte, acusar, conjuras…) con su respuesta prevista, su coste y sus efectos.
+- **Probado**: casi todas las interacciones con otros personajes (pedir alianza, invitar a la corte, acusar, conjuras…) con su respuesta prevista, su coste y sus efectos. **Sin confirmar** (nuevo de CK3 1.21.2): elegir un monopolio comercial existente en la ventana de una interacción, por ejemplo para romperlo.
 - **Probado**: concertar matrimonio: los candidatos, ordenar y filtrar, y enviar la propuesta.
 - **Sin confirmar**: el detalle completo de la propuesta de matrimonio (alianzas con su fuerza militar, descendencia y rasgos congénitos).
 

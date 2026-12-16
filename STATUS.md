@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.11.1 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
+Mod version: **1.13.0 experimental**. Game version: **Crusader Kings III 1.21.2**. Status reviewed on 16 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -141,7 +141,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
-- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue).
+- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Unconfirmed** (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V.
 - **Tested**: a title's view (duchy, kingdom, empire): holder, vassals, succession and claimants.
 - **Unconfirmed**: the title view's actions (create, usurp, destroy, make primary).
 - **Tested**: council tasks that the game asks you to pick on the map, such as Fabricate Claim or Integrate Title: they apply to the county you are in.
@@ -162,15 +162,15 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 
 - **Tested**: the council (F4): each position with its councillor, opinion and skill; appointing and replacing councillors; choosing their tasks.
 - **Tested**: the court (F6): courtiers, prisoners and court positions (appointing and their tasks). The buttons to invite champions or claimants are read.
-- **Tested**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter). As in the game, F5 does not open for a character without land, unless they are a merchant.
+- **Tested**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter). As in the game, F5 does not open for a character without land, unless they are a merchant. **Unconfirmed** (new in CK3 1.21.2): turning automated routes on and off with Enter.
 - **Tested**: the commission window (market, trade goods by category with their balance, options, effects, answer, cost and sending with Ctrl+Enter). In the same window, the monopoly choices and the toll level are not read yet.
-- **Tested once by the player**: the market window (owner, capital, prosperity, toll and toll levels, trade posts, routes, trade goods by category with their balance, and the needs and sellers of the chosen good) and, in the route planner, the route, your capital's market (adding it works), capacity, profit and goods. Fixed after that test and **unconfirmed**: the route length (it was silent) and the reason Ctrl+2 or Ctrl+3 gives when the game disables a market tab. Also **unconfirmed**: the planner's best trades on a profit route (on a distribution route the game's list is empty), the buyers list, removing a stop, the recommended goods and confirming with Ctrl+Enter. **Confirmed by the player**: in the planner, "Markets on the map" lists only the markets the route can take, Enter adds one without a mouse and the route is created; Shift+V reads the market's surplus, owner and capital.
+- **Tested once by the player**: the market window (owner, capital, prosperity, toll and toll levels, trade posts, routes, trade goods by category with their balance, and the needs and sellers of the chosen good) and, in the route planner, the route, your capital's market (adding it works), capacity, profit and goods. Fixed after that test and **unconfirmed**: the route length (it was silent) and the reason Ctrl+2 or Ctrl+3 gives when the game disables a market tab. Also **unconfirmed**: the planner's best trades on a profit route (on a distribution route the game's list is empty), the buyers list, removing a stop, the recommended goods and confirming with Ctrl+Enter. **Confirmed by the player**: in the planner, "Markets on the map" lists only the markets the route can take, Enter adds one without a mouse and the route is created; Shift+V reads the market's surplus, owner and capital. Also **unconfirmed** (new in CK3 1.21.2): "Route results" on a distribution route.
 - **Unconfirmed**: the current reading of each courtier in three lines (identity, skills, house and traits), and sorting and filtering courtiers.
 - **Tested**: intrigue (F7): schemes, hooks and secrets.
 - **Tested**: factions (F8): joining, leaving, pressing demands and creating a faction.
 - **Partly tested**: decisions (F9) and their detail, also those with options, such as Isolate Capital. Choosing an option and taking the decision remain to be tested.
 - **Tested**: the royal court: header, tabs, Throne Room and holding court.
-- **Tested**: almost all interactions with other characters (ask for an alliance, invite to court, accuse, schemes…) with their expected answer, cost and effects.
+- **Tested**: almost all interactions with other characters (ask for an alliance, invite to court, accuse, schemes…) with their expected answer, cost and effects. **Unconfirmed** (new in CK3 1.21.2): choosing an existing trade monopoly in the interaction window, for example to break it.
 - **Tested**: arranging a marriage: candidates, sorting and filtering, and sending the proposal.
 - **Unconfirmed**: the full detail of the marriage proposal (alliances with their military strength, offspring and congenital traits).
 

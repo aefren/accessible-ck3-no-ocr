@@ -36,6 +36,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 1.13.0: tercera release pública, para CK3 1.21.2
+
+Reúne la adaptación a CK3 1.21.2 (0.11.1). Es urgente: con el juego actualizado, el paquete 0.11.0 no se puede usar. El número 1.13.0 lo decidió el jugador; el mod sigue siendo experimental. `STATUS.md` y `ESTADO.md` añaden lo nuevo de 1.21.2 (rutas automáticas, Resultados de la ruta, monopolio en las interacciones, tipo de distrito, «cuando puedas pagarlo» e impedimentos) como sin confirmar. Las notas de la release, en inglés, explican cómo actualizar desde 0.11.0. Detalle en [docs/release-1.13.0.md](docs/release-1.13.0.md).
+
 ## 0.11.1: el mod funciona con CK3 1.21.2
 
 El mod vuelve a instalarse con la versión 1.21.2 del juego. Sin estos cambios se habrían quedado mudos los ejércitos automáticos, el resumen de Ejército (F3), la ventana de nombrar a un hijo y los distritos de la vista de condado, porque el parche cambió las funciones que leían. Novedades del parche que ya se leen: en Comercio (F5), la primera fila de Rutas comerciales activa o desactiva las rutas automáticas con Intro; el planificador de rutas de distribución tiene la categoría Resultados de la ruta, con lo que cambia la ruta en cada mercado o las necesidades que cubre (Intro cambia de modo); la ventana de una interacción que pide un monopolio comercial lo deja elegir; en la construcción, el tipo de distrito, «se podrá construir cuando puedas pagarlo» y los impedimentos, con Mayús+V. Detalle en [docs/port-ck3-1.21.2-0.11.1.md](docs/port-ck3-1.21.2-0.11.1.md).
