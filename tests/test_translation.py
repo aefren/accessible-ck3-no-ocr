@@ -45,6 +45,8 @@ EXEMPT = {
     'tools/check_bookmark_collections_probe.py', 'tools/gui_text_spanish.py', 'companion/voice_text_spanish.py',
     'tools/translate_gui.py', 'tools/gui_phrases_english.py', 'tools/gui_phrases_english_sheets.py',
     'tools/gui_phrases_english_county.py', 'tools/gui_phrases_english_trade.py',
+    # Catálogo de las indicaciones del tutorial en inglés, español y polaco, como gui_text_spanish.py.
+    'tools/tutorial_hints.py',
 }
 # 0.9.3: superficies cuya GUI generada ya no lleva español (la vista de condado, desde 0.9.5).
 TRANSLATED_OUTPUTS = ('gui/window_character.gui', 'gui/hud.gui', 'gui/frontend_ingame_menu.gui',

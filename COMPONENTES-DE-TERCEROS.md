@@ -4,23 +4,15 @@ El código propio de Accessible CK3 (No OCR) se distribuye bajo la GNU General P
 
 Versión en inglés: `THIRD-PARTY-NOTICES.md`.
 
-## Tolk
+## Prism
 
-- Archivo: `mod/Tolk.dll` (versión 1.0.0.0, 64 bits), sin modificar.
-- Autor: © 2014-2019 Davy Kager.
-- Licencia: GNU Lesser General Public License, versión 3 ([LICENSES/LGPL-3.0.txt](LICENSES/LGPL-3.0.txt)), que completa la GNU General Public License, versión 3 ([LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)).
-- Código fuente: <https://github.com/dkager/tolk>.
-- Uso: el programa acompañante carga la biblioteca para enviar el texto al lector de pantalla.
+- Archivo: `mod/prism.dll` (versión 0.18.4, 64 bits, de la release oficial `prism-windows-x64.zip`), sin modificar.
+- Autor: © Ethin Probst y los colaboradores de Prism.
+- Licencia: Mozilla Public License, versión 2.0 ([LICENSES/prism/prism/mpl-2.0.txt](LICENSES/prism/prism/mpl-2.0.txt)). Prism incluye código de otros proyectos con sus propias licencias (simdutf, Moderncom, dr_wav, concurrentqueue, {fmt}, Highway, NVGT y las definiciones de interfaz del cliente del controlador de NVDA); sus textos y el aviso de Prism están en [LICENSES/prism](LICENSES/prism) (`NOTICE`).
+- Código fuente: <https://github.com/ethindp/prism> (etiqueta `v0.18.4`).
+- Uso: el programa acompañante carga la biblioteca para enviar el texto al lector de pantalla. Prism habla con NVDA, JAWS, ZDSR y otros lectores; sustituye a Tolk y al cliente del controlador de NVDA, que usaban las versiones anteriores.
 
-## Cliente del controlador de NVDA
-
-- Archivo: `mod/nvdaControllerClient64.dll` (64 bits), sin modificar.
-- Autor: © NV Access Limited.
-- Licencia: GNU Lesser General Public License, versión 2.1 ([LICENSES/LGPL-2.1.txt](LICENSES/LGPL-2.1.txt)).
-- Código fuente: <https://github.com/nvaccess/nvda> (carpeta `extras/controllerClient`).
-- Uso: Tolk lo carga para hablar con NVDA.
-
-Las dos bibliotecas se distribuyen como archivos separados y sin cambios: puedes sustituirlas por otra versión compatible. Si necesitas su código fuente exacto y no puedes obtenerlo en las direcciones anteriores, pídelo al autor de este proyecto. En el paquete de una release están en `app/mod/`.
+La biblioteca se distribuye como un archivo separado y sin cambios: puedes sustituirla por otra versión compatible. En el paquete de una release está en `app/mod/`.
 
 ## Python (solo en el paquete de una release)
 

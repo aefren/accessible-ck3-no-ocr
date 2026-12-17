@@ -46,7 +46,7 @@ Desde CK3 1.21 las teclas 1, 2, 3, 4 y 0 del menú principal ya no hacen nada: u
 
 ## Nueva partida
 
-**Bienvenida del tutorial**: Arriba y Abajo recorren el texto; Intro sobre Cerrar la cierra.
+**Bienvenida del tutorial**: Arriba y Abajo recorren el texto y los personajes del tutorial. **Ctrl+Intro** sobre un personaje empieza su tutorial; el mod dice «Empezando el tutorial» y el juego tarda unos segundos en cargarlo. Un personaje cuyo DLC no está activo se lee como no disponible. Intro sobre Cerrar cierra la bienvenida sin empezar el tutorial.
 
 **Pantalla de elección**:
 
@@ -354,6 +354,9 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 ## Lecciones del tutorial y mensajes
 
 - Al abrirse una lección se avisa. **Ctrl+Mayús+T** la lee. Intro pulsa sus botones; **Ctrl+Intro omite la lección**; Escape devuelve el foco a la partida. Puedes seguir jugando con la lección abierta.
+- Tras la instrucción, una fila **«Con el mod»** dice cómo hacer con las teclas del mod lo que pide el paso, donde el juego habla de hacer clic, arrastrar o pasar el cursor. Si Siguiente no está disponible, Intro sobre él dice qué falta y repite esa fila. La fila está en inglés, español o polaco, según el juego; los demás idiomas del juego la reciben en inglés.
+- Los pasos que piden pasar el cursor sobre una palabra dentro de un tooltip tienen un botón **Continuar sin ratón**, entre Atrás y Siguiente.
+- Mientras el tutorial oculta las pestañas principales, **F1** sigue abriendo la ficha de tu personaje. Si la lección está abierta, Escape te lleva después a la ficha.
 - **M (juego)** abre la configuración de mensajes y **Ctrl+2 (juego)** el Registro de mensajes, con los últimos 75 avisos. Mayús+V lee el tooltip de cada uno.
 
 ## Menú de pausa (Escape)

@@ -167,8 +167,11 @@ sys.path.insert(0, companion)
 modules = sorted(name[:-3] for name in os.listdir(companion) if name.endswith('.py'))
 for module in modules:
     __import__(module)
-ctypes.WinDLL(os.path.join(app, 'mod', 'Tolk.dll'))
-print(json.dumps({'prefix': sys.prefix, 'outside': outside, 'companion': modules}))
+import speech
+prism = ctypes.CDLL(os.path.join(app, 'mod', speech.LIBRARY))
+speech.declare(prism)
+print(json.dumps({'prefix': sys.prefix, 'outside': outside, 'companion': modules,
+                  'prism': prism.prism_version_string().decode()}))
 '''
 
 

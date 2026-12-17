@@ -219,27 +219,11 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(speech.pending_outputs([queued('uno'), queued('dos')]), [queued('uno'), queued('dos')])
 
     def test_queued_announcement_does_not_interrupt(self):
-        records, spoken, ready = [], threading.Event(), threading.Event()
-        dll = Mock()
-        dll.Tolk_DetectScreenReader.return_value = 'NVDA'
-        dll.Tolk_Output.return_value = True
-
-        def report(record):
-            records.append(record)
-            if record['event'] == 'reader':
-                ready.set()
-            if record['event'] == 'tolk_output':
-                spoken.set()
-        with patch('speech.os.add_dll_directory', return_value=nullcontext()), patch('speech.ctypes.WinDLL', return_value=Mock()), \
-                patch('speech.ctypes.CDLL', return_value=dll):
-            voice = speech.Speech(Path('C:/fake'), report)
-            try:
-                self.assertTrue(ready.wait(2))
-                voice.say('Grandeza de la corte aumentada.', interrupt=False)
-                self.assertTrue(spoken.wait(2))
-            finally:
-                voice.close()
-        dll.Tolk_Output.assert_called_once_with('Grandeza de la corte aumentada.', False)
+        from test_speech import NVDA, FakePrism, run_speech
+        dll = FakePrism(NVDA)
+        records = run_speech(dll, ('Grandeza de la corte aumentada.', False), directory=Path('C:/fake'))
+        speaks = [value for name, value, _ in dll.calls if name == 'speak']
+        self.assertEqual(speaks, [(b'NVDA', 'Grandeza de la corte aumentada.'.encode(), False)])
         self.assertFalse(next(r for r in records if r['event'] == 'tolk_output')['interrupt'])
 
 

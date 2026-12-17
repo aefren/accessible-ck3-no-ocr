@@ -44,6 +44,7 @@ TEXTS = {
     'continuing_game': 'Continuando partida',
     'loading_game': 'Cargando partida',
     'game_not_loading': 'La partida no ha empezado a cargar. Pulsa Intro en Continuar otra vez',
+    'starting_tutorial': 'Empezando el tutorial. Puede tardar unos segundos.',
     # Eventos (event_model).
     'no_description': 'Sin descripción.',
     'no_extra_info': 'Sin información adicional.',

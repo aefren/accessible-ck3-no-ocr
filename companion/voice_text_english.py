@@ -44,6 +44,7 @@ TEXTS = {
     'continuing_game': 'Continuing game',
     'loading_game': 'Loading game',
     'game_not_loading': 'The game has not started loading. Press Enter on Continue again',
+    'starting_tutorial': 'Starting the tutorial. It can take a few seconds.',
     # Events (event_model).
     'no_description': 'No description.',
     'no_extra_info': 'No additional information.',

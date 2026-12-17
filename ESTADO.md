@@ -11,7 +11,7 @@ Accessible CK3 (No OCR) hace jugable Crusader Kings III con lector de pantalla y
 Tiene dos partes:
 
 - **El mod**: adapta las ventanas del juego para que se puedan recorrer con el teclado. Lee los textos, los tooltips y los botones reales del juego, y pulsa los mismos botones que pulsaría el ratón. No simplifica el juego ni decide por ti: conserva requisitos, costes, confirmaciones y probabilidades.
-- **El programa acompañante**: se ejecuta junto al juego y envía a NVDA lo que el mod le indica.
+- **El programa acompañante**: se ejecuta junto al juego y envía a tu lector de pantalla lo que el mod le indica.
 
 No usa OCR, ni reconocimiento de imágenes, ni inteligencia artificial durante la partida, ni conexión a internet. Tampoco usa el ratón, con una sola excepción, explicada más abajo.
 
@@ -19,10 +19,10 @@ Hasta ahora hay más de 70 ventanas y paneles de la partida con lectura propia, 
 
 ## Antes de empezar: requisitos y límites
 
-- **Windows** y **NVDA**. NVDA es el único lector probado. El acompañante habla a través de la biblioteca Tolk, que en teoría admite otros lectores, pero nadie lo ha comprobado.
+- **Windows** y un **lector de pantalla**: NVDA, JAWS, ZDSR y otros. El acompañante habla a través de la biblioteca Prism, que busca el lector que esté abierto. NVDA es el lector con el que más se ha probado el mod; ZDSR se ha comprobado con Prism. Nunca usa SAPI como sustituto silencioso: sin un lector abierto no oirás nada.
 - **CK3 1.21.2 de Steam, exactamente esa versión.** El instalador se niega a instalar el mod con otra versión. Tras cada parche del juego hay que esperar a que el mod se adapte.
 - **DLC**: el mod se desarrolla y se prueba con estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire. No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles: el juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
-- **Arranca siempre con `start.bat`**, con NVDA ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
+- **Arranca siempre con `start.bat`**, con tu lector de pantalla ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
 - **Solo partidas de un jugador.** En multijugador el mod no hace nada.
 - **Idioma**: el mod habla en el idioma del juego si tiene traducción para él: por ahora, inglés y español. Con el juego en cualquier otro idioma usa el inglés. La traducción empezó en 0.9.2 y ya cubre casi todo el mod:
   - el resumen de campaña (Alt+Z) y el reloj (Mayús+Z, Espacio, Z y X);
@@ -45,7 +45,7 @@ Lo normal es usar el paquete de una release: un zip con `install.bat`, `start.ba
 
 1. Descomprime el zip en una carpeta tuya, por ejemplo en Documentos, y no dentro de la carpeta del juego. Conserva esa carpeta mientras uses el mod: `start.bat` y `uninstall.bat` la necesitan.
 2. Cierra CK3 y ejecuta `install.bat`. Busca el juego en tus bibliotecas de Steam, comprueba que es la versión 1.21.2, copia el mod en la carpeta de mods del juego (dentro de Documentos) y lo activa. Tarda unos 20 segundos. Al terminar dice el resultado y espera a que pulses una tecla.
-3. Para jugar, abre NVDA y ejecuta `start.bat`. Arranca CK3 y el acompañante.
+3. Para jugar, abre tu lector de pantalla y ejecuta `start.bat`. Arranca CK3 y el acompañante.
 4. Para desinstalar, cierra CK3 y ejecuta `uninstall.bat`. Retira el mod y lo desactiva. Tus partidas y tus otros mods se conservan.
 
 Los mensajes del instalador están en inglés (desde 0.10.0), sea cual sea el idioma del juego o de Windows. Si algo falla, el instalador lo dice en una línea que empieza por «Error:». Los casos más probables:
@@ -88,6 +88,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 ### Empezar una partida nueva
 
 - **Probado**: leer y cerrar la bienvenida del tutorial.
+- **Nuevo, probado**: empezar el tutorial desde la bienvenida con Ctrl+Intro sobre un personaje del tutorial (juego en polaco, NVDA y ZDSR). El tutorial de China (All Under Heaven) está sin probar.
 - **Probado**: elegir fecha, escenario y personaje destacado, con su ficha completa (rasgos, habilidades, linaje, historia, acompañantes) y los tooltips.
 - **Corregido en 0.10.4, sin confirmar**: los personajes destacados de «A Never-Waning Moon» (Japón, 1066) decían «Colección incompleta o no disponible»; ahora se leen sus descripciones. Cada elemento dice ahora su nombre, si está seleccionado, la acción, la descripción y, al final, su posición («1 de 5»), para que la posición ya no corte la descripción. Ya no se dice «Disponible» (solo «No disponible» cuando lo está) y desaparece «Cargando colección»: al entrar en una sección se dice solo su nombre y al recargar la misma tras Intro no se dice nada.
 - **Probado**: elegir cualquier gobernante del mapa recorriendo regiones, reinos, ducados y condados, sin ratón.
@@ -105,7 +106,8 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
-- **Probado en parte**: las lecciones del tutorial y los consejos. Se leen, pero los botones Siguiente, Omitir, Atrás y Repetir están sin probar.
+- **Probado en parte**: las lecciones del tutorial y los consejos. Se leen, pero los botones Omitir, Atrás y Repetir están sin probar.
+- **Nuevo, probado**: la fila «Con el mod» de las lecciones con las teclas del mod (inglés, español y polaco), Siguiente, «Continuar sin ratón» en los pasos de tooltips y F1 mientras el tutorial oculta las pestañas principales. Probado en el tutorial rápido hasta la lección de los rasgos; las filas del tutorial completo y del de China están escritas, pero sin recorrer paso a paso.
 
 ### Eventos, propuestas y confirmaciones
 

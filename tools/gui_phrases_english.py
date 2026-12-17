@@ -468,8 +468,6 @@ PHRASES = {
     'El tamaño de la colección DLC cambió; cierra y vuelve a abrir.': 'The size of the DLC collection changed; close and reopen.',
     'Identidad DLC desconocida, ambigua o duplicada.': 'Unknown, ambiguous or duplicate DLC identity.',
     'La colección DLC cambió; cierra y vuelve a abrir.': 'The DLC collection changed; close and reopen.',
-    'Usa las flechas arriba y abajo para leer este diálogo. Intro solo activa Cerrar cuando está enfocado.':
-        'Use the up and down arrows to read this dialog. Enter only activates Close when it is focused.',
 }
 
 
