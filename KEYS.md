@@ -48,7 +48,7 @@ Since CK3 1.21 the 1, 2, 3, 4 and 0 keys do nothing in the main menu: use the ar
 
 ## New Game
 
-**Tutorial welcome**: Up and Down browse the text; Enter on Close closes it.
+**Tutorial welcome**: Up and Down browse the text and the tutorial characters. **Ctrl+Enter** on a character starts its tutorial; the mod says "Starting the tutorial" and the game takes a few seconds to load it. A character whose DLC is not active is read as unavailable. Enter on Close closes the welcome without starting the tutorial.
 
 **Selection screen**:
 
@@ -356,6 +356,9 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 ## Tutorial lessons and messages
 
 - When a lesson opens you are notified. **Ctrl+Shift+T** reads it. Enter presses its buttons; **Ctrl+Enter skips the lesson**; Escape gives the focus back to the campaign. You can keep playing with the lesson open.
+- After the instruction, a **"With the mod"** line says how to do what the step asks with the mod's keys, where the game talks about clicking, dragging or hovering. If Next is unavailable, Enter on it says what is missing and repeats that line. The line is in English, Spanish or Polish, following the game; other game languages get English.
+- Steps that ask you to hover over a word inside a tooltip have a **Continue without the mouse** button, between Back and Next.
+- While the tutorial hides the main tabs, **F1** still opens your character sheet. If the lesson is open, Escape then takes you to the sheet.
 - **M (game)** opens the message settings and **Ctrl+2 (game)** the Message Log, with the last 75 notices. Shift+V reads each one's tooltip.
 
 ## Pause menu (Escape)

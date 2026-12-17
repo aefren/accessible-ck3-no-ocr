@@ -189,6 +189,18 @@ $script:SituationFiles = @($eventContract.outputs | Where-Object { $_ -like 'gui
 $script:ManagedFiles += $script:SituationFiles
 $script:EventFiles += $script:SituationFiles
 $script:ManagedFiles = @($script:ManagedFiles | Select-Object -Unique)
+# Prism sustituye a Tolk y al cliente de NVDA: un solo prism.dll habla con NVDA, JAWS, ZDSR y otros lectores.
+# Las instalaciones anteriores se reconocen por su inventario y pierden las dos DLL al actualizar.
+$script:BeforePrismFiles = @($script:ManagedFiles)
+$script:TolkFiles = @('aac-runtime/mod/Tolk.dll','aac-runtime/mod/nvdaControllerClient64.dll')
+$script:ManagedFiles = @($script:ManagedFiles | Where-Object { $_ -notin $script:TolkFiles }) + @('aac-runtime/mod/prism.dll')
+$script:RetiredFiles += $script:TolkFiles
+# Lecciones del tutorial con el teclado (tutorial_hints.py): indicaciones «Con el mod» por paso en inglés, español y
+# polaco, y dos archivos de lecciones adaptados con «Continuar sin ratón» en los pasos de tooltips anidados.
+$script:BeforeTutorialHintFiles = @($script:ManagedFiles)
+$script:TutorialHintFiles = @('localization/english/aac_tutorial_l_english.yml', 'localization/french/aac_tutorial_l_french.yml', 'localization/german/aac_tutorial_l_german.yml', 'localization/japanese/aac_tutorial_l_japanese.yml', 'localization/korean/aac_tutorial_l_korean.yml', 'localization/polish/aac_tutorial_l_polish.yml', 'localization/russian/aac_tutorial_l_russian.yml', 'localization/simp_chinese/aac_tutorial_l_simp_chinese.yml', 'localization/spanish/aac_tutorial_l_spanish.yml', 'common/tutorial_lessons/00_tutorial_lessons_basics.txt', 'common/tutorial_lessons/00_tutorial_lessons_china.txt')
+$script:ManagedFiles += $script:TutorialHintFiles
+$script:EventFiles += $script:TutorialHintFiles
 
 # 0.9.1: la carpeta app/ de una release (tools/build_release.py) lleva aac-release.json y su propio Python.
 $script:DevAppRoot = Split-Path $PSScriptRoot -Parent
@@ -368,6 +380,8 @@ function Read-DevReceipt($Paths) {
     $beforeHouseDetailInventory = -not @(Compare-Object ($script:BeforeHouseDetailFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeMaaTypeInventory = -not @(Compare-Object ($script:BeforeMaaTypeFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeVassalInventory = -not @(Compare-Object ($script:BeforeVassalFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforePrismInventory = -not @(Compare-Object ($script:BeforePrismFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeTutorialHintInventory = -not @(Compare-Object ($script:BeforeTutorialHintFiles | Sort-Object) ($names | Sort-Object)).Count
     $currentInventory = -not @(Compare-Object ($script:ManagedFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeGeographyInventory = -not @(Compare-Object ($script:BeforeGeographyFiles | Sort-Object) ($names | Sort-Object)).Count
     $legacyInventory = -not @(Compare-Object ($legacyFiles | Sort-Object) ($names | Sort-Object)).Count
@@ -383,7 +397,7 @@ function Read-DevReceipt($Paths) {
             if (-not @(Compare-Object ($beforeWindows | Sort-Object) ($names | Sort-Object)).Count) { $preWindowsInventory = $true }
         }
     }
-    if (-not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
+    if (-not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $beforePrismInventory -and -not $beforeTutorialHintInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
     foreach ($relative in $names) {
         $path = Join-Path $Paths.Target $relative
         Assert-NoLinks $path
@@ -551,7 +565,7 @@ function Uninstall-DevPayload([string]$UserDir) {
     Invoke-DevTransaction $changes
     # Solo directorios conocidos vacíos; nunca un borrado recursivo del destino.
     $eventDirs = @($script:EventFiles | Where-Object { ($_.StartsWith('gui/') -or $_.StartsWith('localization/')) } | ForEach-Object { Split-Path $_ -Parent } | Sort-Object -Unique | Sort-Object Length -Descending)
-    foreach ($relative in @($eventDirs) + @('common/customizable_localization','common','aac-runtime/companion/__pycache__','aac-runtime/companion','aac-runtime/mod','aac-runtime','gui','localization','')) {
+    foreach ($relative in @($eventDirs) + @('common/customizable_localization','common/tutorial_lessons','common','aac-runtime/companion/__pycache__','aac-runtime/companion','aac-runtime/mod','aac-runtime','gui','localization','')) {
         $dir = if ($relative) { Join-Path $paths.Target $relative } else { $paths.Target }
         Assert-NoLinks $dir
         if ((Test-Path -LiteralPath $dir) -and -not @(Get-ChildItem -LiteralPath $dir -Force).Count) { [IO.Directory]::Delete($dir) }

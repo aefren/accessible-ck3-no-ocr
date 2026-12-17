@@ -1,6 +1,6 @@
 Accessible CK3 (No OCR) {version}
 
-Crusader Kings III accessibility for blind players with NVDA, using the keyboard only. It is experimental.
+Crusader Kings III accessibility for blind players with a screen reader, using the keyboard only. It is experimental.
 
 Instrucciones en español: LEEME.txt.
 
@@ -9,7 +9,7 @@ Language: the mod speaks the game's language (English or Spanish; English for an
 
 REQUIREMENTS
 
-- 64-bit Windows and NVDA.
+- 64-bit Windows and a screen reader: NVDA, JAWS, ZDSR or another one Prism supports.
 - Crusader Kings III {game_version} from Steam, exactly that version.
 
 
@@ -31,7 +31,7 @@ If something fails, it says so in a line that starts with "Error:":
 
 PLAY
 
-With NVDA running, run start.bat. It starts CK3 and the companion program, which is what talks to NVDA.
+With your screen reader running, run start.bat. It starts CK3 and the companion program, which is what talks to the screen reader.
 
 Do not start the game from Steam or from the Paradox launcher: the companion would not start and you would hear nothing.
 

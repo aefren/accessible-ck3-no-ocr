@@ -12,7 +12,7 @@ import event_names
 import event_situation
 from shortcut_diagnostics import boolean, get, join, set_value
 from gui_text import language_pad
-from campaign_clock import TIMELINE
+from campaign_clock import HIDDEN_BY_TUTORIAL, TIMELINE
 import campaign_sheets
 import notifications
 from campaign_summary import OUTBOX as SUMMARY_OUTBOX, VARIABLES as SUMMARY_VARIABLES
@@ -442,7 +442,10 @@ def campaign(source: str, session: str) -> str:
     changes += '\n' + guarded_set('aac_event_alive', "''", f'And({owner}, Not(IsPauseMenuShown))')
     changes += '\n' + '\n'.join(guarded_set(f'aac_event_seen_{level}', "''",
         f'And({owner}, Not(IsPauseMenuShown))') for level in (1, 2, 3))
-    changes = set_value('aac_campaign_owner', f"Select_CString(GetVariableSystem.HasValue('{TIMELINE}', 'yes'), 'yes', '')") + '\n' + changes
+    # Con la línea temporal oculta por el tutorial (hide_ui_timeline) no hay latido: la campaña sigue siendo la
+    # superficie efectiva (meta_info solo se ve con IsDefaultGUIMode) y la lección debe poder avisarse y leerse.
+    alive = f"Or(GetVariableSystem.HasValue('{TIMELINE}', 'yes'), {HIDDEN_BY_TUTORIAL})"
+    changes = set_value('aac_campaign_owner', f"Select_CString({alive}, 'yes', '')") + '\n' + changes
     changes += '\n' + f'on_finish = "[GetVariableSystem.Clear(\'{TIMELINE}\')]"'
     # Hijo de una raíz nativa: CK3 instancia meta_info, no raíces nuevas por nombre.
     # Sigue independiente del panel del reloj, que los eventos pueden ocultar.

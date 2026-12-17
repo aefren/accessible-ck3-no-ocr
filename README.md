@@ -36,6 +36,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## Sin versión: voz con Prism y tutorial con las teclas del mod
+
+La compañera habla con el lector de pantalla mediante Prism en lugar de Tolk: además de NVDA y JAWS, ahora funciona con ZDSR. Las lecciones del tutorial vuelven a leerse aunque el tutorial oculte la línea temporal. Cada paso del tutorial que habla de hacer clic, arrastrar o pasar el cursor tiene una fila «Con el mod» con las teclas del mod, en inglés, español o polaco; los pasos de tooltips anidados tienen el botón «Continuar sin ratón»; F1 abre la ficha aunque el tutorial oculte las pestañas, y la bienvenida deja empezar el tutorial con Ctrl+Intro sobre su personaje. Detalle en [docs/prism-y-tutorial.md](docs/prism-y-tutorial.md).
+
 ## 1.13.0: tercera release pública, para CK3 1.21.2
 
 Reúne la adaptación a CK3 1.21.2 (0.11.1). Es urgente: con el juego actualizado, el paquete 0.11.0 no se puede usar. El número 1.13.0 lo decidió el jugador; el mod sigue siendo experimental. `STATUS.md` y `ESTADO.md` añaden lo nuevo de 1.21.2 (rutas automáticas, Resultados de la ruta, monopolio en las interacciones, tipo de distrito, «cuando puedas pagarlo» e impedimentos) como sin confirmar. Las notas de la release, en inglés, explican cómo actualizar desde 0.11.0. Detalle en [docs/release-1.13.0.md](docs/release-1.13.0.md).

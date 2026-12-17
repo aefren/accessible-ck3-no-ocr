@@ -28,6 +28,7 @@ import campaign_sheets
 import main_tab_sheet
 import reactive_advice
 import suggestions_panel
+import tutorial_hints
 from campaign_sheets import FREE_FOCUS
 from gui_expr import ACTIVE, tick
 from gui_source import apply_edits, parse
@@ -46,7 +47,9 @@ OPEN = f"GetVariableSystem.HasValue('{P}open', 'yes')"
 TOLD, GO, LATER, LATER_GO = f'{P}told', f'{P}go', f'{P}later', f'{P}later_go'
 STEP = join([f'{T}.GetStepName', f"Select_CString(StringIsEmpty({T}.GetStepHeaderInfo), '', "
                                  f"Concatenate(' (', Concatenate({T}.GetStepHeaderInfo, ')')))"])
-IDENTITY = join([f'{T}.GetStepName', "'|'", f'{T}.GetStepHeaderInfo'])
+# La clave del paso distingue un paso de su «_complete», con el mismo nombre y número: sin ella, «Continuar sin ratón»
+# o una instrucción cumplida cambiaban el paso en silencio (prueba en el juego del 17 de diciembre de 2026).
+IDENTITY = join([f'{T}.GetStepName', "'|'", f'{T}.GetStepHeaderInfo', "'|'", f'{T}.GetStepKey'])
 INSTRUCTIONS = join(["Localize('TUTORIAL_STEP_INSTRUCTIONS')", "' '", f'{T}.GetStepInstructions'])
 
 
@@ -73,7 +76,12 @@ def button(name: str, *, hint: str = "''", said: str = "''", reason: str = "'No 
     return Scalar(name, text, has(name), lazy=True, **({'ctrl': (act,)} if ctrl else {'action': act}))
 
 
-NEXT = button('next', reason=join(["'Aún no puedes continuar. '", f'{T}.GetStepInstructions']))
+# Con Siguiente deshabilitado se dice la instrucción pendiente y, si el paso la tiene, la indicación del mod (cómo hacerlo
+# con el teclado; tutorial_hints.py).
+NEXT = button('next', reason=join(["'Aún no puedes continuar. '", f'{T}.GetStepInstructions',
+                                   f"Select_CString({tutorial_hints.HAS_HINT}, Concatenate(' ', {tutorial_hints.HINT}), '')"]))
+# «Continuar sin ratón»: transición propia de los pasos de tooltips anidados (copias adaptadas de sus lecciones).
+CONTINUE = button(tutorial_hints.CONTINUE)
 CATEGORIES = (
     Category('lesson', "'Lección'", (
         Scalar('title', join(["'Lección: '", STEP])),
@@ -84,12 +92,15 @@ CATEGORIES = (
                           reread=False)),
         Scalar('text', f'{T}.GetStepText'),
         Scalar('instructions', INSTRUCTIONS, f'{T}.HasStepInstructions', lazy=True),
+        # «Con el mod: …»: las teclas del mod para lo que pide el paso (tutorial_hints.py).
+        Scalar('mod', tutorial_hints.HINT, tutorial_hints.HAS_HINT, lazy=True),
         Scalar('explanation', join([f"{T}.GetTransitionText('full_tutorial_explanation')", "', '",
                                     f"{T}.GetTransitionText('quick_tutorial_explanation')"]),
                has('full_tutorial_explanation'), lazy=True),
         button('back'),
         button('repeat'),
         button('skip', hint="', tecla Control Intro'", said="'Lección omitida'", ctrl=True),
+        CONTINUE,
         NEXT,
     ), empty="'Sin lección.'"),
 )
@@ -234,12 +245,33 @@ def adapt_window(source: str, session: str) -> str:
                                 (block.closing, block.closing, '\n' + window_widgets(session))])
 
 
+def hidden(variable: str) -> str:
+    """Parte de la interfaz que el tutorial oculta con una variable del jugador (como los visible nativos de hud.gui)."""
+    return f"GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('{variable}').GetValue, '(CFixedPoint)0')"
+
+
+def character_key() -> str:
+    """F1 mientras el tutorial oculta las pestañas principales (hide_ui_main_tabs).
+
+    El F1 nativo es un botón invisible dentro de main_tabs: oculto el contenedor, la tecla no hace nada. El tutorial
+    rápido y el de China piden «haz clic en tu personaje» (lesson_basics_quick_characters, lesson_china_characters)
+    con las pestañas aún ocultas; quien ve hace clic en el retrato, que ya enseña (hide_ui_character_model a 0). Este
+    botón hace lo mismo que el F1 nativo y solo en ese tramo: con las pestañas visibles cede al nativo, y antes de que
+    aparezca el retrato no actúa, como el clic.
+    """
+    return f'''button = {{ name = {P}character_key size = {{ 1 1 }} alpha = 0
+        shortcut = character_window
+        enabled = "[And({ACTIVE}, And({hidden('hide_ui_main_tabs')}, Not({hidden('hide_ui_character_model')})))]"
+        onclick = "[ToggleGameViewData( 'character', GetPlayer.GetID )]"
+    }}'''
+
+
 def adapt_hud(source: str, session: str) -> str:
     if any(p.key == 'shortcut' and p.value.strip('"') == '_ctrl_shift_t' for b in parse(source).descendants() for p in b.properties):
         raise ValueError('Ctrl+Mayús+T ya tiene un receptor en hud.gui.')
     root = next(b for b in parse(source).children if b.get('name') == 'meta_info')
     return apply_edits(source, [(root.closing, root.closing, '\n' + watch() + '\n' + later_notice(session) + '\n' +
-                                 SHEET.hud_widgets(session))])
+                                 character_key() + '\n' + SHEET.hud_widgets(session))])
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:

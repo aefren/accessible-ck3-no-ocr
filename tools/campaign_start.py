@@ -12,6 +12,10 @@ SHORTCUT = '_ctrl_return'
 BOOKMARK_WINDOWS = ('bookmarks', 'character')
 LOBBY_WINDOWS = ('lobby', 'geography', 'lobby_character')
 MODIFIER = 'And(IsCtrlDown, Not(Or(IsAltDown, IsShiftDown)))'
+# Otros receptores de Ctrl+Intro admitidos en la superficie: el de los personajes
+# del tutorial solo se habilita con aac_window = 'tutorial', excluyente con las
+# ventanas de BOOKMARK_WINDOWS (tutorial.play_items).
+SHARED = ('aac_tutorial_play_key',)
 
 
 def context(session: str, window: str) -> str:
@@ -157,7 +161,7 @@ def finish_surface(source: str) -> str:
         keys = [p.value for p in button.properties if p.key == 'shortcut']
         if not keys or (button.get('name') or '').startswith('aac_start_'):
             continue
-        if SHORTCUT in keys:
+        if SHORTCUT in keys and button.get('name') not in SHARED:
             raise ValueError('Ctrl+Intro tiene otro receptor en la superficie.')
         accessible = (button.get('name') or '').startswith('aac_')
         confirm = any(key in ('confirm', 'confirm_2') for key in keys)

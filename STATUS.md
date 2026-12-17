@@ -13,7 +13,7 @@ Accessible CK3 (No OCR) makes Crusader Kings III playable with a screen reader a
 It has two parts:
 
 - **The mod**: adapts the game's windows so they can be browsed with the keyboard. It reads the game's real texts, tooltips and buttons, and presses the same buttons a mouse click would. It does not simplify the game or decide for you: requirements, costs, confirmations and chances are kept.
-- **The companion program**: runs alongside the game and sends to NVDA what the mod tells it.
+- **The companion program**: runs alongside the game and sends to your screen reader what the mod tells it.
 
 It uses no OCR, no image recognition, no artificial intelligence during play and no internet connection. It does not use the mouse either, with a single exception explained below.
 
@@ -21,10 +21,10 @@ So far more than 70 in-game windows and panels have their own reading, plus the 
 
 ## Before you start: requirements and limits
 
-- **Windows** and **NVDA**. NVDA is the only screen reader tested. The companion speaks through the Tolk library, which in theory supports other screen readers, but nobody has checked.
+- **Windows** and a **screen reader**: NVDA, JAWS, ZDSR and others. The companion speaks through the Prism library, which finds the screen reader that is running. NVDA is the screen reader the mod has been tested with the longest; ZDSR has been checked with Prism. SAPI is never used as a silent substitute: with no screen reader running you will hear nothing.
 - **CK3 1.21.2 from Steam, exactly that version.** The installer refuses to install the mod with any other version. After each game patch you have to wait for the mod to be adapted.
 - **DLC**: the mod is developed and tested with these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire. It has not been tested with Legends of the Dead, Silk & Silver, By God Alone, Coronations or Wandering Nobles: the game works with them, but the windows and events they add may not be read. Cosmetic, art, building and music packs do not change what the mod reads.
-- **Always start with `start.bat`**, with NVDA already running, not from Steam or the Paradox launcher. Otherwise the companion does not start and you will hear nothing.
+- **Always start with `start.bat`**, with your screen reader already running, not from Steam or the Paradox launcher. Otherwise the companion does not start and you will hear nothing.
 - **Single player only.** In multiplayer the mod does nothing.
 - **Language**: the mod speaks in the game's language when it has a translation for it: English and Spanish for now. With the game in any other language it uses English. The translation started in 0.9.2 and now covers almost all of the mod:
   - the campaign summary (Alt+Z) and the clock (Shift+Z, Space, Z and X);
@@ -47,7 +47,7 @@ The usual way is the release package: a zip with `install.bat`, `start.bat` and 
 
 1. Unzip it into a folder of your own, for example in Documents, not inside the game folder. Keep that folder while you use the mod: `start.bat` and `uninstall.bat` need it.
 2. Close CK3 and run `install.bat`. It looks for the game in your Steam libraries, checks that it is version 1.21.2, copies the mod into the game's mod folder (inside Documents) and enables it. It takes about 20 seconds. When it finishes it says the result and waits for you to press a key.
-3. To play, start NVDA and run `start.bat`. It starts CK3 and the companion.
+3. To play, start your screen reader and run `start.bat`. It starts CK3 and the companion.
 4. To uninstall, close CK3 and run `uninstall.bat`. It removes the mod and disables it. Your saves and your other mods are kept.
 
 The installer's messages are in English (since 0.10.0), whatever the language of the game or of Windows. If something fails, it says so in a line that starts with "Error:". The most likely cases:
@@ -90,6 +90,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 ### Starting a new campaign
 
 - **Tested**: reading and closing the tutorial welcome.
+- **New, tested**: starting the tutorial from the welcome with Ctrl+Enter on a tutorial character (Polish game, NVDA and ZDSR). The China tutorial (All Under Heaven) is untested.
 - **Tested**: choosing the date, scenario and featured character, with their full sheet (traits, skills, lineage, history, companions) and tooltips.
 - **Fixed in 0.10.4, unconfirmed**: the featured characters of "A Never-Waning Moon" (Japan, 1066) said "Collection incomplete or not available"; their descriptions are now read. Each item now says its name, whether it is selected, the action, the description and, at the end, its position ("1 of 5"), so the position no longer interrupts the description. "Available" is no longer said (only "Unavailable" when it applies), and "Loading collection" is gone: entering a section says only its name, and reloading the same section after Enter says nothing.
 - **Tested**: choosing any ruler on the map by browsing regions, kingdoms, duchies and counties, without a mouse.
@@ -107,7 +108,8 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
-- **Partly tested**: tutorial lessons and tips. They are read, but the Next, Skip, Back and Repeat buttons are untested.
+- **Partly tested**: tutorial lessons and tips. They are read, but the Skip, Back and Repeat buttons are untested.
+- **New, tested**: the lessons' "With the mod" line with the mod's keys (English, Spanish and Polish), Next, "Continue without the mouse" in the steps about tooltips, and F1 while the tutorial hides the main tabs. Tested in the quick tutorial up to the lesson about traits; the lines of the full and China tutorials are written but not tested step by step.
 
 ### Events, proposals and confirmations
 

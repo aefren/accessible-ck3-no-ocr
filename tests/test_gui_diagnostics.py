@@ -254,6 +254,21 @@ class LoadWatchTests(unittest.TestCase):
             self.assertIsNone(watch.key(event, 0.0, enabled))
             self.assertEqual(watch.feed(self.LINE, 1.0), ('Cargando partida', False))
 
+    def test_control_enter_on_a_tutorial_character_announces_the_start_without_a_deadline(self) -> None:
+        from gui_diagnostics import LoadWatch
+        ctrl = {'shift': False, 'ctrl': True, 'alt': False}
+        for focus in ('play_first', 'play_second'):
+            watch = LoadWatch()
+            event = self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': focus})
+            self.assertEqual(watch.key(event, 100.0), 'Empezando el tutorial. Puede tardar unos segundos.')
+            self.assertIsNone(watch.expired(200.0))
+        for event, enabled in ((self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': 'play_second'}), False),
+                               (self.enter(last_snapshot={'window': 'tutorial', 'focus': 'play_first'}), True),
+                               (self.enter(modifiers={'shift': True, 'ctrl': True, 'alt': False},
+                                           last_snapshot={'window': 'tutorial', 'focus': 'play_first'}), True),
+                               (self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': 'close'}), True)):
+            self.assertIsNone(LoadWatch().key(event, 0.0, enabled))
+
     def test_missing_marker_warns_once_and_a_late_load_is_announced(self) -> None:
         """Run f3092a33: el Intro anunciado no llegó al juego y el jugador esperó 27 s en el menú."""
         from gui_diagnostics import LoadWatch

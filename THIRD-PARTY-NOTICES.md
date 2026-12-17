@@ -4,23 +4,15 @@ The project's own code is distributed under the GNU General Public License, vers
 
 Spanish version: `COMPONENTES-DE-TERCEROS.md`.
 
-## Tolk
+## Prism
 
-- File: `mod/Tolk.dll` (version 1.0.0.0, 64-bit), unmodified.
-- Author: © 2014-2019 Davy Kager.
-- License: GNU Lesser General Public License, version 3 ([LICENSES/LGPL-3.0.txt](LICENSES/LGPL-3.0.txt)), which supplements the GNU General Public License, version 3 ([LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)).
-- Source code: <https://github.com/dkager/tolk>.
-- Use: the companion program loads the library to send text to the screen reader.
+- File: `mod/prism.dll` (version 0.18.4, 64-bit, from the official `prism-windows-x64.zip` release), unmodified.
+- Author: © Ethin Probst and the Prism contributors.
+- License: Mozilla Public License, version 2.0 ([LICENSES/prism/prism/mpl-2.0.txt](LICENSES/prism/prism/mpl-2.0.txt)). Prism includes code from other projects under their own licenses (simdutf, Moderncom, dr_wav, concurrentqueue, {fmt}, Highway, NVGT, and the NVDA Controller Client interface definitions); their texts and Prism's notice are in [LICENSES/prism](LICENSES/prism) (`NOTICE`).
+- Source code: <https://github.com/ethindp/prism> (tag `v0.18.4`).
+- Use: the companion program loads the library to send text to the screen reader. Prism talks to NVDA, JAWS, ZDSR and other screen readers; it replaces Tolk and the NVDA Controller Client, which earlier versions used.
 
-## NVDA Controller Client
-
-- File: `mod/nvdaControllerClient64.dll` (64-bit), unmodified.
-- Author: © NV Access Limited.
-- License: GNU Lesser General Public License, version 2.1 ([LICENSES/LGPL-2.1.txt](LICENSES/LGPL-2.1.txt)).
-- Source code: <https://github.com/nvaccess/nvda> (folder `extras/controllerClient`).
-- Use: Tolk loads it to talk to NVDA.
-
-Both libraries are distributed as separate, unmodified files: you can replace them with another compatible version. If you need their exact source code and cannot get it from the addresses above, ask the author of this project. In a release package they are in `app/mod/`.
+The library is distributed as a separate, unmodified file: you can replace it with another compatible version. In a release package it is in `app/mod/`.
 
 ## Python (release package only)
 

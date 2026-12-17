@@ -74,6 +74,11 @@ ENTER_WINDOW = 60.0
 # 15 s se avisa, y si la carga llega después se dice «Cargando partida».
 LOAD_TIMEOUT = 15.0
 NOT_LOADED_NOTICE = 'game_not_loading'
+# Ctrl+Intro sobre un personaje del tutorial en la bienvenida (tools/tutorial.py, PLAY). El juego genera la partida en
+# el mismo fotograma y la GUI no vuelve a emitir hasta la pantalla de carga, unos 20 s después (prueba del 17 de
+# diciembre de 2026): como con Continuar, el aviso lo da la compañera al ver la tecla.
+TUTORIAL_NOTICE = 'starting_tutorial'
+TUTORIAL_PLAYS = frozenset(('play_first', 'play_second'))
 
 
 class LoadWatch:
@@ -95,14 +100,18 @@ class LoadWatch:
 
     def key(self, event: dict[str, object], now: float, enabled: bool = True) -> str | None:
         snapshot = event.get('last_snapshot') or {}
-        if (enabled and event.get('event') == 'key_input' and event.get('key') == 'enter'
-                and event.get('phase') == 'down' and not event.get('repeat')
-                and not any((event.get('modifiers') or {}).values())
-                and isinstance(snapshot, dict) and snapshot.get('window') == 'main'
-                and snapshot.get('focus') == 'continue'):
+        modifiers = event.get('modifiers') or {}
+        if not (enabled and event.get('event') == 'key_input' and event.get('key') == 'enter'
+                and event.get('phase') == 'down' and not event.get('repeat') and isinstance(snapshot, dict)):
+            return None
+        if not any(modifiers.values()) and snapshot.get('window') == 'main' and snapshot.get('focus') == 'continue':
             self.enter = now
             self.warned = False
             return voice_text.t(CONTINUE_NOTICE)
+        # Sin marca «Load Save» ni plazo: el tutorial empieza generando desde un destacado (idler 'Bookmark').
+        if (modifiers.get('ctrl') and not modifiers.get('shift') and not modifiers.get('alt')
+                and snapshot.get('window') == 'tutorial' and snapshot.get('focus') in TUTORIAL_PLAYS):
+            return voice_text.t(TUTORIAL_NOTICE)
         return None
 
     def expired(self, now: float) -> str | None:
