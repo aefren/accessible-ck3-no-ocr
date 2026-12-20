@@ -1,0 +1,9 @@
+@echo off
+setlocal
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\dev-install.ps1" -PrepareOnly %*
+set "result=%errorlevel%"
+if not "%result%"=="0" (
+    echo Press any key to close this window.
+    pause >nul
+)
+exit /b %result%

@@ -4,15 +4,20 @@
     [switch]$CollectionProbe,
     [switch]$TransportTrace,
     [switch]$CharacterProbe,
-    [switch]$WindowProbe
+    [switch]$WindowProbe,
+    # 1.13.5: genera aunque nada haya cambiado.
+    [switch]$Rebuild,
+    # 1.13.5: solo deja la generación lista (out/dev-payload); no instala, así que vale con CK3 abierto.
+    [switch]$PrepareOnly
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/dev-common.ps1"
 try {
-    if (Get-RunningCk3) { throw 'Close CK3 before installing or updating. It will not be closed automatically.' }
+    if ($script:DevRelease -and ($Rebuild -or $PrepareOnly)) { throw 'The release already includes the generated mod.' }
+    if (-not $PrepareOnly -and (Get-RunningCk3)) { throw 'Close CK3 before installing or updating. It will not be closed automatically. To generate the mod now and only copy it later, run dev_prepare.bat.' }
     $GameRoot = Resolve-DevGameRoot $GameRoot
     Write-Output "CK3 folder: $GameRoot"
-    $UserDir = Resolve-DevPreferredUserDir $UserDir
+    if (-not $PrepareOnly) { $UserDir = Resolve-DevPreferredUserDir $UserDir }
     $repo = Split-Path $PSScriptRoot -Parent
     $python = Resolve-DevPython
     if ($script:DevRelease) {
@@ -27,15 +32,24 @@ try {
         $null = & $python.Exe @($python.Flags) "$PSScriptRoot/launch_manifest.py" --manifest $manifestPath --game $GameRoot --mode normal --installer $script:DevInstaller --release
         if ($LASTEXITCODE -ne 0) { throw 'Nothing was installed.' }
     } else {
-        $payload = Join-Path $repo ('out/dev-builds/' + [Guid]::NewGuid().ToString())
-        $buildArguments = @($python.Flags) + @("$PSScriptRoot/build_mod.py", '--game', $GameRoot, '--output', $payload)
+        # 1.13.5: como install.bat, se copia una generación ya hecha si nada de lo que la produjo cambió
+        # (dev_payload.py: tools/, opciones y archivos del juego leídos); si cambió, se genera otra vez.
+        $buildArguments = @($python.Flags) + @("$PSScriptRoot/dev_payload.py", '--game', $GameRoot)
+        if (-not $PrepareOnly) {
+            $payload = Join-Path $repo ('out/dev-builds/' + [Guid]::NewGuid().ToString())
+            $buildArguments += @('--output', $payload)
+        }
+        if ($Rebuild) { $buildArguments += '--rebuild' }
         if ($WindowProbe) { $buildArguments += '--window-probe' }
         if ($TransportTrace) { $buildArguments += '--transport-trace' }
         if ($CollectionProbe) { $buildArguments += '--collection-probe' }
         if ($CharacterProbe) { $buildArguments += '--character-probe' }
-        Write-Output 'Generating the mod from your copy of CK3. It takes about two minutes; do not close this window.'
         & $python.Exe @buildArguments
         if ($LASTEXITCODE -ne 0) { throw 'The mod could not be generated; nothing was installed.' }
+        if ($PrepareOnly) {
+            Write-Output 'The mod is ready. Run dev_install.bat with CK3 closed; it will only check and copy it.'
+            return
+        }
     }
     Install-DevPayload -Payload $payload -Repo $repo -UserDir $UserDir -GameRoot $GameRoot
     $manifest = Get-Content -LiteralPath (Join-Path $payload 'aac-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json

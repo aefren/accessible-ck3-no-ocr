@@ -36,6 +36,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 1.13.5: `dev_install.bat` reutiliza el mod ya generado
+
+Como `install.bat`, `dev_install.bat` ya no genera el mod si nada de lo que lo produce ha cambiado (el código del generador, las opciones y los archivos del juego que lee): comprueba la versión y los archivos del juego y lo copia, en unos 30 s en vez de unos dos minutos. Dice en voz alta si reutiliza el mod o por qué lo genera. Tras un cambio del generador sigue generando. `dev_prepare.bat` genera el mod sin instalarlo, también con CK3 abierto, para que `dev_install.bat` luego solo lo copie; `-Rebuild` obliga a generar. Detalle en [docs/dev-install-reutilizable-1.13.5.md](docs/dev-install-reutilizable-1.13.5.md).
+
 ## 1.13.2: alertas sin nombre y ventana de una incursión
 
 La alerta «Being Raided» de Pistas se leía como una clave («action_being_raided_label»). Ahora se lee su nombre, y con ella otras nueve alertas que tampoco tenían etiqueta (nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego). Una prueba compara la lista con los archivos del juego para que un parche no traiga otra sin avisar. La ventana de una incursión, que se abre con Intro sobre esa alerta o al seleccionar un ejército que saquea, se lee: tiempo restante, progreso, incursor y defensor, soldados y guarnición, posesión (Intro la selecciona), botín con su desglose, fuerte, terreno con sus efectos, tus ejércitos, Ir allí y Cerrar. Detalle en [docs/incursion-1.13.2.md](docs/incursion-1.13.2.md).
