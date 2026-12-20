@@ -369,6 +369,14 @@ class CourtTests(unittest.TestCase):
         self.h = harness(self, ct, self.CONTEXTS, self.DATACONTEXTS, CourtWindow=self.window, IsDataModelEmpty=lambda model: not model,
                          **environment(('court_window',), self.opened))
 
+    def test_empty_court_does_not_localize_a_missing_window_context(self):
+        empty = next(c.empty for c in ct.CATEGORIES if c.key == 'courtiers')
+        self.assertNotIn('GetNoGuestsOrNot', empty)
+        self.assertIn('No hay invitados ni cortesanos.', self.h.evaluate(empty, IsLandlessAdventurer=lambda _: False))
+        self.window.GetCourtOwner.Custom = lambda _: 'seguidores'
+        self.assertEqual(self.h.evaluate(empty, IsLandlessAdventurer=lambda _: True),
+                         'En este momento no hay seguidores.')
+
     def test_prison_reminds_mass_actions_and_announces_them(self):
         h = self.h
         self.window.IsShowPositions, self.window.IsShowPrison = False, True

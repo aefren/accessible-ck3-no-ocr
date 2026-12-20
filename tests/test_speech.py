@@ -7,10 +7,17 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'companion'))
-from speech import Speech
+from speech import Queued, Request, Speech, Stop, pending_outputs
 
 
 class SpeechTests(unittest.TestCase):
+    def test_coalescing_keeps_timestamps_and_stop_supersedes_backlog(self) -> None:
+        batch = [Request('a', 1, 0.9), Request(Queued('anuncio'), 2, 1.9),
+                 Request('a', 3, 2.9), Request(Queued('anuncio'), 4, 3.9)]
+        self.assertEqual(pending_outputs(batch), batch[2:])
+        stop = Request(Stop('Fin'), 5, None)
+        self.assertEqual(pending_outputs(batch + [stop]), [stop])
+
     def test_controller_loaded_before_tolk_on_single_worker(self) -> None:
         directory = Path('C:/fake/lector').resolve()
         calls: list[tuple[str, int]] = []
@@ -46,14 +53,18 @@ class SpeechTests(unittest.TestCase):
             speech = Speech(directory, report)
             try:
                 self.assertTrue(ready.wait(2), records)
-                speech.say('Cargar')
+                speech.say('Cargar', read_perf=1.25)
                 self.assertTrue(spoken.wait(2), records)
             finally:
                 speech.close()
         self.assertEqual([name for name, _ in calls], ['controller', 'load', 'output', 'unload'])
         self.assertEqual(len({thread for _, thread in calls}), 1)
         self.assertNotEqual(calls[0][1], threading.get_ident())
-        self.assertTrue(next(r for r in records if r['event'] == 'tolk_output')['accepted'])
+        output = next(r for r in records if r['event'] == 'tolk_output')
+        self.assertTrue(output['accepted'])
+        self.assertEqual(output['read_perf'], 1.25)
+        self.assertLessEqual(output['queued_perf'], output['tolk_start'])
+        self.assertLessEqual(output['tolk_start'], output['tolk_end'])
         dll.Tolk_TrySAPI.assert_called_once_with(False)
 
     def test_missing_controller_is_explicit_error(self) -> None:

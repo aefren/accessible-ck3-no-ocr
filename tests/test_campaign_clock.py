@@ -169,9 +169,9 @@ class ClockTests(unittest.TestCase):
                     return result
                 spoken=[]
                 process=SimpleNamespace(alive=alive,foreground=lambda:foreground,close=lambda:None)
-                speech=SimpleNamespace(say=spoken.append,silence=lambda:None,close=lambda text:None)
-                keyboard=SimpleNamespace(drain=lambda:[],close=lambda:None)
-                with patch.object(main,'GameProcess',return_value=process), patch.object(main,'Speech',return_value=speech), patch.object(main,'KeyboardTrace',return_value=keyboard), patch.object(main.time,'sleep'):
+                speech=SimpleNamespace(say=lambda text, **kwargs: spoken.append(text),silence=lambda:None,close=lambda text:None)
+                keyboard=SimpleNamespace(activity=SimpleNamespace(wait=lambda seconds: None), drain=lambda:[],close=lambda:None)
+                with patch.object(main,'GameProcess',return_value=process), patch.object(main,'Speech',return_value=speech), patch.object(main,'KeyboardTrace',return_value=keyboard):
                     main.run(log,manifest,1,False,directory/'reader.jsonl')
                 rows=[json.loads(line) for line in (directory/'reader.jsonl').read_text(encoding='utf-8').splitlines()]
                 self.assertEqual(len(spoken),2 if foreground else 0)

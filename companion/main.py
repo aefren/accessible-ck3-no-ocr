@@ -9,7 +9,10 @@ import ctypes
 from ctypes import wintypes
 from dataclasses import asdict, replace
 import json
+import os
 from pathlib import Path
+from queue import Empty, Full, Queue
+from typing import BinaryIO
 import threading
 import time
 from protocol import Decoder, Focus, Item, ClockState, NotificationMessage, SummaryState, announcement
@@ -18,7 +21,7 @@ from character_sheet_model import CAMPAIGN_NOTICES, CharacterSheetMessage, Sheet
 import character_sheet_model as sheet_icons
 from speech import Speech
 from keyboard_trace import KeyboardTrace
-from gui_diagnostics import DiagnosticDecoder, CharacterProbeFeedback, LoadWatch
+from gui_diagnostics import DiagnosticDecoder, CharacterProbeFeedback, LoadWatch, TransportTrace
 from collection_model import CollectionMessage, CollectionStore, CollectionView
 from control_model import ControlSnapshot
 from window_state import WindowStack, WindowTransition
@@ -74,19 +77,119 @@ class GameProcess:
 class Recorder:
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.file = path.open('a', encoding='utf-8', buffering=1)
-        self.lock = threading.Lock()
+        self.file = path.open('a', encoding='utf-8')
+        self.queue: Queue[dict[str, object] | None] = Queue(maxsize=4096)
+        self.dropped = 0
+        self.error: Exception | None = None
+        self.worker = threading.Thread(target=self._save, name='AAC-audit', daemon=True)
+        self.worker.start()
 
     def write(self, record: dict[str, object]) -> None:
         # 0.5.15: 'perf' (perf_counter, submilisegundo) para medir latencias; monotonic
         # solo distingue 15,6 ms en Windows. tools/latency_report.py los cruza.
         record = {'monotonic': time.monotonic(), 'perf': round(time.perf_counter(), 6),
                   'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), **record}
-        with self.lock:
-            self.file.write(json.dumps(record, ensure_ascii=False)+'\n')
+        try:
+            self.queue.put_nowait(record)
+        except Full:
+            self.dropped += 1
+
+    def _save(self) -> None:
+        try:
+            with self.file:
+                while (record := self.queue.get()) is not None:
+                    batch = [record]
+                    deadline = time.perf_counter() + 0.05
+                    while len(batch) < 128:
+                        try:
+                            record = self.queue.get(timeout=max(0, deadline - time.perf_counter()))
+                        except Empty:
+                            break
+                        if record is None:
+                            break
+                        batch.append(record)
+                    self.file.writelines(json.dumps(r, ensure_ascii=False)+'\n' for r in batch)
+                    self.file.flush()
+                    if record is None:
+                        break
+                if self.dropped:
+                    self.file.write(json.dumps({'event': 'audit_overflow', 'dropped': self.dropped})+'\n')
+        except Exception as error:
+            self.error = error
 
     def close(self) -> None:
-        self.file.close()
+        while self.worker.is_alive():
+            try:
+                self.queue.put(None, timeout=0.1)
+                break
+            except Full:
+                continue
+        self.worker.join()
+        if self.error:
+            raise OSError('No se pudo guardar el diagnóstico') from self.error
+
+
+def open_log(path: Path) -> BinaryIO:
+    """Compartir también el borrado para que Windows permita rotar el registro."""
+    if os.name != 'nt':
+        return path.open('rb', buffering=0)
+    import msvcrt
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                       wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    handle = create(str(path), 0x80000000, 7, None, 3, 0x80, None)  # GENERIC_READ, OPEN_EXISTING
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except OSError:
+        kernel.CloseHandle(wintypes.HANDLE(handle))
+        raise
+    return os.fdopen(fd, 'rb', buffering=0)
+
+
+class LogTail:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.stream: BinaryIO | None = None
+        self.offset = 0
+        self.identity: tuple[int, int] | None = None
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            return
+        self.offset = info.st_size
+        self.identity = (info.st_dev, info.st_ino)
+
+    def close(self) -> None:
+        if self.stream is not None:
+            self.stream.close()
+            self.stream = None
+
+    def read(self) -> tuple[bool, bytes]:
+        try:
+            info = self.path.stat()
+            identity = (info.st_dev, info.st_ino)
+            if self.stream is None or identity != self.identity:
+                self.close()
+                self.stream = open_log(self.path)
+                info = os.fstat(self.stream.fileno())
+                identity = (info.st_dev, info.st_ino)
+        except (FileNotFoundError, PermissionError):
+            self.close()
+            return False, b''
+        restarted = (self.identity is not None and identity != self.identity) or info.st_size < self.offset
+        self.identity = identity
+        if restarted:
+            self.offset = 0
+        if info.st_size == self.offset:
+            return restarted, b''
+        self.stream.seek(self.offset)
+        chunk = self.stream.read(1024 * 1024)
+        self.offset += len(chunk)
+        return restarted, chunk
 
 
 from event_model import EventActivationWatch, EventMessage, EventReader, is_editing
@@ -127,6 +230,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                      'suggestions': 'native-suggestions-panel/',
                      **{surface: entry['source'] for surface, entry in manifest.get('sheets', {}).items()}}
     gui_config = manifest.get('gui_diagnostics', {})
+    trace = TransportTrace(manifest['session']) if manifest.get('transport_trace') == 'AACTX1' else None
     gui_decoder = DiagnosticDecoder(manifest['session'], gui_config.get('targets', []))
     probe_feedback = CharacterProbeFeedback(manifest['session'], manifest.get('character_probe', {}))
     probe_notice: str | None = None
@@ -139,7 +243,9 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     recorder = Recorder(audit)
     process = GameProcess(pid)
     speech = None if diagnostic else Speech(Path(__file__).resolve().parents[1]/'mod', recorder.write)
-    offset = log.stat().st_size if log.exists() else 0
+    tail = LogTail(log)
+    previous_read: float | None = None
+    fast_until = 0.0
     def event_stamp() -> tuple[int, int]:
         latest = events.latest
         return max(stack.stamp, (latest.generation, latest.revision) if latest else (0, 0))
@@ -197,7 +303,9 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     last_spoken: tuple[object, ...] | None = None
     spoken_section: str | None = None  # sección del último elemento del menú principal dicho (0.6.22)
     keyboard_error_reported = False
-    recorder.write({'event': 'start', 'pid': pid, 'session': manifest['session'], 'diagnostic': diagnostic, 'offset': offset})
+    recorder.write({'event': 'start', 'transport_trace': bool(trace),
+                    'window_probe': manifest.get('window_probe') == 'AACZ1',
+                    'pid': pid, 'session': manifest['session'], 'diagnostic': diagnostic, 'offset': tail.offset})
     # 0.9.2: la voz sigue al idioma del juego. Hasta la primera marca de un mensaje (AACLANG), el de pdx_settings.txt
     # del perfil (padre de logs/); sin él, el inglés con el que arranca voice_text.
     profile_language = voice_text.settings_language(log.parent.parent)
@@ -211,6 +319,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     try:
         while process.alive():
             for event in keyboard.drain():
+                if event.get('phase') == 'down' or event.get('event') == 'typed_key':
+                    fast_until = time.perf_counter() + 0.5
                 recorder.write(event)
                 latest = focus.latest
                 announced = loads.key(event, time.monotonic(), latest is None or latest.enabled)
@@ -246,35 +356,40 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                 last_item = None
                 last_spoken = None
             active = current_active
-            if log.exists():
-                if log.stat().st_size < offset:
-                    offset = 0
-                    decoder.pending = b''
-                    gui_decoder.reset()
-                    loads.reset()
-                    focus = Focus()
-                    events = EventReader()
-                    activation = EventActivationWatch()
-                    event_read_error = False
-                    clock_stamp = (0, 0)
-                    province_stamp = (0, 0)
-                    sheet_stamp = (0, 0)
-                    summary_stamp = (0, 0)
-                    notice_stamp = (0, 0)
-                    notifications = {}
-                    sheet_watch = SheetOpenWatch()
-                    stack = WindowStack(manifest['session'], window_contract)
-                    identities_observed.reset()
-                    collections = CollectionStore(manifest['session'], manifest.get('collections', {}))
-                    last_item = None
-                    recorder.write({'event': 'log_restarted'})
-                    if speech and active:
-                        speech.say(voice_text.t('menu_reconnected'))
-                with log.open('rb') as stream:
-                    stream.seek(offset)
-                    chunk = stream.read(1024*1024)
-                    offset += len(chunk)
-                read_perf = time.perf_counter()
+            reading = time.perf_counter() if trace else 0.0
+            restarted, chunk = tail.read()
+            received = time.perf_counter()
+            prior = previous_read
+            previous_read = received
+            read_perf = None
+            if restarted:
+                decoder.pending = b''
+                gui_decoder.reset()
+                if trace:
+                    trace = TransportTrace(manifest['session'])
+                loads.reset()
+                focus = Focus()
+                events = EventReader()
+                activation = EventActivationWatch()
+                event_read_error = False
+                clock_stamp = (0, 0)
+                province_stamp = (0, 0)
+                sheet_stamp = (0, 0)
+                summary_stamp = (0, 0)
+                notice_stamp = (0, 0)
+                notifications = {}
+                sheet_watch = SheetOpenWatch()
+                stack = WindowStack(manifest['session'], window_contract)
+                identities_observed.reset()
+                collections = CollectionStore(manifest['session'], manifest.get('collections', {}))
+                last_item = None
+                last_spoken = spoken_section = None
+                language_marks = voice_text.LanguageMarks()
+                recorder.write({'event': 'log_restarted'})
+                if speech and active:
+                    speech.say(voice_text.t('menu_reconnected'))
+            if chunk:
+                read_perf = round(received, 6)
                 # Antes de decodificar: los mensajes de este mismo bloque ya se dicen en el idioma que publican.
                 published = language_marks.feed(chunk)
                 if published is not None and voice_text.set_language(published):
@@ -303,13 +418,17 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                 for error in gui_decoder.errors:
                     recorder.write({'event': 'gui_diagnostic_error', 'error': error})
                 gui_decoder.errors.clear()
+                decode_start = time.perf_counter()
                 decoded = decoder.feed(chunk)
-                if decoded:
-                    # 0.5.15: llegada de los mensajes del bloque; con la pulsación (input_perf) da
-                    # la latencia del juego y con tolk_output, la de la compañera.
-                    recorder.write({'event': 'log_chunk', 'read_perf': round(read_perf, 6), 'bytes': len(chunk),
+                decoded_at = time.perf_counter()
+                if decoded or decoder.errors:
+                    recorder.write({'event': 'log_chunk', 'read_perf': read_perf, 'bytes': len(chunk),
                                     'messages': len(decoded),
-                                    'decode_ms': round((time.perf_counter() - read_perf) * 1000, 3)})
+                                    **({'read_ms': round((received - reading) * 1000, 3),
+                                        'poll_gap_ms': round((reading - prior) * 1000, 3) if prior else None,
+                                        'end_offset': tail.offset} if trace else {}),
+                                    'prepare_ms': round((decode_start - read_perf) * 1000, 3),
+                                    'decode_ms': round((decoded_at - decode_start) * 1000, 3)})
                 for item in decoded:
                     # Solo el mensaje inmediatamente posterior al anuncio «locate» puede repetirlo.
                     after_locate, located = located, None
@@ -355,7 +474,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                         clock_stamp = stamp
                         recorder.write({'event': 'campaign_clock', 'state': asdict(item), 'foreground': active})
                         if active and speech:
-                            speech.say(item.speech)
+                            speech.say(item.speech, read_perf=read_perf)
                         continue
                     if isinstance(item, SummaryState):
                         # Capa del foco Campaña: no cambia la pila de ventanas ni el foco.
@@ -367,7 +486,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                         recorder.write({'event': 'campaign_summary', 'state': asdict(item), 'text': item.speech,
                                         'foreground': active})
                         if active and speech:
-                            speech.say(item.speech)
+                            speech.say(item.speech, read_perf=read_perf)
                         continue
                     if isinstance(item, ProvinceMessage):
                         stamp = (item.generation, item.revision)
@@ -378,7 +497,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                         recorder.write({'event': 'province', 'message': asdict(item), 'text': item.speech,
                                         'foreground': active})
                         if active and speech:
-                            speech.say(item.speech)
+                            speech.say(item.speech, read_perf=read_perf)
                         located = item.speech if item.kind == 'locate' else None
                         continue
                     if isinstance(item, CharacterSheetMessage) and item.text.startswith('AACNB~'):
@@ -399,7 +518,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                         recorder.write({'event': 'notification', 'message': asdict(item), 'text': item.speech,
                                         'foreground': active})
                         if active and speech:
-                            speech.say(item.speech, interrupt=False)
+                            speech.say(item.speech, interrupt=False, read_perf=read_perf)
                         continue
                     if isinstance(item, CharacterSheetMessage) and item.notice in CAMPAIGN_NOTICES:
                         # «Nueva pista» / «Nueva alerta»: aviso de Campaña, sin cambiar la pila ni el foco.
@@ -411,7 +530,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                         recorder.write({'event': 'suggestions_notice', 'message': asdict(item), 'text': item.speech,
                                         'foreground': active})
                         if active and speech:
-                            speech.say(item.speech)
+                            speech.say(item.speech, read_perf=read_perf)
                         continue
                     if isinstance(item, CharacterSheetMessage):
                         stamp = (item.generation, item.revision)
@@ -517,25 +636,25 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                     notice = voice_text.t('character_field_error')
                     recorder.write({'event': 'character_field_error', 'text': notice})
                     if speech and active:
-                        speech.say(notice)
+                        speech.say(notice, read_perf=read_perf)
                 if active and speech and any(error.startswith('AACT1:') for error in decoder.errors):
-                    speech.say(voice_text.t('clock_error'))
+                    speech.say(voice_text.t('clock_error'), read_perf=read_perf)
                 if active and speech and any(error.startswith('AACF1:') for error in decoder.errors):
-                    speech.say(voice_text.t('sheet_data_error'))
+                    speech.say(voice_text.t('sheet_data_error'), read_perf=read_perf)
                 if active and speech and any(error.startswith('AACR1:') for error in decoder.errors):
-                    speech.say(voice_text.t('data_error'))
+                    speech.say(voice_text.t('data_error'), read_perf=read_perf)
                 if active and speech and any(error.startswith('AACA1:') for error in decoder.errors):
-                    speech.say(voice_text.t('hint_error'))
+                    speech.say(voice_text.t('hint_error'), read_perf=read_perf)
                 if active and speech and any(error.startswith('AACNT1:') for error in decoder.errors):
                     speech.say(voice_text.t('notice_error'),
-                               interrupt=False)
+                               interrupt=False, read_perf=read_perf)
                 if active and speech and any(error.startswith('AACP1:') for error in decoder.errors):
-                    speech.say(voice_text.t('province_error'))
+                    speech.say(voice_text.t('province_error'), read_perf=read_perf)
                 if any(error.startswith('AACE1:') for error in decoder.errors):
                     event_read_error = True
                     last_item = None
                     if active and speech:
-                        speech.say(voice_text.t('event_item_error'))
+                        speech.say(voice_text.t('event_item_error'), read_perf=read_perf)
                 decoder.errors.clear()
                 for error in collections.errors:
                     recorder.write({'event': 'collection_error', 'error': error})
@@ -576,6 +695,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                 item = collection_item(expired)
                 if focus.accept(item):
                     last_item = item
+                    read_perf = None
             if probe_notice is not None and active and speech:
                 speech.say(probe_notice)
                 recorder.write({'event': 'character_probe_notice', 'text': probe_notice})
@@ -587,20 +707,26 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                        last_item.name, last_item.enabled, last_item.description, last_item.value,
                        last_item.checked, last_item.selected, last_item.busy, last_item.actions)
                 if active and speech and key != last_spoken:
-                    speech.say(announcement(last_item, spoken_section), interrupt=last_item is not queued_item)
+                    speech.say(announcement(last_item, spoken_section), interrupt=last_item is not queued_item,
+                               read_perf=read_perf)
                     last_spoken = key
                     spoken_section = last_item.section if last_item.window == 'main' else None
                 last_item = None
                 queued_item = None
             if requeued is not None:
                 if active and speech:
-                    speech.say(requeued, interrupt=False)
+                    speech.say(requeued, interrupt=False, read_perf=read_perf)
                 requeued = None
-            time.sleep(0.025)
+            if chunk and trace:
+                for record in trace.feed(chunk, round(received, 6)):
+                    recorder.write(record)
+            if len(chunk) < 1024 * 1024:
+                keyboard.activity.wait(0.005 if active and time.perf_counter() < fast_until else 0.025)
         recorder.write({'event': 'game_disconnected'})
     finally:
         if gui_config:
             recorder.write(gui_decoder.coverage())
+        tail.close()
         keyboard.close()
         for event in keyboard.drain():
             recorder.write(event)

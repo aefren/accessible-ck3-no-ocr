@@ -49,9 +49,14 @@ class KeyboardTraceTests(unittest.TestCase):
         trace = KeyboardTrace(os.getpid(),lambda: None)
         try:
             self.assertTrue(trace.ready.wait(timeout=3))
+            self.assertTrue(trace.activity.wait(1))
+            before = trace.drain()
+            self.assertFalse(trace.activity.wait(0.001))
+            trace.enqueue({'event': 'key_input', 'phase': 'down'})
+            self.assertTrue(trace.activity.wait(0.01))
         finally:
             trace.close()
-        events = trace.drain()
+        events = before + trace.drain()
         self.assertIn('keyboard_trace_started',[e['event'] for e in events])
         self.assertIn('keyboard_trace_stopped',[e['event'] for e in events])
         self.assertFalse(any('error' in e['event'] or 'timeout' in e['event'] for e in events),events)

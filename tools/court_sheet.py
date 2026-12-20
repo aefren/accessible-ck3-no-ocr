@@ -40,10 +40,17 @@ SOURCE = 'game/gui/window_court.gui'
 ROOT = 'court_window'
 NOTICES = ('', 'category', 'tab', 'native', 'nativekey')
 OWNER = 'CourtWindow.GetCourtOwner'
+# GetNoGuestsOrNot vuelve a pedir CourtWindow dentro de la localización, sin ese
+# contexto. Conservar las dos ramas nativas y el nombre que usa la pestaña.
+COURT_PEOPLE = f"{OWNER}.Custom('GetCourtierPlural')"
+EMPTY_COURT = (f"Select_CString(IsLandlessAdventurer(GetPlayer), "
+               + join(["'En este momento no hay '", COURT_PEOPLE, "'.'"]) + ', '
+               + join(["'No hay invitados ni '", COURT_PEOPLE,
+                       "'. Con el tiempo llegarán más. También puedes usar las decisiones para invitar a alguien.'"]) + ')')
 # COURT_WINDOW_COURT_POSITIONS y COURT_WINDOW_YOUR_COURTIERS usan CourtWindow: se arman con sus getters.
 TABS = (
     Tab('positions', 'CourtWindow.IsShowPositions', f"{OWNER}.Custom('GetCourtPositionPlural')"),
-    Tab('court', 'CourtWindow.IsShowCourt', join(["'Tus '", f"{OWNER}.Custom('GetCourtierPlural')"])),
+    Tab('court', 'CourtWindow.IsShowCourt', join(["'Tus '", COURT_PEOPLE])),
     Tab('prison', 'CourtWindow.IsShowPrison', "Localize('INTRIGUE_WINDOW_PRISONERS')"),
 )
 ACTIONS = (('ransom', 'sub_tab_1', 'MASS_PRISONER_ACTION_RANSOM'), ('release', 'sub_tab_2', 'MASS_PRISONER_ACTION_RELEASE'),
@@ -140,7 +147,7 @@ RECRUIT = Scalar('recruit', f'{RECRUIT_DECISION}.GetTitleForPlayer', f'{RECRUIT_
                  action=Act(f"OpenGameViewData('decision_detail', {RECRUIT_DECISION}.Self)", reread=False))
 CATEGORIES = (
     Category('positions', TABS[0].label, (COURT_POSITIONS, DENIED, SALARIES, RECRUIT), empty="'Ninguno.'", tab='positions'),
-    Category('courtiers', TABS[1].label, (*INVITES, COURTIER_ROWS), empty=f"{OWNER}.Custom('GetNoGuestsOrNot')", tab='court'),
+    Category('courtiers', TABS[1].label, (*INVITES, COURTIER_ROWS), empty=EMPTY_COURT, tab='court'),
     courtier_item.list_controls('courtiers_sort', 'CourtWindow.GetCourt', courtier_item.COURT_FILTERS, 'court', SPEC.prefix),
     Category('prisoners', TABS[2].label, (
         Scalar('mass', MASS, "GreaterThan_int32(CourtWindow.GetPrisoners.GetTotalNumber, '(int32)0')", MASS_DETAIL),

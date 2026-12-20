@@ -59,7 +59,7 @@ Los mensajes del instalador están en inglés (desde 0.10.0), sea cual sea el id
 
 **Después de un parche de CK3**, `start.bat` se niega a arrancar con el mod. Mientras no haya una versión adaptada, desinstálalo con `uninstall.bat` para jugar sin él desde Steam.
 
-**Desde el código fuente**, como el desarrollador, hace falta Python 3 (probado con 3.12) con numpy y Pillow. `dev_install.bat` genera el mod a partir de tu copia de CK3, porque el repositorio no lleva archivos del juego, y tarda unos dos minutos. Después se usan `start.bat` (o `dev_start.bat`, que arranca el juego en modo depuración) y `dev_uninstall.bat`.
+**Desde el código fuente**, como el desarrollador, hace falta Python 3 (probado con 3.12) con numpy y Pillow. `dev_install.bat` genera el mod a partir de tu copia de CK3, porque el repositorio no lleva archivos del juego, y tarda unos dos minutos; si después no cambia nada del generador ni del juego, reutiliza el mod ya generado y solo lo copia, en unos 30 s. `dev_prepare.bat` lo genera sin instalarlo, también con el juego abierto. Después se usan `start.bat` (o `dev_start.bat`, que arranca el juego en modo depuración) y `dev_uninstall.bat`.
 
 ## Cómo se indica el estado de cada función
 

@@ -302,6 +302,10 @@ class Decoder:
             notices = tuple(entry.get('notices') or ()) or None
             self.sheets[sheet_prefix(entry['protocol'])] = (entry['protocol'], surface, entry.get('categories') or {}, notices)
         self.prefixes = PREFIXES + tuple(p for p in self.sheets if p not in PREFIXES)
+        # El compilador comparte el comienzo literal de los protocolos. Buscar
+        # cada uno por separado recorría decenas de veces los mismos 8 KiB.
+        self._header = re.compile(b'|'.join(map(re.escape, self.prefixes)))
+        self._tail_size = max(map(len, self.prefixes)) - 1
         self.pending = b''
         self.errors: list[str] = []
 
@@ -312,31 +316,31 @@ class Decoder:
                 PREFIX_SUMMARY: 'AACS1: ', PREFIX_NOTIFICATION: 'AACNT1: '}.get(prefix, '')
 
     def feed(self, chunk: bytes) -> list[Item | CollectionMessage | ControlSnapshot | WindowTransition | IdentityObservation | ClockState | SummaryState | EventMessage | ProvinceMessage | CharacterSheetMessage]:
-        self.pending += chunk
+        data = self.pending + chunk
+        cursor = 0
         result: list[Item | CollectionMessage | ControlSnapshot | WindowTransition | IdentityObservation | ClockState | SummaryState | EventMessage | ProvinceMessage | CharacterSheetMessage] = []
-        while True:
-            candidates = [(self.pending.find(p), p) for p in self.prefixes if p in self.pending]
-            if not candidates:
-                self.pending = self.pending[-max(map(len, self.prefixes)):]
-                return result
-            start, prefix = min(candidates)
-            self.pending = self.pending[start:]
-            limit = SHEET_LIMIT if prefix in (PREFIX_EVENT, PREFIX_SUMMARY, PREFIX_NOTIFICATION, *self.sheets) else MAX_MESSAGE
-            end = self.pending.find(END, len(prefix))
-            nested_positions = [self.pending.find(p, len(prefix)) for p in self.prefixes]
-            nested = min((n for n in nested_positions if n >= 0), default=-1)
-            if nested >= 0 and (end < 0 or nested < end):
+        header = self._header.search(data)
+        while header is not None:
+            prefix = header[0]
+            limit = SHEET_LIMIT if prefix in self.sheets or prefix in (PREFIX_EVENT, PREFIX_SUMMARY, PREFIX_NOTIFICATION) else MAX_MESSAGE
+            # Buscar el final solo hasta la próxima cabecera, incluso si han
+            # llegado varios mensajes incompletos seguidos.
+            following = self._header.search(data, header.end())
+            end = data.find(END, header.end(), following.start() if following else len(data))
+            if end < 0 and following is not None:
                 self.errors.append('Mensaje anterior incompleto; se descarta.')
-                self.pending = self.pending[nested:]
+                header = following
                 continue
             if end < 0:
-                if len(self.pending) > limit:
+                if len(data) - header.start() > limit:
                     label = self.label(prefix) if prefix in (PREFIX_EVENT, PREFIX_NOTIFICATION, *self.sheets) else ''
                     self.errors.append(label + 'Mensaje demasiado largo.')
-                    self.pending = self.pending[-max(map(len, self.prefixes)):]
+                    self.pending = data[-self._tail_size:]
+                else:
+                    self.pending = data[header.start():]
                 return result
-            payload = self.pending[len(prefix):end]
-            self.pending = self.pending[end+len(END):]
+            payload = data[header.end():end]
+            cursor = end + len(END)
             try:
                 if len(payload) > limit:
                     raise ValueError('Mensaje demasiado largo.')
@@ -382,6 +386,9 @@ class Decoder:
                     result.append(item)
             except (ValueError, UnicodeDecodeError) as error:
                 self.errors.append(f'{self.label(prefix)}{error}')
+            header = following
+        self.pending = data[max(cursor, len(data) - self._tail_size):]
+        return result
 
     def parse(self, payload: bytes, version: int = 1) -> Item | None:
         if len(payload) > MAX_MESSAGE:

@@ -61,7 +61,7 @@ The installer's messages are in English (since 0.10.0), whatever the language of
 
 **After a CK3 patch**, `start.bat` refuses to start with the mod. Until there is an adapted version, uninstall it with `uninstall.bat` to play without it from Steam.
 
-**From source code**, like the developer, you need Python 3 (tested with 3.12) with numpy and Pillow. `dev_install.bat` generates the mod from your copy of CK3, because the repository contains no game files, and takes about two minutes. After that you use `start.bat` (or `dev_start.bat`, which starts the game in debug mode) and `dev_uninstall.bat`.
+**From source code**, like the developer, you need Python 3 (tested with 3.12) with numpy and Pillow. `dev_install.bat` generates the mod from your copy of CK3, because the repository contains no game files, and takes about two minutes; if nothing in the generator or the game changes afterwards, it reuses the generated mod and only copies it, in about 30 s. `dev_prepare.bat` generates it without installing, also with the game open. After that you use `start.bat` (or `dev_start.bat`, which starts the game in debug mode) and `dev_uninstall.bat`.
 
 ## How the status of each feature is shown
 

@@ -930,10 +930,10 @@ class CompanionTests(unittest.TestCase):
             clock = iter(range(0, 1000, 2))
             spoken = []
             process = SimpleNamespace(alive=alive, foreground=lambda: True, close=lambda: None)
-            speech = SimpleNamespace(say=lambda text, interrupt=True: spoken.append(text), silence=lambda: None, close=lambda text: None)
-            keyboard = SimpleNamespace(drain=lambda: [], close=lambda: None, event_navigation=True)
+            speech = SimpleNamespace(say=lambda text, interrupt=True, read_perf=None: spoken.append(text), silence=lambda: None, close=lambda text: None)
+            keyboard = SimpleNamespace(activity=SimpleNamespace(wait=lambda seconds: None), drain=lambda: [], close=lambda: None, event_navigation=True)
             with patch.object(main, 'GameProcess', return_value=process), patch.object(main, 'Speech', return_value=speech), \
-                    patch.object(main, 'KeyboardTrace', return_value=keyboard), patch.object(main.time, 'sleep'), \
+                    patch.object(main, 'KeyboardTrace', return_value=keyboard), \
                     patch.object(main.time, 'monotonic', side_effect=lambda: float(next(clock))):
                 main.run(log, manifest, 1, False, directory / 'reader.jsonl')
             rows = [json.loads(line) for line in (directory / 'reader.jsonl').read_text(encoding='utf-8').splitlines()]

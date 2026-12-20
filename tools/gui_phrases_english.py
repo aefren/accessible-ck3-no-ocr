@@ -14,6 +14,10 @@ PHRASES por `Localize('AAC_p…')`; el español es la propia clave. Reglas:
 """
 
 PHRASES = {
+    'En este momento no hay ': 'There are currently no ',
+    'No hay invitados ni ': 'There are no guests or ',
+    '. Con el tiempo llegarán más. También puedes usar las decisiones para invitar a alguien.':
+        '. More may arrive over time. You can also use decisions to invite someone.',
     # --- Comunes a las hojas (sheet_engine, gui_expr) ---
     'Sin información adicional.': 'No additional information.',
     'Ninguno.': 'None.',

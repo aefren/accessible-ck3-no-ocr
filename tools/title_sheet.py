@@ -271,6 +271,14 @@ CATEGORIES = (
     Category('actions', "'Acciones'", ACTIONS, empty="'Sin acciones.'"),
 )
 class TitleSheet(Sheet):
+    def scalar_widgets(self, session: str, scalar: Scalar) -> str:
+        result = super().scalar_widgets(session, scalar)
+        if scalar.key in ('create_piety_level', 'create'):
+            # Al crear la ventana todavía puede faltar el contexto de creación.
+            # El _show del productor arranca su ciclo al enfocar el dato o su detalle.
+            result = result.replace('trigger_on_create = yes', '')
+        return result
+
     def extra_keys(self) -> str:
         """Marcas de los datos del titular: solo existen con titular y su ciclo arranca con él (trigger_when)."""
         statements = '\n'.join(set_value(guard_flag(key), f"Select_CString({condition}, 'yes', '')") for key, condition in GUARDS)

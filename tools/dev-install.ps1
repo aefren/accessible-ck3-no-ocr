@@ -2,7 +2,9 @@
     [string]$GameRoot,
     [string]$UserDir,
     [switch]$CollectionProbe,
-    [switch]$CharacterProbe
+    [switch]$TransportTrace,
+    [switch]$CharacterProbe,
+    [switch]$WindowProbe
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/dev-common.ps1"
@@ -16,7 +18,7 @@ try {
     if ($script:DevRelease) {
         # 0.9.1: la release trae el mod ya generado (app/payload). Solo se copia si el juego es exactamente
         # aquel para el que se generó: la versión y los archivos contratados.
-        if ($CollectionProbe -or $CharacterProbe) { throw 'The release does not include the development probes.' }
+        if ($CollectionProbe -or $CharacterProbe -or $TransportTrace -or $WindowProbe) { throw 'The release does not include the development probes.' }
         $payload = Join-Path $repo 'payload'
         $manifestPath = Join-Path $payload 'aac-manifest.json'
         if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'The mod is missing from the release. Extract the complete release again.' }
@@ -27,6 +29,8 @@ try {
     } else {
         $payload = Join-Path $repo ('out/dev-builds/' + [Guid]::NewGuid().ToString())
         $buildArguments = @($python.Flags) + @("$PSScriptRoot/build_mod.py", '--game', $GameRoot, '--output', $payload)
+        if ($WindowProbe) { $buildArguments += '--window-probe' }
+        if ($TransportTrace) { $buildArguments += '--transport-trace' }
         if ($CollectionProbe) { $buildArguments += '--collection-probe' }
         if ($CharacterProbe) { $buildArguments += '--character-probe' }
         Write-Output 'Generating the mod from your copy of CK3. It takes about two minutes; do not close this window.'

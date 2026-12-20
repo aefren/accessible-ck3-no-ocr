@@ -222,7 +222,7 @@ def narrative(provider: Provider) -> str:
     return join([description, "Localize('double_line_break')", get('aac_event_extra')])
 
 
-def widgets(provider: Provider, session: str) -> str:
+def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> str:
     live = active(provider)
     first_person = event_names.FIRST_PERSON if provider.portraits else "''"
     before_options = (event_names.BEFORE_OPTIONS if provider.portraits
@@ -331,16 +331,17 @@ def widgets(provider: Provider, session: str) -> str:
     # Diagnóstico (0.3.9, runs 387718d6 y ddd54237): la carta de aceptación de matrimonio tomó el
     # foco (AACW1) y nunca publicó nada. La sonda AACZ1 del HUD añade este estado: presencia,
     # transición, huella, superficie y foco activo de la ventana visible.
-    bit = lambda condition: f"Select_CString({condition}, '1', '0')"
-    fingerprint = f"EqualTo_string({get('aac_event_fingerprint')}, {FINGERPRINT})"
-    diagnosis = join([f"'{provider.surface} p'", bit(presence(provider)), "' t'", bit('EventWindowData.IsShowingTransition'),
-                      "' fp'", bit(fingerprint), "' s'", bit(f"GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}')"),
-                      "' a'", bit(active(provider)), "' k'", bit("GetVariableSystem.HasValue('aac_event_claim_allowed', 'yes')"),
-                      "' f'", get('aac_campaign_focus')])
-    observer += f'''widget = {{ name = aac_event_diagnosis_{provider.surface} size = {{ 1 1 }} alwaystransparent = yes
-        visible = "[{actual_presence}]"
-        {tick('aac_event_diagnosis', set_value(DIAGNOSIS, diagnosis), duration='0.25')}
-    }}'''
+    if window_probe:
+        bit = lambda condition: f"Select_CString({condition}, '1', '0')"
+        fingerprint = f"EqualTo_string({get('aac_event_fingerprint')}, {FINGERPRINT})"
+        diagnosis = join([f"'{provider.surface} p'", bit(presence(provider)), "' t'", bit('EventWindowData.IsShowingTransition'),
+                          "' fp'", bit(fingerprint), "' s'", bit(f"GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}')"),
+                          "' a'", bit(active(provider)), "' k'", bit("GetVariableSystem.HasValue('aac_event_claim_allowed', 'yes')"),
+                          "' f'", get('aac_campaign_focus')])
+        observer += f'''widget = {{ name = aac_event_diagnosis_{provider.surface} size = {{ 1 1 }} alwaystransparent = yes
+            visible = "[{actual_presence}]"
+            {tick('aac_event_diagnosis', set_value(DIAGNOSIS, diagnosis), duration='0.25')}
+        }}'''
     if provider.surface == 'court_event':
         # Corte real (0.6.23, prueba del 30 de octubre): con el evento de corte abierto desde antes de entrar en la corte, ni
         # trigger_on_create ni _show de aac_event_claim reclamaron el foco (sonda: «p1 … s0 … fcampaign» y luego froyal_court).
@@ -399,16 +400,16 @@ def reader_host(block: Block, provider: Provider) -> Block:
     return inner[0]
 
 
-def adapt(source: str, provider: Provider, session: str) -> str:
+def adapt(source: str, provider: Provider, session: str, *, window_probe: bool = False) -> str:
     blocks = provider_blocks(parse(source), provider, source)
     if len(blocks) != 1:
         raise ValueError(f'Proveedor de evento no único: {provider.surface}: {len(blocks)}')
     host = reader_host(blocks[0], provider)
     extra = f'\nusing = {FOLDOUT}\n' if provider.foldout else ''
-    return apply_edits(source, [(host.closing, host.closing, '\n' + extra + widgets(provider, session))])
+    return apply_edits(source, [(host.closing, host.closing, '\n' + extra + widgets(provider, session, window_probe=window_probe))])
 
 
-def campaign(source: str, session: str) -> str:
+def campaign(source: str, session: str, *, trace: bool = False, window_probe: bool = False) -> str:
     tree = parse(source)
     root = next(b for b in tree.children if b.get('name') == 'meta_info')
     alive = "GetVariableSystem.HasValue('aac_event_alive', 'yes')"
@@ -452,7 +453,7 @@ def campaign(source: str, session: str) -> str:
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         {tick('aac_campaign_focus', changes, duration='0.15', resume=True)} {publication}
     }}
-    {campaign_emitter()}'''
+    {campaign_emitter(trace=trace, window_probe=window_probe)}'''
     return apply_edits(source, [(root.closing, root.closing, '\n' + widget)])
 
 
@@ -482,7 +483,38 @@ CONSOLE_PAD = "' " + 'x' * 8192 + "'"
 QUIET_OUTBOXES = ('window_probe',)
 
 
-def campaign_emitter() -> str:
+def active_outboxes(window_probe: bool) -> tuple[tuple[str, str], ...]:
+    return tuple((name, box) for name, box in OUTBOXES if window_probe or name != 'window_probe')
+
+
+def stamp_producers(output: Path, *, window_probe: bool = False) -> None:
+    """Fechar la creación del mensaje, nunca la rama que conserva uno pendiente."""
+    producers = {box for _, box in active_outboxes(window_probe)} - {'aac_event_pending', 'aac_clock_outbox'}
+    producers.update(('aac_event_wire', 'aac_clock_wire'))
+    seen: set[str] = set()
+    assignment = re.compile(r"""GetVariableSystem.Set\('(aac_\w+)', [^"\r\n]*""")
+    ending = re.compile(r"'([^']*\|AAC_END\|)'")
+
+    def stamp(match: re.Match[str]) -> str:
+        expr = match[0]
+        if match[1] not in producers or '|AAC_END|' not in expr:
+            return expr
+        def replace_end(literal: re.Match[str]) -> str:
+            seen.add(match[1])
+            return join([f"'{literal[1]} AACTX1='", get('aac_tx_tick'), "':'", get('aac_console_age')])
+        return ending.sub(replace_end, expr)
+
+    for path in (output / 'gui').rglob('*.gui'):
+        source = path.read_text(encoding='utf-8-sig')
+        if '|AAC_END|' in source:
+            updated = assignment.sub(stamp, source)
+            if updated != source:
+                path.write_text(updated, encoding='utf-8-sig')
+    if producers - seen:
+        raise ValueError(f'Productores sin traza de transporte: {sorted(producers - seen)}')
+
+
+def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
     """Emisor único de la partida: emite en cuanto hay mensaje, con enfriamiento y un reenvío.
 
     0.5.15: antes emitía solo dentro de un pulso fijo de 0,2 s (de 0 a 200 ms de espera por
@@ -494,6 +526,7 @@ def campaign_emitter() -> str:
     descarta duplicados por generación y revisión. El reloj nunca se detiene, así que
     ningún estado del emisor puede quedarse bloqueado.
     """
+    boxes = active_outboxes(window_probe)
     quiet = "GetVariableSystem.HasValue('aac_console_quiet', 'yes')"
 
     def waiting(name: str, box: str) -> str:
@@ -501,30 +534,50 @@ def campaign_emitter() -> str:
         return f'And({filled}, {quiet})' if name in QUIET_OUTBOXES else filled
 
     kind = "'retry'"
-    for name, box in reversed(OUTBOXES):
+    for name, box in reversed(boxes):
         kind = f"Select_CString({waiting(name, box)}, '{name}', {kind})"
     wire = get('aac_console_last')
-    for name, box in reversed(OUTBOXES):
+    for name, box in reversed(boxes):
         wire = f"Select_CString(GetVariableSystem.HasValue('aac_console_kind', '{name}'), {get(box)}, {wire})"
     retry = f"And(GetVariableSystem.HasValue('aac_console_retry', 'yes'), {quiet})"
     dirty = retry
-    for name, box in reversed(OUTBOXES):
+    for name, box in reversed(boxes):
         dirty = f"Or({waiting(name, box)}, {dirty})"
     age = get('aac_console_age')
     clock = '\n'.join((
         set_value('aac_console_age', f"Select_CString(EqualTo_string({age}, '{CONSOLE_QUIET}'), {age}, Concatenate({age}, 'c'))"),
         set_value('aac_console_ready', f"Select_CString(EqualTo_string({age}, '{CONSOLE_READY}'), 'yes', {get('aac_console_ready')})"),
         set_value('aac_console_quiet', f"Select_CString(EqualTo_string({age}, '{CONSOLE_QUIET}'), 'yes', {get('aac_console_quiet')})")))
+    before_clear = []
+    payload = get('aac_console_wire')
+    reset = ''
+    if trace:
+        # Reloj de diagnóstico independiente del enfriamiento, módulo 128.
+        tick = get('aac_tx_tick')
+        reset = set_value('aac_tx_tick', "''")
+        clock += '\n' + set_value('aac_tx_tick',
+            f"Select_CString(EqualTo_string({tick}, '{'c' * 127}'), '', Concatenate({tick}, 'c'))")
+        # Tomar la foto solo al emitir y antes de vaciar el buzón seleccionado.
+        pending = join([f"Select_CString(EqualTo_string({get(box)}, ''), '', '{name},')"
+                        for name, box in boxes])
+        before_clear.append(set_value('aac_tx_send', join([
+            "':'", tick, "':'", age, "':'", get('aac_console_kind'), "':'", pending])))
+        payload = join([payload, get('aac_tx_send')])
+    # El reenvío de seguridad se reserva a los mensajes funcionales. La sonda
+    # de ventanas no debe consumir dos turnos por una sola captura.
+    no_retry = "GetVariableSystem.HasValue('aac_console_kind', 'retry')"
+    if window_probe:
+        no_retry = f"Or({no_retry}, GetVariableSystem.HasValue('aac_console_kind', 'window_probe'))"
     statements = '\n'.join((
-        set_value('aac_console_kind', kind), set_value('aac_console_wire', wire),
+        set_value('aac_console_kind', kind), set_value('aac_console_wire', wire), *before_clear,
         *(set_value(box, f"Select_CString(GetVariableSystem.HasValue('aac_console_kind', '{name}'), '', {get(box)})")
-          for name, box in OUTBOXES),
-        set_value('aac_console_retry', "Select_CString(GetVariableSystem.HasValue('aac_console_kind', 'retry'), '', 'yes')"),
+          for name, box in boxes),
+        set_value('aac_console_retry', f"Select_CString({no_retry}, '', 'yes')"),
         set_value('aac_console_last', get('aac_console_wire')),
         # El enfriamiento empieza con el comando: el emisor deja de verse hasta 5 pasos después.
         set_value('aac_console_age', "''"), set_value('aac_console_ready', "''"), set_value('aac_console_quiet', "''"),
         # 0.9.2: el idioma del juego viaja tras |AAC_END|, delante del relleno (gui_text.language_pad).
-        f'on_finish = "[ExecuteConsoleCommand(Concatenate(GetVariableSystem.Get(\'aac_console_wire\'), {language_pad(CONSOLE_PAD)}))]"'))
+        f'on_finish = "[ExecuteConsoleCommand(Concatenate({payload}, {language_pad(CONSOLE_PAD)}))]"'))
     return f'''widget = {{ name = aac_campaign_transport size = {{ 1 1 }} alwaystransparent = yes
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         state = {{ name = aac_console_clock_wait trigger_on_create = yes duration = {float(CONSOLE_TICK) - 0.01:.2f} next = aac_console_clock_step on_finish = "[NOP]" }}
@@ -534,7 +587,7 @@ def campaign_emitter() -> str:
         # quedaba en «yes» y el emisor, visible desde el principio, no volvía a dispararse. Se
         # reinicia el enfriamiento para que el emisor se oculte y su _show vuelva a correr.
         state = {{ name = _show duration = 0.01 next = aac_console_clock_step
-            {set_value('aac_console_age', "''")} {set_value('aac_console_ready', "''")} {set_value('aac_console_quiet', "''")}
+            {reset} {set_value('aac_console_age', "''")} {set_value('aac_console_ready', "''")} {set_value('aac_console_quiet', "''")}
         }}
         state = {{ name = aac_console_clock_step duration = 0.01 next = aac_console_clock_wait
             {clock}
@@ -715,7 +768,7 @@ def generate_localization(game: Path, output: Path) -> None:
 
 
 def generate(game: Path, output: Path, session: str, enabled: bool,
-             extra_overlays: tuple[str, ...] = ()) -> None:
+             extra_overlays: tuple[str, ...] = (), *, trace: bool = False, window_probe: bool = False) -> None:
     verify(game)
     generate_localization(game, output)
     # Solo estas GUI se acaban de generar en esta invocación de build_mod.
@@ -735,9 +788,9 @@ def generate(game: Path, output: Path, session: str, enabled: bool,
                 source = observe_parent(source, *parent)
             for provider in PROVIDERS:
                 if provider.path == relative:
-                    source = adapt(source, provider, session)
+                    source = adapt(source, provider, session, window_probe=window_probe)
             if relative == 'gui/hud.gui':
-                source = campaign(source, session)
+                source = campaign(source, session, trace=trace, window_probe=window_probe)
             if relative == 'gui/frontend_main.gui':
                 source = frontend(source)
             if relative == 'gui/event_window_widgets/event_window_widget_struggle_info.gui':

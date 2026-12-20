@@ -312,9 +312,11 @@ class EventActivationWatchTests(unittest.TestCase):
             clock = iter(range(0, 1000, 2))
             spoken = []
             process = SimpleNamespace(alive=lambda: next(turns, False), foreground=lambda: True, close=lambda: None)
-            speech = SimpleNamespace(say=spoken.append, silence=lambda: None, close=lambda text: None)
-            keyboard = SimpleNamespace(drain=lambda: next(drains, []), close=lambda: None, event_navigation=True)
-            with patch.object(main, 'GameProcess', return_value=process), patch.object(main, 'Speech', return_value=speech),                  patch.object(main, 'KeyboardTrace', return_value=keyboard), patch.object(main.time, 'sleep'),                  patch.object(main.time, 'monotonic', side_effect=lambda: float(next(clock))):
+            speech = SimpleNamespace(say=lambda text, **kwargs: spoken.append(text), silence=lambda: None, close=lambda text: None)
+            keyboard = SimpleNamespace(activity=SimpleNamespace(wait=lambda seconds: None), drain=lambda: next(drains, []), close=lambda: None, event_navigation=True)
+            with patch.object(main, 'GameProcess', return_value=process), patch.object(main, 'Speech', return_value=speech), \
+                    patch.object(main, 'KeyboardTrace', return_value=keyboard), \
+                    patch.object(main.time, 'monotonic', side_effect=lambda: float(next(clock))):
                 main.run(log, manifest, 1, False, directory/'reader.jsonl')
             rows = [json.loads(line) for line in (directory/'reader.jsonl').read_text(encoding='utf-8').splitlines()]
             self.assertEqual(sum(row['event'] == 'event_activation_unconfirmed' for row in rows), 1)
@@ -613,6 +615,56 @@ class CampaignTransportTests(unittest.TestCase):
         self.assertTrue(command.endswith(' AACLANG=spanish'))
         return command[:-len(' AACLANG=spanish')]
 
+    def test_trace_stamps_creation_only_and_leaves_other_writers_alone(self) -> None:
+        from unittest.mock import patch
+        from event_accessibility import stamp_producers
+        from shortcut_diagnostics import set_value
+        expr = "Select_CString(HasGameStartedForTheFirstTime, '|AAC_END|', GetVariableSystem.Get('aac_test'))"
+        menu = set_value('aac_front_load_outbox', expr)
+        with tempfile.TemporaryDirectory() as directory, patch('event_accessibility.OUTBOXES', (('test', 'aac_test'),)):
+            root = Path(directory)
+            (root/'gui').mkdir()
+            path = root/'gui/sample.gui'
+            source = [set_value(name, expr) for name in ('aac_test', 'aac_event_wire', 'aac_clock_wire')]
+            path.write_text('\n'.join(source + [menu]), encoding='utf-8-sig')
+            stamp_producers(root)
+            lines = path.read_text(encoding='utf-8-sig').splitlines()
+            self.assertEqual(lines[-1], menu)
+            self.e.values.update(aac_tx_tick='cc', aac_console_age='c')
+            self.evaluate(lines[0].split('"')[1][1:-1])
+            self.e.environment['HasGameStartedForTheFirstTime'] = False
+            self.e.values['aac_tx_tick'] = 'cccc'
+            self.evaluate(lines[0].split('"')[1][1:-1])
+            self.assertEqual(self.e.values['aac_test'], '|AAC_END| AACTX1=cc:c')
+
+    def test_trace_records_competition_and_retry_without_extra_commands(self) -> None:
+        from gui_diagnostics import TransportTrace
+        from voice_text import LanguageMarks
+        self.assertNotIn('aac_tx_tick', self.hud)
+        hud = campaign(self.clock_hud, SESSION, trace=True)
+        self.blocks = {b.get('name'): b for b in parse(hud).descendants() if b.get('name')}
+        self.step('aac_campaign_transport', '_show')
+        self.e.values.update(aac_tx_tick='c' * 126, aac_clock_outbox='clock',
+                             aac_event_pending=wire().decode().removeprefix('Running console command: ')
+                             + ' AACTX1=' + 'c' * 126 + ':')
+        self.assertEqual(self.emit(), 'clock:' + 'c' * 3 + ':ccccc:clock:clock,event,')
+        self.assertIsNotNone(self.emit())
+        self.assertIsNone(self.emit())
+        self.assertIsNotNone(self.emit())
+        self.assertIsNone(self.emit(10))
+        self.assertEqual(len(self.e.commands), 3)
+        trace = TransportTrace(SESSION)
+        for i, kind in enumerate(('event', 'retry'), 1):
+            chunk = b'Running console command: ' + self.e.commands[i].encode()
+            self.assertEqual(LanguageMarks().feed(chunk), 'spanish')
+            decoded = Decoder(SESSION, {}, event_surfaces=contract()['surfaces']).feed(chunk)
+            self.assertEqual(decoded, Decoder(SESSION, {}, event_surfaces=contract()['surfaces']).feed(wire()))
+            self.assertTrue(decoded)
+            record, = trace.feed(chunk, float(i))
+            self.assertEqual((record['protocol'], record['kind']), ('AACE1', kind))
+            self.assertEqual(record['pending'], ['event'] if i == 1 else [])
+            self.assertEqual(record['wait_ticks'], i * 10)
+
     def test_interrupted_emitter_recovers_when_the_next_campaign_shows_the_transport(self) -> None:
         # 0.6.22.1 (sesión ca4c2365): salir de la partida cortó el _show del emisor con un mensaje
         # pendiente. En la partida siguiente seguía «visible» sin transición y no volvía a emitir.
@@ -695,9 +747,24 @@ class CampaignTransportTests(unittest.TestCase):
         self.e.values['aac_event_pending'] = 'E3'
         self.assertEqual([self.emit(), self.emit(steps=10)], ['E3', 'E3'])
 
+    def test_window_probe_is_independent_of_transport_trace_and_event_focus(self) -> None:
+        from event_accessibility import campaign_emitter, widgets
+        for trace in (False, True):
+            self.assertNotIn('aac_window_probe_outbox', campaign_emitter(trace=trace))
+            self.assertIn('aac_window_probe_outbox', campaign_emitter(trace=trace, window_probe=True))
+        provider = next(p for p in PROVIDERS if p.surface == 'court_event')
+        normal = widgets(provider, SESSION)
+        self.assertNotIn('aac_event_diagnosis', normal)
+        self.assertIn('aac_event_claim_tick_court_event', normal)
+        self.assertIn('aac_event_diagnosis', widgets(provider, SESSION, window_probe=True))
+        self.e.values['aac_window_probe_outbox'] = 'Z'
+        self.assertIsNone(self.emit(steps=10))
+
     def test_window_probe_waits_for_silence_and_never_takes_the_navigation_turn(self) -> None:
         # Sesión c3a2fd22: AACZ1 (cursor nuevo) salía antes que F1 y F1 esperaba 0,2 s detrás.
         from campaign_sheets import PROBE_OUTBOX
+        hud = campaign(self.clock_hud, SESSION, window_probe=True)
+        self.blocks = {b.get('name'): b for b in parse(hud).descendants() if b.get('name')}
         self.e.values[PROBE_OUTBOX] = 'Z'
         self.assertIsNone(self.emit())
         self.e.values['aac_character_outbox'] = 'F'
@@ -706,6 +773,10 @@ class CampaignTransportTests(unittest.TestCase):
         # Tras 0,5 s de silencio sale la sonda, antes que el reenvío de F1.
         self.assertIsNone(self.emit(steps=9))
         self.assertEqual(self.emit(steps=1), 'Z')
+        self.assertIsNone(self.emit(steps=10))
+        self.e.values['aac_character_outbox'] = 'F2'
+        self.assertEqual(self.emit(steps=0), 'F2')
+        self.assertEqual(self.emit(steps=10), 'F2')
 
     def test_cooldown_keeps_two_tenths_between_commands_and_clock_saturates(self) -> None:
         from event_accessibility import CONSOLE_READY, CONSOLE_QUIET, CONSOLE_TICK
@@ -766,6 +837,28 @@ class CampaignCycleResumeTests(unittest.TestCase):
     El HUD no se recrea; los ciclos cuyo visible propio exige estar en partida se detenían al
     ocultarse en el menú y solo arrancaban con trigger_on_create. _show debe reanudarlos.
     """
+    def test_text_list_timeout_runs_only_for_the_active_pending_list(self) -> None:
+        from list_text import Column, TIMEOUT_TICKS, reader
+        from test_gui_diagnostics import GuiEvaluator
+        source = reader('sample', 'Model', "'owner'", 'Focused', (Column('names', 'Name'),))
+        timer = next(b for b in parse(source).descendants() if b.get('name') == 'sample_timer')
+        states = {c.get('name'): c for c in timer.children if c.kind == 'state'}
+        self.assertEqual(states['_show'].get('next'), 'sample_clock')
+        e = GuiEvaluator()
+        e.values.update(sample_owner='owner', sample_state='loading')
+        def visible() -> bool:
+            return eval(timer.get('visible')[1:-1], {'__builtins__': {}}, e.environment)
+        e.environment['Focused'] = False
+        self.assertFalse(visible())
+        e.environment['Focused'] = True
+        for _ in range(TIMEOUT_TICKS):
+            self.assertTrue(visible())
+            e.run(states['sample_timeout'])
+        self.assertEqual(e.values['sample_state'], 'error')
+        self.assertFalse(visible())
+        e.values['sample_state'] = 'ready'
+        self.assertFalse(visible())
+
     def test_campaign_cycles_resume_on_show(self) -> None:
         from generation_cache import generate
         with tempfile.TemporaryDirectory() as directory:

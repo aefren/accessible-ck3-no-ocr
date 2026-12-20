@@ -9,6 +9,78 @@ import voice_text
 PREFIX = b'Running console command: help help AACD1|'
 END = b'|AAC_DEND|'
 MAX_MESSAGE = 32768
+
+
+class TransportTrace:
+    """AACTX1 viaja después de AAC_END. Nunca retiene la publicación de voz."""
+    command = b'Running console command: help help AAC'
+    end = b'|AAC_END|'
+    trailer = re.compile(rb' AACTX1=(c{0,127}):(c{0,10}):(c{0,127}):(c{0,10}):([a-z0-9_]+):([a-z0-9_,]*)')
+    rejection = b'console.cpp:1245'
+
+    def __init__(self, session: str) -> None:
+        self.session = session.encode()
+        self.pending = b''
+        self.end_perf: float | None = None
+        self.tail = b''
+
+    def feed(self, chunk: bytes, read_perf: float) -> list[dict[str, object]]:
+        result: list[dict[str, object]] = []
+        data = self.tail + chunk
+        self.tail = data[1-len(self.rejection):]
+        count = data.count(self.rejection)
+        if count:
+            result.append({'event': 'console_rejected', 'read_perf': read_perf, 'count': count})
+        data = self.pending + chunk
+        while True:
+            start = data.find(self.command)
+            if start < 0:
+                self.pending = data[1-len(self.command):]
+                return result
+            data = data[start:]
+            end = data.find(self.end)
+            following = data.find(self.command, 1)
+            if following >= 0 and (end < 0 or following < end):
+                data = data[following:]
+                self.end_perf = None
+                continue
+            if end >= 0:
+                if self.end_perf is None:
+                    self.end_perf = read_perf
+                pos = end + len(self.end)
+                lang = data.find(b' AACLANG=', pos, pos + 8192)
+                if lang >= 0 and (following < 0 or lang < following):
+                    fields = data[len(self.command)-3:end].split(b'|', 4)
+                    if len(fields) >= 2 and fields[1] == self.session and data.startswith(b' AACTX1=', pos):
+                        match = self.trailer.fullmatch(data, pos, lang)
+                        if match:
+                            made, age, sent, cooldown, kind, boxes = match.groups()
+                            result.append({
+                                'event': 'transport', 'read_perf': self.end_perf,
+                                'protocol': fields[0].decode('ascii', 'replace'),
+                                'generation': len(fields[2]) if len(fields) > 2 and re.fullmatch(b'g+', fields[2]) else None,
+                                'revision': len(fields[3]) if len(fields) > 3 and re.fullmatch(b'r+', fields[3]) else None,
+                                'made_tick': len(made), 'sent_tick': len(sent),
+                                'wait_ticks': (len(sent) - len(made)) % 128,
+                                'age_at_creation': len(age), 'age_at_send': len(cooldown),
+                                'kind': kind.decode(), 'pending': boxes.decode().rstrip(',').split(',') if boxes else [],
+                            })
+                        else:
+                            result.append({'event': 'transport_invalid', 'read_perf': self.end_perf})
+                    data = data[lang + 9:]
+                    self.end_perf = None
+                    continue
+                if following >= 0 or len(data) - pos > 8192:
+                    self.end_perf = None
+                    data = data[pos:]
+                    continue
+            if len(data) > 150000:
+                self.end_perf = None
+                data = data[len(self.command):]
+                continue
+            self.pending = data
+            return result
+
 WINDOW_IDS = frozenset(('', 'main', 'tutorial', 'bookmarks', 'rules', 'rules_preset', 'dlc', 'dlc_info', 'character', 'lobby', 'geography', 'lobby_character', 'campaign', 'event'))
 
 

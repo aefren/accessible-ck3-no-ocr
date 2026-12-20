@@ -204,6 +204,13 @@ class TitleTests(unittest.TestCase):
         self.assertEqual(h.speak('zoom_out'), 'Vasallos y títulos de iure por debajo. Vasallos de iure del título.')
         self.assertEqual(h.speak('zoom_in'), 'Sucesión. Sin sucesión que mostrar.')
 
+    def test_creation_data_waits_until_the_publisher_is_shown(self):
+        for key in ('create', 'create_piety_level'):
+            row = next(s for s in ti.ACTIONS if s.key == key)
+            source = ti.SHEET.scalar_widgets('test', row)
+            self.assertNotIn('trigger_on_create', source)
+            self.assertIn('name = _show', source)
+
     def test_create_the_title_needs_ctrl_enter_and_native_enter_is_ceded(self):
         w = self.w
         w.view.GetTitle = title('Ducado de Leinster', 'd_leinster', HasHolder=False, GetHolder=NOBODY, GetPreferredCapital=w.capital,

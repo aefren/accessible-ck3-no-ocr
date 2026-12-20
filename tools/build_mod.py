@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '1.13.2-experimental'
+VERSION = '1.13.6-experimental'
 GAME_VERSION = '1.21.2'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
@@ -144,7 +144,8 @@ def verify_game_contract(game: Path) -> None:
 @parse_cache()
 def generate(game: Path, output: Path, session: str, test: bool,
              experiment: str = 'baseline', *,
-             collection_probe: bool = False, character_probe: bool = False) -> dict[str, object]:
+             collection_probe: bool = False, character_probe: bool = False,
+             transport_trace: bool = False, window_probe: bool = False) -> dict[str, object]:
     uuid.UUID(session)
     if experiment not in EXPERIMENTS or (test and experiment != 'baseline'):
         raise ValueError('Variante de teclado incompatible con navegación automática.')
@@ -156,6 +157,8 @@ def generate(game: Path, output: Path, session: str, test: bool,
     from character_details import TARGETS as detail_targets
     from lobby_accessibility import TARGETS as lobby_targets
     details = not (character_probe or collection_probe or test) and experiment == 'baseline'
+    if (transport_trace or window_probe) and not details:
+        raise ValueError('Los diagnósticos de transporte y ventanas necesitan la campaña normal.')
     probe_targets = (probe_target,) if character_probe else ()
     extra_targets = (*detail_targets, *lobby_targets) if details else probe_targets
     allowed = {'gui/frontend_bookmarks.gui', 'gui/frontend_main.gui', 'gui/game_rules.gui',
@@ -372,7 +375,9 @@ def generate(game: Path, output: Path, session: str, test: bool,
             target.write_text(adapters[part](text), encoding='utf-8-sig')
             province_overlays += (relative,)
         from main_tab_sheet import adapt_hud_probe, keep_meta_info
-        hud = keep_meta_info(adapt_hud_probe(hud, session))
+        if window_probe:
+            hud = adapt_hud_probe(hud, session)
+        hud = keep_meta_info(hud)
         # 0.8.1: vista de cargar del menú principal (misma hoja que la del menú de pausa, con emisor propio).
         import front_load_sheet
         (output/front_load_sheet.OUTPUT).write_text(
@@ -411,9 +416,12 @@ def generate(game: Path, output: Path, session: str, test: bool,
         from probe_bookmark_collections import instrument_payload
 
         collection_contract = instrument_payload(game, output, session, auto_open=False)
-    generate_events(game, output, session, details, province_overlays)
+    generate_events(game, output, session, details, province_overlays, trace=transport_trace, window_probe=window_probe)
     # 0.9.3: las frases que el generador escribe en español pasan a Localize al final, sobre todos los .gui del mod.
     phrases_used = gui_text.localize_output(output)
+    if transport_trace:
+        from event_accessibility import stamp_producers
+        stamp_producers(output, window_probe=window_probe)
     # 0.9.2: en todas las variantes, porque las expresiones comunes (gui_expr) ya piden Localize('AAC_…').
     gui_text.write_localization(game, output)
     version = probe_version if character_probe else COLLECTION_PROBE_VERSION if collection_probe else VERSION
@@ -461,6 +469,10 @@ def generate(game: Path, output: Path, session: str, test: bool,
                                  if details else {'enabled': False})
     manifest['hashes'] = {**HASHES, **verify_events(game), **verify_province(game)}
     manifest['game_version'] = GAME_VERSION
+    if window_probe:
+        manifest['window_probe'] = 'AACZ1'
+    if transport_trace:
+        manifest['transport_trace'] = 'AACTX1'
     manifest['translation'] = {'enabled': True, 'languages': list(gui_text.LANGUAGES), 'catalogs': sorted(gui_text.CATALOGS),
                                'reference': gui_text.REFERENCE, 'language_key': gui_text.LANGUAGE_KEY,
                                'language_mark': gui_text.LANGUAGE_MARK, 'keys': len(gui_text.keys()),
@@ -508,9 +520,12 @@ if __name__ == '__main__':
     parser.add_argument('--test-navigation', action='store_true')
     parser.add_argument('--collection-probe', action='store_true')
     parser.add_argument('--character-probe', action='store_true')
+    parser.add_argument('--transport-trace', action='store_true')
+    parser.add_argument('--window-probe', action='store_true')
     args = parser.parse_args()
     data = generate(args.game, args.output, args.session, args.test_navigation,
-                    collection_probe=args.collection_probe, character_probe=args.character_probe)
+                    collection_probe=args.collection_probe, character_probe=args.character_probe,
+                    transport_trace=args.transport_trace, window_probe=args.window_probe)
     print(json.dumps({'output': str(args.output), 'session': data['session'],
                       'controls': len(data['controls']),
                       'collection_probe': data['collection_probe']['enabled']}))

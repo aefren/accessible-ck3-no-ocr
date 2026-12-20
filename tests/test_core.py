@@ -62,6 +62,26 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(len(decoder.feed(PREFIX+b'incomplete'+WIRE)), 1)
         self.assertEqual(len(decoder.errors), 1)
 
+    def test_dynamic_sheet_headers_split_inside_padding_keep_order(self) -> None:
+        sheets = {'raid_sheet': {'protocol': 'AACRD1', 'categories': {'raid': 'Incursión'}}}
+        sheet = (b'Running console command: help help AACRD1|test-session|gg|rr|category|0|raid|scalar|-1|0'
+                 b'|AAC_CATEGORY|Raid|AAC_TAB||AAC_TEXT|Ulster|AAC_END|')
+        for split in range(sheet.index(b'test-session')+1):
+            decoder = Decoder(SESSION, IDENTITIES, sheets=sheets)
+            first = decoder.feed(WIRE + b'x' * 8192 + sheet[:split])
+            second = decoder.feed(sheet[split:] + WIRE)
+            self.assertEqual([item.name for item in first], ['Cargar'])
+            self.assertEqual(second[0].surface, 'raid_sheet')
+            self.assertEqual(second[1].name, 'Cargar')
+            self.assertFalse(decoder.errors)
+
+    def test_only_recognized_headers_interrupt_a_message(self) -> None:
+        decoder = Decoder(SESSION, IDENTITIES)
+        unknown = b'Running console command: help help AACZZ1|ignored'
+        items = decoder.feed((PREFIX + b'broken') * 3 + WIRE.replace(b'No hay partidas', unknown) + WIRE)
+        self.assertEqual([item.name for item in items], ['Cargar', 'Cargar'])
+        self.assertEqual(decoder.errors, ['Mensaje anterior incompleto; se descarta.'] * 3)
+
 class GuiTests(unittest.TestCase):
     def test_braces_comments_and_strings(self) -> None:
         tree = parse('widget = { name = "a}#b" # }\n button = { onclick = "[Do()]" } }')

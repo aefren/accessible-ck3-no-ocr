@@ -142,6 +142,64 @@ class KeyEdges:
                 'repeat': repeated, 'input_sequence': self.sequence}
 
 
+class Activity:
+    """Espera interrumpible sin cambiar la resolución global de Windows."""
+    def __init__(self) -> None:
+        self.fallback = threading.Event()
+        self.handles = None
+        if not hasattr(ctypes, 'WinDLL'):
+            return
+        k = self.kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        handle = wintypes.HANDLE
+        k.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
+        k.CreateEventW.restype = handle
+        k.CreateWaitableTimerExW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
+        k.CreateWaitableTimerExW.restype = handle
+        k.SetWaitableTimer.argtypes = [handle, ctypes.POINTER(ctypes.c_longlong), wintypes.LONG,
+                                       ctypes.c_void_p, ctypes.c_void_p, wintypes.BOOL]
+        k.WaitForMultipleObjects.argtypes = [wintypes.DWORD, ctypes.POINTER(handle), wintypes.BOOL, wintypes.DWORD]
+        k.WaitForMultipleObjects.restype = wintypes.DWORD
+        for function in (k.SetEvent, k.ResetEvent, k.CloseHandle):
+            function.argtypes = [handle]
+        # CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE.
+        timer = k.CreateWaitableTimerExW(None, None, 2, 0x100002)
+        if timer:
+            event = k.CreateEventW(None, True, False, None)
+            if event:
+                self.handles = (handle * 2)(event, timer)
+            else:
+                k.CloseHandle(timer)
+
+    def set(self) -> None:
+        if self.handles is None:
+            self.fallback.set()
+        else:
+            self.kernel.SetEvent(self.handles[0])
+
+    def clear(self) -> None:
+        if self.handles is None:
+            self.fallback.clear()
+        else:
+            self.kernel.ResetEvent(self.handles[0])
+
+    def wait(self, seconds: float) -> bool:
+        if self.handles is None:
+            return self.fallback.wait(seconds)
+        due = ctypes.c_longlong(-int(seconds * 10_000_000))
+        if not self.kernel.SetWaitableTimer(self.handles[1], ctypes.byref(due), 0, None, None, False):
+            raise ctypes.WinError(ctypes.get_last_error())
+        result = self.kernel.WaitForMultipleObjects(2, self.handles, False, 0xffffffff)
+        if result not in (0, 1):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return result == 0
+
+    def close(self) -> None:
+        if self.handles is not None:
+            for handle in self.handles:
+                self.kernel.CloseHandle(handle)
+            self.handles = None
+
+
 class KeyboardTrace:
     """Hook de diagnóstico con cola; nunca escribe archivos desde el callback."""
     def __init__(self, pid: int, context: Callable[[], dict[str, object] | None], *,
@@ -158,6 +216,7 @@ class KeyboardTrace:
         self.events: Queue[dict[str, object]] = Queue(maxsize=2048)
         self.dropped = 0
         self.reported_dropped = 0
+        self.activity = Activity()
         self.stopping = threading.Event()
         self.ready = threading.Event()
         self.thread_id = 0
@@ -167,10 +226,13 @@ class KeyboardTrace:
     def enqueue(self, event: dict[str, object]) -> None:
         try:
             self.events.put_nowait(event)
+            self.activity.set()
         except Full:
             self.dropped += 1
 
     def drain(self) -> list[dict[str, object]]:
+        # Limpiar antes de vaciar conserva cualquier aviso que llegue durante el ciclo.
+        self.activity.clear()
         events = []
         while True:
             try:
@@ -194,6 +256,8 @@ class KeyboardTrace:
         self.worker.join(timeout=3)
         if self.worker.is_alive():
             self.enqueue({'event': 'keyboard_trace_shutdown_timeout'})
+        else:
+            self.activity.close()
 
     def run(self) -> None:
         hook = None

@@ -115,6 +115,8 @@ def reader(prefix: str, model: str, owner: str, gate: str, columns: tuple[Column
     content = ''.join(f'''widget = {{ size = {{ 1 1 }} alwaystransparent = yes visible = "[{k.condition}]" datacontext = "[{k.context}]"
                 {producer(k.condition, k.texts)}
             }}''' for k in kinds) or producer(YES, tuple(c.text for c in columns))
+    # Un mismo elemento puede tener varios lectores. Cada reloj necesita su
+    # propio _show para reanudarse al volver a la fila y parar al terminar.
     return f'''state = {{ name = {prefix}_reset trigger_on_create = yes
         trigger_when = "[{reset}]" duration = 0.01 {init}
     }}
@@ -126,10 +128,14 @@ def reader(prefix: str, model: str, owner: str, gate: str, columns: tuple[Column
     state = {{ name = {prefix}_complete trigger_when = "[{complete}]" duration = 0.01
         {set_value(v('state'), f"Select_CString({complete}, 'ready', {get(v('state'))})")}
     }}
-    state = {{ name = {prefix}_clock trigger_on_create = yes duration = 0.25 next = {prefix}_timeout
-        on_finish = "[NOP]"
-    }}
-    state = {{ name = {prefix}_timeout duration = 0.01 next = {prefix}_clock
-        {set_value(v('elapsed'), f"Select_CString({loading}, Concatenate({get(v('elapsed'))}, 't'), '')")}
-        {set_value(v('state'), f"Select_CString(And({loading}, EqualTo_string({get(v('elapsed'))}, '{'t' * TIMEOUT_TICKS}')), 'error', {get(v('state'))})")}
+    widget = {{ name = {prefix}_timer size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[{loading}]"
+        state = {{ name = _show duration = 0.01 next = {prefix}_clock on_finish = "[NOP]" }}
+        state = {{ name = {prefix}_clock trigger_on_create = yes duration = 0.25 next = {prefix}_timeout
+            on_finish = "[NOP]"
+        }}
+        state = {{ name = {prefix}_timeout duration = 0.01 next = {prefix}_clock
+            {set_value(v('elapsed'), f"Select_CString({loading}, Concatenate({get(v('elapsed'))}, 't'), '')")}
+            {set_value(v('state'), f"Select_CString(And({loading}, EqualTo_string({get(v('elapsed'))}, '{'t' * TIMEOUT_TICKS}')), 'error', {get(v('state'))})")}
+        }}
     }}'''
