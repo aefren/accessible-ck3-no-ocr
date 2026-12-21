@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **1.13.8 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 21 December 2026.
+Mod version: **0.14.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 21 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 

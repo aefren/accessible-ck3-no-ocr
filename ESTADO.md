@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **1.13.8 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 21 de diciembre de 2026.
+Versión del mod: **0.14.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 21 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 

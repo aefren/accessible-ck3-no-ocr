@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.14.0 experimental · Cuarta release pública
+
+La 0.14.0 retoma la serie 0.x tras el error de numeración de la 1.13.0. Incluye el tutorial con teclado, mejoras en la vista de condado, la cola de construcción, las incursiones, las alertas y la lectura con Prism. El instalador y el arranque admiten CK3 1.21.x. [Notas de la versión en inglés](docs/release-notes-0.14.0.md).
+
 ## 1.13.8 experimental · Tutorial con teclado
 
 Integración de la parte del tutorial del [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3). Ctrl+Intro inicia el tutorial del personaje enfocado. Ctrl+Mayús+T abre la lección con sus indicaciones de teclado. En los pasos de ayudas anidadas, Intro en «Continuar sin ratón» permite avanzar. [Alcance y pruebas](docs/tutorial-1.13.8.md).
