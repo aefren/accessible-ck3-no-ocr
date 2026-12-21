@@ -4,23 +4,13 @@ The project's own code is distributed under the GNU General Public License, vers
 
 Spanish version: `COMPONENTES-DE-TERCEROS.md`.
 
-## Tolk
+## Prism 0.18.4
 
-- File: `mod/Tolk.dll` (version 1.0.0.0, 64-bit), unmodified.
-- Author: © 2014-2019 Davy Kager.
-- License: GNU Lesser General Public License, version 3 ([LICENSES/LGPL-3.0.txt](LICENSES/LGPL-3.0.txt)), which supplements the GNU General Public License, version 3 ([LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)).
-- Source code: <https://github.com/dkager/tolk>.
-- Use: the companion program loads the library to send text to the screen reader.
+The companion uses the unmodified 64-bit library for speech and braille through the screen reader. The package includes the file in `app/mod/prism.dll`.
 
-## NVDA Controller Client
-
-- File: `mod/nvdaControllerClient64.dll` (64-bit), unmodified.
-- Author: © NV Access Limited.
-- License: GNU Lesser General Public License, version 2.1 ([LICENSES/LGPL-2.1.txt](LICENSES/LGPL-2.1.txt)).
-- Source code: <https://github.com/nvaccess/nvda> (folder `extras/controllerClient`).
-- Use: Tolk loads it to talk to NVDA.
-
-Both libraries are distributed as separate, unmodified files: you can replace them with another compatible version. If you need their exact source code and cannot get it from the addresses above, ask the author of this project. In a release package they are in `app/mod/`.
+- [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) · [MPL 2.0](LICENSES/prism/prism/mpl-2.0.txt)
+- [Source code](https://github.com/ethindp/prism/tree/v0.18.4)
+- [NOTICE](LICENSES/prism/NOTICE) · [Third-party licenses](LICENSES/prism/)
 
 ## Python (release package only)
 

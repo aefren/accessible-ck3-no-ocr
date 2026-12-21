@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **1.13.2 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.7 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Revisado el 20 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -8,7 +8,7 @@ Las teclas marcadas como **(juego)** son las originales de CK3: el mod no las ca
 
 ## Cómo funciona
 
-El mod lleva un cursor propio por la ventana que tiene el foco y NVDA lee cada elemento. No hace falta ratón ni foco de Windows: las teclas actúan sobre la ventana que el mod acaba de anunciar.
+El mod lleva un cursor propio por la ventana que tiene el foco y el lector de pantalla lee cada elemento. No hace falta ratón ni foco de Windows: las teclas actúan sobre la ventana que el mod acaba de anunciar.
 
 Hay dos reglas que valen en casi todas partes:
 

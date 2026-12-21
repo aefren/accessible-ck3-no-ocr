@@ -59,7 +59,7 @@ def analyze(records: Iterable[dict[str, object]], session: str) -> ProbeResult:
                     callbacks.append(record)
         elif event == 'key_input' and record.get('key') == 'alt_d':
             keys.append(record)
-        elif event == 'tolk_output' and record.get('accepted') is True:
+        elif event in ('prism_output', 'tolk_output') and record.get('accepted') is True:
             outputs.add(str(record.get('text', '')))
         elif isinstance(event, str) and (event.endswith('_error') or event in (
                 'keyboard_trace_overflow', 'log_restarted', 'keyboard_trace_shutdown_timeout')):
@@ -103,7 +103,7 @@ def analyze(records: Iterable[dict[str, object]], session: str) -> ProbeResult:
     if not keyboard_ok:
         issues.append('No se acreditó la secuencia física de dos pulsaciones y contadores 0, 1 y 2.')
     if not accepted:
-        issues.append('Falta aceptación de Tolk para uno o más avisos recibidos del motor.')
+        issues.append('Falta aceptación de la biblioteca de voz para uno o más avisos recibidos del motor.')
     return ProbeResult(session, load, callback_ok, keyboard_ok, accepted, None,
                        tuple(counts), tuple(dict.fromkeys(issues)))
 
@@ -142,7 +142,7 @@ def check(user_dir: Path, *, report_root: Path = ROOT / 'runtime/character-callb
                 or str(event).startswith('character_probe_')
                 or str(event).endswith('_error')
                 or event in ('keyboard_trace_overflow', 'log_restarted', 'keyboard_trace_shutdown_timeout')
-                or (event == 'tolk_output' and ('Contador de Alt D:' in str(record.get('text'))
+                or (event in ('prism_output', 'tolk_output') and ('Contador de Alt D:' in str(record.get('text'))
                                                or 'Sonda Alt D:' in str(record.get('text')))))
             if relevant:
                 records.append(record)
@@ -181,7 +181,7 @@ def main() -> int:
     for label, value in (('Carga desde CK3', result.load_verified),
                          ('Callback Alt+D', result.callback_verified),
                          ('Teclado y contadores 0, 1, 2', result.keyboard_sequence_verified),
-                         ('Avisos aceptados por Tolk', result.speech_outputs_accepted)):
+                         ('Avisos aceptados por la biblioteca de voz', result.speech_outputs_accepted)):
         print(f'{label}: {"comprobado" if value else "no acreditado"}.')
     print('La audición requiere tu confirmación; el comprobador no la da por hecha.')
     for issue in result.issues:

@@ -9,6 +9,8 @@ Crusader Kings III accessibility for blind players with a screen reader, using t
 
 **The mod speaks the game's language in every window** (English or Spanish; English for any other language). The installer speaks English. Texts that come from the game are read in the game's language. The translation of the mod's own words started in 0.9.2 with the campaign summary, the clock, numbers and the companion's speech; 0.9.3 added the character window (F1), the top panel, events and the menus, 0.9.4 the rest of the windows except the county view, and 0.9.5 the county view.
 
+The companion uses Prism 0.18.4. Start your screen reader before running the game. See [screen reader requirements](STATUS.md) and the [migration notes in Spanish](docs/migracion-prism.md).
+
 ### Supported DLC
 
 The mod is developed and tested with Crusader Kings III 1.21.2 and these 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court and Elegance of the Empire.
@@ -1111,7 +1113,7 @@ Para continuar, usar el [diseño de DLC e Ironman](docs/nueva-partida.md#continu
 
 Requiere Python 3 (probado con 3.12) con numpy y Pillow. Para jugar sin instalar Python está el paquete de una release; sus pasos, en [ESTADO.md](ESTADO.md#instalar-jugar-y-desinstalar).
 
-Con CK3 cerrado y NVDA abierto:
+Con CK3 cerrado y tu lector de pantalla abierto:
 
 - `dev_install.bat` genera el mod a partir de tu copia de CK3 (unos dos minutos) y lo instala o actualiza.
 - La instalación y el arranque buscan CK3 en las bibliotecas de Steam (registro y `libraryfolders.vdf`) y después en `C:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III` y `D:\SteamLibrary\steamapps\common\Crusader Kings III`. Muestran la carpeta elegida; para otra ubicación, usa `-GameRoot "ruta completa de Crusader Kings III"`.

@@ -1,13 +1,12 @@
 from __future__ import annotations
-from contextlib import nullcontext
 from pathlib import Path
 import sys
 import threading
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, patch, call
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'companion'))
-from speech import Queued, Request, Speech, Stop, pending_outputs
+from speech import BRAILLE, REQUIRED, Prism, Queued, Request, Speech, Stop, pending_outputs
 
 
 class SpeechTests(unittest.TestCase):
@@ -18,64 +17,98 @@ class SpeechTests(unittest.TestCase):
         stop = Request(Stop('Fin'), 5, None)
         self.assertEqual(pending_outputs(batch + [stop]), [stop])
 
-    def test_controller_loaded_before_tolk_on_single_worker(self) -> None:
-        directory = Path('C:/fake/lector').resolve()
-        calls: list[tuple[str, int]] = []
-        ready = threading.Event()
-        spoken = threading.Event()
-        records: list[dict[str, object]] = []
-        dll = Mock()
+    def test_zdsr_braille_failure_does_not_reject_or_repeat_speech(self) -> None:
+        dll = fake_prism(b'SAPI', b'OneCore', b'Clipboard', b'UIA', b'NVDA', b'ZDSR')
+        dll.prism_backend_get_features.side_effect = [REQUIRED & ~1, REQUIRED, REQUIRED | BRAILLE]
+        dll.prism_backend_braille.return_value = 6
+        threads = []
+        records = []
+        def report(row):
+            records.append(row)
+            threads.append(threading.get_ident())
 
-        def remember(name: str) -> None:
-            calls.append((name, threading.get_ident()))
+        with patch('speech.ctypes.CDLL', return_value=dll) as load:
+            voice = Speech(Path('mod'), report)
+            voice.close('Łódź, señorío')
+        load.assert_called_once_with(str(Path('mod/prism.dll').resolve()))
+        self.assertEqual(len(set(threads)), 1)
+        self.assertNotIn(threading.get_ident(), threads)
+        self.assertEqual(dll.prism_registry_create.call_args_list, [call(10, 5), call(10, 6)])
+        dll.prism_backend_initialize.assert_called_once_with(6)
+        data = 'Łódź, señorío'.encode()
+        dll.prism_backend_speak.assert_called_once_with(6, data, True)
+        dll.prism_backend_braille.assert_called_once_with(6, data)
+        self.assertEqual(records[0]['name'], 'ZDSR')
+        self.assertTrue(records[1]['accepted'])
+        self.assertEqual(records[1]['braille_code'], 6)
+        self.assertEqual([r['event'] for r in records], ['reader', 'prism_output'])
+        self.assertEqual(dll.prism_backend_free.call_args_list, [call(5), call(6)])
+        dll.prism_shutdown.assert_called_once_with(10)
 
-        def preload(path: str) -> Mock:
-            self.assertEqual(path, str(directory/'nvdaControllerClient64.dll'))
-            remember('controller')
-            return Mock()
+    def test_disconnected_reader_is_replaced_on_next_request(self) -> None:
+        dll = fake_prism(b'NVDA', b'JAWS')
+        dll.prism_backend_initialize.side_effect = [0, 16, 0]
+        dll.prism_backend_speak.side_effect = [16, 0]
+        records, rejected = [], threading.Event()
+        def report(row):
+            records.append(row)
+            if row['event'] == 'speech_rejected':
+                rejected.set()
 
-        def load() -> None:
-            self.assertEqual(calls[0][0], 'controller')
-            remember('load')
-
-        def report(record: dict[str, object]) -> None:
-            records.append(record)
-            if record['event'] == 'reader':
-                ready.set()
-            if record['event'] == 'tolk_output':
-                spoken.set()
-
-        dll.Tolk_Load.side_effect = load
-        dll.Tolk_DetectScreenReader.return_value = 'NVDA'
-        dll.Tolk_Output.side_effect = lambda *_: (remember('output') or True)
-        dll.Tolk_Unload.side_effect = lambda: remember('unload')
-        with patch('speech.os.add_dll_directory', return_value=nullcontext()), patch('speech.ctypes.WinDLL', side_effect=preload), patch('speech.ctypes.CDLL', return_value=dll):
-            speech = Speech(directory, report)
+        with patch('speech.ctypes.CDLL', return_value=dll):
+            voice = Speech(Path('mod'), report)
             try:
-                self.assertTrue(ready.wait(2), records)
-                speech.say('Cargar', read_perf=1.25)
-                self.assertTrue(spoken.wait(2), records)
+                voice.say('Uno', read_perf=1.25)
+                self.assertTrue(rejected.wait(2), records)
             finally:
-                speech.close()
-        self.assertEqual([name for name, _ in calls], ['controller', 'load', 'output', 'unload'])
-        self.assertEqual(len({thread for _, thread in calls}), 1)
-        self.assertNotEqual(calls[0][1], threading.get_ident())
-        output = next(r for r in records if r['event'] == 'tolk_output')
-        self.assertTrue(output['accepted'])
-        self.assertEqual(output['read_perf'], 1.25)
-        self.assertLessEqual(output['queued_perf'], output['tolk_start'])
-        self.assertLessEqual(output['tolk_start'], output['tolk_end'])
-        dll.Tolk_TrySAPI.assert_called_once_with(False)
+                voice.close('Dos')
+        outputs = [r for r in records if r['event'] == 'prism_output']
+        self.assertEqual([(r['reader'], r['accepted']) for r in outputs], [('NVDA', False), ('JAWS', True)])
+        self.assertEqual(outputs[0]['read_perf'], 1.25)
+        self.assertLessEqual(outputs[0]['queued_perf'], outputs[0]['prism_start'])
+        self.assertLessEqual(outputs[0]['prism_start'], outputs[0]['prism_end'])
+        self.assertEqual(dll.prism_backend_speak.call_count, 2)
+        dll.prism_backend_braille.assert_not_called()
 
-    def test_missing_controller_is_explicit_error(self) -> None:
-        records: list[dict[str, object]] = []
-        with patch('speech.os.add_dll_directory', return_value=nullcontext()), patch('speech.ctypes.WinDLL', side_effect=OSError('controller missing')), patch('speech.ctypes.CDLL') as tolk:
-            speech = Speech(Path('C:/fake'), records.append)
-            speech.worker.join(timeout=2)
-            self.assertFalse(speech.worker.is_alive())
-            tolk.assert_not_called()
-        self.assertEqual(records[-1]['event'], 'speech_error')
-        self.assertIn('controller missing', str(records[-1]['error']))
+    def test_reader_can_start_late_and_silence_uses_stop(self) -> None:
+        dll = fake_prism(b'NVDA')
+        dll.prism_backend_get_features.side_effect = [0, REQUIRED, REQUIRED]
+        dll.prism_backend_stop.return_value = 0
+        with patch('speech.ctypes.CDLL', return_value=dll), patch('speech.time.perf_counter', side_effect=[0, .5, 1]):
+            prism = Prism(Path('mod'), Mock())
+            try:
+                prism.detect()
+                self.assertEqual(prism.send('Descartar', True), (16, None))
+                self.assertEqual(prism.send('Leer', True), (0, None))
+                self.assertEqual(prism.send('', True), (0, None))
+            finally:
+                prism.close()
+        dll.prism_backend_speak.assert_called_once_with(1, b'Leer', True)
+        dll.prism_backend_stop.assert_called_once_with(1)
+
+    def test_missing_dll_or_context_is_explicit_error(self) -> None:
+        dll = fake_prism()
+        dll.prism_init.return_value = None
+        for result in (OSError('prism.dll'), dll):
+            records = []
+            with patch('speech.ctypes.CDLL', side_effect=[result]):
+                voice = Speech(Path('mod'), records.append)
+                voice.close()
+            self.assertEqual(records[-1]['event'], 'speech_error')
+        dll.prism_shutdown.assert_not_called()
+
+
+def fake_prism(*names: bytes) -> Mock:
+    dll = Mock()
+    dll.prism_init.return_value = 10
+    dll.prism_registry_count.return_value = len(names)
+    dll.prism_registry_id_at.side_effect = lambda ctx, i: i + 1
+    dll.prism_registry_name.side_effect = lambda ctx, uid: names[uid - 1]
+    dll.prism_registry_create.side_effect = lambda ctx, uid: uid
+    dll.prism_backend_initialize.return_value = 0
+    dll.prism_backend_get_features.return_value = REQUIRED
+    dll.prism_backend_speak.return_value = 0
+    return dll
 
 
 if __name__ == '__main__':

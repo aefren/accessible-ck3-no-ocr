@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **1.13.2 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 16 de diciembre de 2026.
+Versión del mod: **1.13.7 experimental**. Versión del juego: **Crusader Kings III 1.21.2**. Estado revisado el 20 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -11,7 +11,7 @@ Accessible CK3 (No OCR) hace jugable Crusader Kings III con lector de pantalla y
 Tiene dos partes:
 
 - **El mod**: adapta las ventanas del juego para que se puedan recorrer con el teclado. Lee los textos, los tooltips y los botones reales del juego, y pulsa los mismos botones que pulsaría el ratón. No simplifica el juego ni decide por ti: conserva requisitos, costes, confirmaciones y probabilidades.
-- **El programa acompañante**: se ejecuta junto al juego y envía a NVDA lo que el mod le indica.
+- **El programa acompañante**: se ejecuta junto al juego y envía al lector de pantalla lo que el mod le indica.
 
 No usa OCR, ni reconocimiento de imágenes, ni inteligencia artificial durante la partida, ni conexión a internet. Tampoco usa el ratón, con una sola excepción, explicada más abajo.
 
@@ -19,10 +19,10 @@ Hasta ahora hay más de 70 ventanas y paneles de la partida con lectura propia, 
 
 ## Antes de empezar: requisitos y límites
 
-- **Windows** y **NVDA**. NVDA es el único lector probado. El acompañante habla a través de la biblioteca Tolk, que en teoría admite otros lectores, pero nadie lo ha comprobado.
+- **Windows** y un **lector de pantalla**. La compañera usa Prism para detectar lectores como NVDA, ZDSR y JAWS. Abre solo el lector que quieras usar. El jugador confirmó la lectura en partida con NVDA. Falta probar esta versión con los demás lectores.
 - **CK3 1.21.2 de Steam, exactamente esa versión.** El instalador se niega a instalar el mod con otra versión. Tras cada parche del juego hay que esperar a que el mod se adapte.
 - **DLC**: el mod se desarrolla y se prueba con estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire. No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronations ni Wandering Nobles: el juego funciona con ellos, pero puede que el mod no lea las ventanas y los eventos que añaden. Los paquetes de atuendos, arte, edificios y música no cambian lo que lee el mod.
-- **Arranca siempre con `start.bat`**, con NVDA ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
+- **Arranca siempre con `start.bat`**, con el lector de pantalla ya abierto, y no desde Steam ni desde el lanzador de Paradox. Si no, el acompañante no se pone en marcha y no oirás nada.
 - **Solo partidas de un jugador.** En multijugador el mod no hace nada.
 - **Idioma**: el mod habla en el idioma del juego si tiene traducción para él: por ahora, inglés y español. Con el juego en cualquier otro idioma usa el inglés. La traducción empezó en 0.9.2 y ya cubre casi todo el mod:
   - el resumen de campaña (Alt+Z) y el reloj (Mayús+Z, Espacio, Z y X);
@@ -45,7 +45,7 @@ Lo normal es usar el paquete de una release: un zip con `install.bat`, `start.ba
 
 1. Descomprime el zip en una carpeta tuya, por ejemplo en Documentos, y no dentro de la carpeta del juego. Conserva esa carpeta mientras uses el mod: `start.bat` y `uninstall.bat` la necesitan.
 2. Cierra CK3 y ejecuta `install.bat`. Busca el juego en tus bibliotecas de Steam, comprueba que es la versión 1.21.2, copia el mod en la carpeta de mods del juego (dentro de Documentos) y lo activa. Tarda unos 20 segundos. Al terminar dice el resultado y espera a que pulses una tecla.
-3. Para jugar, abre NVDA y ejecuta `start.bat`. Arranca CK3 y el acompañante.
+3. Para jugar, abre tu lector de pantalla y ejecuta `start.bat`. Arranca CK3 y el acompañante.
 4. Para desinstalar, cierra CK3 y ejecuta `uninstall.bat`. Retira el mod y lo desactiva. Tus partidas y tus otros mods se conservan.
 
 Los mensajes del instalador están en inglés (desde 0.10.0), sea cual sea el idioma del juego o de Windows. Si algo falla, el instalador lo dice en una línea que empieza por «Error:». Los casos más probables:

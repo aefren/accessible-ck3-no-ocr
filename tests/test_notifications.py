@@ -1,10 +1,9 @@
 """0.3.10: anuncio de los avisos del juego (toasts y feed, AACNT1) y Registro de mensajes (tecla M, AACMS1)."""
-from contextlib import nullcontext
 from pathlib import Path
 import sys
 import threading
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'companion'), str(ROOT / 'tests')]
@@ -17,6 +16,7 @@ import notifications as nt  # noqa: E402
 from protocol import Decoder, NotificationMessage  # noqa: E402
 from sheet_harness import Obj, base_environment  # noqa: E402
 import speech  # noqa: E402
+from test_speech import fake_prism  # noqa: E402
 from test_gui_diagnostics import GuiEvaluator  # noqa: E402
 from test_main_tab_sheets import BINDINGS, GUI, SESSION, environment, harness  # noqa: E402
 
@@ -220,18 +220,15 @@ class CompanionTests(unittest.TestCase):
 
     def test_queued_announcement_does_not_interrupt(self):
         records, spoken, ready = [], threading.Event(), threading.Event()
-        dll = Mock()
-        dll.Tolk_DetectScreenReader.return_value = 'NVDA'
-        dll.Tolk_Output.return_value = True
+        dll = fake_prism(b'NVDA')
 
         def report(record):
             records.append(record)
             if record['event'] == 'reader':
                 ready.set()
-            if record['event'] == 'tolk_output':
+            if record['event'] == 'prism_output':
                 spoken.set()
-        with patch('speech.os.add_dll_directory', return_value=nullcontext()), patch('speech.ctypes.WinDLL', return_value=Mock()), \
-                patch('speech.ctypes.CDLL', return_value=dll):
+        with patch('speech.ctypes.CDLL', return_value=dll):
             voice = speech.Speech(Path('C:/fake'), report)
             try:
                 self.assertTrue(ready.wait(2))
@@ -239,8 +236,8 @@ class CompanionTests(unittest.TestCase):
                 self.assertTrue(spoken.wait(2))
             finally:
                 voice.close()
-        dll.Tolk_Output.assert_called_once_with('Grandeza de la corte aumentada.', False)
-        self.assertFalse(next(r for r in records if r['event'] == 'tolk_output')['interrupt'])
+        dll.prism_backend_speak.assert_called_once_with(1, b'Grandeza de la corte aumentada.', False)
+        self.assertFalse(next(r for r in records if r['event'] == 'prism_output')['interrupt'])
 
 
 class LogEntry(Obj):

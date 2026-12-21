@@ -65,7 +65,7 @@ def successful_records():
         row['monotonic'] = count * 10 + 1
         records.append(row)
         notice = feedback.accept(row)
-        records.append(dict(event='tolk_output', accepted=True, text=notice))
+        records.append(dict(event='prism_output', accepted=True, text=notice))
     records.append({'event': 'game_disconnected'})
     return records
 
@@ -222,7 +222,7 @@ class CharacterProbeEvidenceTests(unittest.TestCase):
             elif mutation == 'late':
                 next(r for r in rows if r.get('callback_count') == 1)['monotonic'] = 30
             elif mutation == 'speech':
-                next(r for r in rows if r['event'] == 'tolk_output')['accepted'] = False
+                next(r for r in rows if r['event'] == 'prism_output')['accepted'] = False
             elif mutation == 'session':
                 rows[0]['session'] = 'old'
             else:

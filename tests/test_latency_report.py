@@ -104,10 +104,10 @@ class LatencyReportTests(unittest.TestCase):
     def test_exact_read_survives_interleaved_chunks_and_legacy_uses_last(self) -> None:
         entries = [key(1), {'event': 'log_chunk', 'read_perf': 1.1, 'prepare_ms': 1, 'decode_ms': 2},
                    {'event': 'log_chunk', 'read_perf': 1.2},
-                   {'event': 'tolk_output', 'perf': 1.31, 'read_perf': 1.1, 'queued_perf': 1.11,
-                    'tolk_start': 1.25, 'tolk_end': 1.3}]
+                   {'event': 'prism_output', 'perf': 1.31, 'read_perf': 1.1, 'queued_perf': 1.11,
+                    'prism_start': 1.25, 'prism_end': 1.3}]
         row = pairs(entries)[0]
-        for field, value in zip(('game_ms', 'decode_ms', 'process_ms', 'queue_ms', 'tolk_ms',
+        for field, value in zip(('game_ms', 'decode_ms', 'process_ms', 'queue_ms', 'speech_ms',
                                  'companion_ms', 'total_ms'), (100, 2, 7, 140, 50, 200, 300)):
             self.assertAlmostEqual(row[field], value)
         entries[-1] = {'event': 'tolk_output', 'perf': 1.31}

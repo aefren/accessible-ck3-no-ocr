@@ -1,4 +1,4 @@
-"""Pulsación → lectura de debug.log (incluye sondeo) → cola → retorno de Tolk.
+"""Pulsación → lectura de debug.log (incluye sondeo) → cola → retorno de la biblioteca de voz.
 
 La pulsación se asocia por proximidad, no mide el inicio audible de la voz.
 Desde 1.13.3 cada petición identifica su lectura. Para registros antiguos se
@@ -38,12 +38,12 @@ def pairs(entries: list[dict]) -> list[dict]:
     keys = [r for r in entries if r.get('event') == 'key_input' and r.get('phase') == 'down'
             and not r.get('repeat') and 'input_perf' in r]
     chunks = [r for r in entries if r.get('event') == 'log_chunk' and 'read_perf' in r]
-    speech = [r for r in entries if r.get('event') == 'tolk_output' and 'perf' in r]
+    speech = [r for r in entries if r.get('event') in ('prism_output', 'tolk_output') and 'perf' in r]
     keys.sort(key=lambda k: k['input_perf'])
     by_read = {c['read_perf']: c for c in chunks}
     reads = sorted(by_read)
-    speech.sort(key=lambda s: s.get('tolk_end', s['perf']))
-    times = [s.get('tolk_end', s['perf']) for s in speech]
+    speech.sort(key=lambda s: s.get('prism_end', s.get('tolk_end', s['perf'])))
+    times = [s.get('prism_end', s.get('tolk_end', s['perf'])) for s in speech]
     rows = []
     for index, key in enumerate(keys):
         start = key['input_perf']
@@ -51,7 +51,7 @@ def pairs(entries: list[dict]) -> list[dict]:
         said = next((s for s in speech[bisect_left(times, start):bisect_left(times, end)]
                      if s.get('accepted', True) and s.get('queued_perf', start) >= start
                      and (s.get('read_perf') is None or s['read_perf'] >= start)), {})
-        finish = said.get('tolk_end', said.get('perf'))
+        finish = said.get('prism_end', said.get('tolk_end', said.get('perf')))
         read = said.get('read_perf')
         if said and 'read_perf' not in said:
             pos = bisect_right(reads, finish) - 1
@@ -61,7 +61,7 @@ def pairs(entries: list[dict]) -> list[dict]:
         prepare = block.get('prepare_ms')
         decode = block.get('decode_ms')
         queued = said.get('queued_perf')
-        call = said.get('tolk_start')
+        call = said.get('prism_start', said.get('tolk_start'))
         processing = (queued - read) * 1000 - decode - (prepare or 0) if None not in (queued, read, decode) else None
         modifiers = '+'.join(name for name, down in (key.get('modifiers') or {}).items() if down)
         rows.append({'key': f"{modifiers}+{key['key']}" if modifiers else key['key'],
@@ -71,7 +71,7 @@ def pairs(entries: list[dict]) -> list[dict]:
                      'prepare_ms': prepare, 'decode_ms': decode,
                      'process_ms': max(0, processing) if processing is not None else None,
                      'queue_ms': (call - queued) * 1000 if call is not None and queued is not None else None,
-                     'tolk_ms': (finish - call) * 1000 if call is not None else None,
+                     'speech_ms': (finish - call) * 1000 if call is not None else None,
                      'total_ms': (finish - start) * 1000 if finish is not None else None,
                      'text': said.get('text', '')})
     return rows
@@ -83,10 +83,10 @@ def percentile(values: list[float], fraction: float) -> float:
 
 
 STAGES = [('game_ms', 'Pulsación → lectura (incluye sondeo)'),
-          ('companion_ms', 'Lectura → retorno de Tolk'),
+          ('companion_ms', 'Lectura → retorno de la biblioteca de voz'),
           ('prepare_ms', 'Preparación del bloque'), ('decode_ms', 'Decodificación'), ('process_ms', 'Procesamiento hasta encolar'),
-          ('queue_ms', 'Espera en cola'), ('tolk_ms', 'Llamada a Tolk'),
-          ('total_ms', 'Total hasta Tolk')]
+          ('queue_ms', 'Espera en cola'), ('speech_ms', 'Llamada a la biblioteca de voz'),
+          ('total_ms', 'Total hasta la biblioteca de voz')]
 
 
 def summary(rows: list[dict]) -> list[str]:
@@ -125,7 +125,7 @@ def transport_report(entries: list[dict], rows: list[dict], detail: bool = False
         lines.append(f"Preparados durante el enfriamiento: {sum(m['age_at_creation'] < 5 for m in fresh)}. "
                      f"Avisos y sondas de ventana: {sum(m['kind'] in ('notification', 'window_probe') for m in fresh)}.")
     starts = [row['input_perf'] for row in rows]
-    announced = Counter(e.get('read_perf') for e in entries if e.get('event') == 'tolk_output'
+    announced = Counter(e.get('read_perf') for e in entries if e.get('event') in ('prism_output', 'tolk_output')
                         and e.get('accepted', True))
     by_time: dict[float, list[dict]] = defaultdict(list)
     for message in messages:
@@ -213,8 +213,8 @@ def main() -> None:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     entries = records(args.reader)
     rows = pairs(entries)
-    print('Asociación temporal con la tecla. Tolk no mide el inicio audible.')
-    if any(e.get('event') == 'tolk_output' and 'read_perf' not in e for e in entries):
+    print('Asociación temporal con la tecla. El registro no mide el inicio audible.')
+    if any(e.get('event') in ('prism_output', 'tolk_output') and 'read_perf' not in e for e in entries):
         print('Sin identificador de lectura se estima con el último bloque anterior.')
     print(f'{len(rows)} pulsaciones con sello preciso')
     print(f"Sin salida asociada en la ventana temporal: {sum(r['total_ms'] is None for r in rows)} "

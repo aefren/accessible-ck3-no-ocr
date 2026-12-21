@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '1.13.6-experimental'
+VERSION = '1.13.7-experimental'
 GAME_VERSION = '1.21.2'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 

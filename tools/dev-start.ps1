@@ -44,7 +44,7 @@ try {
     $pythonw = $python.Gui
     $logs = Reset-DevLogs $paths.Root
     $auditDir = $logs.AuditDir
-    Write-Output 'Starting Crusader Kings III with the mod and the screen reader companion. NVDA must be running.'
+    Write-Output 'Starting Crusader Kings III with the mod and the screen reader companion. Your screen reader must be running.'
     if ($CharacterProbe) {
         Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $auditDir 'character-probe-manifest.json')
         Copy-Item -LiteralPath $paths.Receipt -Destination (Join-Path $auditDir 'character-probe-install.json')

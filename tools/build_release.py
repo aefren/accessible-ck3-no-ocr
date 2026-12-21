@@ -167,7 +167,8 @@ sys.path.insert(0, companion)
 modules = sorted(name[:-3] for name in os.listdir(companion) if name.endswith('.py'))
 for module in modules:
     __import__(module)
-ctypes.WinDLL(os.path.join(app, 'mod', 'Tolk.dll'))
+from speech import load_prism
+load_prism(os.path.join(app, 'mod', 'prism.dll'))
 print(json.dumps({'prefix': sys.prefix, 'outside': outside, 'companion': modules}))
 '''
 
@@ -264,7 +265,8 @@ def build(output: Path, game: Path, make_zip: bool) -> Path:
     for name in TOOL_FILES:
         shutil.copy2(TOOLS / name, app / 'tools' / name)
     shutil.copytree(ROOT / 'companion', app / 'companion', ignore=shutil.ignore_patterns('__pycache__'))
-    shutil.copytree(ROOT / 'mod', app / 'mod')
+    (app / 'mod').mkdir()
+    shutil.copy2(ROOT / 'mod/prism.dll', app / 'mod')
     python_version = copy_python(app / 'python')
     manifest = generate_payload(game, app / 'payload', version, game_version)
     for name in LAUNCHERS:

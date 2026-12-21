@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **1.13.2 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 16 December 2026.
+Mod version: **1.13.7 experimental**. Game version: **Crusader Kings III 1.21.2**. Reviewed on 20 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -10,7 +10,7 @@ The mod's own spoken messages follow the game's language in almost every window.
 
 ## How it works
 
-The mod has its own cursor in the window that has the focus, and NVDA reads each element. You need neither the mouse nor the Windows focus: keys act on the window the mod has just announced.
+The mod has its own cursor in the window that has the focus, and your screen reader reads each element. You need neither the mouse nor the Windows focus: keys act on the window the mod has just announced.
 
 Two rules apply almost everywhere:
 
