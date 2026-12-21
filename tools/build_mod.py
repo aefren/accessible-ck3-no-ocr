@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse
 from dataclasses import dataclass
-import hashlib
+from launch_manifest import GAME_VERSION, SUPPORTED_VERSION, contract_hashes, game_version
 import json
 from pathlib import Path
 import uuid
@@ -13,7 +13,6 @@ import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
 VERSION = '1.13.7-experimental'
-GAME_VERSION = '1.21.2'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,13 +131,8 @@ RETURNING_SUB = f"GetVariableSystem.Exists('{main_menu.RETURN_SUB}')"
 navigation = main_menu.navigation
 
 
-def verify_game_contract(game: Path) -> None:
-    metadata = json.loads((game/'launcher/launcher-settings.json').read_text(encoding='utf-8-sig'))
-    if metadata.get('rawVersion') != GAME_VERSION:
-        raise ValueError(f'Versión de CK3 no admitida: {metadata.get("rawVersion")}; se requiere {GAME_VERSION}.')
-    for relative, expected in HASHES.items():
-        if not (game/relative).is_file() or hashlib.sha256((game/relative).read_bytes()).hexdigest().upper() != expected:
-            raise ValueError(f'Contrato de versión no reconocido: {relative}')
+def verify_game_contract(game: Path) -> dict[str, str]:
+    return contract_hashes(game, HASHES, 'Contrato de versión no reconocido')
 
 
 @parse_cache()
@@ -175,7 +169,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
     unexpected = [str(p.relative_to(output)) for p in output.rglob('*') if p.is_file() and p.relative_to(output).as_posix() not in allowed]
     if unexpected:
         raise ValueError(f'El destino contiene archivos ajenos o de otra sonda; usa una carpeta nueva: {unexpected}')
-    verify_game_contract(game)
+    game_hashes = verify_game_contract(game)
     source = (game/'game/gui/frontend_main.gui').read_text(encoding='utf-8-sig')
     tree = parse(source)
     roots = [b for b in tree.children if b.get('name') == 'mainmenu_panel_bottom']
@@ -428,12 +422,12 @@ def generate(game: Path, output: Path, session: str, test: bool,
     display_name = "Accessible CK3 (No OCR) - sonda de colecciones" if collection_probe else "Accessible CK3 (No OCR)"
     if character_probe:
         display_name += ' - sonda de carga y Alt+D'
-    (output/'descriptor.mod').write_text(f'version="{version}"\nname="{display_name}"\nsupported_version="{GAME_VERSION}"\ntags={{ "Utilities" }}\n', encoding='utf-8')
+    (output/'descriptor.mod').write_text(f'version="{version}"\nname="{display_name}"\nsupported_version="{SUPPORTED_VERSION}"\ntags={{ "Utilities" }}\n', encoding='utf-8')
     diagnostics = {'protocol': 'AACD1', 'experiment': experiment,
                    'targets': [t.identity for t in (*TARGETS, *(COLLECTION_TARGETS if collection_reading else ()), *extra_targets)] + list(STATES),
                    'shortcut_queries': 'unvalidated', 'counter_limit': 256,
                    'guard_policy': 'fixed-shortcuts-live-enabled-v1'}
-    manifest: dict[str, object] = {'session': session, 'version': version, 'test_navigation': test, 'hashes': HASHES, 'reading_controls': contracts(), 'gui_diagnostics': diagnostics, 'collection_probe': collection_contract, 'collections': collections,
+    manifest: dict[str, object] = {'session': session, 'version': version, 'test_navigation': test, 'hashes': game_hashes, 'reading_controls': contracts(), 'gui_diagnostics': diagnostics, 'collection_probe': collection_contract, 'collections': collections,
         'controls': [{'logical_id': c.logical_id, 'identity': c.identity, 'section': c.section, 'source': f'game/gui/frontend_main.gui:{c.line}'} for c in inventory] + main_menu.controls()}
     manifest['windows'] = PARENTS if collection_reading else {}
     manifest['campaign_clock'] = clock_contract() if details else {'enabled': False}
@@ -467,8 +461,9 @@ def generate(game: Path, output: Path, session: str, test: bool,
                                   'links': {county: [n.key for n in neighbors if n.kind != 'sea']
                                             for county, neighbors in sorted(province_map.neighbors.items())}}
                                  if details else {'enabled': False})
-    manifest['hashes'] = {**HASHES, **verify_events(game), **verify_province(game)}
-    manifest['game_version'] = GAME_VERSION
+    manifest['hashes'] = {**game_hashes, **verify_events(game), **verify_province(game)}
+    manifest['game_version'] = SUPPORTED_VERSION
+    manifest['generated_for'] = game_version(game)
     if window_probe:
         manifest['window_probe'] = 'AACZ1'
     if transport_trace:

@@ -54,8 +54,8 @@ FORBIDDEN_SUFFIXES = ('.dds', '.mesh', '.exe', '.dll')
 def mod_versions() -> tuple[str, str]:
     text = (TOOLS / 'build_mod.py').read_text(encoding='utf-8')
     version = re.search(r"^VERSION = '([^']+)'", text, re.M).group(1)
-    game = re.search(r"^GAME_VERSION = '([^']+)'", text, re.M).group(1)
-    return version, game
+    from launch_manifest import SUPPORTED_VERSION
+    return version, SUPPORTED_VERSION
 
 
 def skip_common(path: Path) -> bool:

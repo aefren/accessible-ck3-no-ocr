@@ -10,7 +10,7 @@ Idioma: el mod habla en el idioma del juego (inglés o español; inglés con cua
 REQUISITOS
 
 - Windows de 64 bits y un lector compatible con Prism, como NVDA, ZDSR o JAWS.
-- Crusader Kings III {game_version} de Steam, exactamente esa versión.
+- Crusader Kings III {game_version} de Steam.
 
 
 INSTALAR
@@ -22,8 +22,8 @@ INSTALAR
 Si algo falla, lo dice en inglés, en una línea que empieza por «Error:»:
 
 - Si CK3 está abierto («Close CK3 before…»), ciérralo y repite. El instalador no lo cierra.
-- Si tu copia de CK3 es de otra versión («This version of the mod is for CK3…»), dice para qué versión es el mod y cuál tienes, y no instala nada. Hay que esperar a una versión del mod para tu versión del juego.
-- Si un archivo del juego no es el que espera el mod («A file of your copy of CK3 is not the one the mod expects…»), lo nombra y no instala nada. Verifica la integridad de los archivos del juego en Steam y repite.
+- Si tu copia de CK3 es de otra serie («This version of the mod is for CK3…»), dice para qué versión es el mod y cuál tienes, y no instala nada. Hay que esperar a una versión del mod para tu versión del juego.
+- Si tienes el parche exacto usado para generar el mod y un archivo del juego no es el que espera el mod («A file of your copy of CK3 is not the one the mod expects…»), lo nombra y no instala nada. Verifica la integridad de los archivos del juego en Steam y repite.
 - Si el juego no está en una biblioteca de Steam («CK3 was not found…»), indícale dónde está. En el Explorador, con esta carpeta abierta, pulsa Alt+D, escribe cmd y pulsa Intro. En la consola, escribe esta orden con tu ruta:
   install.bat -GameRoot "D:\Juegos\Crusader Kings III"
   start.bat admite la misma opción.
@@ -50,7 +50,7 @@ Descomprime el paquete nuevo en otra carpeta, cierra CK3 y ejecuta su install.ba
 
 DESPUÉS DE UN PARCHE DE CK3
 
-Si el juego cambia de versión, start.bat se niega a arrancar con el mod. Hay que esperar a una versión del mod adaptada al parche. Mientras tanto, si quieres jugar sin el mod desde Steam, desinstálalo con uninstall.bat.
+install.bat y start.bat aceptan otros parches de la serie {game_version}. Los cambios del juego pueden afectar a la lectura o al teclado. Para otras series necesitas una actualización del mod.
 
 
 MÁS INFORMACIÓN

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cache
 import hashlib
+from launch_manifest import GAME_VERSION, game_version
 import json
 from pathlib import Path
 import re
@@ -113,7 +114,7 @@ def verify_sources(game: Path) -> dict[str, str]:
     expected: dict[str, str] = json.loads(CONTRACT.read_text(encoding='utf-8'))
     actual = {p.relative_to(game).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest().upper()
               for directory in (REGIONS, TITLES) for p in sorted((game / directory).glob('*.txt'))}
-    if actual != expected:
+    if actual.keys() != expected.keys() or (game_version(game) == GAME_VERSION and actual != expected):
         changed = sorted(key for key in actual.keys() | expected.keys() if actual.get(key) != expected.get(key))
         raise ValueError(f'Contrato geográfico no reconocido: {changed}')
     return actual

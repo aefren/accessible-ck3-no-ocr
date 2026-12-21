@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
+from launch_manifest import contract_hashes
 import json
 import re
 from pathlib import Path
@@ -79,10 +79,7 @@ def read_contract() -> dict:
 def verify(game: Path) -> dict[str, str]:
     frozen = read_contract()
     hashes = {**frozen['hashes'], **frozen['localization_hashes']}
-    for relative, expected in hashes.items():
-        if hashlib.sha256((game / relative).read_bytes()).hexdigest().upper() != expected:
-            raise ValueError(f'Contrato de eventos modificado: {relative}')
-    return hashes
+    return contract_hashes(game, hashes, 'Contrato de eventos modificado')
 
 
 def contract() -> dict[str, object]:

@@ -10,7 +10,7 @@ Language: the mod speaks the game's language (English or Spanish; English for an
 REQUIREMENTS
 
 - 64-bit Windows and a screen reader supported by Prism, such as NVDA, ZDSR or JAWS.
-- Crusader Kings III {game_version} from Steam, exactly that version.
+- Crusader Kings III {game_version} from Steam.
 
 
 INSTALL
@@ -22,8 +22,8 @@ INSTALL
 If something fails, it says so in a line that starts with "Error:":
 
 - If CK3 is running, close it and try again. The installer does not close it.
-- If your copy of CK3 is a different version, it says which version the mod is for and which one you have, and installs nothing. You have to wait for a version of the mod for your game version.
-- If a game file is not the one the mod expects, it names the file and installs nothing. Verify the integrity of the game files in Steam and try again.
+- If your copy of CK3 is outside the {game_version} series, it says which version the mod is for and which one you have, and installs nothing. You have to wait for a version of the mod for your game version.
+- If you have the exact patch used to build the mod and a game file is not the one the mod expects, it names the file and installs nothing. Verify the integrity of the game files in Steam and try again.
 - If the game is not in a Steam library, tell it where it is. In File Explorer, with this folder open, press Alt+D, type cmd and press Enter. In the console, type this command with your path:
   install.bat -GameRoot "D:\Games\Crusader Kings III"
   start.bat accepts the same option.
@@ -50,7 +50,7 @@ Unzip the new package into another folder, close CK3 and run its install.bat. It
 
 AFTER A CK3 PATCH
 
-If the game changes version, start.bat refuses to start with the mod. You have to wait for a version of the mod adapted to the patch. In the meantime, if you want to play without the mod from Steam, uninstall it with uninstall.bat.
+install.bat and start.bat accept other patches in the {game_version} series. Speech or keyboard controls may be affected by game changes. Other series require an updated mod.
 
 
 MORE INFORMATION

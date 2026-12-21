@@ -5,7 +5,38 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import uuid
+
+GAME_VERSION = '1.21.2'
+SERIES = '.'.join(GAME_VERSION.split('.')[:2])
+SUPPORTED_VERSION = SERIES + '.x'
+
+
+def supported(version: object) -> bool:
+    return isinstance(version, str) and re.fullmatch(re.escape(SERIES) + r'(?:\.[0-9]+){1,2}', version) is not None
+
+
+def game_version(game: Path) -> str:
+    metadata = json.loads((game / 'launcher/launcher-settings.json').read_text(encoding='utf-8-sig'))
+    version = metadata.get('rawVersion')
+    if not supported(version):
+        raise ValueError(f'Versión de CK3 no admitida: {version}. Se requiere {SUPPORTED_VERSION}.')
+    return version
+
+
+def contract_hashes(game: Path, expected: dict[str, str], error: str) -> dict[str, str]:
+    strict = game_version(game) == GAME_VERSION
+    hashes = {}
+    for relative, digest in expected.items():
+        path = game / relative
+        if not path.is_file():
+            raise ValueError(f'{error}: {relative}')
+        with path.open('rb') as stream:
+            hashes[relative] = hashlib.file_digest(stream, 'sha256').hexdigest().upper()
+        if strict and hashes[relative] != digest:
+            raise ValueError(f'{error}: {relative}')
+    return hashes
 
 
 def inspect_manifest(manifest_path: Path, game: Path, mode: str, installer: str = 'dev_install.bat',
@@ -21,11 +52,13 @@ def inspect_manifest(manifest_path: Path, game: Path, mode: str, installer: str 
     if manifest.get('test_navigation') or manifest.get('gui_diagnostics', {}).get('experiment') != 'baseline':
         raise ValueError(f'The installation contains a research variant. Run {installer}.')
     metadata = json.loads((game / 'launcher/launcher-settings.json').read_text(encoding='utf-8-sig'))
-    if metadata.get('rawVersion') != manifest['game_version']:
+    version = metadata.get('rawVersion')
+    generated = manifest.get('generated_for', manifest['game_version'])
+    if not supported(version) or not supported(generated) or manifest['game_version'] not in (SUPPORTED_VERSION, generated):
         if release:
-            raise ValueError(f'This version of the mod is for CK3 {manifest["game_version"]} and your game is CK3 '
+            raise ValueError(f'This version of the mod is for CK3 {SUPPORTED_VERSION} and your game is CK3 '
                              f'{metadata.get("rawVersion")}. You need a version of the mod for your version of the game.')
-        raise ValueError(f'The CK3 version changed; update the mod with {installer}.')
+        raise ValueError(f'This mod requires CK3 {SUPPORTED_VERSION}. Check the game version and run {installer}.')
     hashes = manifest.get('hashes')
     if not isinstance(hashes, dict) or not hashes:
         raise ValueError(f'The contract of game files is missing. Run {installer}.')
@@ -36,6 +69,8 @@ def inspect_manifest(manifest_path: Path, game: Path, mode: str, installer: str 
         if not path.is_file():
             raise ValueError(f'A file is missing from your copy of CK3: {relative}. Verify the integrity of the game '
                              'files in Steam.')
+        if version != generated:
+            continue  # Otro parche de la misma serie puede cambiar el contenido.
         with path.open('rb') as stream:
             actual = hashlib.file_digest(stream, 'sha256').hexdigest().upper()
         if actual != expected:

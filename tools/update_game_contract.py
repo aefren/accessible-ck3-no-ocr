@@ -24,7 +24,7 @@ import probe_bookmark_collections as bookmarks  # noqa: E402
 import province_navigation  # noqa: E402
 
 CONTRACT = TOOLS / 'event_contract.json'
-SOURCES = ('build_mod.py', 'new_game.py', 'province_navigation.py', 'probe_bookmark_collections.py')
+SOURCES = ('launch_manifest.py', 'build_mod.py', 'new_game.py', 'province_navigation.py', 'probe_bookmark_collections.py')
 
 
 def sha(path: Path) -> str:
@@ -60,7 +60,7 @@ def main() -> int:
         path = TOOLS / name
         text = path.read_text(encoding='utf-8')
         text = re.sub(r'[0-9A-F]{64}', lambda m: replacements.get(m.group(0), m.group(0)), text)
-        if name == 'build_mod.py':
+        if name == 'launch_manifest.py':
             text = re.sub(r"^GAME_VERSION = '[^']*'", f"GAME_VERSION = '{version}'", text, count=1, flags=re.M)
         path.write_text(text, encoding='utf-8')
     frozen = json.loads(CONTRACT.read_text(encoding='utf-8'))

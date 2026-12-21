@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+from launch_manifest import contract_hashes
 import math
 from pathlib import Path
 import pickle
@@ -107,10 +108,7 @@ class ProvinceMap:
 
 
 def verify(game: Path) -> dict[str, str]:
-    for relative, expected in MAP_HASHES.items():
-        if hashlib.sha256((game / relative).read_bytes()).hexdigest().upper() != expected:
-            raise ValueError(f'Contrato del mapa modificado: {relative}')
-    return dict(MAP_HASHES)
+    return contract_hashes(game, MAP_HASHES, 'Contrato del mapa modificado')
 
 
 def direction(angle: float) -> str:
@@ -182,8 +180,8 @@ def _cached(name: str, fingerprint: str, compute):
 
 
 def load_map(game: Path) -> ProvinceMap:
-    verify(game)
-    return _cached('map', str(Path(game).resolve()) + '|' + '|'.join(MAP_HASHES.values()), lambda: _compute_map(game))
+    hashes = verify(game)
+    return _cached('map', str(Path(game).resolve()) + '|' + '|'.join(hashes.values()), lambda: _compute_map(game))
 
 
 def _compute_map(game: Path) -> ProvinceMap:

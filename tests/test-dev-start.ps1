@@ -30,8 +30,8 @@ foreach ($relative in $script:ManagedFiles) {
     [IO.File]::WriteAllText($path, 'fixture')
 }
 [IO.File]::WriteAllText((Join-Path $gameRoot 'binaries/ck3.exe'), 'fake game')
-[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"test"}')
-$manifest = @{session=[Guid]::NewGuid().ToString();version='test';game_version='test';gui_diagnostics=@{experiment='baseline'};hashes=@{'binaries/ck3.exe'=(Get-FileHash (Join-Path $gameRoot 'binaries/ck3.exe')).Hash}}
+[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"1.21.2"}')
+$manifest = @{session=[Guid]::NewGuid().ToString();version='test';game_version='1.21.x';generated_for='1.21.2';gui_diagnostics=@{experiment='baseline'};hashes=@{'binaries/ck3.exe'=(Get-FileHash (Join-Path $gameRoot 'binaries/ck3.exe')).Hash}}
 [IO.File]::WriteAllBytes((Join-Path $paths.Target 'aac-manifest.json'), (ConvertTo-DevBytes $manifest))
 [IO.File]::WriteAllText($paths.Descriptor, 'fixture descriptor')
 [IO.File]::WriteAllText($paths.Config, '{"enabled_mods":["mod/accessible-ck3-no-ocr.mod"]}')
@@ -76,10 +76,13 @@ Invoke-Case 'rechaza mod desactivado' $false
 [IO.File]::WriteAllText($paths.Config, '{"enabled_mods":["mod/accessible-ck3-no-ocr.mod"]}')
 [IO.File]::WriteAllText((Join-Path $gameRoot 'binaries/ck3.exe'), 'changed')
 Invoke-Case 'rechaza juego modificado' $false
+[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"1.21.3"}')
+Invoke-Case 'acepta otro parche con archivos distintos' $true
+[IO.File]::WriteAllText($debugLog, 'preservar')
 [IO.File]::WriteAllText((Join-Path $gameRoot 'binaries/ck3.exe'), 'fake game')
-[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"changed"}')
+[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"1.22.0"}')
 Invoke-Case 'rechaza versión distinta' $false
-[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"test"}')
+[IO.File]::WriteAllText((Join-Path $gameRoot 'launcher/launcher-settings.json'), '{"rawVersion":"1.21.2"}')
 $runtime = Join-Path $paths.Target 'aac-runtime/companion/main.py'
 [IO.File]::WriteAllText($runtime, 'changed')
 Invoke-Case 'rechaza archivo instalado modificado' $false
