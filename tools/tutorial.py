@@ -1,9 +1,19 @@
 """Adaptación acotada del modal de bienvenida y retorno, dentro de la GUI nativa."""
 from __future__ import annotations
 from dataclasses import dataclass
+from gui_text import t
 from gui_source import apply_edits, parse
 
 MODIFIERS = 'Not(Or(IsAltDown, Or(IsCtrlDown, IsShiftDown)))'
+CTRL_ONLY = 'And(IsCtrlDown, Not(Or(IsAltDown, IsShiftDown)))'
+# Personajes del tutorial (GameSetup.GetTutorialCharacters, en el orden nativo: Irlanda y, con All Under Heaven, China).
+# Se leen dentro del item de su datamodel, el único contexto con BookmarkCharacter; Ctrl+Intro juega su tutorial con la
+# acción nativa del botón (GameSetup.OnPlayTutorial). Ctrl+Intro y no Intro: empezar una partida es una acción final.
+PLAY = ('play_first', 'play_second')
+PLAY_NAME = ("Concatenate(Localize('GAMESETUP_TUTORIAL_PROMPT_PLAY_TUTORIAL'), Concatenate(': ', "
+             "Concatenate(BookmarkCharacter.GetName, Concatenate(', ', BookmarkCharacter.GetTitleName))))")
+# Sin el DLC, el item de China no se ve (Bookmark.HasRequiredDLC): su fila se lee desde la raíz como no disponible.
+CHINA_DLC = "HasDlcFeature( 'all_under_heaven' )"
 
 @dataclass(frozen=True)
 class Reading:
@@ -14,14 +24,15 @@ class Reading:
     description: str = "''"
 
 READINGS = (
-    Reading('tutorial', 'title', 'text', "Localize('GAMESETUP_TUTORIAL_PROMPT_HEADER')",
-            "'Usa las flechas arriba y abajo para leer este diálogo. Intro solo activa Cerrar cuando está enfocado.'"),
+    Reading('tutorial', 'title', 'text', "Localize('GAMESETUP_TUTORIAL_PROMPT_HEADER')", t('th_keys')),
     Reading('tutorial', 'intro', 'text', "Localize('GAMESETUP_TUTORIAL_PROMPT_INTRO')"),
     Reading('tutorial', 'recommend', 'text', "Localize('GAMESETUP_TUTORIAL_PROMPT_RECOMMEND')"),
+    *(Reading('tutorial', logical, 'button', PLAY_NAME, t('th_play')) for logical in PLAY),
     Reading('tutorial', 'close', 'button', "Localize('CLOSE_LABEL')",
             "'Cierra la bienvenida y continúa en Nueva partida sin iniciar el tutorial.'"),
+    Reading('bookmarks', 'show_tutorial', 'button', "Localize('GAMESETUP_PLAY_TUTORIAL')", t('th_open')),
     Reading('bookmarks', 'summary', 'text', 'GameSetup.GetBookmarkName',
-            "Concatenate(GameSetup.GetSelectedDate.GetStringLong, '. Nueva partida. La selección de personajes todavía no está adaptada. Pulsa abajo para enfocar Atrás e Intro para volver al menú inicial.')"),
+            "Concatenate(GameSetup.GetSelectedDate.GetStringLong, '. Nueva partida. Arriba e Intro abren la bienvenida del tutorial. Pulsa abajo para enfocar Atrás e Intro para volver al menú inicial.')"),
     Reading('bookmarks', 'back', 'button', "Localize('BACK_LABEL')"),
 )
 
@@ -34,7 +45,8 @@ def concatenate(parts: list[str]) -> str:
 
 
 def contracts() -> list[dict[str, str]]:
-    lines = {'title': 4067, 'intro': 4107, 'recommend': 4116, 'close': 4075, 'summary': 1519, 'back': 871}
+    lines = {'title': 4067, 'intro': 4107, 'recommend': 4116, 'play_first': 4335, 'play_second': 4335, 'close': 4075,
+             'show_tutorial': 526, 'summary': 1519, 'back': 871}
     return [dict(window=r.window, logical_id=r.logical_id, identity=f'aac_{r.window}_{r.logical_id}',
                  section=r.window, role=r.role, source=f'game/gui/frontend_bookmarks.gui:{lines[r.logical_id]}') for r in READINGS]
 
@@ -67,20 +79,27 @@ def sequence(window: str) -> str:
 
 
 
-def publisher(reading: Reading, session: str, *, collections: bool = False) -> str:
+def index(logical: str) -> str:
+    """El item del datamodel que corresponde a una fila de PLAY (la posición del widget en el datamodel)."""
+    return f"EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32){PLAY.index(logical)}' )"
+
+
+def publisher(reading: Reading, session: str, *, collections: bool = False, extra: str = '', state: str = 'enabled') -> str:
     r = reading
     description = r.description
     if collections and r.window == 'bookmarks' and r.logical_id == 'summary':
-        description = "Concatenate(GameSetup.GetSelectedDate.GetStringLong, '. Nueva partida. Izquierda y derecha recorren resumen, grupos, escenarios, personajes, Elegir otro personaje, opciones y Atrás. Arriba y abajo recorren elementos, también durante la carga. Intro selecciona el elemento enfocado. Elegir otro personaje abre el mapa; dentro, G explora las regiones. Opciones permite abrir Reglas, leer Ironman y abrir DLC. Desde el resumen, abajo enfoca Atrás e Intro vuelve al menú.')"
+        description = "Concatenate(GameSetup.GetSelectedDate.GetStringLong, '. Nueva partida. Izquierda y derecha recorren resumen, grupos, escenarios, personajes, Elegir otro personaje, opciones y Atrás. Arriba y abajo recorren elementos, también durante la carga. Intro selecciona el elemento enfocado. Elegir otro personaje abre el mapa; dentro, G explora las regiones. Opciones permite abrir Reglas, leer Ironman y abrir DLC. Desde el resumen, Arriba e Intro abren la bienvenida del tutorial. Abajo e Intro vuelven al menú.')"
     command = concatenate([
         f"'help help AAC2|{session}|{r.window}|'", "GetVariableSystem.Get('aac_generation')", "'|'",
         "GetVariableSystem.Get('aac_revision')",
-        f"'|{r.logical_id}|aac_{r.window}_{r.logical_id}|{r.window}|{r.role}|enabled|'",
+        f"'|{r.logical_id}|aac_{r.window}_{r.logical_id}|{r.window}|{r.role}|{state}|'",
         r.name, "'|AAC_DESCRIPTION|'", description, "'|AAC_END|'", "' " + 'x'*8192 + "'",
     ])
     condition = f"And({focused(r.window, r.logical_id)}, Not(GetVariableSystem.HasValue('aac_start_notice', 'yes')))"
+    if extra:
+        condition = f'And({condition}, {extra})'
     return f'''widget = {{
-        name = aac_read_{r.window}_{r.logical_id}
+        name = aac_read_{r.window}_{r.logical_id}{'_alt' if state != 'enabled' else ''}
         size = {{ 1 1 }}
         alwaystransparent = yes
         visible = "[And({condition}, GetVariableSystem.Exists('aac_bm_transport_pulse'))]"
@@ -94,6 +113,7 @@ def publisher(reading: Reading, session: str, *, collections: bool = False) -> s
 
 def window_controller(window: str) -> str:
     order = tuple(r.logical_id for r in READINGS if r.window == window)
+    initial = 'summary' if window == 'bookmarks' else 'title'
     condition = 'GameSetup.ShouldShowTutorialPrompt'
     if window == 'bookmarks':
         condition = f'Not({condition})'
@@ -109,7 +129,7 @@ def window_controller(window: str) -> str:
             on_finish = "[GetVariableSystem.Clear('aac_bm_dispatch')]"
             on_finish = "[GetVariableSystem.Set('aac_generation', Concatenate(GetVariableSystem.Get('aac_generation'), 'g'))]"
             on_finish = "[GetVariableSystem.Set('aac_revision', 'r')]"
-            on_finish = "[GetVariableSystem.Set('aac_{window}_focus', '{order[0]}')]"
+            on_finish = "[GetVariableSystem.Set('aac_{window}_focus', '{initial}')]"
             on_finish = "[GetVariableSystem.Set('aac_window', '{window}')]"
         }}
     }}'''
@@ -135,8 +155,34 @@ def window_controller(window: str) -> str:
     return result
 
 
+def play_items(tree, session: str) -> tuple[int, int, str]:
+    """Lectura y Ctrl+Intro de cada personaje del tutorial, dentro de su item (contexto BookmarkCharacter)."""
+    play = '[GameSetup.OnPlayTutorial( BookmarkCharacter.Self )]'
+    buttons = [b for b in tree.descendants() if any(p.key == 'onclick' and p.value == play for p in b.properties)]
+    if len(buttons) != 1:
+        raise ValueError('Botón nativo de jugar el tutorial no reconocido.')
+    item = buttons[0]
+    while item.parent is not None and item.parent.kind != 'item':
+        item = item.parent
+    if item.parent is None or 'GetTutorialCharacters' not in (item.parent.parent.get('datamodel') or ''):
+        raise ValueError('Item de los personajes del tutorial no reconocido.')
+    readings = [r for r in READINGS if r.logical_id in PLAY]
+    first, second = (f"And({focused('tutorial', r.logical_id)}, {index(r.logical_id)})" for r in readings)
+    enabled = f'And({CTRL_ONLY}, Or({first}, And({CHINA_DLC}, {second})))'
+    key = f'''button = {{
+        name = aac_tutorial_play_key
+        size = {{ 1 1 }}
+        alpha = 0
+        shortcut = _ctrl_return
+        enabled = "[{enabled}]"
+        onclick = "[GameSetup.OnPlayTutorial( BookmarkCharacter.Self )]"
+    }}'''
+    widgets = ''.join(publisher(r, session, extra=index(r.logical_id)) for r in readings)
+    return (item.closing, item.closing, '\n' + widgets + '\n' + key + '\n')
+
+
 def adapt_tutorial(source: str, session: str, transport: str, *, collections: bool = False) -> str:
-    """Añade lectura y cierre; no añade ninguna acción de inicio de campaña."""
+    """Añade lectura, cierre y los personajes del tutorial (Ctrl+Intro juega su tutorial con la acción nativa)."""
     tree = parse(source)
     root = next(b for b in tree.children if b.get('name') == 'frontend_bookmarks')
     headers = [b for b in tree.descendants() if b.kind == '"button_close"' and b.get('onclick') == '[GameSetup.OnSkipTutorial]']
@@ -144,6 +190,13 @@ def adapt_tutorial(source: str, session: str, transport: str, *, collections: bo
     if len(headers) != 1 or len(backs) != 1:
         raise ValueError('Cierre del tutorial o regreso de Nueva partida incompatible.')
     close, back = headers[0], backs[0]
+    prompts = [b for b in root.descendants() if b.get('name') == 'play_tutorial']
+    if (len(prompts) != 1 or prompts[0].get('text') != 'GAMESETUP_PLAY_TUTORIAL'
+            or [p.value for p in prompts[0].properties if p.key == 'onclick'] != ['[GameSetup.OnShowTutorialPrompt]']
+            or prompts[0].get('enabled') or prompts[0].get('shortcut')):
+        raise ValueError('Botón de bienvenida del tutorial incompatible.')
+    prompt = prompts[0]
+    show = focused('bookmarks', 'show_tutorial')
     # El override hereda Escape de header_pattern; reemplazar el bloque de tooltip
     # permite acotarlo al modal. Intro se añade al botón original, no a una copia.
     header = close.parent
@@ -155,6 +208,13 @@ def adapt_tutorial(source: str, session: str, transport: str, *, collections: bo
             tooltip = "CLOSE_TOOLTIP"
             shortcut = "{shortcut(active('tutorial'), 'close_window')}"
         }}
+    '''))
+    # Intro abre el diálogo nativo. Al reabrirlo, empezar por el título aunque el foco anterior fuera Cerrar.
+    callback = next(p for p in prompt.properties if p.key == 'onclick')
+    edits.append((callback.start, callback.start, f'''
+        shortcut = confirm
+        enabled = "[And({MODIFIERS}, And({show}, Not(GetVariableSystem.HasValue('aac_start_busy', 'yes'))))]"
+        onclick = "[GetVariableSystem.Clear('aac_tutorial_focus')]"
     '''))
     back_key = next(p for p in back.properties if p.key == 'shortcut')
     # Escape no pasa al fondo tras cerrar el modal: requiere enfocar Atrás primero.
@@ -171,7 +231,7 @@ def adapt_tutorial(source: str, session: str, transport: str, *, collections: bo
     # Mantener las asignaciones nativas: no duplicar ni redirigir sus callbacks.
     guard = next(b for b in tree.descendants() if b.get('name') == 'aac_bookmarks_block_confirm')
     alt_key = next(p for p in guard.properties if p.key == 'shortcut' and p.value == 'confirm_2')
-    release = (f'Or({focused("tutorial", "close")}, Or({focused("bookmarks", "back")}, '
+    release = (f'Or({focused("tutorial", "close")}, Or(Or({show}, {focused("bookmarks", "back")}), '
                "GetVariableSystem.HasValue('aac_col_activation_ready', 'yes')))")
     running = "GetVariableSystem.Exists('aac_bookmarks_active')"
     edits.append((guard.closing, guard.closing,
@@ -215,6 +275,12 @@ def adapt_tutorial(source: str, session: str, transport: str, *, collections: bo
                      ('aac_emitting','aac_bm_emitting'), ('aac_active','aac_bookmarks_active')):
         scoped = scoped.replace(old, new)
     additions = window_controller('tutorial') + window_controller('bookmarks')
-    additions += ''.join(publisher(r, session, collections=collections) for r in READINGS)
+    additions += ''.join(publisher(r, session, collections=collections) for r in READINGS if r.logical_id not in PLAY)
+    # Sin All Under Heaven el item de China no existe a la vista: su fila dice que no está disponible.
+    china = next(r for r in READINGS if r.logical_id == 'play_second')
+    additions += publisher(Reading(china.window, china.logical_id, china.role,
+                                   "Localize('GAMESETUP_TUTORIAL_PROMPT_PLAY_TUTORIAL')", t('th_no_dlc')),
+                           session, extra=f'Not({CHINA_DLC})', state='disabled')
+    edits.append(play_items(tree, session))
     edits.append((root.closing, root.closing, additions + scoped + escape_guard + alt_guard))
     return apply_edits(source, edits)

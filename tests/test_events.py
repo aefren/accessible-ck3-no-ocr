@@ -573,8 +573,13 @@ class CampaignTransportTests(unittest.TestCase):
         self.hud = campaign(self.clock_hud, SESSION)
         self.blocks = {b.get('name'): b for b in parse(self.hud).descendants() if b.get('name')}
         self.e = GuiEvaluator()
+        # Variables de script del jugador: hide_ui_timeline la pone el tutorial (0 fuera de él).
+        self.player_vars: dict[str, int] = {}
+        player = SimpleNamespace(MakeScope=SimpleNamespace(
+            Var=lambda key: SimpleNamespace(GetValue=self.player_vars.get(key, 0))))
         self.e.environment.update(HasGameStartedForTheFirstTime=True, GameHasMultiplePlayers=False,
-            IsPauseMenuShown=False, TimelineWidget=SimpleNamespace(ShouldBeVisible=True),
+            IsPauseMenuShown=False, TimelineWidget=SimpleNamespace(ShouldBeVisible=True), GetPlayer=player,
+            GreaterThan_CFixedPoint=lambda a, b: float(str(a).removeprefix('(CFixedPoint)')) > float(str(b).removeprefix('(CFixedPoint)')),
             IntToString=lambda value: str(int(str(value).removeprefix('(int32)'))))
 
     def evaluate(self, expression: str):
@@ -709,6 +714,20 @@ class CampaignTransportTests(unittest.TestCase):
         self.assertEqual(self.emit(), command)
         self.assertIsNone(reader.accept(decoder.feed(b'Running console command: ' + command.encode())[0]))
         self.assertIsNone(self.emit(steps=10))
+
+    def test_tutorial_hidden_timeline_still_gives_campaign_focus(self) -> None:
+        # Sesión a39d268f (16/12/2026, CK3 en polaco): el tutorial pone hide_ui_timeline al jugador y
+        # oculta timeline_widget; sin latido no había dueño, ni «Campaña», ni aviso de la lección.
+        self.e.values.update(aac_generation='ggggg', aac_revision='rr')
+        self.player_vars['hide_ui_timeline'] = 1
+        self.step('aac_campaign_focus_state', 'aac_campaign_focus_step')
+        self.assertEqual(self.e.values['aac_campaign_owner'], 'yes')
+        self.assertEqual(self.e.values['aac_campaign_focus'], 'campaign')
+        self.assertNotIn('aac_timeline_alive', self.e.values)
+        # Al terminar ese tramo del tutorial vuelve a mandar el latido.
+        self.player_vars['hide_ui_timeline'] = 0
+        self.step('aac_campaign_focus_state', 'aac_campaign_focus_step')
+        self.assertEqual(self.e.values['aac_campaign_owner'], '')
 
     def test_closed_event_returns_to_campaign_when_timeline_is_back(self) -> None:
         # 021e45a9: tras Intro en «¡Asumir el destino!» nunca llegó «Campaña».

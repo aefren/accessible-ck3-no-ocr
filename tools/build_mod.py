@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '1.13.7-experimental'
+VERSION = '1.13.8-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +33,9 @@ HASHES = {
     'game/gui/shortcuts.shortcuts': '13BFFE9527D1968216FEAE3E65C4C1192F2512883BFC8A3EC2D674E690D9F73E',
     'game/gui/game_rules.gui': 'DD5D2898135A91EC630DCB30A9C005A871C4EDF172ABA719DB9E21FA679E2A7F',
     'game/gui/window_dlc_info.gui': 'CDA82922B2084F13C8CC1A0747032623DE37E8BBB2434B741894633B061E1D33',
+    # Lecciones con «Continuar sin ratón» en los pasos de tooltips anidados (tutorial_hints.adapt_lessons).
+    'game/common/tutorial_lessons/00_tutorial_lessons_basics.txt': '94273CE1F4B6F499CFDB76C2D2C8C15EC8C2AD25CFE73C013A982FACCE320B6A',
+    'game/common/tutorial_lessons/00_tutorial_lessons_china.txt': '6F2E0CB44EDCBF5DC0C9B1E7A4BA3EFE7E72D6B6FAF24D5B59726CFADCDC6BD0',
     'game/common/game_rules/00_game_rules.txt': 'C4540625FEEFD0E2FF79DB2F2A73FCECBE9CD680FF5BE3D4E73FE10D6EF1630B',
     'game/common/game_rules/01_empire_faith_gate_rules.txt': 'C04DC35C7D3CD4A0C414A1B61435D013D8601014D378CBED102E7B12733D64A9',
     'game/dlc_metadata/00_dlc_metadata.txt': '5CB8D695C221F2583F226DA60BB2F484D80F92C0D2DBA21DFC96B9E1C6C8D4C4',
@@ -166,6 +169,9 @@ def generate(game: Path, output: Path, session: str, test: bool,
     # 0.9.2: textos propios de la interfaz por idioma (gui_text).
     import gui_text
     allowed.update(gui_text.localization_outputs())
+    # Indicaciones «Con el mod» de las lecciones y sus dos archivos de lecciones adaptados (tutorial_hints).
+    import tutorial_hints
+    allowed.update(tutorial_hints.LESSON_OUTPUTS)
     unexpected = [str(p.relative_to(output)) for p in output.rglob('*') if p.is_file() and p.relative_to(output).as_posix() not in allowed]
     if unexpected:
         raise ValueError(f'El destino contiene archivos ajenos o de otra sonda; usa una carpeta nueva: {unexpected}')
@@ -417,7 +423,9 @@ def generate(game: Path, output: Path, session: str, test: bool,
         from event_accessibility import stamp_producers
         stamp_producers(output, window_probe=window_probe)
     # 0.9.2: en todas las variantes, porque las expresiones comunes (gui_expr) ya piden Localize('AAC_…').
-    gui_text.write_localization(game, output)
+    hints = tutorial_hints.step_hints(game) if details else {}
+    gui_text.write_localization(game, output, hints)
+    tutorial_hints.write(game, output, details)
     version = probe_version if character_probe else COLLECTION_PROBE_VERSION if collection_probe else VERSION
     display_name = "Accessible CK3 (No OCR) - sonda de colecciones" if collection_probe else "Accessible CK3 (No OCR)"
     if character_probe:
@@ -447,6 +455,10 @@ def generate(game: Path, output: Path, session: str, test: bool,
     manifest['front_menus'] = ({'enabled': True, 'load': front_load_sheet.contract(),
                                 'settings': {'protocol': 'AACST1', 'open': 'Intro en Configuración (o la tecla 0)'}}
                                if details else {'enabled': False})
+    manifest['tutorial_hints'] = {
+        'enabled': details, 'steps': len(hints), 'hinted_steps': sum(bool(v) for v in hints.values()),
+        'continue_without_mouse': sorted(tutorial_hints.NESTED_TOOLTIPS) if details else [],
+        'outputs': list(tutorial_hints.LESSON_OUTPUTS)}
     from notifications import contract as notifications_contract
     manifest['notifications'] = notifications_contract() if details else {'enabled': False}
     # 0.4: centros de los condados (provinces.png) para el rumbo de los vecinos del señorío (Ctrl+Mayús+G).

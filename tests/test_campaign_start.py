@@ -140,6 +140,15 @@ class StartTests(unittest.TestCase):
         self.e.run(parse(adapted).children[0], 'onclick')
         self.assertEqual(self.e.values['aac_start_notice'], '')
 
+    def test_start_is_blocked_on_the_tutorial_welcome_button(self):
+        self.e.environment['GameSetup'].ShouldShowTutorialPrompt = False
+        self.e.values.update(aac_bookmarks_active='yes', aac_window='bookmarks',
+                             aac_character_session='s', aac_lobby_active='')
+        for focus, expected in (('characters', True), ('show_tutorial', False), ('summary', True)):
+            self.e.values['aac_bookmarks_focus'] = focus
+            self.assertEqual(eval(context('s', 'bookmarks'), {'__builtins__': {}}, self.e.environment),
+                             expected, focus)
+
     def test_legacy_summary_cannot_overwrite_start_notice(self):
         self.e.environment['GameSetup'].ShouldShowTutorialPrompt = False
         self.e.values.update(aac_bookmarks_active='yes', aac_window='bookmarks', aac_bookmarks_focus='summary',

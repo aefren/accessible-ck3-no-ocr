@@ -26,6 +26,7 @@ import hashlib
 from pathlib import Path
 import re
 
+import tutorial_hints
 import gui_phrases_english
 import gui_text_english
 import gui_text_spanish
@@ -204,11 +205,17 @@ def check() -> None:
         raise ValueError('Clave de frase repetida o igual a una clave de texto.')
 
 
-def localization(language: str) -> str:
+def localization(language: str, hints: dict[str, str] | None = None) -> str:
     catalog = CATALOGS[catalog_language(language)]
     lines = [f'l_{language}:', f' {LANGUAGE_KEY}:0 "{language}"']
     lines += [f' {PREFIX}{key}:0 "{catalog[key]}"' for key in sorted(CATALOGS[REFERENCE])]
     lines += [f' {PREFIX}{key}:0 "{text(key, language)}"' for key in sorted(_PHRASE_KEYS)]
+    # Tutorial.GetStepKey permite resolver la indicación sin una cadena de condiciones en la GUI.
+    for step, key in sorted((hints or {}).items()):
+        if not re.fullmatch(r'[a-zA-Z0-9_]+', step):
+            raise ValueError(f'Invalid tutorial step: {step!r}')
+        value = catalog['th_lead'] + catalog[key] if key else ''
+        lines.append(f' {tutorial_hints.PREFIX}{step}:0 "{value}"')
     return '\n'.join(lines) + '\n'
 
 
@@ -221,7 +228,7 @@ def keys() -> list[str]:
             *(PREFIX + key for key in sorted(_PHRASE_KEYS))]
 
 
-def check_collisions(game: Path, output: Path) -> None:
+def check_collisions(game: Path, output: Path, hints: dict[str, str]) -> None:
     """Las claves del mod no pueden repetir el hash de otra del juego ni de otra del mod (localización por murmur3)."""
     from province_navigation import game_localization_hashes, murmur3
     taken = game_localization_hashes(game)
@@ -230,16 +237,17 @@ def check_collisions(game: Path, output: Path) -> None:
     for path in sorted((output / 'localization/english').glob('*.yml')):
         if path.name != 'aac_ui_l_english.yml':
             others.update(murmur3(k) for k in pattern.findall(path.read_text(encoding='utf-8-sig')))
-    own = [murmur3(k) for k in keys()]
-    clashes = [k for k, h in zip(keys(), own) if h in taken or h in others]
+    all_keys = keys() + [tutorial_hints.PREFIX + step for step in hints]
+    own = [murmur3(k) for k in all_keys]
+    clashes = [k for k, h in zip(all_keys, own) if h in taken or h in others]
     if len(set(own)) != len(own) or clashes:
         raise ValueError(f'Colisión de hash en las claves de texto del mod: {clashes}')
 
 
-def write_localization(game: Path, output: Path) -> None:
+def write_localization(game: Path, output: Path, hints: dict[str, str] | None = None) -> None:
     check()
     for relative, language in zip(localization_outputs(), LANGUAGES):
         path = output / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(localization(language), encoding='utf-8-sig')
-    check_collisions(game, output)
+        path.write_text(localization(language, hints), encoding='utf-8-sig')
+    check_collisions(game, output, hints or {})

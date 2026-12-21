@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **1.13.7 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 20 de diciembre de 2026.
+Versión del mod: **1.13.8 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 21 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -46,11 +46,20 @@ Desde CK3 1.21 las teclas 1, 2, 3, 4 y 0 del menú principal ya no hacen nada: u
 
 ## Nueva partida
 
-**Bienvenida del tutorial**: Arriba y Abajo recorren el texto; Intro sobre Cerrar la cierra.
+### Iniciar el tutorial
 
-**Pantalla de elección**:
+1. Abre **Nueva partida** desde el menú principal. Si oyes el resumen del escenario y la fecha, pulsa **Arriba** una vez. Al oír «Iniciar tutorial», pulsa **Intro** para abrir la bienvenida. Si ya estás en otra sección, pulsa Izquierda hasta «Iniciar tutorial».
+2. En la bienvenida, usa Arriba y Abajo para elegir Irlanda o China. China requiere All Under Heaven. Para seguir sin tutorial, pulsa Intro en Cerrar.
+3. Pulsa **Ctrl+Intro** sobre un personaje para empezar. Intro por sí solo deja el diálogo abierto. Espera a que cargue la partida tras oír «Empezando el tutorial. Puede tardar unos segundos».
+4. En Irlanda, pulsa **Ctrl+Mayús+T** para leer la primera lección. Baja hasta los dos botones que siguen a la descripción de las opciones. Pulsa Intro en el primero para el tutorial completo o en el segundo para el rápido.
 
-- **Izquierda y Derecha**: pasan entre el resumen, las fechas, los escenarios, los personajes, Opciones y Atrás.
+Si cierras la bienvenida que abriste con Intro, vuelves a «Iniciar tutorial». Pulsa Intro para abrirla otra vez o Abajo para volver al resumen. Puedes repetir el tutorial sin restablecer los consejos ni cambiar los ajustes.
+
+[Leer las lecciones y continuar sin ratón](#lecciones-del-tutorial-y-mensajes)
+
+### Pantalla de elección
+
+- **Izquierda y Derecha**: pasan entre Iniciar tutorial, el resumen, las fechas, los escenarios, los personajes, Opciones y Atrás.
 - **Arriba y Abajo**: recorren los elementos de cada sección.
 - **Intro**: elige la fecha, el escenario o el personaje. Sobre Atrás, vuelve al menú principal.
 - **Mayús+V**: tooltip del personaje enfocado, sin necesidad de elegirlo.
@@ -374,7 +383,10 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 
 ## Lecciones del tutorial y mensajes
 
-- Al abrirse una lección se avisa. **Ctrl+Mayús+T** la lee. Intro pulsa sus botones; **Ctrl+Intro omite la lección**; Escape devuelve el foco a la partida. Puedes seguir jugando con la lección abierta.
+- Cuando oigas el aviso de una lección, pulsa **Ctrl+Mayús+T** para leerla. Arriba y Abajo recorren el texto y los botones. Intro pulsa el botón enfocado. **Ctrl+Intro** sobre Omitir lección la omite.
+- Se conserva la instrucción original de CK3, incluso cuando pide hacer clic o pasar el cursor. La fila **Con el mod** explica cómo usar el teclado o indica qué acciones siguen requiriendo ratón. Si Siguiente está deshabilitado, Intro repite la instrucción y la pista cuando la hay.
+- En los pasos que piden abrir una ayuda dentro de otra, pulsa **Intro en Continuar sin ratón** para avanzar al mismo paso que con el ratón.
+- Escape devuelve el foco a la partida sin cerrar la lección. Cuando el tutorial muestre tu retrato, F1 abre tu ficha aunque las pestañas principales estén ocultas. **Ctrl+Mayús+T** vuelve a la lección.
 - **M (juego)** abre la configuración de mensajes y **Ctrl+2 (juego)** el Registro de mensajes, con los últimos 75 avisos. Mayús+V lee el tooltip de cada uno.
 
 ## Menú de pausa (Escape)

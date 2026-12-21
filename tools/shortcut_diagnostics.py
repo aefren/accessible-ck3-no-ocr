@@ -24,6 +24,7 @@ TARGETS = (
     Target('main_tooltip', 'main', 'aac_key_tooltip'),
     Target('main_page_down', 'main', 'aac_key_page_down'),
     Target('tutorial_close', 'bookmarks', 'button_close', True),
+    Target('bookmarks_tutorial', 'bookmarks', 'play_tutorial'),
     Target('bookmarks_back', 'bookmarks', 'back_button'),
     Target('bookmarks_confirm_guard', 'bookmarks', 'aac_bookmarks_block_confirm'),
     Target('bookmarks_alt_guard', 'bookmarks', 'aac_bookmarks_block_alt_confirm'),

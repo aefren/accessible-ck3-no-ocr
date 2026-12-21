@@ -4,7 +4,7 @@ Accesibilidad de Crusader Kings III para jugadores ciegos con lector de pantalla
 
 English instructions: README.txt.
 
-Idioma: el mod habla en el idioma del juego (inglés o español; inglés con cualquier otro idioma del juego) en todas las ventanas. Los textos que vienen del juego se leen en el idioma del juego. La traducción de las palabras propias del mod empezó en la versión 0.9.2 y desde la 0.9.5 cubre todas las ventanas, también la vista de condado. Los mensajes del instalador están en inglés, sea cual sea el idioma del juego o de Windows.
+Idioma. Los textos de CK3 conservan el idioma del juego. Las instrucciones y los avisos del mod se leen en español si CK3 está en español y en inglés en los demás casos. El instalador usa inglés.
 
 
 REQUISITOS
@@ -34,6 +34,13 @@ JUGAR
 Con el lector abierto, ejecuta start.bat. Arranca CK3 y el programa acompañante, que es el que habla con el lector.
 
 No abras el juego desde Steam ni desde el lanzador de Paradox: el acompañante no se pondría en marcha y no oirías nada.
+
+
+TUTORIAL
+
+Si Nueva partida anuncia el resumen del escenario, pulsa Arriba y luego Intro en Iniciar tutorial. En la bienvenida, elige un personaje con Arriba y Abajo. Ctrl+Intro inicia el tutorial. China requiere All Under Heaven.
+
+Cuando oigas el aviso de una lección, pulsa Ctrl+Mayús+T. Busca con Arriba y Abajo la fila «Con el mod» para oír las indicaciones de teclado. Si la lección pide abrir una ayuda dentro de otra, pulsa Intro en «Continuar sin ratón». Escape devuelve el foco a la partida.
 
 
 DESINSTALAR

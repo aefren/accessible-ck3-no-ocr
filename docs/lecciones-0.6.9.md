@@ -1,5 +1,7 @@
 # Lecciones del tutorial y consejos reactivos, 0.6.9
 
+La [adaptación del tutorial en 1.13.8](tutorial-1.13.8.md) añade indicaciones de teclado y una transición para las ayudas anidadas. Este documento describe la primera implementación de las lecciones.
+
 Pedido del jugador (23 de octubre de 2026, con tres capturas): implementar la lectura de los **consejos** (las alertas «?» de la barra superior) y de **la vista que abren**, respetando el orden de la imagen y los tooltips del juego (Mayús+V).
 
 ## Qué eran los consejos y qué fallaba

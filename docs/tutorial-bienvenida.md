@@ -1,6 +1,8 @@
 # Bienvenida al tutorial en Nueva partida
 
-**Alcance vigente, 3 de octubre de 2026:** código revisado 0.1.16. Intro tiene confirmación histórica en 0.1.6; 0.1.14 cambió el arbitraje a atajos fijos con `enabled`. Escape solo se ofrece sobre Cerrar; las pruebas de Reglas/DLC no confirman por extensión Escape del tutorial. Las fichas e inicio del tutorial siguen pendientes. La selección y descripciones de personajes destacados del fondo y la pila de ventanas ya están implementadas. El resto conserva el historial.
+**Actualización del 21 de diciembre de 2026.** La [versión 1.13.8](tutorial-1.13.8.md) permite volver a abrir la bienvenida con Arriba e Intro desde el resumen de Nueva partida, leer los personajes e iniciar el tutorial con Ctrl+Intro. La investigación de octubre se conserva como antecedente.
+
+**Alcance histórico, 3 de octubre de 2026.** código revisado 0.1.16. Intro tiene confirmación histórica en 0.1.6; 0.1.14 cambió el arbitraje a atajos fijos con `enabled`. Escape solo se ofrece sobre Cerrar; las pruebas de Reglas/DLC no confirman por extensión Escape del tutorial. Las fichas e inicio del tutorial siguen pendientes. La selección y descripciones de personajes destacados del fondo y la pila de ventanas ya están implementadas. El resto conserva el historial.
 
 **0.1.6 instalada y confirmada por el jugador:** Intro ejecutó el cierre original, desapareció el modal, se anunció escenario/fecha y Atrás recuperó Nueva partida. La protección de Intro sobre el resumen también quedó comprobada. Escape no aparece en la sesión y sigue pendiente. [Entrega, regla aprendida y evidencia](cesion-atajos-0.1.6.md).
 

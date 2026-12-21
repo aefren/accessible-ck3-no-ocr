@@ -462,18 +462,16 @@ PHRASES = {
     '. Nueva partida. Izquierda y derecha recorren resumen, grupos, escenarios, personajes, Elegir otro personaje, '
     'opciones y Atrás. Arriba y abajo recorren elementos, también durante la carga. Intro selecciona el elemento '
     'enfocado. Elegir otro personaje abre el mapa; dentro, G explora las regiones. Opciones permite abrir Reglas, leer '
-    'Ironman y abrir DLC. Desde el resumen, abajo enfoca Atrás e Intro vuelve al menú.':
+    'Ironman y abrir DLC. Desde el resumen, Arriba e Intro abren la bienvenida del tutorial. Abajo e Intro vuelven al menú.':
         '. New game. Left and right go through summary, groups, scenarios, characters, Choose another character, '
         'options and Back. Up and down go through items, also while loading. Enter selects the focused item. Choose '
         'another character opens the map; inside, G explores the regions. Options lets you open Rules, read Ironman '
-        'and open DLC. From the summary, down focuses Back and Enter returns to the menu.',
+        'and open DLC. From the summary, press Up then Enter to open the tutorial welcome. Down then Enter returns to the menu.',
     'Cierra la bienvenida y continúa en Nueva partida sin iniciar el tutorial.':
         'Closes the welcome and continues in New game without starting the tutorial.',
     'El tamaño de la colección DLC cambió; cierra y vuelve a abrir.': 'The size of the DLC collection changed; close and reopen.',
     'Identidad DLC desconocida, ambigua o duplicada.': 'Unknown, ambiguous or duplicate DLC identity.',
     'La colección DLC cambió; cierra y vuelve a abrir.': 'The DLC collection changed; close and reopen.',
-    'Usa las flechas arriba y abajo para leer este diálogo. Intro solo activa Cerrar cuando está enfocado.':
-        'Use the up and down arrows to read this dialog. Enter only activates Close when it is focused.',
 }
 
 

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **1.13.7 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 20 December 2026.
+Mod version: **1.13.8 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 21 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -48,11 +48,20 @@ Since CK3 1.21 the 1, 2, 3, 4 and 0 keys do nothing in the main menu: use the ar
 
 ## New Game
 
-**Tutorial welcome**: Up and Down browse the text; Enter on Close closes it.
+### Starting the tutorial
 
-**Selection screen**:
+1. Open **New Game** from the main menu. If you hear the scenario summary and date, press **Up** once. When you hear “Start Tutorial”, press **Enter** to open the welcome dialog. From another section, press Left until you reach “Start Tutorial”.
+2. In the welcome dialog, use Up and Down to choose Ireland or China. China requires All Under Heaven. Press Enter on Close to continue without the tutorial.
+3. Press **Ctrl+Enter** on a character to begin. Enter alone leaves the dialog open. Wait for the game to load after you hear “Starting the tutorial. It can take a few seconds.”
+4. In Ireland, use **Ctrl+Shift+T** to read the first lesson. Move down past the descriptions of the two options. Press Enter on the first button for the full tutorial or the second for the quick tutorial.
 
-- **Left and Right**: move between the summary, dates, scenarios, characters, Options and Back.
+If you opened the welcome dialog with Enter, closing it returns you to “Start Tutorial”. Press Enter to open it again or Down to return to the summary. You can replay the tutorial without resetting advice or changing settings.
+
+[Reading lessons and continuing without the mouse](#tutorial-lessons-and-messages)
+
+### Selection screen
+
+- **Left and Right**: move between Start Tutorial, the summary, dates, scenarios, characters, Options and Back.
 - **Up and Down**: browse the elements of each section.
 - **Enter**: chooses the date, scenario or character. On Back, returns to the main menu.
 - **Shift+V**: tooltip of the focused character, without having to choose them.
@@ -376,7 +385,10 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 
 ## Tutorial lessons and messages
 
-- When a lesson opens you are notified. **Ctrl+Shift+T** reads it. Enter presses its buttons; **Ctrl+Enter skips the lesson**; Escape gives the focus back to the campaign. You can keep playing with the lesson open.
+- When you hear a lesson announcement, press **Ctrl+Shift+T** to read it. Use Up and Down to browse the text and buttons. Enter presses the focused button. Press **Ctrl+Enter** on Skip lesson to skip it.
+- You still hear the game’s original instructions, including references to clicking or hovering. The **With the mod** row explains the keyboard controls or tells you which actions still require a mouse. When Next is disabled, Enter repeats the instructions and any keyboard hint.
+- When the lesson asks you to open a tooltip inside another tooltip, press **Enter on Continue without the mouse** to reach the same step.
+- Escape returns focus to the campaign and leaves the lesson open. Once your portrait appears, F1 opens your character sheet even if the main tabs are hidden. **Ctrl+Shift+T** returns to the lesson.
 - **M (game)** opens the message settings and **Ctrl+2 (game)** the Message Log, with the last 75 notices. Shift+V reads each one's tooltip.
 
 ## Pause menu (Escape)

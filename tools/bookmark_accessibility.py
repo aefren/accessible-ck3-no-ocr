@@ -297,7 +297,7 @@ def scan(session: str, spec: CollectionSpec, actions: tuple[str, ...],
 
 
 def navigation(rows: tuple[CollectionSpec, ...], *, other: bool = False) -> str:
-    order = ('summary', 'groups', 'scenarios', 'characters', *(('other',) if other else ()), 'options', 'back')
+    order = ('show_tutorial', 'summary', 'groups', 'scenarios', 'characters', *(('other',) if other else ()), 'options', 'back')
     result = ''
     for direction, delta in (('left', -1), ('right', 1)):
         target = get('aac_bookmarks_focus')
@@ -364,7 +364,9 @@ def adapt(source: str, game: Path, session: str, *, other: bool = False) -> tupl
             window = 'tutorial' if 'tutorial' in name else 'bookmarks'
             gate = f'And({MODIFIERS}, {active(window)})'
             if window == 'bookmarks':
-                gate = f"And({gate}, Or(GetVariableSystem.HasValue('aac_bookmarks_focus', 'summary'), GetVariableSystem.HasValue('aac_bookmarks_focus', 'back')))"
+                gate = (f"And({gate}, Or(GetVariableSystem.HasValue('aac_bookmarks_focus', 'show_tutorial'), "
+                        "Or(GetVariableSystem.HasValue('aac_bookmarks_focus', 'summary'), "
+                        "GetVariableSystem.HasValue('aac_bookmarks_focus', 'back'))))")
             key = next(p for p in b.properties if p.key == 'shortcut')
             edits.append((key.start, key.end, f'shortcut = _{name.rsplit("_", 1)[-1]}\nenabled = "[{gate}]"'))
         if name in ('aac_enter_bookmarks', 'aac_enter_tutorial'):

@@ -49,7 +49,32 @@ Test-Case 'instalar, actualizar y desinstalar restaura bytes y conserva archivos
     Assert-True (-not (Test-Path -LiteralPath $paths.Descriptor)) 'Quedó el descriptor instalado.'
     Uninstall-DevPayload $dir | Out-Null
 }
+function Remove-TestTutorial($Paths, $Receipt) {
+    foreach ($relative in $script:TutorialFiles) {
+        $Receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $Paths.Target $relative)
+    }
+}
+Test-Case 'actualizar desde 1.13.7 añade las lecciones y desinstalar limpia su carpeta' {
+    $dir = Join-Path $testRoot 'pre-tutorial'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    Remove-TestTutorial $paths $receipt
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:TutorialFiles) {
+        $lesson = Join-Path $paths.Target $relative
+        Assert-True ([IO.File]::ReadAllText($lesson).Contains('aac_continue')) "Falta la transición en $relative."
+        foreach ($probe in @($characterPayload, $probePayload)) {
+            Assert-True ((Get-HashOrNull (Join-Path $probe $relative)) -eq (Get-HashOrNull (Join-Path $game "game/$relative"))) "La sonda altera $relative."
+        }
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $paths.Target 'common/tutorial_lessons'))) 'Quedó la carpeta del tutorial.'
+}
 function Set-TestLegacyVoice($Paths, $Receipt) {
+    Remove-TestTutorial $Paths $Receipt
     $prism = 'aac-runtime/mod/prism.dll'
     $Receipt.files.PSObject.Properties.Remove($prism)
     Remove-Item -LiteralPath (Join-Path $Paths.Target $prism)

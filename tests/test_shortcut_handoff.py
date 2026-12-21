@@ -79,6 +79,7 @@ class ShortcutHandoffTests(unittest.TestCase):
             (True, 'tutorial', 'close', False, False),
             (False, 'tutorial', 'close', True, True),
             (False, 'bookmarks', 'summary', True, True),
+            (False, 'bookmarks', 'show_tutorial', False, True),
             (False, 'bookmarks', 'back', False, False),
             (True, 'bookmarks', 'back', True, True),
         )
@@ -88,6 +89,49 @@ class ShortcutHandoffTests(unittest.TestCase):
                 self.assertEqual(self.enabled('aac_bookmarks_block_confirm'), block_enter)
                 self.assertEqual(self.enabled('aac_bookmarks_block_escape'), block_escape)
                 self.assertTrue(self.enabled('aac_bookmarks_block_alt_confirm'))
+
+    def test_reopen_tutorial_from_summary_then_return_to_the_same_button(self) -> None:
+        self.context(False, 'bookmarks', 'summary')
+        self.engine.values.update(aac_generation='g', aac_revision='r')
+        button = self.widget('play_tutorial')
+        self.assertEqual(button.get('shortcut'), 'confirm')
+        self.assertEqual([p.value for p in button.properties if p.key == 'onclick'][-1],
+                         '[GameSetup.OnShowTutorialPrompt]')
+        self.assertFalse(self.enabled('play_tutorial'))
+        self.engine.run(self.widget('aac_bookmarks_down'))
+        self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'back')
+        self.engine.run(self.widget('aac_bookmarks_up'))
+        self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'summary')
+        self.engine.run(self.widget('aac_bookmarks_up'))
+        self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'show_tutorial')
+        self.assertTrue(self.enabled('aac_bookmarks_key_down'))
+        self.assertTrue(self.enabled('play_tutorial'))
+        for key in ('IsCtrlDown', 'IsAltDown', 'IsShiftDown'):
+            self.engine.environment[key] = True
+            self.assertFalse(self.enabled('play_tutorial'), key)
+            self.engine.environment[key] = False
+        self.engine.environment['GameSetup'].OnShowTutorialPrompt = None
+        for _ in range(2):
+            self.engine.values['aac_tutorial_focus'] = 'close'
+            self.engine.run(button, 'onclick')
+            self.assertEqual(self.engine.values['aac_window'], 'bookmarks')
+            self.engine.environment['GameSetup'].ShouldShowTutorialPrompt = True
+            self.assertFalse(self.enabled('play_tutorial'))
+            self.engine.run(self.widget('aac_initialize_tutorial'))
+            self.assertEqual(self.engine.values['aac_tutorial_focus'], 'title')
+            self.engine.values['aac_window_pending'] = ''
+            self.engine.environment['GameSetup'].ShouldShowTutorialPrompt = False
+            self.engine.run(self.widget('aac_initialize_bookmarks'))
+            self.assertFalse(self.enabled('play_tutorial'))
+            self.engine.values['aac_window_pending'] = ''
+            self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'show_tutorial')
+            self.assertTrue(self.enabled('play_tutorial'))
+        self.engine.run(self.widget('aac_collection_section_right'))
+        self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'summary')
+        self.engine.run(self.widget('aac_collection_section_left'))
+        self.assertEqual(self.engine.values['aac_bookmarks_focus'], 'show_tutorial')
+        self.engine.values['aac_visible_rules'] = 'yes'
+        self.assertFalse(self.enabled('play_tutorial'))
 
     def test_alt_guard_stays_independent_when_enter_is_released(self) -> None:
         self.context(True, 'tutorial', 'close')

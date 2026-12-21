@@ -1,3 +1,19 @@
+## Estado de 1.13.8 experimental · Tutorial con teclado probado en China
+
+21 de diciembre de 2026. Se adaptó la parte del tutorial del [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3) sobre `1630c74`. El jugador pidió conservar Prism y usar solo los catálogos de inglés y español del mod. [Detalle y recorrido pendiente](docs/tutorial-1.13.8.md).
+
+**Implementado.** Ctrl+Intro sobre un personaje inicia el tutorial. China requiere All Under Heaven. Ctrl+Mayús+T abre la lección aunque el tutorial oculte el reloj. F1 funciona al aparecer el retrato. Se identifica el paso por `Tutorial.GetStepKey`. En CK3 1.21.2, 282 de 538 pasos incluyen «Con el mod». «Continuar sin ratón» permite avanzar en los tres pasos de ayudas anidadas. Las dos lecciones se gestionan con `$script:TutorialFiles`. Las sondas copian los originales y las indicaciones se integran en `aac_ui`.
+
+**Comprobado técnicamente.** Pasaron 234 pruebas de Python y una adicional de Ctrl+Intro, 47 de instalación aislada y 12 de arranque simulado. `check_engine_api` no detectó funciones ausentes ni discrepancias de argumentos. La suite completa de Python queda sin ejecutar.
+
+**Reapertura de la bienvenida.** Cuando Nueva partida anuncia el resumen, Arriba enfoca «Iniciar tutorial» e Intro activa `GameSetup.OnShowTutorialPrompt` (diagnóstico `bookmarks_tutorial`). Se puede llegar también con Izquierda. Ctrl+Intro se bloquea en esa fila y sigue iniciando el tutorial en un personaje de la bienvenida. Al cerrar, Intro permite reabrirla desde el título. Instalado en la sesión `c89ff93d` con CK3 cerrado. El jugador confirmó el funcionamiento. El registro muestra Intro sobre show_tutorial, Ctrl+Intro sobre play_second y las indicaciones de China hasta «Liege».
+
+**Primera instalación verificada.** `dev_install.bat` reutilizó la generación en el perfil habitual, sesión `64285bc9`. Se comprobaron el recibo, el manifiesto y la activación en `dlc_load.json`. El jugador pidió expresamente no lanzar CK3 y permaneció cerrado. Queda por comprobar el recorrido completo de las tres modalidades.
+
+## Cambios anteriores en 1.13.7 y 1.13.6
+
+La [migración a Prism](docs/migracion-prism.md) de 1.13.7 se confirmó con NVDA en la ejecución `c797745e`. Falta confirmar otros lectores y el texto en una línea braille física. El cambio `1630c74` amplió el contrato a la serie 1.21.x. La [optimización de lectura de mensajes](docs/decodificacion-1.13.6.md) de 1.13.6 conserva sus mediciones y límites.
+
 ## Estado: 1.13.5 experimental, `dev_install.bat` reutiliza la generación como `install.bat`, comprobado técnicamente
 
 Pedido del jugador (17 de diciembre de 2026): «Actualiza la dev{install para que se comporte similar a la de install.bat.» Detalle en [docs/dev-install-reutilizable-1.13.5.md](docs/dev-install-reutilizable-1.13.5.md). Cambio solo del instalador de desarrollo, sobre el árbol de 1.13.5 sin commit; la versión del mod no cambia.
@@ -2311,16 +2327,15 @@ Primera funcionalidad solicitada y ya confirmada: las flechas recorren y anuncia
 ## Entorno y límites de la evidencia
 
 - Proyecto: `D:\repos\ck3`. Instalación de referencia: `D:\SteamLibrary\steamapps\common\Crusader Kings III` (el juego se movió de biblioteca en diciembre de 2026). `build_mod.GAME_CANDIDATES` también busca en `C:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III`.
-- Versión vigente (17 de diciembre de 2026): CK3 **1.21.2**, ejecutable x64. El generador comprueba `GAME_VERSION = '1.21.2'` y los hashes exactos de los 197 archivos contratados (`update_game_contract.py`, adaptación en `docs/port-ck3-1.21.2-0.11.1.md`). Tras un parche, seguir el procedimiento de `CLAUDE.md` (contrato, comparación con el paquete anterior y `check_engine_api.py`). Revalidar antes de cualquier integración binaria; no convertir estos datos en compatibilidad permanente.
+- CK3 x64 de la serie **1.21.x**. La referencia del generador es 1.21.2. En ese parche comprueba los hashes del contrato. En los demás parches admitidos calcula los hashes locales. Al validar la instalación se exigen los archivos y, si coincide el parche usado para generar, también sus hashes. Un parche admitido puede cambiar la interfaz. Tras un parche, seguir el procedimiento de `CLAUDE.md` y comprobar las llamadas al motor.
 - Línea base histórica del 2026-09-23, revalidada el 2026-09-29: CK3 1.19.0.6 (Scribe), Steam build 23530548, rama public, con cinco hashes contratados. Después el contrato pasó a 1.20.0.3 (`docs/compatibilidad-1.20.0.3.md`), a 1.21.1 en 0.9.0 (`docs/port-ck3-1.21-0.9.0.md`) y a 1.21.2 en 0.11.1.
 - Al crear estas instrucciones había un documento de antecedentes y dos DLL en `mod/`; no había código de integración, descriptor, sistema de compilación ni pruebas. La carpeta no era un repositorio Git.
-- `mod/Tolk.dll` y `mod/nvdaControllerClient64.dll` son x64. Reutilizar los binarios validados por el usuario: su carga en la compañera y la lectura integrada del menú ya se comprobaron y confirmaron con el jugador. No volver a pedir una prueba aislada de funcionamiento general. El recorrido accesible completo sigue pendiente por la activación y las nuevas superficies. Documentar versión, origen y licencia antes de distribuirlas.
-- El ejecutable de NVDA instalado declara 2025.3.2. La DLL local de controller client solo exporta `testIfRunning`, `speakText`, `cancelSpeech` y `brailleMessage`, con el prefijo `nvdaController_`. No asumir funciones de versiones más recientes.
+- Desde 1.13.7, `companion/speech.py` usa `mod/prism.dll` 0.18.4 para voz y braille. El instalador reconoce y retira las dos DLL antiguas gestionadas al actualizar. Véanse [procedencia y licencia](third_party/prism/README.md) y [pruebas de lectura](docs/migracion-prism.md).
 - Auditoría del menú inicial realizada con Computer Use e Inspect: UIA expone un panel `SDL_app` sin hijos; MSAA, un objeto cliente con `ChildCount = 0`. No hay botones accesibles ni patrones Invoke/Text/Value en la superficie observada. Consultar `docs/menu-inicial.md` y su evidencia. Esto descarta esa superficie como fuente suficiente en la configuración probada; no generalizar a cualquier versión/pantalla. La integración GUI/script de lectura y navegación ya está demostrada; la activación fiable y el recorrido jugable completo siguen pendientes.
 
 ## Arquitectura y orden de investigación
 
-La arquitectura objetivo es un **adaptador semántico de la GUI viva**, un núcleo de foco/navegación y una salida al lector. La fuente GUI/script y la salida Tolk ya están demostradas para las once opciones del menú inicial; la activación y las nuevas superficies requieren sus propias pruebas. No reiniciar esa investigación desde cero.
+La arquitectura objetivo es un **adaptador semántico de la GUI viva**, un núcleo de foco/navegación y una salida al lector. La fuente GUI/script y la lectura del menú inicial se comprobaron originalmente con Tolk. La compañera actual usa Prism y la activación y las nuevas superficies requieren sus propias pruebas. No reiniciar esa investigación desde cero.
 
 1. Consultar primero la auditoría UIA/MSAA ya realizada del menú. No repetirla sin una nueva versión, configuración o duda concreta. Para nuevas superficies, distinguir juego y launcher y comprobar etiquetas, roles, estados, cambios y acciones; si hay una superficie suficiente, reutilizarla.
 2. Investigar GUI/script en su contexto real: lectura de texto/estado vivo, captura de flechas, acción original y emisión estructurada. Los `.gui` y la localización ayudan a identificar contratos; no equivalen al árbol vivo ni a una API externa capaz de evaluarlos. `scripted_widgets` no proporciona automáticamente el contexto de una ventana nativa.
@@ -2347,7 +2362,7 @@ Primer recorrido: **menú principal → localizar y leer Cargar → abrir su ven
 - Diseñar intenciones configurables: recorrer elementos/secciones, activar, ajustar, describir, repetir, historial y volver. Auditar `game/gui/shortcuts.shortcuts` y las teclas del lector antes de asignarlas: Tab, números, F1–F10, Inicio, Re/Av Pág, Intro, Escape y espacio ya tienen usos.
 - Capturar solo las combinaciones del modo activo y solo con el juego en primer plano. Respetar edición de texto, modificadores y repetición; liberar entrada al perder foco o desactivar el mod. Una pulsación no debe cerrar dos niveles.
 - Cuando un control deba **liberar** un atajo para otro receptor, no depender de cambiar su `shortcut` dinámicamente a una tecla vacía: esa técnica falló en los bloqueadores de 0.1.5. Mantener el atajo fijo y gobernar la competencia con `enabled`; instrumentar receptor cedente, receptor destinatario y transición. Separar Alt+C u otras combinaciones que deban seguir bloqueadas.
-- Centralizar voz y braille detrás de una interfaz sustituible. Con Tolk, serializar sus llamadas y ciclo de vida en un hilo dedicado. No emitir simultáneamente por Tolk y controller client.
+- Centralizar la voz y el braille en `companion/speech.py`. Mantener las llamadas separadas para que un fallo de braille no haga repetir un aviso de voz ya aceptado.
 - Navegación interrumpe; notificaciones se priorizan y agrupan. Mantener historial independiente de la cola de voz, repetición y lectura por partes. Evitar narrar cada fotograma. SAPI solo será una alternativa elegida por el usuario, no sustituto silencioso del lector.
 - La emisión de texto no implementa por sí misma revisión, foco o navegación braille. Si se añade UIA, exponer propiedades, patrones y eventos reales y evitar anuncios duplicados con la salida directa.
 - Respetar la pausa del jugador y del juego. No reanudar automáticamente al cerrar una ayuda si otra causa mantiene la pausa. Empezar la validación con un jugador; ampliar el alcance de forma explícita.

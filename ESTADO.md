@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **1.13.7 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 20 de diciembre de 2026.
+Versión del mod: **1.13.8 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 21 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -87,7 +87,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 
 ### Empezar una partida nueva
 
-- **Probado**: leer y cerrar la bienvenida del tutorial.
+- **Probado**: leer y cerrar la bienvenida del tutorial. En 1.13.8 se probó volver a abrirla con Arriba e Intro desde el resumen de Nueva partida e iniciar el tutorial de China con Ctrl+Intro.
 - **Probado**: elegir fecha, escenario y personaje destacado, con su ficha completa (rasgos, habilidades, linaje, historia, acompañantes) y los tooltips.
 - **Corregido en 0.10.4, sin confirmar**: los personajes destacados de «A Never-Waning Moon» (Japón, 1066) decían «Colección incompleta o no disponible»; ahora se leen sus descripciones. Cada elemento dice ahora su nombre, si está seleccionado, la acción, la descripción y, al final, su posición («1 de 5»), para que la posición ya no corte la descripción. Ya no se dice «Disponible» (solo «No disponible» cuando lo está) y desaparece «Cargando colección»: al entrar en una sección se dice solo su nombre y al recargar la misma tras Intro no se dice nada.
 - **Probado**: elegir cualquier gobernante del mapa recorriendo regiones, reinos, ducados y condados, sin ratón.
@@ -106,7 +106,7 @@ Si se abre una ventana del juego que el mod todavía no adapta, oirás «Ventana
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
-- **Probado en parte**: las lecciones del tutorial y los consejos. Se leen, pero los botones Siguiente, Omitir, Atrás y Repetir están sin probar.
+- **Probado en parte.** El mod lee las lecciones y los consejos. En CK3 1.21.2, 282 de los 538 pasos tienen una indicación de teclado o un aviso sobre una limitación. «Continuar sin ratón» aparece en los tres pasos de ayudas anidadas. El jugador confirmó la lectura en el tutorial de China. Queda por comprobar el recorrido completo de las tres modalidades. [Teclas del tutorial](ATAJOS.md#iniciar-el-tutorial).
 
 ### Eventos, propuestas y confirmaciones
 

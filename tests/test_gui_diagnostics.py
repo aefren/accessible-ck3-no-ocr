@@ -136,6 +136,35 @@ class GuiEvaluator:
 
 
 class DiagnosticGuiTests(unittest.TestCase):
+    def test_tutorial_start_requires_matching_character_dlc_and_ctrl_alone(self) -> None:
+        source = (GAME / BOOKMARKS).read_text(encoding='utf-8-sig')
+        tree = parse(adapt_tutorial(protect_bookmarks(source), SESSION, TRANSPORT))
+        button = next(b for b in tree.descendants() if b.get('name') == 'aac_tutorial_play_key')
+        engine = GuiEvaluator()
+        engine.values.update(aac_bookmarks_active='yes', aac_window='tutorial')
+        env = engine.environment
+        env.update(IsCtrlDown=True, IsAltDown=False, IsShiftDown=False,
+                   EqualTo_int32=lambda n, value: n == int(value.removeprefix('(int32)')))
+
+        def enabled() -> bool:
+            return eval(button.get('enabled')[1:-1], {'__builtins__': {}}, env)
+
+        for dlc in (False, True):
+            env['HasDlcFeature'] = lambda name: dlc and name == 'all_under_heaven'
+            for index in (0, 1):
+                env['PdxGuiWidget'] = SimpleNamespace(GetIndexInDataModel=index)
+                for focus in ('play_first', 'play_second', 'close'):
+                    engine.values['aac_tutorial_focus'] = focus
+                    expected = (index == 0 and focus == 'play_first') or (index == 1 and dlc and focus == 'play_second')
+                    self.assertEqual(enabled(), expected, (index, focus, dlc))
+        engine.values['aac_tutorial_focus'] = 'play_second'
+        for modifier in ('IsCtrlDown', 'IsShiftDown', 'IsAltDown'):
+            env[modifier] = not env[modifier]
+            self.assertFalse(enabled(), modifier)
+            env[modifier] = not env[modifier]
+        engine.values['aac_window_pending'] = 'bookmarks'
+        self.assertFalse(enabled())
+
     def test_baseline_preserves_keyboard_actions_and_native_conditions(self) -> None:
         source = (GAME/BOOKMARKS).read_text(encoding='utf-8-sig')
         before = parse(adapt_tutorial(protect_bookmarks(source), SESSION, TRANSPORT))
@@ -253,6 +282,21 @@ class LoadWatchTests(unittest.TestCase):
             watch = LoadWatch()
             self.assertIsNone(watch.key(event, 0.0, enabled))
             self.assertEqual(watch.feed(self.LINE, 1.0), ('Cargando partida', False))
+
+    def test_control_enter_on_a_tutorial_character_announces_the_start_without_a_deadline(self) -> None:
+        from gui_diagnostics import LoadWatch
+        ctrl = {'shift': False, 'ctrl': True, 'alt': False}
+        for focus in ('play_first', 'play_second'):
+            watch = LoadWatch()
+            event = self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': focus})
+            self.assertEqual(watch.key(event, 100.0), 'Empezando el tutorial. Puede tardar unos segundos.')
+            self.assertIsNone(watch.expired(200.0))
+        for event, enabled in ((self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': 'play_second'}), False),
+                               (self.enter(last_snapshot={'window': 'tutorial', 'focus': 'play_first'}), True),
+                               (self.enter(modifiers={'shift': True, 'ctrl': True, 'alt': False},
+                                           last_snapshot={'window': 'tutorial', 'focus': 'play_first'}), True),
+                               (self.enter(modifiers=ctrl, last_snapshot={'window': 'tutorial', 'focus': 'close'}), True)):
+            self.assertIsNone(LoadWatch().key(event, 0.0, enabled))
 
     def test_missing_marker_warns_once_and_a_late_load_is_announced(self) -> None:
         """Run f3092a33: el Intro anunciado no llegó al juego y el jugador esperó 27 s en el menú."""

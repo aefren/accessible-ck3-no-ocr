@@ -87,6 +87,9 @@ def _ignored(tree: ast.AST) -> set[int]:
                           else '')
             if name in ERRORS or (name == 'append' and owner_name.endswith('errors')):
                 skip(node)
+            # contract_hashes usa el tercer argumento solo para construir ValueError.
+            if name == 'contract_hashes' and len(node.args) == 3:
+                skip(node.args[2])
             for keyword in node.keywords:
                 if keyword.arg in ('help', 'description'):
                     skip(keyword.value)

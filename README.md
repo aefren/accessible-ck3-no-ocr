@@ -7,7 +7,9 @@ Crusader Kings III accessibility for blind players with a screen reader, using t
 - **[Keyboard guide](KEYS.md)**: how to play the game with the mod, window by window.
 - **[Third-party components and their licenses](THIRD-PARTY-NOTICES.md)**.
 
-**The mod speaks the game's language in every window** (English or Spanish; English for any other language). The installer speaks English. Texts that come from the game are read in the game's language. The translation of the mod's own words started in 0.9.2 with the campaign summary, the clock, numbers and the companion's speech; 0.9.3 added the character window (F1), the top panel, events and the menus, 0.9.4 the rest of the windows except the county view, and 0.9.5 the county view.
+CK3 text stays in the game’s language. The mod’s own instructions and announcements use Spanish when CK3 is in Spanish and English otherwise. The installer uses English.
+
+**[Starting the tutorial](KEYS.md#starting-the-tutorial)**. From the New Game summary, press Up and then Enter to reopen the welcome dialog. Press Ctrl+Enter on a character. Press Ctrl+Shift+T to read a lesson and its keyboard hints. Thanks to [mojsior for the tutorial contribution](https://github.com/aefren/accessible-ck3-no-ocr/pull/3).
 
 The companion uses Prism 0.18.4. Start your screen reader before running the game. See [screen reader requirements](STATUS.md) and the [migration notes in Spanish](docs/migracion-prism.md).
 
@@ -28,6 +30,12 @@ Accesibilidad de Crusader Kings III para jugadores ciegos con lector de pantalla
 - **[Atajos de teclado](ATAJOS.md)**: cómo se maneja el juego con el mod, ventana por ventana.
 - **[Componentes de terceros y sus licencias](COMPONENTES-DE-TERCEROS.md)**.
 
+**Idioma.** Los textos de CK3 conservan el idioma del juego. Las instrucciones y los avisos del mod se leen en español si CK3 está en español y en inglés en los demás casos. El instalador usa inglés.
+
+La compañera usa Prism 0.18.4. Abre el lector antes de iniciar el juego.
+
+**[Iniciar el tutorial](ATAJOS.md#iniciar-el-tutorial)**. Desde el resumen de Nueva partida, pulsa Arriba y después Intro para recuperar la bienvenida. Pulsa Ctrl+Intro sobre un personaje. Ctrl+Mayús+T lee la lección y sus indicaciones de teclado.
+
 ### DLC compatibles
 
 El mod se desarrolla y se prueba con Crusader Kings III 1.21.2 y estos 13 DLC: The Royal Court, Tours and Tournaments, Roads to Power, All Under Heaven, Khans of the Steppe, The Northern Lords, The Fate of Iberia, Legacy of Persia, Friends and Foes, Wards and Wardens, Garments of the Holy Roman Empire, Fashion of the Abbasid Court y Elegance of the Empire.
@@ -37,6 +45,18 @@ No se ha probado con Legends of the Dead, Silk & Silver, By God Alone, Coronatio
 Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes redistribuirlo y modificarlo bajo los términos de la [GNU General Public License, versión 3](LICENSE). Se distribuye sin ninguna garantía. Las bibliotecas de terceros conservan su propia licencia. Los archivos de Crusader Kings III no forman parte del proyecto: el paquete de una release incluye copias adaptadas de algunos de ellos, que siguen siendo de Paradox Interactive y no están bajo la GPL.
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
+
+## 1.13.8 experimental · Tutorial con teclado
+
+Integración de la parte del tutorial del [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3). Ctrl+Intro inicia el tutorial del personaje enfocado. Ctrl+Mayús+T abre la lección con sus indicaciones de teclado. En los pasos de ayudas anidadas, Intro en «Continuar sin ratón» permite avanzar. [Alcance y pruebas](docs/tutorial-1.13.8.md).
+
+## 1.13.7 experimental · Lectores de pantalla y parches de CK3
+
+La compañera usa Prism 0.18.4 para la voz y el braille. El jugador confirmó la lectura con NVDA. [Migración y pruebas pendientes](docs/migracion-prism.md). El generador, el instalador y el arranque admiten los parches de la serie 1.21.x. La versión de referencia sigue siendo 1.21.2.
+
+## 1.13.6 experimental · Lectura de mensajes
+
+La compañera busca las cabeceras de los mensajes juntas y conserva los fragmentos incompletos para la siguiente lectura. [Mediciones y límites de la prueba](docs/decodificacion-1.13.6.md).
 
 ## 1.13.5: `dev_install.bat` reutiliza el mod ya generado
 

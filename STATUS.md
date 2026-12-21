@@ -1,10 +1,10 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **1.13.7 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 20 December 2026.
+Mod version: **1.13.8 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 21 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
-**Language: the mod speaks the game's language in every window.** Texts that come from the game are read in the game's language. The translation of the mod's own words (labels, counts, notices) into English started in 0.9.2; since 0.9.5 it covers every window, the county view included. Since 0.10.0 the installer speaks English, whatever the language of the game or of Windows. See "Language" below.
+**Language.** CK3 text stays in the game’s language. The mod’s instructions and announcements use Spanish when CK3 is in Spanish and English otherwise. The installer uses English.
 
 ## What it is
 
@@ -89,7 +89,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 
 ### Starting a new campaign
 
-- **Tested**: reading and closing the tutorial welcome.
+- **Tested**: reading and closing the tutorial welcome. In 1.13.8 the player reopened it with Up then Enter from the New Game summary and started the China tutorial with Ctrl+Enter.
 - **Tested**: choosing the date, scenario and featured character, with their full sheet (traits, skills, lineage, history, companions) and tooltips.
 - **Fixed in 0.10.4, unconfirmed**: the featured characters of "A Never-Waning Moon" (Japan, 1066) said "Collection incomplete or not available"; their descriptions are now read. Each item now says its name, whether it is selected, the action, the description and, at the end, its position ("1 of 5"), so the position no longer interrupts the description. "Available" is no longer said (only "Unavailable" when it applies), and "Loading collection" is gone: entering a section says only its name, and reloading the same section after Enter says nothing.
 - **Tested**: choosing any ruler on the map by browsing regions, kingdoms, duchies and counties, without a mouse.
@@ -108,7 +108,7 @@ If a game window opens that the mod does not adapt yet, you will hear "Game wind
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
-- **Partly tested**: tutorial lessons and tips. They are read, but the Next, Skip, Back and Repeat buttons are untested.
+- **Partly tested.** The mod reads lessons and tips. In CK3 1.21.2, 282 of 538 steps have an extra keyboard hint or a note about a limitation. “Continue without the mouse” is available in the three nested tooltip steps. The player confirmed that the China tutorial worked with a screen reader. Full walkthroughs of all three tutorials remain unverified. [Tutorial controls](KEYS.md#starting-the-tutorial).
 
 ### Events, proposals and confirmations
 

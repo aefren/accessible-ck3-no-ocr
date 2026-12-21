@@ -4,7 +4,7 @@ Crusader Kings III accessibility for blind players with a screen reader, using t
 
 Instrucciones en español: LEEME.txt.
 
-Language: the mod speaks the game's language (English or Spanish; English for any other game language) in every window. Texts that come from the game are read in the game's language. The translation of the mod's own words started in version 0.9.2; since version 0.9.5 it covers every window, the county view included. The installer's messages are in English.
+Language. CK3 text stays in the game’s language. The mod’s instructions and announcements use Spanish when CK3 is in Spanish and English otherwise. The installer uses English.
 
 
 REQUIREMENTS
@@ -34,6 +34,13 @@ PLAY
 With your screen reader running, run start.bat. It starts CK3 and the companion program, which is what talks to your screen reader.
 
 Do not start the game from Steam or from the Paradox launcher: the companion would not start and you would hear nothing.
+
+
+TUTORIAL
+
+If New Game announces the scenario summary, press Up and then Enter on Start Tutorial. In the welcome dialog, use Up and Down to choose a character. Ctrl+Enter starts the tutorial. China requires All Under Heaven.
+
+When a lesson is announced, press Ctrl+Shift+T. Use Up and Down to find “With the mod” for keyboard hints. If a lesson asks you to open a tooltip inside another tooltip, press Enter on “Continue without the mouse”. Escape returns focus to the game.
 
 
 UNINSTALL

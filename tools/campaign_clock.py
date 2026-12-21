@@ -34,6 +34,10 @@ for _value in reversed(range(1, 6)):
 TIMEOUT = 'w' * 16
 # Latido del reloj: TimelineWidget solo existe en el contexto de timeline_widget.
 TIMELINE = 'aac_timeline_alive'
+# El tutorial oculta timeline_widget con la variable hide_ui_timeline del jugador (desde la bienvenida hasta
+# lesson_basics_camera, lesson_basics_quick_resources_time o lesson_china_unpause): el latido se detiene con él y
+# la campaña quedaba muda en todo ese tramo. Misma expresión que el visible nativo de timeline_widget.
+HIDDEN_BY_TUTORIAL = "GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hide_ui_timeline').GetValue, '(CFixedPoint)0')"
 
 
 def capture() -> str:

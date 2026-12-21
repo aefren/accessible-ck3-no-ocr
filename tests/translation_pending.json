@@ -3,7 +3,7 @@
  "companion/identity_model.py": 2,
  "companion/keyboard_trace.py": 1,
  "companion/main.py": 3,
- "companion/speech.py": 2,
+ "companion/speech.py": 1,
  "tools/activity_host_sheet.py": 1,
  "tools/activity_invite_sheet.py": 1,
  "tools/activity_list_sheet.py": 2,

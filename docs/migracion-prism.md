@@ -1,6 +1,6 @@
 # Migración de Tolk a Prism
 
-20 de diciembre de 2026. Implementado en 1.13.7 experimental para CK3 1.21.2 en Windows x64. La compañera solo usa Prism 0.18.4. La [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3) documenta el caso de un jugador que usaba ZDSR y no recibía los anuncios con Tolk. El autor también señala que una línea braille ausente puede provocar un error aunque ZDSR ya haya hablado. Esta migración cubre la salida al lector. Los cambios del tutorial de esa propuesta quedan fuera de esta entrega.
+20 de diciembre de 2026. Implementado en 1.13.7 experimental para CK3 1.21.2 en Windows x64. La compañera solo usa Prism 0.18.4. La [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3) documenta el caso de un jugador que usaba ZDSR y no recibía los anuncios con Tolk. El autor también señala que una línea braille ausente puede provocar un error aunque ZDSR ya haya hablado. Esta migración cubre la salida al lector. La parte del tutorial se integró después en [1.13.8](tutorial-1.13.8.md).
 
 ## Prueba local
 

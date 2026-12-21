@@ -90,7 +90,17 @@ class TutorialGuiTests(unittest.TestCase):
             self.assertIn("'back'", back.get('enabled'))
             self.assertIn('Not(GameSetup.ShouldShowTutorialPrompt)', back.get('enabled'))
             self.assertEqual([p.value for p in back.properties if p.key == 'shortcut'], ['confirm', 'close_window'])
-            self.assertEqual(len(manifest['reading_controls']),6)
+            # Seis filas de la bienvenida y tres en Nueva partida (Iniciar tutorial, resumen y Atrás).
+            self.assertEqual(len(manifest['reading_controls']),9)
+            # El único receptor que juega un tutorial es Ctrl+Intro sobre el personaje enfocado, dentro de su item.
+            players=[b for b in tree.descendants() if b.properties and any(p.key=='shortcut' for p in b.properties)
+                     and any(p.key=='onclick' and 'OnPlayTutorial' in p.value for p in b.properties)]
+            self.assertEqual([b.get('name') for b in players],['aac_tutorial_play_key'])
+            self.assertEqual(players[0].get('shortcut'),'_ctrl_return')
+            for part in ('IsCtrlDown',"'aac_tutorial_focus', 'play_first'","'aac_tutorial_focus', 'play_second'",'GetIndexInDataModel'):
+                self.assertIn(part,players[0].get('enabled'))
+            clicks=[p.value for p in players[0].properties if p.key=='onclick']
+            self.assertEqual(clicks[-1],'[GameSetup.OnPlayTutorial( BookmarkCharacter.Self )]')
             self.assertFalse(any((b.get('name') or '').startswith('aac_probe') for b in tree.descendants()))
 
     def test_localization_keys_exist_and_match_native_texts(self) -> None:
