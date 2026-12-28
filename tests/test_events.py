@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+import re
 import sys
 import unittest
 import tempfile
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'companion')]
 
 from event_model import EventActivationWatch, EventEnterGuard, EventKeyGuard, EventReader, parse_event
-from event_accessibility import PROVIDERS, adapt, block_background, contract, read_contract, observe_expansion, frontend, campaign, generate_localization, struggle
+from event_accessibility import PROVIDERS, adapt, block_background, contract, read_contract, observe_expansion, frontend, campaign, generate_localization, observe_parent, struggle
 import event_names
 from event_model import is_editing, name_speech, echo
 from gui_source import parse
@@ -537,8 +538,7 @@ class EventGuiTests(unittest.TestCase):
         self.assertEqual((e.values['aac_campaign_focus'], e.values['aac_event_surface']), ('event', 'court_event'))
         self.assertEqual(e.values['aac_generation'], 'ggggg')
         self.assertIn('campaign>event', e.values['aac_event_pending_transition'])
-        # Ya es suyo: el siguiente paso no vuelve a reclamar, aunque la huella cambie.
-        e.values['aac_event_fingerprint'] = 'otra'
+        # Ya es suyo: el siguiente paso no vuelve a reclamar.
         e.run(step)
         self.assertEqual(e.values['aac_generation'], 'ggggg')
         # Sin la corte marcada no reclama.
@@ -546,17 +546,203 @@ class EventGuiTests(unittest.TestCase):
         e.run(step)
         self.assertEqual((e.values['aac_campaign_focus'], e.values['aac_generation']), ('royal_court', 'ggggg'))
 
+    def inserted(self, surface: str):
+        from types import SimpleNamespace
+        sys.path.insert(0, str(ROOT/'tests'))
+        from test_gui_diagnostics import GuiEvaluator
+        provider = next(p for p in PROVIDERS if p.surface == surface)
+        source = (GAME/'game'/provider.path).read_text(encoding='utf-8-sig')
+        flag = re.search(r"aac_\w+_window_active", provider.visible)[0]
+        beat = None
+        if surface != 'court_event':
+            root, window = (('activity_window', 'ActivityWindow') if flag == 'aac_activity_window_active'
+                            else ('activity_locale_window', 'ActivityLocaleWindow'))
+            # activity_locale_event es un tipo de window_activity.gui; su ventana está en el otro archivo.
+            host = GAME/'game/gui'/('window_activity.gui' if window == 'ActivityWindow' else 'window_activity_locale.gui')
+            observed = parse(observe_parent(host.read_text(encoding='utf-8-sig'), root, flag, f'{window}.HasActiveEvent'))
+            beat = next(b for b in observed.descendants() if b.get('name') == f'{flag}_beat_step')
+        tree = parse(adapt(source, provider, SESSION))
+        named = lambda name: next(b for b in tree.descendants() if b.get('name') == name)
+        tick = next(b for b in named(f'aac_event_claim_tick_{surface}').children if b.get('name') == 'aac_event_claim_tick_step')
+        event = SimpleNamespace(GetTitle='Haciendo tiempo', GetDescription='Los sirvientes corren', GetOptions=[1], IsShowingTransition=False)
+        e = GuiEvaluator()
+        e.environment.update(GameHasMultiplePlayers=False, IsPauseMenuShown=False, Localize=lambda key: '\n\n',
+            EventWindowViewInsert=SimpleNamespace(HasOpenEvent=True), CourtEventWindow=SimpleNamespace(IsVisible=True),
+            ActivityWindow=SimpleNamespace(HasActiveEvent=True), ActivityLocaleWindow=SimpleNamespace(HasActiveEvent=True),
+            EventWindowData=event, GetDataModelSize=len, IntToString=str,
+            GreaterThan_int32=lambda a, b: a > int(str(b).replace('(int32)', '')))
+        e.values.update(aac_campaign_focus='campaign', aac_generation='g')
+        return e, tick, beat, event, flag
+
+    def test_every_inserted_event_takes_the_focus_without_show(self) -> None:
+        """0.16.2 (sesión 22efc015): «Making Time» pausó el festín y el foco siguió en Campaña."""
+        for surface in ('activity_event', 'activity_locale_event', 'activity_locale_fullscreen', 'court_event'):
+            with self.subTest(surface=surface):
+                e, tick, beat, event, flag = self.inserted(surface)
+                e.run(tick)
+                self.assertEqual(e.values['aac_campaign_focus'], 'campaign')  # sin la marca de la ventana no reclama
+                if beat is None:
+                    e.values[flag] = 'yes'
+                else:
+                    e.run(beat)  # la marca se repone sin _show
+                self.assertEqual(e.values[flag], 'yes')
+                e.run(tick)
+                self.assertEqual((e.values['aac_campaign_focus'], e.values['aac_event_surface'], e.values['aac_generation']),
+                                 ('event', surface, 'gg'))
+                self.assertIn('campaign>event', e.values['aac_event_pending_transition'])
+                for _ in range(5):
+                    e.run(tick)
+                self.assertEqual(e.values['aac_generation'], 'gg')
+                # Evento encadenado en la misma ventana: una sola vez, cuando su texto se asienta.
+                event.GetTitle = 'Llegan los invitados'
+                for _ in range(5):
+                    e.run(tick)
+                self.assertEqual(e.values['aac_generation'], 'ggg')
+                self.assertIn('Llegan los invitados', e.values['aac_event_fingerprint'])
+
+    def test_inserted_event_waits_while_a_protagonist_sheet_is_open(self) -> None:
+        import event_names
+        e, tick, _, _, flag = self.inserted('activity_event')
+        e.values.update({flag: 'yes', event_names.INSPECT: 'yes', 'aac_campaign_focus': 'character'})
+        e.run(tick)
+        self.assertEqual(e.values['aac_campaign_focus'], 'character')
+        e.values[event_names.INSPECT] = ''
+        e.run(tick)
+        self.assertEqual(e.values['aac_campaign_focus'], 'event')
+
+    def test_two_inserted_events_do_not_alternate(self) -> None:
+        e, tick, _, _, flag = self.inserted('activity_event')
+        e.values.update({flag: 'yes', 'aac_campaign_focus': 'event', 'aac_event_surface': 'court_event', 'aac_event_priority': '1'})
+        e.run(tick)
+        self.assertEqual(e.values['aac_event_surface'], 'court_event')
+        e.values['aac_event_missing'] = 'yes'  # el otro evento ya no late
+        e.run(tick)
+        self.assertEqual(e.values['aac_event_surface'], 'activity_event')
+
+    def test_every_scripted_event_window_has_a_reader(self) -> None:
+        """Ninguna ventana de los guiones queda sin proveedor, directo o por el tipo del que deriva."""
+        gui, kinds, windows = GAME/'game/gui', {}, {}
+        for path in gui.rglob('*.gui'):
+            text = path.read_text(encoding='utf-8-sig')
+            kinds.update(re.findall(r'^[ \t]*type[ \t]+(\w+)[ \t]*=[ \t]*(\w+)', text, re.M))
+            if path.parent.name in ('event_windows', 'activity_window_widgets') or path.name in ('window_activity.gui', 'window_activity_locale.gui'):
+                for kind, name in re.findall(r'^[ \t]*(\w+)[ \t]*=[ \t]*\{[ \t\r]*\n[ \t]*name = "?(\w+)"?', text, re.M):
+                    if kind == 'window' or kind in kinds or 'event' in kind:
+                        windows.setdefault(name, set()).add(kind)
+        read = {p.kind.removeprefix('type ') for p in PROVIDERS if p.kind.startswith('type ')}
+        direct = {p.name for p in PROVIDERS if p.name}
+        used = set()
+        for path in (GAME/'game/events').rglob('*.txt'):
+            if path.parent.name != 'test_events':
+                used.update(re.findall(r'^[ \t]*window[ \t]*=[ \t]*(\w+)', path.read_text(encoding='utf-8-sig'), re.M))
+        self.assertGreater(len(used), 8)
+
+        def covered(name: str) -> bool:
+            if name in direct:
+                return True
+            for kind in windows.get(name, ()):
+                seen = set()  # dos archivos pueden definir tipos con nombres cruzados
+                while kind and kind not in seen:
+                    if kind in read:
+                        return True
+                    seen.add(kind)
+                    kind = kinds.get(kind)
+            return False
+        self.assertEqual(sorted(name for name in used if not covered(name)), [])
+
+    def test_portraits_are_only_read_in_the_capture_states(self) -> None:
+        """0.16.3 (crash 05:19:36): HasPortraitCharacter lee una lista que CK3 vacía al resolver el evento."""
+        for provider in PROVIDERS:
+            source = (GAME/'game'/provider.path).read_text(encoding='utf-8-sig')
+            reader = next(b for b in parse(adapt(source, provider, SESSION)).descendants()
+                          if b.get('name') == f'aac_event_reader_{provider.surface}')
+            places = {(b.get('name'), p.key) for b in reader.descendants() for p in b.properties
+                      if 'Portrait' in p.value or 'ShouldHideImprisonment' in p.value}
+            allowed = {('aac_event_person_slots', 'on_start')} | {
+                pair for n in range(5) for pair in ((f'aac_event_person_{n}', 'on_start'), (f'aac_event_person_open_{n}', 'onclick'))}
+            self.assertEqual(places, allowed if provider.portraits else set(), provider.surface)
+        for relative in event_names.WIDGETS:
+            native = (GAME/'game'/relative).read_text(encoding='utf-8-sig')
+            self.assertEqual(event_names.adapt(native, relative, SESSION).count('PortraitCharacter'), native.count('PortraitCharacter'))
+
+    def test_resolved_activity_event_never_reads_its_portraits_again(self) -> None:
+        from types import SimpleNamespace
+        for surface in ('activity_event', 'activity_locale_event', 'activity_locale_fullscreen'):
+            with self.subTest(surface=surface):
+                e, tick, _, event, flag = self.inserted(surface)
+                provider = next(p for p in PROVIDERS if p.surface == surface)
+                tree = parse(adapt((GAME/'game'/provider.path).read_text(encoding='utf-8-sig'), provider, SESSION))
+                named = lambda name: next(b for b in tree.descendants() if b.get('name') == name)
+                reads, played = [], []
+
+                def has(slot):
+                    self.assertTrue(event.alive, 'lectura de un evento resuelto')
+                    reads.append(slot)
+                    return slot == 'left_portrait'
+                event.alive, event.HasPortraitCharacter, event.ShouldShowPortraitInfo = True, has, lambda slot: True
+                e.environment.update(PdxGuiWidget=SimpleNamespace(TriggerAnimation=played.append))
+                capture = named('aac_event_person_capture_step')
+
+                def pulse():
+                    e.run(tick)
+                    played.clear()
+                    e.run(capture)
+                    names = [name for name in played if name != 'aac_event_person_noop']
+                    for name in names:
+                        if name == 'aac_event_person_slots':
+                            e.run(named(name), 'on_start')
+                        else:
+                            e.values[name] = 'Iacob'
+                    return names
+                e.values[flag] = 'yes'
+                self.assertEqual(pulse(), ['aac_event_person_slots'])
+                self.assertEqual(pulse(), ['aac_event_person_0'])
+                self.assertEqual([pulse() for _ in range(3)], [[], [], []])  # una sola vez
+                self.assertEqual(len(reads), 5)
+                # Elegir: la marca va antes de Select y ya no se lee nada, ni aunque el foco se vuelva a tomar.
+                clicks = [p.value for p in named('aac_event_activate').properties if p.key == 'onclick']
+                self.assertEqual(clicks[-1], '[EventOption.Select]')
+                self.assertTrue(any("'aac_event_busy', 'yes'" in c for c in clicks[:-1]))
+                e.values.update(aac_event_busy='yes', aac_event_done=e.values['aac_event_fingerprint'])
+                event.alive = False
+                self.assertEqual([pulse() for _ in range(3)], [[], [], []])
+                e.values['aac_campaign_focus'] = 'campaign'
+                self.assertEqual([pulse() for _ in range(3)], [[], [], []])
+                self.assertEqual(e.values['aac_campaign_focus'], 'event')
+                # CK3 reinicia los datos: el evento vacío no se reclama ni cuenta como presente.
+                event.GetTitle, event.GetDescription, event.GetOptions = '', '', []
+                generation, e.values['aac_campaign_focus'] = e.values['aac_generation'], 'campaign'
+                e.values['aac_event_seen_1'] = ''
+                e.run(next(b for b in named(f'aac_event_presence_{surface}').children if b.get('name') == 'aac_event_presence_step'))
+                self.assertEqual([pulse() for _ in range(4)], [[], [], [], []])
+                self.assertEqual((e.values['aac_generation'], e.values['aac_campaign_focus'], e.values['aac_event_seen_1']),
+                                 (generation, 'campaign', ''))
+                # Evento encadenado con datos nuevos: se leen otra vez.
+                event.alive, event.GetTitle, event.GetOptions = True, 'Llegan los invitados', [1, 2]
+                self.assertIn(['aac_event_person_slots'], [pulse() for _ in range(4)])
+
+    def test_native_selection_marks_the_event_as_resolved_first(self) -> None:
+        shared = (GAME/'game/gui/shared/event_windows.gui').read_text(encoding='utf-8-sig')
+        found = 0
+        for block in parse(observe_expansion(shared)).descendants():
+            clicks = [p.value for p in block.properties if p.key == 'onclick']
+            if '[EventOption.Select]' in clicks:
+                found += 1
+                before = clicks[:clicks.index('[EventOption.Select]')]
+                self.assertTrue(any("'aac_event_busy', 'yes'" in c for c in before))
+                self.assertTrue(any("'aac_event_done'" in c for c in before))
+        self.assertEqual(found, 3)
+
     def test_court_event_never_reads_portrait_slots(self) -> None:
         # 0.6.23 (crash 17:01:20, minidump: RSI = 'left_portrait', pila con aac_event_person_0/noop): elegir una
         # opción cambia la escena de la corte y las posiciones de retrato se leyeron sobre un nulo. El evento de
         # corte no tiene posiciones (GetInvolvedCharacters); las demás superficies las conservan.
         for provider in PROVIDERS:
             adapted = adapt((GAME/'game'/provider.path).read_text(encoding='utf-8-sig'), provider, SESSION)
-            reads = 'PortraitCharacter' in adapted or 'ShouldShowPortraitInfo' in adapted
-            self.assertEqual(reads, provider.portraits, provider.surface)
+            self.assertEqual('PortraitCharacter' in adapted, provider.portraits, provider.surface)
         court = next(p for p in PROVIDERS if p.surface == 'court_event')
         adapted = adapt((GAME/'game'/court.path).read_text(encoding='utf-8-sig'), court, SESSION)
-        self.assertNotIn('aac_event_person', adapted)
+        self.assertNotIn('aac_event_person_state', adapted)
 
 
 class CampaignTransportTests(unittest.TestCase):
@@ -936,9 +1122,9 @@ class NameRowTests(unittest.TestCase):
             button = blocks[f'aac_event_person_open_{index}']
             enabled = button.get('enabled')
             self.assertIn(f"'char/{index}'", enabled)
-            self.assertIn(f"ShouldShowPortraitInfo('{slot}')", enabled)
+            self.assertIn(f"HasValue('aac_event_person_has_{index}', 'yes')", enabled)
             # El personaje solo se lee en el onclick, nunca en la condición.
-            self.assertNotIn('GetPortraitCharacter', enabled)
+            self.assertNotIn('Portrait', enabled)
             clicks = [prop.value for prop in button.properties if prop.key == 'onclick']
             self.assertEqual(clicks[-1], f"[DefaultOnCharacterClick(EventWindowData.GetPortraitCharacter('{slot}').GetID)]")
             self.assertTrue(any("'aac_event_inspect', 'yes'" in c for c in clicks))

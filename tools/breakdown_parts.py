@@ -34,8 +34,11 @@ class Breakdowns:
         return Act(f"GetVariableSystem.Toggle('{self.flags[key]}')", reread=False,
                    said=f"Select_CString({self.open(key)}, 'Desglose plegado', 'Desglose desplegado')")
 
-    def rows(self, key: str, source: str, available: str = "'(bool)yes'") -> NestedRows:
-        """Lista anidada de `source` (un ValueBreakdown), visible con el desglose desplegado."""
+    def rows(self, key: str, source: str, available: str = "'(bool)yes'", name: str | None = None) -> NestedRows:
+        """Lista anidada de `source` (un ValueBreakdown), visible con el desglose desplegado.
+
+        0.16.4: `name` distingue varias listas que se despliegan con el mismo dato (el valor base y el cambio mensual).
+        """
         shown = self.open(key) if available == "'(bool)yes'" else f'And({available}, {self.open(key)})'
-        return NestedRows(f'{key}_breakdown', f'{source}.GetSubValues', TEXT, 'ValueBreakdown.GetSubValues', TEXT,
+        return NestedRows(f'{name or key}_breakdown', f'{source}.GetSubValues', TEXT, 'ValueBreakdown.GetSubValues', TEXT,
                           available=shown, numbered=False)

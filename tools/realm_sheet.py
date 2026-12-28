@@ -86,6 +86,12 @@ SUMMARY = Category('summary', "'Resumen'", (
                                f'{P}.GetDomicile.GetLocation.GetBaronyNameExplicitly']), ADVENTURER),
     Scalar('overlord', join([LIEGE_LABEL, "': '", f'{P}.GetOverlord.GetShortUIName']), f'{P}.HasOverlord',
            f'{P}.GetOverlord.GetRelationToStringExtended(GetPlayer)', person=f'{P}.GetOverlord'),
+    # 0.16.0: la pestaña «Jurisdicciones tributarias» del HUD (clanes; sin tecla propia), con sus condiciones. Hoja tax_sheet.
+    Scalar('tax', "Select_CString(GetPlayer.HasTaxSlots, 'Jurisdicciones tributarias. Intro: abrirlas', "
+                  "'Jurisdicciones tributarias. No tienes ninguna')",
+           "Or( GetPlayer.GetGovernment.IsType( 'clan_government' ), GetPlayer.HasTaxSlots )",
+           action=Act("ToggleGameViewData( 'manage_tax_slots', GetPlayer.GetID )", enabled='GetPlayer.HasTaxSlots',
+                      reason="'No tienes jurisdicciones tributarias'", reread=False)),
     Scalar('diarchy', DIARCHY, f'And(Not({ADVENTURER}), Not({DIARCHY_ON}))',
            "'Diarquía: no compartes el poder. Intro abre la ventana de la diarquía.'", action=OPEN_DIARCHY),
     Scalar('diarchy_on', DIARCHY, f'And(Not({ADVENTURER}), {DIARCHY_ON})',

@@ -108,6 +108,15 @@ class CourtierTests(unittest.TestCase):
         self.assertEqual(self.speak('_down'), 'Rasgos: ninguno. Fe: católica. Cultura: irlandesa.')
         self.assertEqual(self.speak('_up'), 'Diplomacia 10, Marcial 8, Administración 19, Intriga 1, Saber 10.')
 
+    def test_control_arrows_jump_between_courtiers(self):
+        """0.18.0: Ctrl+Abajo y Ctrl+Arriba, de nombre a nombre."""
+        self.h.claim()
+        self.speak()
+        self.assertTrue(self.speak('_ctrl_down', IsCtrlDown=True).startswith('Rónchú, '))
+        self.speak('_down', IsCtrlDown=False)
+        self.assertTrue(self.speak('_ctrl_up', IsCtrlDown=True).startswith('Rónchú, '))
+        self.assertTrue(self.speak('_ctrl_up', IsCtrlDown=True).startswith('Sétna, '))
+
     def test_shift_v_concatenates_the_tooltips_of_each_line(self):
         self.h.claim()
         self.speak()

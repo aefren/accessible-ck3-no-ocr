@@ -11,7 +11,7 @@ La hoja sigue las etapas del juego (ActivityPlanner.IsPlanningStage), en el orde
 - lugar (location): la guía y los lugares del mapa. No hay lista en el juego: cada icono del mapa
   (ActivityPlannerMapIcon, map_icon_layer.gui) se apunta en una casilla libre aac_pn_li_N con su nombre, su tooltip
   y si está elegido; Intro escribe el lugar en aac_pn_pick y el propio icono llama a su OnClick nativo. Sin ratón;
-- opciones (options): destino y días de viaje, intención, invitados (ventanas aún sin lectura), cada categoría de
+- opciones (options): destino y días de viaje, intención (ventana aún sin lectura), invitados (guests_sheet), cada categoría de
   opciones (Intro abre sus tarjetas) y el coste;
 - Ctrl+Intro pulsa el botón de la etapa desde cualquier fila («Confirmar» o «Empezar …»), con su motivo si no se puede.
 Los botones nativos con Intro y Alt+C se ceden mientras la hoja tiene el foco. Al cambiar de etapa el cursor salta
@@ -25,6 +25,7 @@ import campaign_sheets
 import main_tab_sheet
 from gui_expr import any_of, chain, listing, tick, whole
 from gui_source import apply_edits, parse
+from guests_sheet import special_guests
 from sheet_engine import Act, Category, NestedRows, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import get, join, set_value
 
@@ -47,6 +48,7 @@ EDITING = f'{P}.IsEditingOption'
 SELECTED_SPECIAL = f'{P}.GetSelectedSpecialOption'
 SINGLE = f'{TYPE}.IsSingleLocation'
 PLAN = f'{P}.AccessAsTravelPlanner.GetTravelPlanData'
+TRAVELLING = f'And({OPTIONS}, {PLAN}.HasNextDestination)'
 
 # --- lugares del mapa (casillas que llenan los iconos) ---
 SLOTS = 8
@@ -166,15 +168,22 @@ CATEGORIES = (
         Scalar('multi', "'Esta actividad elige varios destinos; esa elección no tiene lectura todavía.'",
                f'And({LOCATION}, Not({SINGLE}))'),
         # Opciones
-        Scalar('destination', join(["'Destino: '", f'{PLAN}.GetNextDestination.GetProvince.GetName',
-                                    "'. Viaje estimado: '", f'IntToString({P}.GetTotalEstimatedTravelDays)', "' días'"]),
-               f'And({OPTIONS}, {PLAN}.HasNextDestination)', lazy=True),
+        # 0.16.1 (CK3 se cerró al planear un festín, 28 de diciembre de 2026): ActivityPlanner.GetTotalEstimatedTravelDays lee
+        # la última fase planificada sin comprobar que haya alguna. La interfaz del juego no la usa: lee la fecha de llegada
+        # del último destino, con esta misma condición (window_travel_planner.gui).
+        Scalar('destination', join(["'Destino: '", f'{PLAN}.GetNextDestination.GetProvince.GetBaronyNameExplicitlyNoTooltip',
+                                    "'. Viaje estimado: '", f'{PLAN}.GetFinalDestination.GetEstimatedArrivalDate.GetTimeDiffFromNow']),
+               TRAVELLING, lazy=True),
+        Scalar('here', "Localize('ACTIVITY_DESTINATION_NO_TRAVEL_TIME')", f'And({OPTIONS}, Not({PLAN}.HasNextDestination))'),
         Scalar('intent', join(["'Intención: '", 'ActivityIntent.GetName']), f'And({OPTIONS}, Not({EDITING}))',
                detail='ActivityIntent.GetDescription', context=INTENT, lazy=True,
                action=Act(f"ToggleGameViewData('activity_intent_selection', {P}.AccessSelf)", reread=False)),
         Scalar('guests', join(["'Gestionar invitados ('", f'IntToString({P}.GetNumInvitedCharacters)', "')'"]),
                f'And({OPTIONS}, Not({EDITING}))',
                action=Act(f"OpenGameViewData('activity_guest_list', {P}.AccessSelf)", reread=False)),
+        # 0.16.0: invitados de honor (guests_sheet): elegir o cambiar a cada uno (quitarlos, en la lista de invitados).
+        special_guests('special_guests', f'{P}.AccessSpecialGuests', f'And({OPTIONS}, Not({EDITING}))',
+                       f'{P}.GetSpecialGuestOnInviteEffectDesc( ActivitySpecialGuest.Self )', clearing=False),
         OPTION_ROWS,
         Scalar('cost', join(["'Coste: '", COST, f"Select_CString({BREAKDOWN}.CanAffordCosts(GetPlayer), '', ', no puedes pagarlo')"]),
                f'And({OPTIONS}, Not({EDITING}))'),
@@ -183,9 +192,11 @@ CATEGORIES = (
 )
 CONFIRM_ACTS = (Act(f'{P}.ProgressPlanningStage', enabled=f'And(Or({SPECIAL}, {OPTIONS}), {P}.CanProgressPlanningStage)',
                     reread=False, reason=join(["'No se puede. '", f'{P}.GetCanProgressPlanningStageTooltip'])),)
-STAGE = chain([(EDITING, "'edit'"), (SPECIAL, "'special'"), (LOCATION, "'location'"), (OPTIONS, "'options'")], "'other'")
+STAGE = chain([(EDITING, "'edit'"), (SPECIAL, "'special'"), (LOCATION, "'location'"),
+               (TRAVELLING, "'options'"), (OPTIONS, "'options_here'")], "'other'")
 # 0.7.16: la provincia capital salía con el nombre del condado («Úlster» en vez de Ráth Bhoth): nombre de la baronía.
-TARGET = chain([(SPECIAL, "'special'"), (EDITING, "'cards_label'"), (LOCATION, "'location'"), (OPTIONS, "'destination'")],
+TARGET = chain([(SPECIAL, "'special'"), (EDITING, "'cards_label'"), (LOCATION, "'location'"), (TRAVELLING, "'destination'"),
+                (OPTIONS, "'here'")],
                "'quit'")
 SHEET = Sheet(
     **sheet_options(SPEC), root=P, root_widget='aac_activity_planner_sheet', identity=f'{TYPE}.GetKey',

@@ -9,9 +9,18 @@ from sheet_engine import Act, NestedRows, Scalar
 from shortcut_diagnostics import get, join
 
 
-def sorting(model: str) -> tuple[Scalar, ...]:
-    rows = [Scalar('sort_reverse', "'Invertir orden. Intro'", context=model,
-                   action=Act('CharacterSelectionList.RevertSortOrder'))]
+def sorting(model: str, criterion: str | None = None) -> tuple[Scalar, ...]:
+    """Orden de la lista. Con «criterion» (0.18.0, el buscador), la variable donde un espejo deja el criterio de «Ordenar por», y
+    el sentido del orden, que la ventana dice en el tooltip de su botón (CHARACTER_SORT_BY)."""
+    if criterion:
+        way = "Select_CString(CharacterSelectionList.GetSortOrder, 'ascendente', 'descendente')"
+        other = "Select_CString(CharacterSelectionList.GetSortOrder, 'descendente', 'ascendente')"
+        rows = [Scalar('sort_by', join(["'Ordenado por: '", get(criterion)]), f"Not(EqualTo_string({get(criterion)}, ''))",
+                       "'Este criterio solo se cambia con el ratón. Con el teclado puedes ordenar por una habilidad'"),
+                Scalar('sort_reverse', join(["'Orden '", way, "'. Intro: invertir'"]), context=model,
+                       action=Act('CharacterSelectionList.RevertSortOrder', said=join(["'Orden '", other])))]
+    else:
+        rows = [Scalar('sort_reverse', "'Invertir orden. Intro'", context=model, action=Act('CharacterSelectionList.RevertSortOrder'))]
     for i, key in enumerate(('diplomacy', 'martial', 'stewardship', 'intrigue', 'learning')):
         rows.append(Scalar('sort_' + key,
                            join(["'Ordenar por '", f"Localize('game_concept_{key}')",

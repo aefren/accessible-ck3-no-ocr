@@ -102,7 +102,7 @@ class View(Loose):
                    Self='province',
                    HasActiveSiege=False, HasActiveRaid=False, IsRealmCapital=False, IsOccupied=False, HasFort=b.index == 0,
                    GetFortLevel=2, GetEpidemicResistance=15, GetFaithsWithHolySiteInHoldingDesc='',
-                   GetLoot=Obj(), GetLootTooltip='Botín', RazeHolding=lambda who: 'raze',
+                   GetLoot=Obj(), GetLootTooltip='Botín', GetLootBreakdownTooltip=breakdown('0', sub_value('Impuesto', '0')), RazeHolding=lambda who: 'raze',
                    # 0.9.0: invierno, terreno y acantonamiento son datos propios de la ventana en CK3 1.21.
                    GetTerrain=Obj(GetNameNoTooltip='Colinas'), GetTerrainTooltipFor=lambda who: 'Defensa +2',
                    HasWinter=self.world.winter > 0, HasWinterLevel=lambda level: number(level) == self.world.winter,
@@ -127,7 +127,7 @@ class View(Loose):
 
     @property
     def GetHolding(self):
-        return Loose(GetIncome=1.37, GetTaxTooltip='Desglose del impuesto', GetMaxLevySize=30, GetLeviesTooltip='Desglose de levas',
+        return Loose(GetFoodSupply=4, GetFoodRequirement=6, GetIncome=1.37, GetTaxTooltip='Desglose del impuesto', GetMaxLevySize=30, GetLeviesTooltip='Desglose de levas',
                    GetBarterGoodsIncome=0, GetBarterGoodsIncomeTooltip='', GetHolder=Obj(HasBarterGoods=False),
                    GetType=Obj(HasParameter=lambda key: False),
                    GetProvince=Loose(GetLoot=0, GetLootTooltip='Botín'))
@@ -149,14 +149,19 @@ class World:
         self.log = []
         self.player = Obj(GetUINameNoTooltip='Harold', GetID=1, IsValid=True, IsPlayer=True, IsOtherLiegeOrAbove=lambda who: False,
                           GetRelationToString=lambda who: '', GetTopLiege=Obj(GetPrimaryTitle=Obj(GetNameNoTooltip='Inglaterra')),
-                          MakeScope=Obj(Var=lambda key: Obj(GetValue=0)), GetCulture=Obj(GetID=7), GetFaith=Obj(GetID=3),
+                          MakeScope=Obj(Var=lambda key: Obj(GetValue=0)), GetCulture=Obj(GetID=7), GetFaith=Obj(GetID=3), GetRite=Obj(Self='romano'),
                           GetCapitalLocation=Obj(Self='capital'), IsLocalPlayer=True,
                           CanOwnTradePosts=False)
         self.county = Loose(
             UsesCountyFertility=False, IsFullyOccupied=False, GetControlLevel='Control absoluto', GetControl=100,
             GetProsperityLevel=8, GetProsperityProgressOutOfMax='3/10',
-            GetCount=Obj(GetGovernment=Obj(IsAffectedByProsperity=True, GetName='feudal')), GetCulture=Obj(GetNameNoTooltip='anglosajona', GetID=7, GetAcceptance=lambda culture: 100),
-            GetFaith=Obj(GetNameNoTooltip='Cristianismo', GetID=3), GetRite=Obj(GetNameNoTooltip='Rito romano'),
+            GetCount=Obj(GetGovernment=Obj(IsAffectedByProsperity=True, GetName='feudal')), GetCulture=Obj(GetNameNoTooltip='anglosajona', GetID=7, GetAcceptance=lambda culture: 100,
+                GetYearlyAcceptanceChangeDesc=lambda c: '', GetAcceptanceBaselineDesc=lambda c: '', GetAcceptanceChangelog=lambda c: '',
+                GetHeritage=Obj(GetNameNoTooltip='germánica'), GetLanguage=Obj(GetNameNoTooltip='inglés antiguo')),
+            GetFaith=Obj(GetNameNoTooltip='Cristianismo', GetID=3), GetRite=Obj(GetNameNoTooltip='Rito romano', Self='romano', IsMain=True, GetDescription='El rito de Roma.',
+                        GetFaith=Obj(GetAdjective='cristiana')),
+            GetCurrentOpinion=11, GetOpinionLevel=4, GetBaseOpinionLevel=3, GetCountyControlLevel=9, GetCountyControlBaselineLevel=8,
+            GetCountyProsperityEffectsDesc='+4 % de impuestos',
             GetControlLevelOutOfMax='Control absoluto 3/3', Self='condado', IsInSituation=lambda key: False,
             GetHerdFromCounty=0, GetHerdFromCountyTooltip='', GetCountyFertility=50)
         self.baronies = [Barony(self, 0, 'Carisbrooke', 'Castillo'), Barony(self, 1, 'Newport', 'Ciudad'),
@@ -187,7 +192,8 @@ def sub_value(name, value, children=()):
 
 
 def breakdown(value, *rows):
-    return Obj(GetValue=value, GetFixedPointValue=0.5, GetSubValues=list(rows))
+    whole = re.match(r'[+-]?\d+', value)
+    return Obj(GetValue=value, GetFixedPointValue=0.5, GetIntegerValue=int(whole.group()) if whole else 0, GetSubValues=list(rows))
 
 
 class CountyTests(unittest.TestCase):
@@ -196,6 +202,12 @@ class CountyTests(unittest.TestCase):
                 'HoldingView.GetDistricts': 'GUIDistrictItem', 'ValueBreakdown.GetSubValues': 'ValueBreakdown',
                 CONTROL_MODEL: 'ValueBreakdown', PROSPERITY_MODEL: 'ValueBreakdown', OPINION_MODEL: 'ValueBreakdown', FERTILITY_MODEL: 'ValueBreakdown',
                 'HoldingView.AccessPlagueResistanceBreakdown.GetSubValues': 'ValueBreakdown',
+                # 0.16.4: valores base, cambio mensual, botín y producción.
+                f'HoldingView.AccessCountyBreakdowns.AccessMonthlyOpinion({COUNTY}).GetSubValues': 'ValueBreakdown',
+                f'HoldingView.AccessCountyBreakdowns.AccessBaseControl({COUNTY}).GetSubValues': 'ValueBreakdown',
+                'HoldingView.AccessCountyBreakdowns.AccessProvinceSizeBaseline(HoldingView.GetProvince.Self).GetSubValues': 'ValueBreakdown',
+                'HoldingView.GetProvince.GetLootBreakdownTooltip.GetSubValues': 'ValueBreakdown',
+                'GUIProductionItem.GetProductionBreakdown.GetSubValues': 'ValueBreakdown',
                 # 1.13.1: producción, necesidades del mercado y desglose del tamaño.
                 'HoldingView.GetProductionItems': 'GUIProductionItem',
                 'HoldingView.GetProvince.GetCounty.GetPotentialTradeGoodTypes': 'TradeGoodType',
@@ -219,7 +231,9 @@ class CountyTests(unittest.TestCase):
         view.CanGoToNextCounty = True
         view.GetHolder = w.player
         view.GetDeJureLieges = [Loose(GetNameNoTooltip='Ducado de Wessex', HasHolder=True, GetHolder=Loose(GetUINameNoTooltip='Duque Eadwin'))]
-        view.GetCountyModifiers = [Obj(GetName='Granja próspera', GetStaticModifier=Obj(GetDescWithEffects='+10% impuestos'))]
+        view.GetCountyModifiers = [Obj(GetName='Granja próspera', GetStaticModifier=Obj(GetDescWithEffects='+10% impuestos'),
+                                       HasTooltipDataByTag=lambda tag: tag == 'single_modifier',
+                                       GetSingleModifierTooltipData=Obj(GetDesc='+10% impuestos. Quedan 3 años'))]
         view.GetHoldingStatuses = [Obj(IsTerrainType=True, GetTerrainType=Obj(GetName='Colinas'), IsMAAOriginHere=False,
                                        IsMAATypeOriginHere=False, IsWinterLevel=False, IsEpidemic=False, IsLegend=False,
                                        IsTimedModifier=False)]
@@ -229,6 +243,9 @@ class CountyTests(unittest.TestCase):
             AccessProsperityChange=lambda county: breakdown('+1', sub_value('Edificios', '+1', [sub_value('Mercado', '+1')])),
             AccessFertilityChange=lambda county: breakdown('+1', sub_value('Rebaño', '+1')),
             AccessOpinion=lambda county: breakdown('-5', sub_value('Impuestos', '-3'), sub_value('Religión', '-2')),
+            AccessMonthlyOpinion=lambda county: breakdown('-0,5', sub_value('Tendencia base', '-0,5')),
+            AccessBaseControl=lambda county: breakdown('90', sub_value('Base', '90')),
+            AccessProvinceSizeBaseline=lambda province: breakdown('5', sub_value('Distritos', '5')),
             AccessProvinceSizeChange=lambda province: breakdown('+0,2', sub_value('Base', '+0,2')))
         view.GetProductionItems = []
         view.GetMarketNeeds = []
@@ -264,6 +281,10 @@ class CountyTests(unittest.TestCase):
                           Multiply_CFixedPoint=lambda a, b: number(a) * number(b), LessThan_int32=lambda a, b: number(a) < number(b),
                           GreaterThan_int32=lambda a, b: number(a) > number(b),
                           GetProvinceSizeLevelNameNoTooltip=lambda level: 'Aldea',
+                          GetPopularOpinionLevelNameNoTooltip=lambda level: {4: 'Neutral', 3: 'Descontento'}[number(level)],
+                          GetPopularOpinionModifierByLevel=lambda level: Obj(GetDescWithBulletPointEffects='Sin efectos'),
+                          GetCountyControlLevelNameNoTooltip=lambda level: f'Nivel {number(level)}',
+                          GetCountyControlModifierByLevel=lambda level: Obj(GetDescWithBulletPointEffects='-5 % de impuestos'),
                           GetProvinceSizeModifierByLevel=lambda level: Obj(GetDescWithBulletPointEffects='+10 % de levas.'),
                           DefaultOnCoatOfArmsClick=lambda ident: self.w.log.append(('title', ident)),
                           OpenGameViewData=lambda view, target: self.w.log.append((view, target)))
@@ -395,8 +416,11 @@ class CountyTests(unittest.TestCase):
         h.e.values['aac_co_sig'] = ''
         h.press('confirm')
         self.assertEqual(h.announce(), 'Desglose desplegado.')
+        self.assertEqual(h.speak('_down'), 'Control base, al que tiende: Nivel 8, 90.')
+        self.assertEqual(h.speak('_down'), 'Base: 90.')
+        self.assertEqual(h.speak('_down'), 'Cambio mensual: +0,5.')
         self.assertEqual(h.speak('_down'), 'Base: +0,5.')
-        h.press('_up')
+        self.goto('control', 'stats')
         h.press('confirm')
         self.assertEqual(h.announce(), 'Desglose plegado.')
 
@@ -411,20 +435,20 @@ class CountyTests(unittest.TestCase):
         self.assertEqual(h.speak('_down'), 'Edificios: +1.')
         self.assertEqual(h.speak('_down'), 'Mercado: +1.')
         # 0.9.0: en CK3 1.21 la prosperidad es el último de los tres datos; le sigue la cultura.
-        self.assertEqual(h.speak('_down'), 'Cultura: anglosajona.')
+        # 0.16.4: la cultura pasó al Resumen; sin nada detrás, el cursor sigue en el último hijo.
+        self.assertEqual(h.speak('_down'), 'Mercado: +1.')
         # Hacia atrás: del dato siguiente al último hijo y después al padre y al dato.
-        self.assertEqual(h.speak('_up'), 'Mercado: +1.')
         self.assertEqual(h.speak('_up'), 'Edificios: +1.')
         self.assertEqual(h.speak('_up'), 'Prosperidad: 8. 3/10. Intro: plegar el desglose.')
 
     def test_stats_follow_the_window_order_opinion_control_prosperity(self):
         h = self.h
         self.goto('opinion', 'stats')
-        self.assertEqual(h.speak(), 'Opinión popular: -5. Intro: desplegar el desglose.')
+        self.assertEqual(h.speak(), 'Opinión popular: 11, tiende a -5. Intro: desplegar el desglose.')
         self.assertEqual(h.speak('_down'), 'Control: Control absoluto. Intro: desplegar el desglose.')
-        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Control del condado: Control absoluto 3/3')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Control del condado: Nivel 9, Control absoluto 3/3. -5 % de impuestos')
         self.assertEqual(h.speak('_down'), 'Prosperidad: 8. 3/10. Intro: desplegar el desglose.')
-        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Prosperidad actual: 8/100. 3/10')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Prosperidad actual: 8/100. 3/10. +4 % de impuestos')
 
     def test_winter_and_terrain_follow_the_barony_name(self):
         """0.9.0: en CK3 1.21 invierno y terreno son datos propios de la ventana, no estados de la posesión."""
@@ -523,7 +547,7 @@ class CountyTests(unittest.TestCase):
         self.assertIn('Mercado: Mercado de Wessex. Prioridad 1. Intro: ver el mercado.', lines)
         self.goto('size', 'holding')
         h.speak()
-        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), '+10 % de levas. Progreso del tamaño: 4 de 6. Tamaño base: 5')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), '+10 % de levas. Progreso del tamaño: 4 de 6. Tamaño base: 5. Suministro de alimentos: 4 de 6')
         self.goto('market', 'holding')
         h.speak()
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True),
@@ -539,7 +563,8 @@ class CountyTests(unittest.TestCase):
         """1.13.1: producción, producción posible y necesidades sin cubrir, como en la cabecera de la ventana."""
         h = self.h
         view = self.w.view
-        view.GetProductionItems = [Obj(GetTradeGoodType=Obj(GetName='Lana'), GetProductionBreakdown=Obj(GetValue='+60'))]
+        view.GetProductionItems = [Obj(GetTradeGoodType=Obj(GetName='Lana', GetNameNoTooltip='Lana'),
+                                       GetProductionBreakdown=breakdown('+60', sub_value('Pastos', '+60')))]
         self.w.county.GetPotentialTradeGoodTypes = [Obj(GetName='Sal')]
         need = lambda name, unmet: Obj(IsCategory=False, GetTradeGoodType=Obj(GetName=name), GetTotalUnmet=unmet,
                                        GetHoldings=[1, 2], IsExploited=False)
@@ -547,12 +572,63 @@ class CountyTests(unittest.TestCase):
         view.GetHiddenMarketNeeds = [need('Pieles', 1)]
         self.goto('prosperity', 'stats')
         h.speak()
-        spoken = [h.speak('_down') for _ in range(7)]
-        self.assertEqual(spoken, ['Producción: Lana +60.', 'Producción posible: Sal.',
+        spoken = [h.speak('_down') for _ in range(6)]
+        self.assertEqual(spoken, ['Producción: Lana +60. Intro: desplegar el desglose.', 'Producción posible: Sal.',
                                   'Necesidades sin cubrir de tus posesiones en Mercado de Wessex: 1.',
-                                  'Grano: faltan 3,0.', 'Y 1 más:', 'Pieles: faltan 1,0.', 'Cultura: anglosajona.'])
-        self.assertEqual(h.speak('_up'), 'Pieles: faltan 1,0.')
+                                  'Grano: faltan 3,0.', 'Y 1 más:', 'Pieles: faltan 1,0.'])
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Posesiones tuyas que lo necesitan: 2')
+
+    def test_culture_rite_and_modifiers_follow_the_holder_in_the_summary(self):
+        """0.16.4: petición del jugador; estaban al final de las estadísticas, tras la producción."""
+        h = self.h
+        self.w.county.GetRite.Self = 'insular'
+        self.goto('holder', 'summary')
+        h.speak()
+        self.assertEqual(h.speak('_down'), 'Cultura: anglosajona.')
+        self.assertIn('Herencia: germánica. Idioma: inglés antiguo', h.speak('_shift_v', IsShiftDown=True))
+        self.assertEqual(h.speak('_down'), 'Rito: Rito romano, distinto del tuyo.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True),
+                         'Rito romano, rito de la fe cristiana. Rito principal. El rito de Roma.')
+        self.assertEqual(h.speak('_down'), 'Granja próspera.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), '+10% impuestos. Quedan 3 años')
+        self.assertTrue(h.speak('_down').startswith('De iure'))
+        stats = {s.key for s in co.STATS}
+        self.assertFalse(stats & {'culture', 'rite', 'modifiers_rows'})
+
+    def test_modifier_without_a_tag_keeps_its_description(self):
+        h = self.h
+        self.w.view.GetCountyModifiers[0].HasTooltipDataByTag = lambda tag: False
+        self.goto('modifiers_rows/0', 'summary')
+        self.assertEqual(h.speak(), 'Granja próspera. 1 de 1.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), '+10% impuestos')
+
+    def test_opinion_separates_the_current_value_from_its_baseline(self):
+        """0.16.4: se decía la base (AccessOpinion) como opinión actual. Leinster: 11 en la ventana, +14 en la voz."""
+        h = self.h
+        self.goto('opinion', 'stats')
+        h.speak()
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True),
+                         'Opinión popular del condado hacia ti: Neutral, 11. Sin efectos')
+        h.e.values['aac_co_ex_opinion'] = 'true'
+        self.goto('opinion', 'stats')
+        h.speak()
+        self.assertEqual([h.speak('_down') for _ in range(5)],
+                         ['Opinión base, a la que tiende: Descontento, -5.', 'Impuestos: -3.', 'Religión: -2.',
+                          'Cambio mensual: -0,5.', 'Tendencia base: -0,5.'])
+        self.w.county.GetCurrentOpinion = -5
+        self.goto('opinion', 'stats')
+        self.assertEqual(h.speak(), 'Opinión popular: -5. Intro: plegar el desglose.')
+
+    def test_production_unfolds_the_focused_good(self):
+        h = self.h
+        good = lambda name: Obj(GetTradeGoodType=Obj(GetName=name, GetNameNoTooltip=name),
+                                GetProductionBreakdown=breakdown('+60', sub_value('Pastos de ' + name, '+60')))
+        self.w.view.GetProductionItems = [good('Lana'), good('Queso')]
+        self.goto('production_rows/0', 'stats')
+        h.speak()
+        self.assertEqual(h.speak('confirm'), 'Desglose desplegado.')
+        self.assertEqual(h.speak('_down'), 'Pastos de Lana: +60.')
+        self.assertEqual(h.speak('_down'), 'Producción: Queso +60. Intro: desplegar el desglose.')
 
     def test_dejure_titles_open_their_view_with_enter(self):
         """0.6.7: Intro sobre un título de iure llama al clic del escudo nativo (DefaultOnCoatOfArmsClick)."""

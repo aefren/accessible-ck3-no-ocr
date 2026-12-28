@@ -20,9 +20,9 @@ from pathlib import Path
 
 import campaign_sheets
 import main_tab_sheet
-from breakdown_parts import Breakdowns
+from breakdown_parts import Breakdowns, TEXT as BREAKDOWN_TEXT
 from gui_expr import ONE, PLAIN, INDEX, YES, any_of, balance, has_items, more, num, plus, tick, whole, decimal
-from sheet_engine import Act, Category, Rows, Scalar, Sheet, Variant, sheet_options
+from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, Variant, sheet_options
 from shortcut_diagnostics import get, join, set_value
 from gui_text import t
 import trade_sheet
@@ -58,20 +58,81 @@ def after(prefix: str, value: str) -> str:
     return f"Select_CString(EqualTo_string({value}, ''), '', Concatenate('{prefix}', {value}))"
 
 
-# --- Estadísticas y modificadores del condado ---
+# --- Estadísticas del condado ---
 # Los desgloses (ValueBreakdown) son la lista que el juego muestra al pasar el ratón: se despliegan con Intro sobre su dato.
 BREAKDOWNS = f'{W}.AccessCountyBreakdowns'
 CONTROL_CHANGE = f'{BREAKDOWNS}.AccessControl({C}.Self)'
 # 0.9.0: CK3 1.21 cambia el desarrollo por la prosperidad.
 PROSPERITY_CHANGE = f'{BREAKDOWNS}.AccessProsperityChange({C}.Self)'
 OPINION = f'{BREAKDOWNS}.AccessOpinion({C}.Self)'
+# 0.16.4: CK3 1.21 separa el valor actual, el valor base al que tiende y el cambio mensual. AccessOpinion es el desglose de la
+# base, no de la opinión actual (GetCurrentOpinion): la hoja decía la base como si fuera la actual.
+OPINION_NOW = f'{C}.GetCurrentOpinion'
+OPINION_MONTH = f'{BREAKDOWNS}.AccessMonthlyOpinion({C}.Self)'
+CONTROL_BASE = f'{BREAKDOWNS}.AccessBaseControl({C}.Self)'
 PLAGUE = f'{W}.AccessPlagueResistanceBreakdown'
 FERTILITY_CHANGE = f'{BREAKDOWNS}.AccessFertilityChange({C}.Self)'
 # 1.13.1: el tamaño del asentamiento (province_size_cooltip) se despliega como los demás.
 SIZE_CHANGE = f'{BREAKDOWNS}.AccessProvinceSizeChange({P}.Self)'
-BD = Breakdowns('aac_co_ex_', ('control', 'prosperity', 'opinion', 'plague', 'fertility', 'size'))
+SIZE_BASE = f'{BREAKDOWNS}.AccessProvinceSizeBaseline({P}.Self)'
+BD = Breakdowns('aac_co_ex_', ('control', 'prosperity', 'opinion', 'plague', 'fertility', 'size', 'loot'))
 hint, expander, breakdown_rows = BD.hint, BD.act, BD.rows
 
+
+# --- Cultura, rito y modificadores ---
+# 0.16.4 (petición del jugador): van en el Resumen, tras el titular. Estaban al final de las estadísticas, detrás de la
+# producción y las necesidades del mercado.
+OWN_CULTURE = f'EqualTo_uint32({C}.GetCulture.GetID, GetPlayer.GetCulture.GetID)'
+OWN_FAITH = f'EqualTo_uint32({C}.GetFaith.GetID, GetPlayer.GetFaith.GetID)'
+PLAYER_CULTURE = 'GetPlayer.GetCulture'
+CULTURE = f'{C}.GetCulture'
+# CULTURE_ACCEPTANCE_TOOLTIP (con contexto: sus partes por separado) y, de culture_tooltip, la herencia y el idioma.
+CULTURE_DETAIL = join(["'Aceptación cultural: '", whole(f'{CULTURE}.GetAcceptance({PLAYER_CULTURE})'), "'%. '",
+                       f'{CULTURE}.GetYearlyAcceptanceChangeDesc({PLAYER_CULTURE})', "' '",
+                       f'{CULTURE}.GetAcceptanceBaselineDesc({PLAYER_CULTURE})', "' '",
+                       f'{CULTURE}.GetAcceptanceChangelog({PLAYER_CULTURE})',
+                       "'. Herencia: '", f'{CULTURE}.GetHeritage.GetNameNoTooltip',
+                       "'. Idioma: '", f'{CULTURE}.GetLanguage.GetNameNoTooltip'])
+RITE = f'{C}.GetRite'
+OWN_RITE = f'ObjectsEqual(GetPlayer.GetRite.Self, {RITE}.Self)'
+# rite_tooltip: nombre, si es el principal de su fe y su descripción.
+RITE_DETAIL = join([f'{RITE}.GetNameNoTooltip', "', rito de la fe '", f'{RITE}.GetFaith.GetAdjective',
+                    f"Select_CString({RITE}.IsMain, '. Rito principal', '. Rito separado')", "'. '", f'{RITE}.GetDescription'])
+
+
+def modifier_rows(key: str, model: str) -> Rows:
+    """Modificadores con el tooltip de modifier_item_text, que dice cuánto les queda.
+
+    La ventana elige el texto con HasTooltipDataByTag; cada dato solo existe con su etiqueta, así que cada uno tiene su
+    productor y solo se crea con ella (lazy). Sin etiqueta queda la descripción del modificador, como antes de 0.16.4.
+    """
+    tag = lambda name: f"ModifierItem.HasTooltipDataByTag('{name}')"
+    single, scaled, preview = tag('single_modifier'), tag('scaled_single_modifier'), tag('preview_list')
+    conditions = [*exclusive([single, scaled, preview]), f'Not({any_of([single, scaled, preview])})']
+    details = ['ModifierItem.GetSingleModifierTooltipData.GetDesc',
+               join([MODIFIER_DETAIL, "'. '", 'ModifierItem.GetScaledSingleModifierTooltipData.GetExpirationDate']),
+               'ModifierItem.GetPreviewList.GetScaledDesc', MODIFIER_DETAIL]
+    return Rows(key, model, "''", lazy=True,
+                variants=tuple(Variant(c, 'ModifierItem.GetName', d) for c, d in zip(conditions, details)))
+
+
+def exclusive(conditions: list[str]) -> list[str]:
+    """Cada condición con la negación de todas las anteriores: así solo una variante es visible."""
+    return [f'And({c}, Not({any_of(conditions[:i])}))' if i else c for i, c in enumerate(conditions)]
+
+
+CULTURE_AND_RITE = (
+    Scalar('culture', join(["'Cultura: '", f'{CULTURE}.GetNameNoTooltip',
+                            f"Select_CString({OWN_CULTURE}, '', Concatenate(', aceptación ', "
+                            f"Concatenate({whole(f'{CULTURE}.GetAcceptance({PLAYER_CULTURE})')}, '%, no es de tu cultura')))"]),
+           detail=CULTURE_DETAIL),
+    # 0.16.4: dice también si es otro rito de tu misma fe, que puede bajar la opinión popular (Identidad comunal).
+    Scalar('rite', join(["'Rito: '", f'{RITE}.GetNameNoTooltip',
+                         f"Select_CString({OWN_FAITH}, Select_CString({OWN_RITE}, '', ', distinto del tuyo'), "
+                         f"Concatenate(', no es de tu fe: ', {C}.GetFaith.GetNameNoTooltip))"]),
+           detail=RITE_DETAIL),
+    modifier_rows('modifiers_rows', f'{W}.GetCountyModifiers'),
+)
 
 # --- Resumen ---
 RELATION = (f"Select_CString(ObjectsEqual({HOLDER}.Self, GetPlayer), 'tu condado', "
@@ -102,6 +163,7 @@ SUMMARY = (
     Scalar('county', join([f'{T}.GetNameNoTooltip', "', '", RELATION])),
     Scalar('holder', join(["'Titular: '", HOLDER_NAME, UNLESS_PLAYER]), f'{HOLDER}.IsValid',
            f'{HOLDER}.GetRelationToStringExtended(GetPlayer)', person=HOLDER),
+    *CULTURE_AND_RITE,
     JURE,
     Scalar('siege', "'Asedio en curso en la baronía. H: ir al asedio'", f'{P}.HasActiveSiege',
            f'{P}.GetSiege.GetSiegeDescription'),
@@ -146,22 +208,23 @@ SUMMARY = (
 
 CONTROL_SHOWN = (f"Or(LessThan_CFixedPoint({C}.GetControl, '(CFixedPoint)100'), "
                  f"LessThan_CFixedPoint({CONTROL_CHANGE}.GetFixedPointValue, '(CFixedPoint)0'))")
-OWN_CULTURE = f'EqualTo_uint32({C}.GetCulture.GetID, GetPlayer.GetCulture.GetID)'
-OWN_FAITH = f'EqualTo_uint32({C}.GetFaith.GetID, GetPlayer.GetFaith.GetID)'
-PLAYER_CULTURE = 'GetPlayer.GetCulture'
-CULTURE = f'{C}.GetCulture'
-# CULTURE_ACCEPTANCE_TOOLTIP (con contexto: sus partes por separado).
-CULTURE_DETAIL = join(["'Aceptación cultural: '", whole(f'{CULTURE}.GetAcceptance({PLAYER_CULTURE})'), "'%. '",
-                       f'{CULTURE}.GetYearlyAcceptanceChangeDesc({PLAYER_CULTURE})', "' '",
-                       f'{CULTURE}.GetAcceptanceBaselineDesc({PLAYER_CULTURE})', "' '",
-                       f'{CULTURE}.GetAcceptanceChangelog({PLAYER_CULTURE})'])
-RITE = f'{C}.GetRite'
-RITE_DETAIL = join([f'{RITE}.GetNameNoTooltip', "', rito de la fe '", f'{RITE}.GetFaith.GetAdjective'])
 PRODUCTION_ITEMS = f'{W}.GetProductionItems'
 POTENTIAL_GOODS = f'{C}.GetPotentialTradeGoodTypes'
+# 0.16.4: production_row lleva el desglose de cada bien (qué distritos y efectos lo producen). Intro despliega el del bien
+# enfocado; GOOD_OPEN guarda su nombre, así que solo hay uno abierto.
+GOOD_OPEN = 'aac_co_ex_good'
+GOOD_NAME = 'GUIProductionItem.GetTradeGoodType.GetNameNoTooltip'
+GOOD_SOURCES = 'GUIProductionItem.GetProductionBreakdown.GetSubValues'
+GOOD_IS_OPEN = f'EqualTo_string({get(GOOD_OPEN)}, {GOOD_NAME})'
 PRODUCTION = (
-    Rows('production_rows', PRODUCTION_ITEMS, join(["'Producción: '", 'GUIProductionItem.GetTradeGoodType.GetName', "' '",
-                                                  'GUIProductionItem.GetProductionBreakdown.GetValue'])),
+    NestedRows('production_rows', PRODUCTION_ITEMS,
+               join(["'Producción: '", 'GUIProductionItem.GetTradeGoodType.GetName', "' '",
+                     'GUIProductionItem.GetProductionBreakdown.GetValue',
+                     f"Select_CString({has_items(GOOD_SOURCES)}, Select_CString({GOOD_IS_OPEN}, '. Intro: plegar el desglose', "
+                     f"'. Intro: desplegar el desglose'), '')"]),
+               GOOD_SOURCES, BREAKDOWN_TEXT, expanded=GOOD_IS_OPEN, numbered=False,
+               toggle=f"GetVariableSystem.Set('{GOOD_OPEN}', Select_CString({GOOD_IS_OPEN}, '', {GOOD_NAME}))",
+               toggled_text=f"Select_CString({GOOD_IS_OPEN}, 'Desglose desplegado', 'Desglose plegado')"),
     Rows('potential_goods', POTENTIAL_GOODS, join(["'Producción posible: '", 'TradeGoodType.GetName'])),
 )
 # Necesidades sin cubrir de tus posesiones en el mercado del condado (COUNTY_MARKET_NEEDS_TOOLTIP_HEADER y su lista
@@ -181,14 +244,32 @@ MARKET_NEEDS = (
 )
 STATS = (
     # 0.9.0: en CK3 1.21 la vista pone opinión popular, control y prosperidad, en ese orden.
-    Scalar('opinion', join(["'Opinión popular: '", f'{OPINION}.GetValue', hint('opinion')]),
-           detail=join(["'Opinión popular del condado hacia ti: '", f'{OPINION}.GetValue']), action=expander('opinion')),
+    # 0.16.4: county_opinion_cooltip y county_control_cooltip: valor actual con los efectos de su nivel (Mayús+V), valor base
+    # con su desglose y cambio mensual con el suyo (Intro).
+    Scalar('opinion', join(["'Opinión popular: '", num(OPINION_NOW),
+                            f"Select_CString(EqualTo_int32({OPINION}.GetIntegerValue, {OPINION_NOW}), '', "
+                            f"Concatenate(', tiende a ', {num(f'{OPINION}.GetIntegerValue')}))", hint('opinion')]),
+           detail=join(["'Opinión popular del condado hacia ti: '", f'GetPopularOpinionLevelNameNoTooltip({C}.GetOpinionLevel)',
+                        "', '", num(OPINION_NOW), "'. '",
+                        f'GetPopularOpinionModifierByLevel({C}.GetOpinionLevel).GetDescWithBulletPointEffects']),
+           action=expander('opinion')),
+    Scalar('opinion_base', join(["'Opinión base, a la que tiende: '", f'GetPopularOpinionLevelNameNoTooltip({C}.GetBaseOpinionLevel)',
+                                 "', '", num(f'{OPINION}.GetIntegerValue')]), BD.open('opinion')),
     breakdown_rows('opinion', OPINION),
+    Scalar('opinion_month', join(["'Cambio mensual: '", f'{OPINION_MONTH}.GetValue']), BD.open('opinion')),
+    breakdown_rows('opinion', OPINION_MONTH, name='opinion_month'),
     Scalar('control', join(["'Control: '", f'{C}.GetControlLevel',
                             f"Select_CString({CONTROL_SHOWN}, Concatenate(' (', Concatenate({CONTROL_CHANGE}.GetValue, ' al mes)')), '')",
                             hint('control')]),
-           detail=join(["'Control del condado: '", f'{C}.GetControlLevelOutOfMax']),
+           detail=join(["'Control del condado: '", f'GetCountyControlLevelNameNoTooltip({C}.GetCountyControlLevel)', "', '",
+                        f'{C}.GetControlLevelOutOfMax', "'. '",
+                        f'GetCountyControlModifierByLevel({C}.GetCountyControlLevel).GetDescWithBulletPointEffects']),
            action=expander('control')),
+    Scalar('control_base', join(["'Control base, al que tiende: '",
+                                 f'GetCountyControlLevelNameNoTooltip({C}.GetCountyControlBaselineLevel)', "', '",
+                                 num(f'{CONTROL_BASE}.GetIntegerValue')]), BD.open('control')),
+    breakdown_rows('control', CONTROL_BASE, name='control_base'),
+    Scalar('control_month', join(["'Cambio mensual: '", f'{CONTROL_CHANGE}.GetValue']), BD.open('control')),
     breakdown_rows('control', CONTROL_CHANGE),
     # county_prosperity_tooltip_container: valor, motivo si el gobierno la ignora y progreso.
     Scalar('prosperity', join(["'Prosperidad: '", num(f'{C}.GetProsperityLevel'), "'. '",
@@ -198,7 +279,7 @@ STATS = (
                         f"Concatenate(Concatenate('Se ignora la prosperidad (salvo sus efectos sobre el límite de suministros y "
                         f"la prosperidad del mercado) porque el propietario del condado tiene un gobierno ', "
                         f"{C}.GetCount.GetGovernment.GetName), '. '))",
-                        f'{C}.GetProsperityProgressOutOfMax']),
+                        f'{C}.GetProsperityProgressOutOfMax', "'. '", f'{C}.GetCountyProsperityEffectsDesc']),
            action=expander('prosperity')),
     breakdown_rows('prosperity', PROSPERITY_CHANGE),
     # 1.13.1: producción y necesidades del mercado, tras la prosperidad como en la ventana (widget_top_county_info_vertical_
@@ -210,14 +291,6 @@ STATS = (
     Scalar('faction', join(["'El condado apoya a la facción '", f'{W}.GetFaction.GetName', "'. Intro: ir a las facciones'"]),
            f'{W}.IsInFaction', join(["'¡En facción '", f'{W}.GetAllFactionNames', "' en mi contra!'"]),
            action=Act(f'{W}.OnGotoFaction', reread=False, then=(f'{W}.Close',))),
-    Scalar('culture', join(["'Cultura: '", f'{CULTURE}.GetNameNoTooltip',
-                            f"Select_CString({OWN_CULTURE}, '', Concatenate(', aceptación ', "
-                            f"Concatenate({whole(f'{CULTURE}.GetAcceptance({PLAYER_CULTURE})')}, '%, no es de tu cultura')))"]),
-           detail=CULTURE_DETAIL),
-    Scalar('rite', join(["'Rito: '", f'{RITE}.GetNameNoTooltip',
-                         f"Select_CString({OWN_FAITH}, '', Concatenate(', no es de tu fe: ', {C}.GetFaith.GetNameNoTooltip))"]),
-           detail=RITE_DETAIL),
-    Rows('modifiers_rows', f'{W}.GetCountyModifiers', 'ModifierItem.GetName', MODIFIER_DETAIL),
 )
 
 # --- Baronías ---
@@ -265,9 +338,6 @@ LEASE_SHOWN = (f'And({LEASE_TITLE}.IsLeasedOut, And(Or({LEASE_TITLE}.GetHolder.I
                f'{LEASE_TITLE}.GetLessee.IsPlayerInteractionShownAndCanPickTitle({LEASE}, {LEASE_TITLE}.Self)))')
 RAZE = f'{P}.RazeHolding( GetPlayer )'
 RAZE_SHOWN = f'And(And(ObjectsEqual({LEASE_TITLE}.GetHolder, GetPlayer), Not({LEASE_TITLE}.IsLeasedOut)), CanRazeHoldings(GetPlayer))'
-def exclusive(conditions: list[str]) -> list[str]:
-    """Cada condición con la negación de todas las anteriores: así solo una variante es visible."""
-    return [f'And({c}, Not({any_of(conditions[:i])}))' if i else c for i, c in enumerate(conditions)]
 
 
 STATUS_KINDS = (
@@ -306,7 +376,9 @@ SIZE_TEXT = join(["'Tamaño del asentamiento: '", f'GetProvinceSizeLevelNameNoTo
 # Progreso y base, como el tooltip del modo de mapa del tamaño (SETTLEMENT_SIZE_MAPMODE_SETTLED): «Progreso: X/Y. Base: Z».
 SIZE_DETAIL = join([f'GetProvinceSizeModifierByLevel({SIZE_LEVEL}).GetDescWithBulletPointEffects',
                     "'. Progreso del tamaño: '", whole(f'{P}.GetProvinceSizeValue'), "' de '",
-                    whole(f'{P}.GetNextSizeLevelValue'), "'. Tamaño base: '", whole(f'{P}.GetProvinceSizeBaseline')])
+                    whole(f'{P}.GetNextSizeLevelValue'), "'. Tamaño base: '", whole(f'{P}.GetProvinceSizeBaseline'),
+                    # 0.16.4: HOLDING_VIEW_FOOD_SUPPLY_VALUE.
+                    "'. Suministro de alimentos: '", num(f'{H}.GetFoodSupply'), "' de '", num(f'{H}.GetFoodRequirement')])
 # Botón del mercado de la posesión (county_trade_market_button): prioridad de la baronía en su mercado
 # (HOLDING_MARKET_BUTTON_TT y HOLDING_MARKET_PRIORITY_EXPLAINED); Intro abre la ventana del mercado como el clic nativo, y la
 # lee trade_market_sheet encima de la vista.
@@ -364,7 +436,7 @@ HOLDING = (
     *PROVINCE_TERRAIN,
     STATUS_ROWS,
     # 0.9.0: los modificadores temporales de la posesión salen de la lista de estados (holding_modifiers).
-    Rows('holding_modifier_rows', f'{W}.GetHoldingModifiers', 'ModifierItem.GetName', MODIFIER_DETAIL),
+    modifier_rows('holding_modifier_rows', f'{W}.GetHoldingModifiers'),
     Scalar('occupation', f'{W}.GetOccupiedInfo', f'{P}.IsOccupied'),
     # Alt+Q (tecla nativa) fija o quita la posesión de la barra lateral (PROVINCE_PIN_TT).
     # Alt+Q (tecla nativa) hace lo mismo sin avisar; Ctrl+Intro lo anuncia (PROVINCE_PIN_TT).
@@ -411,15 +483,20 @@ HOLDING = (
                              f"Concatenate({LESSEE}.GetUINameNoTooltip, Concatenate('. Titular: ', "
                              f"{W}.GetTitle.GetHolder.GetUINameNoTooltip))), '')"]), person=LESSEE),
     # 1.13.1: el tamaño y el mercado, en la fila de la columna de la posesión que va antes del impuesto.
-    Scalar('size', SIZE_TEXT, HAS_HOLDING, SIZE_DETAIL, action=expander('size')),
+    Scalar('size', SIZE_TEXT, HAS_HOLDING, SIZE_DETAIL, action=expander('size'), lazy=True),
     breakdown_rows('size', SIZE_CHANGE, HAS_HOLDING),
+    Scalar('size_base', join(["'Tamaño base, al que tiende: '", num(f'{SIZE_BASE}.GetIntegerValue')]),
+           f"And({HAS_HOLDING}, {BD.open('size')})"),
+    breakdown_rows('size', SIZE_BASE, HAS_HOLDING, name='size_base'),
     Scalar('market', MARKET_TEXT, MARKET_SHOWN, MARKET_DETAIL, action=MARKET_OPEN, lazy=True,
            context=(f'{P}.GetTradeMarket', f'{P}.GetTitle')),
     # 0.9.0: CK3 1.21 cambió el tooltip del impuesto por un desglose sin texto propio.
     Scalar('tax', join(["'Impuesto: '", hundredths(f'{H}.GetIncome')]), f'And({HAS_HOLDING}, Not({BARTER}))'),
     Scalar('barter', join(["'Bienes de trueque: '", hundredths(f'{H}.GetBarterGoodsIncome')]),
            f'And({HAS_HOLDING}, {BARTER})', f'{H}.GetBarterGoodsIncomeTooltip'),
-    Scalar('loot', join(["'Botín: '", whole(f'{H}.GetProvince.GetLoot')]), HAS_HOLDING),
+    # 0.16.4: el desglose del botín (Province.GetLootBreakdownTooltip).
+    Scalar('loot', join(["'Botín: '", whole(f'{H}.GetProvince.GetLoot'), hint('loot')]), HAS_HOLDING, action=expander('loot')),
+    breakdown_rows('loot', f'{P}.GetLootBreakdownTooltip', HAS_HOLDING),
     Scalar('levies', join(["'Levas: '", num(f'{H}.GetMaxLevySize')]), f'And({HAS_HOLDING}, Not({NO_LEVIES}))',
            f'{H}.GetLeviesTooltip'),
     Scalar('supply', join(["'Límite de suministros: '", num(f'{W}.GetSupplyLimit')]), HAS_HOLDING,
@@ -549,7 +626,7 @@ DISTRICTS = (
 
 CATEGORIES = (
     Category('summary', "'Resumen'", SUMMARY),
-    Category('stats', "'Estadísticas y modificadores del condado'", STATS),
+    Category('stats', "'Estadísticas del condado'", STATS),
     Category('baronies', "'Baronías'", BARONIES, empty="'Sin baronías.'"),
     Category('holding', "'Posesión seleccionada'", HOLDING),
     Category('districts', "'Distritos'", DISTRICTS, empty="'Sin distritos.'"),
@@ -560,7 +637,7 @@ class CountySheet(Sheet):
     """Izquierda y Derecha cambian de baronía con el botón de pestaña nativo de cada una."""
 
     def variables(self) -> tuple[str, ...]:
-        return super().variables() + (self.v('sel'), *BD.variables)
+        return super().variables() + (self.v('sel'), GOOD_OPEN, *BD.variables)
 
     def extra_keys(self) -> str:
         sel, live = self.v('sel'), self.live

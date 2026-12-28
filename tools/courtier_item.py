@@ -20,7 +20,7 @@ import re
 import character_list
 import character_list_controls as controls
 import list_text
-from gui_expr import INDEX, ONE, ZERO, num, years
+from gui_expr import INDEX, ONE, YES, ZERO, num, years
 from sheet_engine import Category, NestedRows, Variant
 from shortcut_diagnostics import get, join
 
@@ -28,6 +28,9 @@ ITEM = 'CharacterListItem'
 TRAITS = f'{ITEM}.GetTraits'
 SKILLS = ('Diplomacy', 'Martial', 'Stewardship', 'Intrigue', 'Learning')
 # El «Hijo» de cada línea: el modelo vacío del juego da hasta cinco elementos (0.5.12).
+# 0.18.1: CharacterListItem.GetProwessSkill existe, pero el juego no la usa y GetValue sobre ella cierra CK3 (volcado del 29 de
+# diciembre). La Destreza se lee del personaje, como en character_list.skills.
+PROWESS = join(["Localize('game_concept_prowess')", "' '", "IntToString(Character.GetSkill('prowess'))"])
 LINES = "GetNullCharacterDataModel('(int32)2')"
 LINE_TWO = f'EqualTo_int32({INDEX}, {ZERO})'
 LINE_THREE = f'EqualTo_int32({INDEX}, {ONE})'
@@ -94,18 +97,36 @@ def signed_opinion() -> str:
     return (f"Select_CString(GreaterThan_int32({value}, '(int32)0'), Concatenate('+', IntToString({value})), IntToString({value}))")
 
 
-def line_one(owner: str, guest: bool = False) -> str:
+# 0.18.0: iconos del retrato que solo dice el buscador (portrait_status_icons_small), con las condiciones de la plantilla.
+OVERLORD = 'Character.GetOverlord'
+MORE_STATUS = (
+    ('con inspiración', 'Character.HasInspiration', text('Tiene una inspiración.')),
+    ('completó una inspiración', 'And(Character.HasCompletedAnInspiration, Not(Character.HasInspiration))',
+     text('Ha completado una inspiración.')),
+    ('obediente', f'And(And(Character.UsesObedience, Not(Character.IsPlayer)), Character.IsObedientTo({OVERLORD}))',
+     text('Obedece a su señor.')),
+    ('desobediente', f'And(And(Character.UsesObedience, Not(Character.IsPlayer)), Not(Character.IsObedientTo({OVERLORD})))',
+     text('No obedece a su señor.')),
+    ('otro jugador', 'Character.IsOtherPlayer', text('Lo dirige otro jugador.')),
+)
+HEALTH = when('Not(Character.IsDeadAndValid)', text(', salud '), character_list.HEALTH_STATE)
+
+
+def line_one(owner: str, guest: bool = False, everyone: bool = False) -> str:
     """«Sétna, 35 años, Tu invitado, opinión -10, rehén»: lo que rodea al nombre en la tarjeta.
 
     0.7.8: con `guest` (Tus cortesanos de la Corte), un invitado dice la relación con su descripción de invitado, como la
     fila de window_court.gui (SelectLocalization(Character.IsGuest, Character.GetRelationAndGuestDesc, …)).
+    0.18.0: con `everyone` (el buscador, gente de todo el mundo), la salud y todos los iconos del retrato, sin los avisos de corte.
     """
     relation = f'Character.GetRelationToString({owner})'
     if guest:
         relation = f'Select_CString(Character.IsGuest, Character.GetRelationAndGuestDesc, {relation})'
     parts = ['Character.GetUINameNoTooltip', text(', '), years('Character.GetAge'), dead(),
              when(f"Not(EqualTo_string({relation}, ''))", text(', '), relation),
-             *portrait()]
+             *([HEALTH] if everyone else []), *portrait()]
+    if everyone:
+        return join(parts + labels(MORE_STATUS))
     parts += [when(LEAVES, text('. Quiere abandonar la corte')), when(NO_GUARDIAN, text('. '), "Localize('COURT_WINDOW_NO_GUARDIAN')")]
     return join(parts)
 
@@ -120,12 +141,20 @@ def status_labels(skip: tuple[str, ...] = (), who: str = 'Character') -> list[st
 
     «who» sustituye a Character cuando la persona no es el contexto del widget (Personas clave de F1).
     """
-    return [when(_of(condition, who), text(f', {label}')) for label, condition, _ in STATUS if label not in skip]
+    return labels([status for status in STATUS if status[0] not in skip], who)
+
+
+def labels(statuses, who: str = 'Character') -> list[str]:
+    return [when(_of(condition, who), text(f', {label}')) for label, condition, _ in statuses]
 
 
 def status_tooltips(skip: tuple[str, ...] = (), who: str = 'Character') -> list[str]:
     """Mayús+V: el tooltip de cada icono de estado presente."""
-    return [when(_of(condition, who), text('. '), _of(tooltip, who)) for label, condition, tooltip in STATUS if label not in skip]
+    return tooltips([status for status in STATUS if status[0] not in skip], who)
+
+
+def tooltips(statuses, who: str = 'Character') -> list[str]:
+    return [when(_of(condition, who), text('. '), _of(tooltip, who)) for _, condition, tooltip in statuses]
 
 
 def _of(expression: str, who: str) -> str:
@@ -139,9 +168,11 @@ def portrait_detail() -> list[str]:
     return parts + status_tooltips()
 
 
-def detail_one() -> str:
+def detail_one(everyone: bool = False) -> str:
     """Mayús+V: relación completa, opinión desglosada, tooltip de cada icono, aviso de salida y «sin tutor»."""
     parts = portrait_detail()
+    if everyone:
+        return join(parts + tooltips(MORE_STATUS) + [when('Not(Character.IsDeadAndValid)', text('. '), character_list.HEALTH_DETAIL)])
     parts += [when(LEAVES, text('. '), 'Character.GetCourtierLeaveDescription'),
               when(NO_GUARDIAN, text('. '), "Localize('COURT_WINDOW_NO_GUARDIAN_TOOLTIP')")]
     return join(parts)
@@ -193,11 +224,13 @@ CULTURE_DETAIL = join([
     'Character.GetCulture.GetMartial.GetNameNoTooltip'])
 
 
-def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False) -> tuple[NestedRows, tuple[str, ...]]:
+def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False, everyone: bool = False,
+              available: str = YES) -> tuple[NestedRows, tuple[str, ...]]:
     """La lista de cortesanos de una hoja: el segmento y las variables de su lector de rasgos.
 
     `prefix` es el del lector de rasgos (uno por hoja) y `owner` el personaje con el que se compara la relación
-    (CharacterWindow.GetCourtOwner en F1, GetPlayer en la Corte: run 71ff5cda).
+    (CharacterWindow.GetCourtOwner en F1, GetPlayer en la Corte: run 71ff5cda). `everyone`: la lista del buscador (line_one), con
+    Destreza, que su Mayús+V ya decía en 0.17.0.
     """
     trait_owner = join([get('aac_generation'), "'/'", CHARACTER_ID, "'/'", f'IntToString(GetDataModelSize({TRAITS}))'])
     settled = list_text.settled(prefix, trait_owner)
@@ -205,8 +238,9 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
     details = list_text.value(prefix, trait_owner, 'details', "'Sin rasgos.'", "'No se pudieron leer los rasgos.'")
     traits = join([text('Rasgos: '), names])
     traits_detail = join([text('Rasgos: '), details])
+    prowess = [text(', '), PROWESS] if everyone else []
     lines = (
-        Variant(LINE_TWO, line_two(), detail_two(), person=True),
+        Variant(LINE_TWO, join([line_two(), *prowess]), join([detail_two(), *([text('. '), PROWESS] if everyone else [])]), person=True),
         Variant(f'And({LINE_THREE}, And(Character.HasDynasty, {settled}))',
                 join([HOUSE_NAME, traits, CLAIMS, FAITH_CULTURE]),
                 join([HOUSE_DETAIL, traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
@@ -220,9 +254,9 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
                    f"Concatenate('{key}/', Concatenate({get(sheet.v(key + '_g'))}, '/1'))))")
         return list_text.reader(prefix, TRAITS, trait_owner, focused, TRAIT_COLUMNS, include='Trait.IsValid')
 
-    segment = NestedRows(key, model, line_one(owner, guest), LINES, detail=detail_one(), context=character_list.ROW_CONTEXT,
+    segment = NestedRows(key, model, line_one(owner, guest, everyone), LINES, detail=detail_one(everyone), context=character_list.ROW_CONTEXT,
                          child_context=character_list.ROW_CONTEXT, person=True, child_variants=lines, numbered=False,
-                         unfolded=readers)
+                         unfolded=readers, available=available, leaps=True)
     return segment, list_text.names(prefix, TRAIT_COLUMNS)
 
 

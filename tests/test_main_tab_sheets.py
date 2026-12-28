@@ -410,7 +410,7 @@ def scheme(action: str, target: Obj, success: int = 45, secrecy: int = 80, secre
     base = dict(GetFullActionName=action, GetSuccessChance=success, GetSecrecy=secrecy, IsSecret=secret, IsExposed=False,
                 IsFrozen=False, GetFrozenReason='', GetProgressGoal=100, GetProgress=40, GetSchemeType=Obj(IsBasic=False),
                 GetTooltip=f'Tooltip de {action}', GetTargetCharacter=target, GetOwner=person('Bjorn', 4))
-    return Obj(GetScheme=Obj(**{**base, **values}))
+    return Obj(GetScheme=Obj(**{**base, **values}), GetAgentSlots=[])
 
 
 def hook(name: str, strength: str, expires: str | None = None) -> Obj:
@@ -424,7 +424,7 @@ def secret_item(desc: str, strong: bool = False) -> Obj:
 
 
 class IntrigueTests(unittest.TestCase):
-    CONTEXTS = {**{f'IntrigueWindow.Get{g}Schemes.GetSchemes': 'SchemeItem' for g in ig.GROUPS},
+    CONTEXTS = {**{f'IntrigueWindow.Get{g}Schemes.GetSchemes': 'SchemeItem' for g in ig.GROUPS}, 'SchemeItem.GetAgentSlots': 'SchemeAgentSlotItem',
                 'IntrigueWindow.GetKnownSchemes': 'SchemeItem', 'IntrigueWindow.GetMyHooks': 'IntrigueWindowHookItem',
                 'IntrigueWindow.GetHooksOnMe': 'IntrigueWindowHookItem', 'IntrigueWindow.GetMySecrets': 'IntrigueWindowSecretItem',
                 'IntrigueWindow.GetSecretsKnownToMe': 'IntrigueWindowSecretGroup',
@@ -436,8 +436,9 @@ class IntrigueTests(unittest.TestCase):
         self.opened = []
         self.tab = 'schemes'
         group = lambda *items: Obj(GetSchemes=list(items))
+        # 0.16.0: los puestos de agente se prueban en test_realm_windows.SchemeSlotsTests.
         self.window = Obj(
-            IsTabShown=lambda tab: tab == self.tab,
+            IsTabShown=lambda tab: tab == self.tab, IsAutoAssigningAgents=False,
             GetContractSchemes=group(), GetHostileSchemes=group(scheme('Asesinar a Ylva', person('Ylva', 8))),
             GetPersonalSchemes=group(scheme('Seducir a Astrid', person('Astrid', 12), success=60, secret=False,
                                             GetSchemeType=Obj(IsBasic=True))),
@@ -693,6 +694,72 @@ class DecisionDetailTests(unittest.TestCase):
         h.publish()
         self.assertEqual(h.speak('_down'), 'Esta decisión tiene opciones sin lectura todavía.')
 
+    def with_selector(self, name: str, entries: list, context: str) -> None:
+        """Un widget selector (0.15.0): la raíz no lleva condición, como el contenedor de la vista por defecto."""
+        class Selector(OptionList):
+            def OnSelect(self, chosen):
+                self.log.append(('select', chosen.key))
+                for other in self.GetEntries:
+                    other.IsSelected = other is chosen
+        self.h.e.environment['DecisionViewWidgetSelectScopeObject'] = Selector(self.log, entries)
+        self.h.contexts[dd.SELECT_ENTRIES] = 'SelectScopeObjectEntry'
+        self.h.datacontexts[dd.SELECT_WIDGETS[name][0]] = context
+        options = dd.selector(name)
+        widget = parse(f'''widget = {{ name = aac_test_custom
+            {dd.mirror(dd.SELECT_LABEL, dd.SELECT_VIEW)}
+            {options.file_widgets(dd.sheet(options), SESSION)}
+        }}''')
+        self.h.window.children.extend(widget.children)
+        self.mirror()
+
+    @staticmethod
+    def scoped(key: str, enabled: bool = True, tooltip: str = '', **scope) -> Obj:
+        return Obj(key=key, IsEnabled=enabled, IsSelected=False, GetTooltip=tooltip, GetScopeObject=Obj(**scope))
+
+    def test_character_selector_reads_name_and_relation_and_chooses_with_intro(self):
+        """0.15.0: pagar un préstamo, elevar un lugar sagrado…: antes «opciones sin lectura todavía»."""
+        h, d = self.h, self.detail
+        d.IsDefaultWidgetShown, d.HasNextStep, d.HasEffect, d.HasCost = False, True, False, False
+        self.with_selector('decision_view_widget_select_character.gui', [
+            self.scoped('ylva', GetCharacter=person('Ylva', 3)),
+            self.scoped('olaf', False, 'Está en guerra', GetCharacter=person('Olaf', 4, GetRelationToString=lambda other: ''))],
+            'Character')
+        h.claim()
+        h.publish()
+        self.assertEqual([h.speak('_down') for _ in range(4)],
+                         ['Reúne a tu corte.', 'SELECT_VALID_OPTION.', 'Ylva, Cortesano.', 'Olaf, no disponible.'])
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Está en guerra')
+        h.press('confirm')
+        self.assertEqual((self.log, h.announce()), ([], 'No disponible. Está en guerra.'))
+        h.press('_up')
+        h.press('confirm')
+        self.assertEqual((self.log, h.announce()), ([('select', 'ylva')], 'Seleccionada: Ylva, Cortesano.'))
+        self.assertEqual(h.speak('_alt_v', IsAltDown=True), 'Ylva, Cortesano, seleccionada.')
+
+    def test_selector_of_a_decision_without_second_step_is_read_in_the_default_view(self):
+        """Mejorar una ciudad…: sin segundo paso el juego muestra el widget bajo la descripción."""
+        h, d = self.h, self.detail
+        d.IsDefaultWidgetShown, d.HasNextStep = True, False
+        self.with_selector('decision_view_widget_select_realm_county.gui', [
+            self.scoped('dover', Title=Obj(GetNameNoTierNoTooltip='Dover'))], 'Title')
+        h.claim()
+        h.publish()
+        self.assertEqual([h.speak('_down') for _ in range(6)],
+                         ['Reúne a tu corte.', 'Efectos: Empieza una fiesta.', 'SELECT_VALID_OPTION.', 'Dover.',
+                          'Coste: 100 de oro.', 'Tomar decisión, Control Intro.'])
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(self.log, ['confirm'])
+
+    def test_every_selector_names_its_own_kind_of_object(self):
+        """Cada archivo usa el datacontext y el tipo del widget nativo; ninguno lee datos que pueden faltar."""
+        for name, (context, label) in dd.SELECT_WIDGETS.items():
+            with self.subTest(file=name):
+                native = (GAME / 'game/gui/decision_view_widgets' / name).read_text(encoding='utf-8-sig')
+                self.assertIn(f'datacontext = "[{context}]"', native)
+                self.assertNotIn('GetScopeObject', label)
+                self.assertEqual(dd.sheet(dd.selector(name)).variables(), dd.SHEET.variables())
+        self.assertNotIn('Owning', dd.SELECT_WIDGETS['decision_view_widget_select_trade_monopoly.gui'][1])
+
     def test_native_buttons_are_ceded_and_option_widgets_have_no_native_keys(self):
         source = dd.adapt_window((GAME / dd.SOURCE).read_text(encoding='utf-8-sig'), SESSION)
         source = dd.SHEET.announce_native(source, GUI, BINDINGS)
@@ -705,7 +772,7 @@ class DecisionDetailTests(unittest.TestCase):
         self.assertTrue(next(b for b in clicks if b.get('onclick') == dd.CONFIRM).get('enabled')
                         .startswith('[And(DecisionDetailView.CanConfirm, '))
         _, windows = dd.build(GAME, (GUI / 'hud.gui').read_text(encoding='utf-8-sig'), SESSION, BINDINGS)
-        self.assertEqual(sorted(k.rsplit('/', 1)[-1] for k in windows if 'decision_view_widgets' in k), sorted(dd.OPTION_WIDGETS))
+        self.assertEqual(sorted(k.rsplit('/', 1)[-1] for k in windows if 'decision_view_widgets' in k), sorted(dd.WIDGET_FILES))
         for relative, text in windows.items():
             if 'decision_view_widgets' in relative:
                 with self.subTest(file=relative):
@@ -1234,7 +1301,7 @@ class RealWindowTests(unittest.TestCase):
                 self.assertEqual(module.SHEET.audit(source, GUI, BINDINGS), [])
                 hud, windows = module.build(GAME, (GUI / 'hud.gui').read_text(encoding='utf-8-sig'), SESSION, BINDINGS)
                 # 0.7.6: el detalle de decisión adapta también los widgets de opciones (se prueban en DecisionDetailTests).
-                extra = [f'gui/decision_view_widgets/{n}' for n in dd.OPTION_WIDGETS] if module is dd else []
+                extra = [f'gui/decision_view_widgets/{n}' for n in dd.WIDGET_FILES] if module is dd else []
                 self.assertEqual(list(windows), [module.SOURCE.removeprefix('game/'), *extra])
                 tree = parse(next(iter(windows.values())))
                 root = next(b for b in tree.children if b.get('name') == module.ROOT)

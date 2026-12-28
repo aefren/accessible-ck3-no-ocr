@@ -171,6 +171,7 @@ TEXTS = {
     'collection_timeout': 'Incomplete reading: the wait timed out. Change section to try again.',
     # Typing echo (keyboard_trace).
     'capital_letter': 'capital {0}',
+    'typed_text': 'Written: {0}',
 }
 
 # Regular expressions that read the game's own text in this language (voice_text.rule; case is ignored).
@@ -188,6 +189,8 @@ RULES = {
     'advantage_terrain': r' in [^:\r\n.!?]+:[ \t\xa0]*\Z',
     # 0.9.3: The save sheet row where the name is typed (the hook lets letters through there).
     'typing_row': r'Type the name\b',
+    # 0.17.2: The character finder row when its field has text (keyboard_trace.TypedSearch).
+    'typed_row': r'\bThere is text written\b',
 }
 
 # Icons inside game texts (collection_model.DESCRIPTION_ICONS): the spoken name of each icon. Taken from the game's own

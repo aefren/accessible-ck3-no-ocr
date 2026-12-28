@@ -35,8 +35,26 @@ NAME = f'{CONTROLLER}.GetCurrentName'
 PERSON_SLOTS = ('left_portrait', 'right_portrait', 'lower_left_portrait', 'lower_center_portrait', 'lower_right_portrait')
 
 
+# 0.16.3 (crash 05:19:36 del 28 de diciembre de 2026, ck3.exe+1b84ec7): EventWindowData.HasPortraitCharacter lee la lista de
+# retratos sin comprobar que exista, y CK3 la vacía al resolverse el evento aunque la ventana de la actividad siga viva. Las
+# condiciones y la navegación usan estas variables; el retrato solo se consulta en los estados de captura (persons).
+PERSON_READ = 'aac_event_person_read'
+DONE = 'aac_event_done'
+
+
+def person_has(index: int) -> str:
+    return f'aac_event_person_has_{index}'
+
+
 def person_avail(index: int) -> str:
-    slot = PERSON_SLOTS[index]
+    return f"GetVariableSystem.HasValue('{person_has(index)}', 'yes')"
+
+
+def person_variables() -> tuple[str, ...]:
+    return (PERSON_READ, *(name for index in range(len(PERSON_SLOTS)) for name in (person_has(index), f'aac_event_person_{index}')))
+
+
+def native_person(slot: str) -> str:
     return f"And(EventWindowData.HasPortraitCharacter('{slot}'), EventWindowData.ShouldShowPortraitInfo('{slot}'))"
 
 
@@ -337,18 +355,26 @@ def widgets(rows: tuple[Row, ...], pope: bool, session: str) -> str:
     }}'''
 
 
-def persons(session: str, surface: str, live: str) -> str:
+def persons(session: str, surface: str, live: str, insert: bool = False) -> str:
     """Filas de los protagonistas: nombre, relación con el jugador y opinión, como en los retratos.
 
     El texto de cada retrato se captura en una variable solo si el retrato existe (un
     personaje ausente no se evalúa); la fila publica esa variable.
+
+    0.16.3: ningún retrato se consulta con el evento ya resuelto. «safe» solo lee lo que CK3 sigue teniendo entonces (textos
+    y opciones). En un evento insertado (insert) se leen una sola vez por toma del foco; en los demás se refrescan.
     """
     import event_accessibility as ea
     from gui_expr import signed
     count = ea.COUNT
     rows = ''
-    states = ''
-    dispatch = []
+    safe = (f"And({live}, And(Not({flag('aac_event_busy')}), And(Not({eq(get(DONE), ea.FINGERPRINT)}), "
+            f"GreaterThan_int32({count}, '(int32)0'))))")
+    pending = f"And({safe}, Not({flag(PERSON_READ)}))" if insert else safe
+    dispatch = [f'on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString({pending}, \'aac_event_person_slots\', \'aac_event_person_noop\'))]"']
+    states = "\n        state = { name = aac_event_person_slots duration = 0.001 " + '\n'.join((
+        *(set_value(person_has(index), f"Select_CString({native_person(slot)}, 'yes', '')", 'on_start')
+          for index, slot in enumerate(PERSON_SLOTS)), set_value(PERSON_READ, "'yes'", 'on_start'))) + ' }'
     for index, slot in enumerate(PERSON_SLOTS):
         pc = f"EventWindowData.GetPortraitCharacter('{slot}')"
         alive = f'{pc}.IsAlive'
@@ -365,7 +391,10 @@ def persons(session: str, surface: str, live: str) -> str:
                      f"Select_CString(And({pc}.IsImprisoned, Not({hidden})), ', encarcelado', '')"])
         variable = f'aac_event_person_{index}'
         states += f"\n        state = {{ name = aac_event_person_{index} duration = 0.001 {set_value(variable, text, 'on_start')} }}"
-        pick = f"Select_CString({person_avail(index)}, 'aac_event_person_{index}', 'aac_event_person_noop')"
+        due = f"And({safe}, {person_avail(index)})"
+        if insert:
+            due = f"And({due}, {eq(get(variable), q(''))})"
+        pick = f"Select_CString({due}, 'aac_event_person_{index}', 'aac_event_person_noop')"
         dispatch.append(f'on_finish = "[PdxGuiWidget.TriggerAnimation({pick})]"')
         cursor = f"'char/{index}'"
         here = f'And({live}, {ea.focus(cursor)})'
@@ -379,7 +408,7 @@ def persons(session: str, surface: str, live: str) -> str:
         rows += ea.navigate(f'person_up_{index}', '_up', here, up) + ea.navigate(f'person_down_{index}', '_down', here, down)
         # 0.7.7: Intro abre la ficha del protagonista (clic nativo del retrato, portrait_base). El personaje solo
         # se lee en el onclick, que no se evalúa sin el retrato (person_avail en enabled).
-        gate = f'And({here}, And({ea.PLAIN}, {person_avail(index)}))'
+        gate = f'And({here}, And({safe}, And({ea.PLAIN}, {person_avail(index)})))'
         rows += f'''button = {{ name = aac_event_person_open_{index} size = {{ 1 1 }} alpha = 0
             shortcut = confirm shortcut = confirm_2 enabled = "[{gate}]"
             {set_value(INSPECT_CURSOR, cursor, 'onclick')}

@@ -21,7 +21,7 @@ import re
 
 import campaign_sheets
 from campaign_sheets import FREE_FOCUS, NATIVE_BLOCKER, PANEL_RAW, PANEL_TOP, SheetSpec
-from gui_expr import (ACTIVE, ALT_ONLY, CTRL_ONLY, INDEX, ONE, PLAIN, ROLLOVER, SHIFT_ONLY, YES, ZERO, any_of, chain, fixed,
+from gui_expr import (ACTIVE, ALT_ONLY, CTRL_SHORTCUT, INDEX, ONE, PLAIN, ROLLOVER, SHIFT_ONLY, YES, ZERO, any_of, chain, fixed,
                       has_items, labelled, more, num, q, signed, size, tick)
 from shortcut_diagnostics import boolean, get, join, set_value
 
@@ -172,6 +172,9 @@ class Rows:
     # 0.5.13: condición, en el contexto de la fila, para que Intro y Mayús+Intro abran la ficha (filas de un modelo
     # mixto como la diplomacia, donde solo parte de los elementos tiene un personaje).
     person_when: str = YES
+    # 0.16.5: Mayús+Intro cuando el personaje de la fila no tiene menú de interacciones (un muerto fijado en la barra lateral):
+    # (condición para abrirlo, motivo que se anuncia si no se cumple). Sin él, la tecla no decía nada.
+    menu_or: tuple[str, str] | None = None
     # 0.5.2: texto, detalle e Intro según la fila (como Variant en NestedRows): cada variante tiene su propio
     # productor, visible solo con su condición. Una fila cuyo dato solo existe en un estado (el nombre de
     # un edificio en una casilla ocupada) no puede evaluarlo en otro: Select_CString no cortocircuita.
@@ -238,7 +241,8 @@ class NestedRows(Custom):
                  inspect: tuple[str, ...] | None = None, unfolded: 'str | Callable[[Sheet], str]' = '',
                  current: tuple[str, str] | None = None, lazy: bool = False, child_lazy: bool = False,
                  child_unfolded: 'Callable[[Sheet, str], str] | None' = None, inline: bool = False,
-                 focused_unfolded: 'Callable[[Sheet, str], str] | None' = None, ready: str | None = None) -> None:
+                 focused_unfolded: 'Callable[[Sheet, str], str] | None' = None, ready: str | None = None,
+                 leaps: bool = False) -> None:
         if '/' in key or ':' in key:
             raise ValueError('Clave de lista con separadores.')
         if sum(map(bool, (toggle, action, person))) > 1 or (child_action and child_person):
@@ -275,6 +279,12 @@ class NestedRows(Custom):
         self.focused_unfolded = focused_unfolded
         # Condición para publicar el padre (además de estar enfocado): su línea no se dice hasta que el lector termina.
         self.ready = ready
+        # 0.18.0 (idea del jugador, listas de tres líneas por personaje): Ctrl+Abajo y Ctrl+Arriba saltan de padre a padre, la
+        # primera línea de cada uno. Desde otra línea, Ctrl+Arriba vuelve primero al nombre del mismo personaje. Inicio y Fin
+        # (Category.edges) van a los extremos de la categoría desde cualquier línea, y Fin al nombre del último.
+        if leaps and (not children or inline or visible):
+            raise ValueError('El salto entre padres necesita hijos, y no admite listas en línea ni filas ocultas.')
+        self.leaps = leaps
         if child_variants and (child_action or child_person or child_text != "''"):
             raise ValueError('Variantes de hijo junto a un hijo único.')
         # 0.6.10: valor actual de la lista como parte del texto del padre («Cultura: francesa»). (condición, texto) se
@@ -442,6 +452,14 @@ class NestedRows(Custom):
             {self.focused_unfolded(s, focused)}
         }}'''
 
+        if self.leaps:
+            parent += (
+                s.button(f'{s.p}{key}_leap_up', '_ctrl_up', f'And({focused}, {CTRL_SHORTCUT})',
+                         [(origin, here), (cursor, f"Select_CString({first_row}, {join([q(key + '/'), f'IntToString(Subtract_int32({INDEX}, {ONE}))'])}, "
+                                                   f'{s.before(self, here)})'), *quiet]) +
+                s.button(f'{s.p}{key}_leap_down', '_ctrl_down', f'And({focused}, {CTRL_SHORTCUT})',
+                         [(origin, here), (cursor, f"Select_CString({more(self.model)}, {join([q(key + '/'), f'IntToString(Add_int32({INDEX}, {ONE}))'])}, "
+                                                   f'{s.after(self, here)})'), *quiet]))
         if category.edges:
             parent += s.edge_buttons(f'{s.p}{key}', nav(focused), category, [(origin, "''")])
 
@@ -539,7 +557,12 @@ class NestedRows(Custom):
                          s.ctrl_buttons(f'{s.p}{key}_child_ctrl', cfocused, self.child_ctrl) +
                          s.publisher(session, f'{s.p}{key}_child_publish', cfocused, kind, self.child_text, self.child_detail,
                                      *ordinal(self.children)))
-        if category.edges and self.inline:
+        if self.leaps:
+            children += (s.button(f'{s.p}{key}_child_leap_up', '_ctrl_up', f'And({cfocused}, {CTRL_SHORTCUT})',
+                                  [(origin, child), (cursor, base), *quiet]) +
+                         s.button(f'{s.p}{key}_child_leap_down', '_ctrl_down', f'And({cfocused}, {CTRL_SHORTCUT})',
+                                  [(origin, child), (cursor, after_children), *quiet]))
+        if category.edges and (self.inline or self.leaps):
             # En línea, Inicio y Fin desde un hijo van al principio y al final de la categoría, como desde el padre.
             children += s.edge_buttons(f'{s.p}{key}_child', nav(cfocused), category, [(origin, "''")])
         elif category.edges:
@@ -642,6 +665,11 @@ class Category:
     # visible. Las teclas nativas de Inicio y X se ceden con campaign_sheets.filter_keys_gate.
     edges: bool = False
     reset: tuple[str, Act] | None = None
+
+    def leap_from(self, segment: 'Segment') -> 'NestedRows | None':
+        """La lista con salto entre padres (NestedRows.leaps) que hay después de «segment»: destino de Ctrl+Abajo."""
+        following = self.segments[self.segments.index(segment) + 1:]
+        return next((s for s in following if isinstance(s, NestedRows) and s.leaps), None)
 
 
 @dataclass(frozen=True)
@@ -974,7 +1002,16 @@ class Sheet:
     }}'''
 
     def category_last(self, category: Category) -> str:
-        return chain([(self.present(x), self.last_entry(x)) for x in reversed(category.segments)], f"'empty:{category.key}'")
+        def last(segment: Segment) -> str:
+            if isinstance(segment, NestedRows) and segment.leaps:       # el nombre del último, no su última línea
+                return join([q(segment.key + '/'), f'IntToString(Subtract_int32({size(segment.model)}, {ONE}))'])
+            return self.last_entry(segment)
+        return chain([(self.present(x), last(x)) for x in reversed(category.segments)], f"'empty:{category.key}'")
+
+    def leap_button(self, name: str, enabled: str, target: NestedRows) -> str:
+        """Ctrl+Abajo desde un elemento anterior a la lista: el primer nombre (0.18.0)."""
+        return self.button(f'{name}_leap', '_ctrl_down', f'And({enabled}, And({CTRL_SHORTCUT}, {self.present(target)}))',
+                           [(self.v('nest_from'), "''"), (self.v('cursor'), q(target.key + '/0')), *self.quiet()])
 
     def edge_buttons(self, name: str, enabled: str, category: Category, extra: list[tuple[str, str]] = ()) -> str:
         """Inicio y Fin: primer y último elemento de la categoría (0.6.10)."""
@@ -986,6 +1023,10 @@ class Sheet:
         """Inicio, Fin y X (restablecer) de las categorías que los declaran."""
         result = ''
         for c in self.categories:
+            for target in (s for s in c.segments if isinstance(s, NestedRows) and s.leaps):
+                above = [self.cursor_is(q(s.key)) for s in c.segments if isinstance(s, Scalar) and c.leap_from(s) is target]
+                if above:
+                    result += self.leap_button(f'{self.p}{target.key}', f'And({self.keys_live}, And({self.cat_is(c)}, {any_of(above)}))', target)
             if c.edges:
                 enabled = f'And({self.keys_live}, And({PLAIN}, And({self.cat_is(c)}, {self._scalar_cursor()})))'
                 result += self.edge_buttons(f'{self.p}{c.key}', enabled, c)
@@ -1111,7 +1152,8 @@ class Sheet:
         {tick(name, statements)}
     }}'''
 
-    def open_button(self, name: str, enabled: str, character: str, then: tuple[str, ...] = ()) -> str:
+    def open_button(self, name: str, enabled: str, character: str, then: tuple[str, ...] = (),
+                    menu_or: tuple[str, str] | None = None) -> str:
         """Intro abre la ficha y Mayús+Intro el menú de interacciones, como clic y clic secundario del retrato.
 
         0.3.8: la sonda (sesión 438c4dd5) comprobó que DefaultOnCharacterRightClick abre el
@@ -1119,13 +1161,19 @@ class Sheet:
         <prefijo>person_at para que el receptor por defecto no actúe a la vez.
         """
         following = ''.join(f'\n        onclick = "[{extra}]"' for extra in then)
+        with_menu = f'And({enabled}, {menu_or[0]})' if menu_or else enabled
         result = f'''button = {{ name = {name} size = {{ 1 1 }} alpha = 0
         shortcut = confirm shortcut = confirm_2 enabled = "[And({enabled}, And({PLAIN}, {PORTRAITS}))]"
         onclick = "[DefaultOnCharacterClick({character}.GetID)]"{following}
     }}
     button = {{ name = {name}_menu size = {{ 1 1 }} alpha = 0
-        shortcut = _shift_return enabled = "[And({enabled}, And({SHIFT_ONLY}, {PORTRAITS}))]"
+        shortcut = _shift_return enabled = "[And({with_menu}, And({SHIFT_ONLY}, {PORTRAITS}))]"
         onclick = "[DefaultOnCharacterRightClick({character}.GetID)]"
+    }}'''
+        if menu_or:
+            result += f'''button = {{ name = {name}_nomenu size = {{ 1 1 }} alpha = 0
+        shortcut = _shift_return enabled = "[And({enabled}, And({SHIFT_ONLY}, Not({menu_or[0]})))]"
+        {set_value(self.v('said'), menu_or[1], 'onclick')}
     }}'''
         if self.menu:
             result += f'''widget = {{ name = {name}_person size = {{ 1 1 }} alwaystransparent = yes
@@ -1161,7 +1209,7 @@ class Sheet:
         if not acts:
             return ''
         shortcut = 'shortcut = _ctrl_return' if ctrl else 'shortcut = confirm shortcut = confirm_2'
-        modifier = CTRL_ONLY if ctrl else PLAIN
+        modifier = CTRL_SHORTCUT if ctrl else PLAIN
         result, earlier = '', []
         for n, act in enumerate(acts):
             enabled = f'And({focused}, And({modifier}, {act.enabled}))'
@@ -1247,7 +1295,7 @@ class Sheet:
             body = (self.button(f'{self.p}{rows.key}_up', '_up', nav, [(self.v('cursor'), up), *same]) +
                     self.button(f'{self.p}{rows.key}_down', '_down', nav, [(self.v('cursor'), down), *same]) +
                     (self.open_button(f'{self.p}{rows.key}_open', focused if rows.person_when == YES else f'And({focused}, {rows.person_when})',
-                                      'Character', rows.person_then) if rows.person else '') +
+                                      'Character', rows.person_then, rows.menu_or) if rows.person else '') +
                     (self.act_buttons(f'{self.p}{rows.key}_open', focused, (rows.action,)) if isinstance(rows.action, Act) else
                      self.action_button(f'{self.p}{rows.key}_open', focused, rows.action) if rows.action else '') +
                     self.ctrl_buttons(f'{self.p}{rows.key}_ctrl', focused, rows.ctrl) +
@@ -1256,6 +1304,8 @@ class Sheet:
         if category.edges:
             # 0.10.2 (interacciones de mercado): Inicio y Fin también desde una fila de lista, no solo desde un dato fijo.
             body += self.edge_buttons(f'{self.p}{rows.key}', nav, category)
+        if target := category.leap_from(rows):
+            body += self.leap_button(f'{self.p}{rows.key}', focused, target)
         # Como en las listas nativas, el contexto de la persona va en un hijo de la fila.
         if rows.inspect is not None:
             body += self.inspect_widgets(f'{self.p}{rows.key}_inspect', focused, rows.inspect)
@@ -1534,7 +1584,7 @@ class Sheet:
         cursor = self.v('cursor')
         first = chain([(self.cat_is(c), self.category_first(c)) for c in self.categories], self.g('cursor'))
         last = chain([(self.cat_is(c), self.category_last(c)) for c in self.categories], self.g('cursor'))
-        enabled = f'And({self.keys_live}, {CTRL_ONLY})'
+        enabled = f'And({self.keys_live}, {CTRL_SHORTCUT})'
         return (self.button(f'{self.p}section_start', '_ctrl_home', enabled, [(cursor, first), *self.quiet()]) +
                 self.button(f'{self.p}section_end', '_ctrl_end', enabled, [(cursor, last), *self.quiet()]))
 
@@ -1559,7 +1609,7 @@ class Sheet:
     widget = {{ name = {self.p}confirm_unready size = {{ 1 1 }} alwaystransparent = yes
         visible = "[Not({ready})]"
         button = {{ name = {self.p}confirm_waiting size = {{ 1 1 }} alpha = 0
-            shortcut = _ctrl_return enabled = "[And({self.live}, {CTRL_ONLY})]"
+            shortcut = _ctrl_return enabled = "[And({self.live}, {CTRL_SHORTCUT})]"
             {set_value(self.v('said'), refusal, 'onclick')}
         }}
     }}'''

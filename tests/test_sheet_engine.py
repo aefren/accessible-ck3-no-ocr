@@ -349,10 +349,10 @@ class RegistryTests(unittest.TestCase):
         # 0.10.2: Comercio (F5 desde 1.21), antes que la Corte; las interacciones de mercado, tras el contrato de vasallaje.
         # 0.10.3: la ventana de un mercado y el planificador de rutas, antes que el ejército. 1.13.1: el mercado, antes que la vista
         # de condado (su botón del mercado lo abre encima), y la cola de construcción tras él.
-        main_tabs = ['activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'army', 'combat', 'raid', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
+        main_tabs = ['character_finder', 'guests', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'commander', 'army', 'combat', 'raid', 'siege', 'designate_heir', 'scheme_agent', 'tax_slot', 'tax', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'realm', 'military', 'council', 'trade', 'court',
                      'intrigue', 'decisions', 'activity_list', 'factions', 'situations', 'epidemics', 'wars', 'outliner']
-        dialogs = ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
-                   'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
+        dialogs = ['game_dialog', 'succession', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'interaction', 'marriage',
+                   'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'find_vassal', 'title_child', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
                    'war_choice', 'war_overview', 'battle_summary', 'lesson']
         self.assertEqual([s.focus for s in campaign_sheets.layer('maintab')], main_tabs)
         self.assertEqual([s.focus for s in campaign_sheets.layer('dialog')], dialogs)
@@ -378,9 +378,9 @@ class RegistryTests(unittest.TestCase):
         self.assertIn(f"And(IsRightWindowOpen, Not(Or({dialog}", campaign_sheets.NATIVE_BLOCKER)
         unclassified = [s.raw for s in campaign_sheets.SHEETS if s.side == 'any' and s.layer not in ('panel', 'pause')]
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.side == 'any' and s.layer not in ('panel', 'pause')],
-                         ['game_dialog', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction', 'marriage',
-                          'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
-                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'army', 'combat', 'raid', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
+                         ['game_dialog', 'succession', 'proposal', 'marriage_proposal', 'call_ally_proposal', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'interaction', 'marriage',
+                          'interaction_menu', 'memories', 'kill_list', 'title_election', 'claimants', 'find_vassal', 'title_child', 'title', 'diarchy', 'culture', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith', 'domicile', 'legacy', 'house_aspiration', 'house_relation_history', 'house_members', 'house', 'messages', 'lifestyle', 'education_focus', 'neighbors', 'declare_war',
+                          'war_choice', 'war_overview', 'battle_summary', 'lesson', 'character_finder', 'guests', 'activity_planner', 'activity_host', 'activity_invite', 'decision_detail', 'royal_court', 'council_choice', 'court_appoint', 'county_building', 'holding_type', 'trade_market', 'build_queue', 'county', 'trade_planner', 'commander', 'army', 'combat', 'raid', 'siege', 'designate_heir', 'scheme_agent', 'tax_slot', 'tax', 'hired_troop', 'levy', 'maa_type', 'army_automation', 'knights', 'regiment', 'situation', 'epidemics', 'wars', 'outliner'])
         from gui_expr import any_of
         self.assertIn(f"And(IsRightSubwindowOpen, Not({any_of(unclassified)}))", campaign_sheets.NATIVE_BLOCKER)
         self.assertIn('native', FREE_FOCUS)
@@ -402,7 +402,7 @@ class RegistryTests(unittest.TestCase):
         self.e.environment['IsCenterWindowOpen'] = True    # cede ante una ventana sin lectura
         self.assertFalse(self.opened('military'))
         self.assertEqual([focus for focus, _ in self.registry.peers(self.registry.spec('character'))][:3],
-                         ['game_dialog', 'proposal', 'marriage_proposal'])
+                         ['game_dialog', 'succession', 'proposal'])
 
     def test_dialogs_cover_the_character_sheet_and_their_own_class_does_not_block(self):
         """Run 2b0c6604: Intro sobre una pista abrió F1 y «Negociar alianza» a la vez (0.3.7)."""

@@ -20,7 +20,7 @@ from province_model import LocationMap, ProvinceMessage, location_text, neighbor
 from character_sheet_model import CAMPAIGN_NOTICES, CharacterSheetMessage, SheetOpenWatch, follows_confirmation
 import character_sheet_model as sheet_icons
 from speech import Speech
-from keyboard_trace import KeyboardTrace
+from keyboard_trace import KeyboardTrace, TypedSearch
 from gui_diagnostics import DiagnosticDecoder, CharacterProbeFeedback, LoadWatch, TransportTrace
 from collection_model import CollectionMessage, CollectionStore, CollectionView
 from control_model import ControlSnapshot
@@ -35,7 +35,7 @@ def is_typing(item: Item) -> bool:
 
     0.9.3 (sesión f8130438): la hoja llega convertida en Item y el texto de la fila va en `name`; se leía un `text` que
     Item no tiene y el eco de las letras nunca se activaba. La regla `typing_row` reconoce la fila en los dos idiomas."""
-    return item.window == 'pause_save_sheet' and bool(voice_text.rule('typing_row').match(item.name))
+    return item.window in ('pause_save_sheet', 'character_finder_sheet') and bool(voice_text.rule('typing_row').match(item.name))
 
 
 def collection_item(view: CollectionView) -> Item:
@@ -275,6 +275,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                              province=manifest.get('province_navigation', {}).get('enabled', False),
                              summary=bool(summary_entries))
     active = False
+    typed_search = TypedSearch()
     last_item: Item | None = None
     clock_stamp = (0, 0)
     province_stamp = (0, 0)
@@ -319,6 +320,9 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     try:
         while process.alive():
             for event in keyboard.drain():
+                if event.get('event') == 'search_key':
+                    typed_search.key(event['vk'], event['character'], event['dead'], event['ctrl'])
+                    continue
                 if event.get('phase') == 'down' or event.get('event') == 'typed_key':
                     fast_until = time.perf_counter() + 0.5
                 recorder.write(event)
@@ -541,6 +545,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                             recorder.write({'event': f'{item.surface}_stale_rejected', 'message': asdict(item)})
                             continue
                         sheet_stamp = stamp
+                        if item.surface == TypedSearch.SURFACE and not item.detail:
+                            item = replace(item, text=typed_search.observe(item.text))
                         now = time.monotonic()
                         after_confirmation = follows_confirmation(last_sheet_notice, item, now)
                         last_sheet_notice = (item.surface, item.notice, now)

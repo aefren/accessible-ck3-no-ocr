@@ -9,6 +9,7 @@ from build_mod import GAME  # noqa: E402
 import campaign_sheets  # noqa: E402
 import character_sheet as cs  # noqa: E402
 import factions_sheet as fa  # noqa: E402
+import interaction_parts as parts  # noqa: E402
 import interaction_sheet as ia  # noqa: E402
 import main_tab_sheet  # noqa: E402
 import marriage_sheet as mg  # noqa: E402
@@ -67,6 +68,20 @@ class Effects(Obj):
     pass
 
 
+def title_item(name, window, log, selectable=True, pressed=False, claimed=False, holder=True, **title):
+    """InteractionTitleItem: OnClick elige y anota el título como elegido de la ventana."""
+    land = Obj(GetNameNoTooltip=name, pressed=pressed, claimed=claimed or pressed, HasLeasedOutVassal=False,
+               HasTradeMarketCapital=False, IsLanded=True, HasHolder=holder, HasClericalRegion=False, IsValid=True, **title)
+
+    class Item(Obj):
+        @property
+        def OnClick(self):
+            log.append(('title', name))
+            self.IsSelected = not self.IsSelected
+            window.__dict__['GetSelectedTitle'] = land if self.IsSelected else Obj(IsValid=False)
+    return Item(GetTitle=land, IsSelected=False, IsSelectable=selectable, GetTooltip=f'Motivo de {name}')
+
+
 def effects(test, me, other) -> Obj:
     main = Obj(GetActorEffect='+10 de prestigio', GetRecipientEffect='+20 de opinión', GetIntermediaryEffect='',
                GetOtherEffects=[Obj(GetEffect='Su esposa se enfada')])
@@ -104,7 +119,8 @@ def interaction_window(test, me, other, items, options, log, name='Pedir alianza
                   GetPrompt='Elige con quién', GetCharacterList=Obj(GetList=items), UsesTitleTarget=False,
                   UsesTradeMonopolyTarget=False, HasSelectedTradeMonopoly=False, GetTradeMonopolies=[],  # CK3 1.21.2
                   UsesArtifactTarget=False, UsesMaaTarget=False, GetSelectedTitle=Obj(IsValid=False), HasSelectedArtifact=False,
-                  HasSelectedMaa=False, ShouldShowScheme=False, GetEffectsDescription=effects(test, me, other),
+                  HasSelectedMaa=False, UsesDistrictTarget=False, HasSelectedDistrict=False, GetTitles=[], GetArtifacts=[],
+                  GetMaa=[], GetDistricts=[], ShouldShowScheme=False, GetEffectsDescription=effects(test, me, other),
                   GetOptionItems=options, HasExclusiveOptions=False, ShouldShowAnswer=True, IsForcedToAccept=False,
                   GetAnswer='Aceptará', IsAiMaybe=False, GetAnswerScore=12, GetAnswerReason='Le caes bien',
                   HasOnDeclineSummary=False, GetOnDeclineSummary='', HasCost=True, GetCostDescription='50 de oro',
@@ -133,7 +149,8 @@ class InteractionTests(unittest.TestCase):
         self.items = [listed(candidate('Ylva', 3), log), listed(candidate('Astrid', 4), log, selectable=False)]
         self.options = [option('Usar anzuelo', log), option('Oculta', log, shown=False)]
         self.window = interaction_window(self, self.me, self.other, self.items, self.options, log)
-        self.h = harness(self, ia, self.CONTEXTS, self.DATACONTEXTS, **{W: self.window}, **environment((), []))
+        self.h = harness(self, ia, dict(self.CONTEXTS), dict(self.DATACONTEXTS), **{W: self.window},
+                         **environment((), [], IsInciteHolyWar=False, ObjectsEqual=lambda a, b: a is b))
         self.h.e.values.update(aac_ia_open='yes')
 
     def test_choose_then_effects_options_answer_cost_and_send(self):
@@ -218,6 +235,115 @@ class InteractionTests(unittest.TestCase):
         h.press('confirm')
         self.assertEqual(self.log, [('change',)])
         self.assertEqual(h.announce(), 'Elige de nuevo.')
+
+    def with_targets(self):
+        self.picked = True
+        self.h.contexts.update({f'{W}.GetTitles': 'InteractionTitleItem', f'{W}.GetArtifacts': 'Artifact',
+                                f'{W}.GetMaa': 'Regiment', f'{W}.GetDistricts': 'District'})
+        self.h.datacontexts['InteractionTitleItem.GetTitle'] = 'Title'
+        me = self.h.e.environment['GetPlayer']
+        me.HasPressedClaimOnTitle = lambda title: title.pressed
+        me.HasClaimOnTitle = lambda title: title.claimed
+
+    def test_choose_a_title_in_the_common_window(self):
+        """0.15.0: antes «Título: … Elegir otro: lectura pendiente»."""
+        h, w, log = self.h, self.window, self.log
+        self.with_targets()
+        w.__dict__['UsesTitleTarget'] = True
+        titles = [title_item('Condado de Dover', w, log, pressed=True),
+                  title_item('Condado de Kent', w, log, selectable=False, holder=False)]
+        w.__dict__['GetTitles'] = titles
+        h.claim()
+        h.publish()
+        self.assertEqual([h.speak('_down') for _ in range(5)],
+                         ['Cónyuge: Ylva. Intro: cambiar.', 'CHARACTER_INTERACTION_NO_TARGET_SELECTED.',
+                          'Títulos que puedes elegir. Intro: elegir.',
+                          'Condado de Dover, tienes un derecho reivindicado.',
+                          'Condado de Kent, no disponible, TV_NOT_CREATED.'])
+        h.press('confirm')
+        self.assertEqual((log, h.announce()), ([], 'Motivo de Condado de Kent.'))
+        h.press('_up')
+        h.e.values['character_interaction_change_title'] = 'yes'   # la guerra santa la pone sola: oculta los efectos
+        h.press('confirm')
+        self.assertEqual(log, [('title', 'Condado de Dover')])
+        self.assertFalse(h.e.values.get('character_interaction_change_title'))
+        h.settle()
+        self.assertEqual(h.publish().speech, 'Condado de Dover, elegido, tienes un derecho reivindicado.')
+        h.press('_up')
+        self.assertEqual(h.speak('_up'), 'Título elegido: Condado de Dover.')
+
+    def test_choosing_a_title_that_adds_effects_does_not_move_the_cursor(self):
+        """Las pestañas de efectos aparecen al elegir y desaparecen al quitar: el cursor sigue en la lista."""
+        h, w = self.h, self.window
+        self.with_targets()
+        w.__dict__['UsesTitleTarget'] = True
+        w.__dict__['GetTitles'] = [title_item('Condado de Dover', w, self.log)]
+        shown = w.GetEffectsDescription
+        shown.IsMaybeAnswer = False
+        h.claim()
+        for _ in range(4):
+            h.speak('_down')
+        for present in (True, False, True):
+            shown.IsMaybeAnswer = present
+            h.settle()
+            self.assertEqual(h.e.values['aac_ia_cursor'], 'titles/0')
+
+    def test_incite_holy_war_shows_its_titles_after_choosing(self):
+        self.with_targets()
+        self.h.e.environment['IsInciteHolyWar'] = True
+        self.window.__dict__['UsesTitleTarget'] = True
+        self.picked = False
+        self.assertFalse(self.h.evaluate(parts.TITLE_SHOWN))
+        self.picked = True
+        self.assertTrue(self.h.evaluate(parts.TITLE_SHOWN))
+
+    def test_choose_artifact_regiment_and_district(self):
+        h, w, log = self.h, self.window, self.log
+        self.with_targets()
+        sword = Obj(GetNameNoTooltip='Espada de Olaf', GetRarityAndSlotType='Arma famosa')
+        guard = Obj(GetName='Huscarles')
+        quarter = Obj(GetType=Obj(GetName='Puerto'), GetHolding=Obj(GetName='Dover'))
+        cases = (('Artifact', 'artifact', sword, 'GetArtifacts', 'Espada de Olaf, Arma famosa', ', elegido',
+                  'Artefacto elegido: Espada de Olaf.'),
+                 ('Maa', 'maa', guard, 'GetMaa', 'Huscarles', '', 'Hombres de armas elegidos: Huscarles.'),
+                 ('District', 'district', quarter, 'GetDistricts', 'Puerto en Dover', ', elegido',
+                  'Distrito elegido: Puerto en Dover.'))
+        h.claim()
+        h.publish()
+        for kind, variable, item, model, text, state, chosen in cases:
+            with self.subTest(kind=kind):
+                for name, *_ in cases:
+                    w.__dict__[f'Uses{name}Target'] = name == kind
+                w.__dict__.update({model: [item], f'HasSelected{kind}': False, f'GetSelected{kind}': None})
+
+                def select(what, kind=kind):
+                    log.append((kind, what))
+                    w.__dict__.update({f'HasSelected{kind}': True, f'GetSelected{kind}': what})
+                w.__dict__[f'SetSelected{kind}'] = select
+                h.e.values.update(aac_ia_cursor=f'target_{variable}_none', aac_campaign_focus='interaction')
+                h.e.values[f'character_interaction_change_{variable}'] = 'true'
+                h.settle()
+                h.publish()
+                self.assertIn('Intro: elegir.', h.speak('_down'))
+                self.assertEqual(h.speak('_down'), text + '.')
+                h.press('confirm')
+                self.assertEqual((log[-1], h.announce()), ((kind, item), f'Elegido: {text}.'))
+                self.assertFalse(h.e.values.get(f'character_interaction_change_{variable}'))
+                self.assertEqual(h.speak('_alt_v', IsAltDown=True), f'{text}{state}.')
+                h.press('_up')
+                self.assertEqual(h.speak('_up'), chosen)
+
+    def test_native_lists_of_targets_are_the_ones_read(self):
+        source = (GUI / 'interaction_templates.gui').read_text(encoding='utf-8-sig')
+        own = ia.SHEET.window_widgets(SESSION)
+        for model in ('GetTitles', 'GetArtifacts', 'GetMaa', 'GetDistricts'):
+            self.assertIn(f'datamodel = "[{W}.{model}]"', source)
+            self.assertIn(f'datamodel = "[{W}.{model}]"', own)
+        for click in ('InteractionTitleItem.OnClick', f'{W}.SetSelectedArtifact( Artifact.Self )',
+                      f'{W}.SetSelectedMaa( Regiment.Self )', f'{W}.SetSelectedDistrict( District.Self )'):
+            self.assertIn(f'onclick = "[{click}]"', source)
+            self.assertIn(f'onclick = "[{click}]"', own)
+        self.assertNotIn('lectura pendiente', ' '.join(s.text for s in parts.targets() if hasattr(s, 'text')))
 
     def test_generated_window_beats_and_cedes_send(self):
         _, windows = ia.build(GAME, (GUI / 'hud.gui').read_text(encoding='utf-8-sig'), SESSION, BINDINGS)

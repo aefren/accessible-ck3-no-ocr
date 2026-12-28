@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.14.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 21 December 2026.
+Mod version: **0.18.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 28 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -14,16 +14,17 @@ The mod has its own cursor in the window that has the focus, and your screen rea
 
 Two rules apply almost everywhere:
 
-- **Enter chooses, opens or expands.** It opens a person's sheet, expands a group, picks an option from a list. It never does anything that cannot be undone.
-- **Ctrl+Enter performs the final action**: sending an interaction, appointing someone, declaring a war, taking a decision, building, saving or loading. If the action is not available, Ctrl+Enter tells you why.
+- **Enter** opens, selects or expands. **It can also act immediately**, for example by choosing an event option, joining or leaving a faction, or assigning a task. Listen to the row before pressing Enter.
+- **Ctrl+Enter** usually performs the final action, such as sending an interaction, declaring war, building, saving or loading. Check the instructions for each window.
 
-If a game window opens that the mod does not read yet, you will hear "Game window not read yet". Escape closes it.
+If you hear “Game window not read yet”, the next Enter may go to the game. Try Escape to go back. Some unsupported windows may open without a warning.
 
 ## Common keys in windows
 
 - **Up and Down**: previous and next element.
 - **Page Up and Page Down**: previous and next category or section. Its name is said when it changes.
 - **Ctrl+Home and Ctrl+End**: first and last element of the category (in the F1 character sheet, faith, culture, diverge culture, create faith and personal beliefs).
+- **Ctrl+Up and Ctrl+Down**: in lists with three lines per character (courtiers, subjects, marriage candidates and the finder), jump from name to name. From another line, Ctrl+Up first returns to that character's name.
 - **Enter**: choose, open or expand. On a person, opens their sheet.
 - **Ctrl+Enter**: final action.
 - **Shift+V**: reads the game's tooltip for the element: breakdowns, requirements and the reason for an "unavailable".
@@ -64,7 +65,7 @@ If you opened the welcome dialog with Enter, closing it returns you to “Start 
 - **Left and Right**: move between Start Tutorial, the summary, dates, scenarios, characters, Options and Back.
 - **Up and Down**: browse the elements of each section.
 - **Enter**: chooses the date, scenario or character. On Back, returns to the main menu.
-- **Shift+V**: tooltip of the focused character, without having to choose them.
+- **Shift+V** selects the focused featured character and reads their tooltip without opening the sheet. If you inspect several characters, select the one you want again before starting.
 - **Alt+V**: selects the focused character and opens their full sheet. Inside, Up and Down browse the data, Page Up and Page Down switch category (including "related characters") and Escape goes back.
 - **Ctrl+Enter**: starts the campaign with the chosen character. Enter never starts the campaign, so it cannot happen by accident.
 
@@ -76,16 +77,16 @@ If you opened the welcome dialog with Enter, closing it returns you to “Start 
 
 **Choose another character** (Right from Characters to the button, then Enter):
 
-- **G**: opens the list of all regions.
+- **G** opens the region list or returns to its root. Home and End jump to the first and last entries. Page Up and Page Down move up to 20 rows.
 - **Up and Down**: browse. **Enter**: goes into a region, kingdom, duchy or county. **Backspace**: back to the previous level.
 - **Alt+V**: **selects the ruler of the focused title** (the character who holds it) and opens their sheet. This is how you choose who to play: Enter only goes into the title and does not select anyone. Escape closes the sheet and the ruler stays selected.
-- **Shift+V**: tooltip of the focused title's ruler, without selecting them.
+- **Shift+V** also selects the holder and reads their tooltip without opening the sheet.
 - **X and Z**: raise and lower the difficulty.
 - **Alt+R**: opens the Rules.
-- **Ctrl+Enter**: starts with the ruler you selected with Alt+V. If you have not selected anyone, the mod says so and the campaign does not start.
-- **Escape**: back to the main menu.
+- **Ctrl+Enter** starts with the current selection, including from the sheet, if CK3 allows it. The mod warns you if nobody is selected.
+- **Escape** closes the sheet. In the list it goes up one level and at the root it closes the list. From the lobby it returns to the main menu.
 
-In short, to play someone who is not among the suggested characters: G, go down with Up, Down and Enter to their kingdom, duchy or county, Alt+V on that title to select its ruler, Escape to close the sheet, and Ctrl+Enter to start.
+To check who you will play as, press Alt+V on their title and listen to the name before pressing Ctrl+Enter.
 
 ## In the campaign: general keys
 
@@ -103,14 +104,14 @@ They work in the campaign when no mod window has the focus; the map keys also wo
 
 **Map**
 
-- **Alt+X**: says the current county (the one in the open view or, if none, your capital's) with its culture, faith and ruler. **Alt+X twice without releasing Alt** opens its view.
-- **Ctrl+Shift+1 to Ctrl+Shift+0**: say the ten neighbouring counties of the current county, clockwise from the north, with their ruler. **The same number again without releasing Ctrl+Shift** opens that county's view and centres the camera; from then on Alt+X and the neighbours start from it.
-- **Home (game)**: takes the camera to your capital; the mod announces it and Alt+X starts from the capital again.
+- **Alt+X** reads the focused county, its culture, faith and ruler. You start at the capital. Escape closes the view but keeps the focus. With the view closed, press X twice while holding Alt to open it.
+- **Ctrl+Shift+1 through Ctrl+Shift+0** read up to ten neighbouring positions clockwise from north. Repeat the number while holding Ctrl+Shift to open a county and centre the camera. You can cross straits. Sea zones are announced only and some slots may be empty.
+- **Home** returns the camera and focus to the capital. The previous county view may stay open. Check the target with Alt+X before assigning a council task.
 
 **Panels and lists**
 
 - **Tab (game)**: Tips and Alerts.
-- **M (game)**: message settings; **Ctrl+2** switches to the Message Log.
+- **M (game)** opens Messages. The Settings tab is unread. Press **Ctrl+2** to read the log.
 - **Ctrl+Shift+Q**: the outliner (it shows it if it was hidden).
 - **Ctrl+Shift+W**: list of your wars.
 - **Alt+W (game)**: war overview.
@@ -139,7 +140,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), C (find character), V (find title), and L (legends).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), V (find title), and L (legends).
 
 ## Events
 
@@ -173,9 +174,22 @@ When an event appears it takes the focus and says its title. While it is open, t
 - **Alt+R (game)**: marks everything as read.
 - **Shift+V**: tooltip, with the keys instead of the click.
 
+## Character Finder (C)
+
+- **Up and Down**: how many characters there are, text search, matches and the first 100 characters. The count also tells the Relation filter and whether any filters are changed.
+- **Each character takes three lines**: name, age, relation, health, opinion and status; skills; house, traits, claims, faith and culture. **Shift+V** gives the detail of each one.
+- **Ctrl+Down and Ctrl+Up**: from name to name. From the count or a match, Ctrl+Down goes to the first character.
+- **Home and End**: the count and the last character read.
+- **Enter on "Text search"**: start typing. **Enter or Escape** finish. Then go down and press Enter on a match to search for it; Enter again removes it. Chosen searches add up; each time you hear how many characters are left. If there is text left, "Text search" says it when focused; starting a new search clears it.
+- **Enter** opens a character's sheet. **Shift+Enter**: interactions.
+- **Page Down**: sort and filter. **X** resets the filters.
+- **Escape or C**: closes the finder.
+
 ## Outliner (Ctrl+Shift+Q)
 
 - **Up and Down**: pinned characters, armies, holdings, domicile and pinned titles.
+- Each pinned character starts with "At war" if they are; then come name, military strength, opinion and age.
+- **Ctrl+Enter** unpins the focused character, even if they have died. In the interaction menu, press Enter on the pin or unpin action.
 - **Enter**: expands or collapses a group, or opens the row like a click (a character's sheet, an army's window, a holding's view).
 - **Shift+Enter**: interactions with the character.
 - **Escape**: back to the campaign.
@@ -192,7 +206,26 @@ When an event appears it takes the focus and says its title. While it is open, t
 - **Ctrl+1, Ctrl+2, Ctrl+3 (game)**: effects if they accept or if they decline.
 - **Shift+V on the answer**: why they will accept or not.
 - **Trade monopoly** (since CK3 1.21.2, for example breaking a monopoly): you hear the chosen monopoly, or that none is chosen, then the monopolies you can choose, each with what it covers, its market and its owner. Enter chooses one.
+- **Another title, artifact, district or men-at-arms unit**: you hear the chosen one, or that one is still needed, and then the list. Enter chooses.
 - **Ctrl+Enter**: sends.
+
+**Revoking a title, granting titles, blackmailing or exposing a secret, and council and court positions** have their own window, with the same keys:
+
+- **Enter** on a title adds or removes it: you can choose several. On a secret or a position, it chooses it. In "Grant Titles" it also toggles the recent titles filter and chooses the government.
+- After the list you hear your new domain size and, where the game shows them, the effects.
+- **Ctrl+Enter**: sends. If something is missing, it says what.
+
+## Succession (when your ruler dies)
+
+The window appears by itself. To keep playing you must choose a way out.
+
+- **Up and Down**: what happened, the character and the years played, the heir and the buttons.
+- **Ctrl+Enter**: continue as the heir, from any row.
+- **Enter**: activates the focused button: choose another destiny or, without an heir, choose another character, observe or exit to the menu.
+- **Page Up and Page Down**: Succession, Titles and Lineage.
+- **Shift+V** on a character of the lineage: dates, fame, devotion, wars and activities.
+
+**Choose another destiny**: Enter on a candidate chooses them and Enter again removes the choice. **Ctrl+Enter** continues with the chosen one. Shift+V explains the type of destiny. For random destinies, the game does not say which character you will get. "Back" (Enter) returns to the previous window.
 
 ## Character sheet (F1)
 
@@ -226,7 +259,9 @@ When an event appears it takes the focus and says its title. While it is open, t
 
 **Subjects** (Ctrl+2): three lines per subject. Enter opens their sheet, Shift+Enter their interactions and **Ctrl+Enter** performs the line's action: give a directive (line 1), release the tributary (line 2) or modify the contract (line 3).
 
-**Succession** (Ctrl+4): Enter on a title opens its view.
+**Succession** (Ctrl+4): Enter on a title opens its view. On "Designate Heir" it opens the choice: Enter chooses and **Ctrl+Enter designates** the chosen one.
+
+**Tax Jurisdictions** (clan governments; Enter on their row in the Summary, Ctrl+1): Page Down moves from the summary to the list. Inside each jurisdiction, Enter opens the window to appoint a Tax Collector, the decree or the taxpayers, and **Ctrl+Enter dismisses** the Tax Collector, with the game's confirmation. When appointing and in the decree, Enter chooses and **Ctrl+Enter applies**. In the taxpayers, Enter marks or unmarks and **Ctrl+Enter removes** the marked ones; Page Down goes to those you can assign, where **Ctrl+Enter assigns**. Ctrl+1 and Ctrl+2 (game) switch between the two lists. Escape goes back.
 
 **Diarchy**: Enter chooses a mandate or expands a breakdown; Ctrl+Enter appoints the candidate as regent.
 
@@ -234,12 +269,15 @@ When an event appears it takes the focus and says its title. While it is open, t
 
 It opens with Enter on a holding in My Realm, from a tip, with a neighbour (Ctrl+Shift+number twice), with Alt+X twice or with Alt+S (game).
 
-- **Page Up and Page Down**: Summary, Statistics, Modifiers, Baronies, Selected holding and Districts.
+- **Page Up and Page Down**: Summary, Statistics, Baronies, Selected holding and Districts.
+- **Summary**: after the holder come the county's culture, rite and modifiers. **Shift+V** on a modifier reads its effects and how long it has left.
+- **Popular opinion and control** (Statistics): you hear the current value; popular opinion also says which value it is trending towards. **Enter** expands the baseline and the monthly change, each with its causes. **Shift+V** reads the effects of the current level.
 - **Left and Right**: previous and next barony.
 - **Enter on "De jure…"**: opens the title's view.
 - **Enter on the Summary buttons**: go to the county capital, go back, next holding, customise title.
-- **Statistics**: after prosperity, the county's production and its possible production, and the unmet needs of your holdings in the county's market; the hidden ones come after "And N more".
-- **Selected holding**: Enter on the barony's name opens the title view of its county, like clicking its coat of arms. After the terrain you hear the road, with its level and whether it is improving or deteriorating; Shift+V reads its effects, its rules and when it will change. Before the tax come the settlement size with its monthly trend (Enter expands the breakdown; Shift+V reads the level's effects, the progress towards the next level and the size baseline) and the holding's market with its priority: **Enter opens the market window**, and Shift+V explains the priority.
+- **Statistics**: after prosperity, the county's production (Enter on a good expands where it comes from) and its possible production, and the unmet needs of your holdings in the county's market; the hidden ones come after "And N more".
+- **Selected holding**: Enter on the name opens the title linked to the coat of arms. In the capitals tested, this was the county title. After the terrain you hear the road, if present, with its level and whether it is improving or deteriorating; Shift+V reads its effects, its rules and when it will change. Before the tax come the settlement size with its monthly trend (Enter expands the breakdown; Shift+V reads the level's effects, the progress towards the next level and the size baseline) and the holding's market with its priority: **Enter opens the market window**, and Shift+V explains the priority.
+- **Empty barony**. Enter opens the holding types. Shift+V reads details and Ctrl+Enter starts construction if available.
 - **Districts**: Enter opens a district or chooses a new one in an empty slot; Ctrl+Enter cancels a construction.
 - **Inside construction**: Page Up and Page Down move between the district, the chosen building and the lists of what can be built; Enter chooses; **Ctrl+Enter builds, upgrades or queues the construction**; Enter on "Close construction" goes back to the view. Since CK3 1.21.2 the district says its type after its name, slots and buildings say "can be built once affordable" or "can be upgraded once affordable", and when something other than money prevents building you hear "There are obstacles: Shift+V": Shift+V reads them.
 
@@ -259,11 +297,17 @@ It opens with comma (game). The game hides it while a window on the right is ope
 - **Page Up and Page Down**: Summary, Vassals, Succession and Actions.
 - **Enter on a person**: their sheet. **On a title**: opens it.
 - **Enter on "N claimants"**: the list of claimants (Shift+V compares their strength; Escape goes back to the title).
+- **Enter on "Title history"**: the changes of holder, one per line; Enter opens each holder's sheet and closes the title's windows.
+- **Enter on "Find a vassal"** (also in the county view): the list of candidates; Enter opens the grant of the title. For baronies and counties, **Ctrl+Enter** on "Create a noble…" creates one and gives them the title at once, without confirmation.
+- **Enter on "Change the succession laws of the title"**: Enter chooses a law and **Ctrl+Enter adds it**.
 - **Ctrl+Enter on an action**: create, usurp, destroy, make primary…, with the game's confirmation.
 
 ## Military (F3)
 
-- **Enter on a regiment**: opens its view.
+- **Enter** toggles monthly reinforcement. On Create Regiment it opens the list of types. Enter selects a type and Ctrl+Enter creates the regiment.
+- **Enter on a regiment** opens its window. On the stationing row, Enter lets you pick a destination and Ctrl+Enter removes the stationing. On the corresponding rows, Ctrl+Enter increases size, reduces size or destroys the regiment.
+- **Knights**. Enter opens the character sheet. Ctrl+Enter cycles through Allow, Force and Forbid. Acclaimed knights skip Forbid. On a guest it opens the recruitment interaction.
+- **Ctrl+Enter** on the corresponding row raises only men-at-arms or disbands all armies. The provincial armies tab is unread.
 - **Ctrl+Enter on "Raise armies"**: raises them.
 - **Enter on "Automated armies"**: turns them on or off. **Enter on "Settings"**: opens the settings; Ctrl+Enter changes each option and "Apply" saves them.
 - **Enter on a mercenary company**: its detail; Ctrl+Enter hires, raises or extends.
@@ -275,10 +319,11 @@ It opens with comma (game). The game hides it while a window on the right is ope
 - **Enter**: stations it there. The companion makes the map click and says whether it worked.
 - **Escape**: cancels.
 
-**Selected army and battle** (from the outliner; read only):
+**Selected army and battle** (from the outliner). In battle, Enter activates Go There or Close. The mod does not support marching orders.
 
 - **B and N (game)**: previous and next army.
 - **G, F, Alt+F, Alt+R and H (game)**: merge, split in half, create a new army, split for siege and stop.
+- **Enter on "Change commander"**: the list of candidates with each one's advantage. Enter opens their sheet; **Ctrl+Enter appoints them** or, for a guest, recruits them. The last row removes the commander, also with Ctrl+Enter. Page Down, sort and filter.
 - **J (disband) does not work** while the mod is reading the army, so you cannot disband it by accident.
 
 **Raid** (Enter on the "Being Raided" alert in Tips, or selecting a raiding army):
@@ -288,41 +333,56 @@ It opens with comma (game). The game hides it while a window on the right is ope
 - **Enter**: on the raider or the defender, opens their character window; on the holding, selects it; on the loot, unfolds or folds its breakdown; on "Your raiding armies" (only in your own raid), selects them; also "Go there" and "Close".
 - **Escape (game)**: closes the window.
 
+**Siege** (when the game opens its window, for example when selecting a besieging army):
+
+- **Up and Down**: time left, progress, besieger, defender, soldiers, siege weapons, events, supplies, disease, walls, fort, loot and terrain.
+- **Ctrl+Enter on Assault**: starts or stops the assault; if it is not possible, you hear why. It costs soldiers every day.
+- **F (game)** also starts or stops the assault, and **H (game)** opens the holding; the mod announces both.
+- **Escape (game)**: closes the window.
+
 ## War
 
 **Declare war** (from the interaction menu):
 
 - **Enter**: chooses the casus belli and the target; on the allies, opens their list.
-- **Ctrl+1, Ctrl+2, Ctrl+3 (game)**: effects of surrender, white peace and enforcing demands.
+- **Ctrl+1** shows surrender, **Ctrl+2** white peace and **Ctrl+3** enforce demands. Without white peace, **Ctrl+2** shows enforce demands.
 - **Ctrl+Enter**: declares the war.
 
-**War overview** (Alt+W, the war list or the F1 sheet): Enter on "Allies" expands each side; Shift+V gives the tooltip of each item; Ctrl+Enter sends the peace terms.
+**War overview** (Alt+W, war list or F1). Enter on Allies expands each side. Shift+V reads details. Open peace terms with the same tabs as in Declare War. Enter selects hostages. Ctrl+Enter on Confirm accepts that selection and on Send submits the terms.
 
 **War list** (Ctrl+Shift+W): Enter opens the chosen war.
 
 **Call to war and intervene in a war**: Enter chooses the war (Shift+V says why it is not available); Ctrl+1 to Ctrl+3 (game), effects; Ctrl+Enter sends.
 
+**War result** (opens by itself when a war ends): Up and Down browse it and **Ctrl+Enter closes it**. Enter does not close it, so you do not lose it before reading it.
+
 **Battle summary** (Enter on a battle in Diplomacy, inside Tab): Enter on a commander opens their sheet; in Details, Ctrl+1 and Ctrl+2 switch tabs; Escape hides it.
 
 ## Council, court, intrigue, factions and decisions
 
-**Council (F4)**: Enter on a position expands it (sheet, appoint or replace councillor and their tasks); Enter chooses a task. In the candidate list, Enter opens the sheet and **Ctrl+Enter assigns**. Tasks the game asks you to pick on the map apply to the Alt+X county. Ctrl+2 (game) is your liege's council.
+**Council (F4)**: Enter on a position expands it (sheet, appoint or replace councillor and their tasks); Enter chooses a task. In the candidate list, Enter opens the sheet and **Ctrl+Enter assigns**. Ctrl+2 shows your liege’s council and Ctrl+3 your top liege’s when available. Eight county tasks use the Alt+X focus, including Fabricate Claim and Integrate Title. Court tasks requiring the map and other unrecognised map tasks remain inaccessible.
 
 **Court (F6)**: Enter on a position expands it (appoint or replace, automation and tasks). When appointing, Enter chooses the candidate and **Ctrl+Enter appoints**. In "Your courtiers", the first rows are Invite Champions and Invite Claimants (Enter opens their detail); Page Down leads to sort and filter, and X resets the filters.
 
-**Trade (F5)**: read from the ruler's side for now. Page Down moves between your routes, commission routes and your markets. The first line of your routes is "Automate Routes: enabled" or "disabled": Enter switches it, and Shift+V reads the game's explanation (since CK3 1.21.2). Ctrl+1 (game) is Trade Routes and Ctrl+3 is Client Merchants; Ctrl+2, Trade Experience, only exists for merchants and otherwise does nothing. Only a duke or higher can create a distribution route: with a lower rank, Create Route says it is not available and Enter reads the game's reason. Under each route you hear Edit Route, Remove Route (Enter asks for the game's confirmation) and the goods it sells; Shift+V on a suspended route says why. Under each market: View the market, your holdings (Enter folds or unfolds them, like the game's arrow) and its unmet needs; Shift+V on a need says how many of your holdings need it and whether a monopoly exploits it. The holdings of unfolded markets are read at the end of Your markets, each with its priority and the names of its needs. In Clients, Enter opens a merchant's sheet and Ctrl+Enter commissions a trade route. Create Route and Edit Route open the route planner, and View the market opens the market window (both described below). The Trade Experience tab is not read yet.
+**Prison (Ctrl+3 in F6)**. The game’s mass actions remain active. Alt+1 requests ransom, Alt+2 releases prisoners and **Alt+3 executes prisoners**.
+
+**Trade (F5)**. Ctrl+1 opens Trade Routes and Ctrl+3 Client Merchants. Ctrl+2 is Trade Experience for merchants and is still unread. Page Down moves between routes, commissions and markets as available for your character. Profit mode includes profit routes and, where applicable, incoming commissions.
+
+On Automate Routes, Enter toggles automation and Shift+V explains it. When the game prevents planning, for example when distribution routes are automated, Create Route and the edit and remove actions for distribution routes disappear. Creating a distribution route requires duke rank or higher. If Create is disabled, Enter reads the reason. Remove appears only when valid and asks for confirmation. Shift+V on a suspended route explains why.
+
+Under each market: View the market, your holdings (Enter folds or unfolds them, like the game's arrow) and its unmet needs; Shift+V on a need says how many of your holdings need it and whether a monopoly exploits it. The holdings of unfolded markets are read at the end of Your markets, each with its priority and the names of its needs. In Clients, Enter opens a merchant's sheet and Ctrl+Enter commissions a trade route. Create Route and Edit Route open the route planner, and View the market opens the market window (both described below).
 
 **Commission a trade route** (Ctrl+Enter on a client merchant, or the interaction from their menu): in the window's order you hear the interaction, "Select Trade Market" and each market (Enter chooses it), then the goods of the chosen market, one line per category with what the market lacks and the names of its goods ("Alcohol: missing 25.0. Beer, Wine"). Up and Down move between categories; Right and Left move through the goods of the line, each with its balance ("Horses: -8.5", "Cattle. Fulfilled"), and Left from the first good returns to the category. Enter chooses a good, or says why it cannot be chosen. Goods that are alone in their category come in a "Misc." line. Home and End jump to the start and the end of the window. Then the chosen good, the options (Enter toggles the strong hook), the effects, the answer, the cost and the send: Ctrl+Enter commissions the route, or says why not. Escape closes the window. The same window requests a monopoly or a toll exemption: there, the monopoly choices and the toll level say "not read yet".
 
 **Market window** (View the market in F5, or the game's market links): Page Down moves between the market, its trade goods and the tab of the chosen good. The market: its owner (Enter opens their sheet), capital, average prosperity and toll with its income. If the market is yours, each toll level with what the route owner pays, what you receive and the predicted income (Enter chooses one, like the game's arrows), and Change Toll Policy (Enter opens the game's confirmation); then the trade posts and the distribution and profit routes with their owner. The trade goods come one line per category, as in the commission window ("Cereals: -2.0. Your holdings need it. Grain, Rice"); Right and Left move through the goods with their balance, and Enter chooses one. Ctrl+1, Ctrl+2 and Ctrl+3 (game) switch between Needs, Buyers and Sellers of the chosen good; when the game disables a tab (nothing to buy or no needs for the good) or no good is chosen, the key says why. Each tab starts with the good, its surplus or deficit, and its buy and sell prices on Shift+V. Needs lists your holdings that need it by priority ("Your Holdings, enabled": Enter switches to the whole market); Buyers and Sellers list the merchants and the amount they traded (Enter opens their sheet). Home and End jump to the start and end of the market and of the goods. Escape closes the window.
 
-**Route planner** (Create Route or Edit Route in F5): the mod speaks while it is open. Page Down moves between the route, the markets on the map, the best trades (profit routes only) and the goods. The route: its type (distribution or profit, new or being edited), the market stops with their maximum, each stop (Enter removes it), your capital's market (Enter adds it), the route length with its maximum (and the game's warning if it is too long), the capacity and the expected profit. Adding or removing a market is checked: after a moment you hear "Added: …" or "Not added: …" with the number of stops. Best trades are the ones the game suggests ("Silk. Buy in A, sell in B. Expected profit: 2.5"): Enter adds both markets to the route, with the same check. The game only computes this list for profit routes, the merchants' ones: on a distribution route it is empty and the section does not appear. The markets on the map are the ones the game marks on the map as markets the route can take plus those already on the route (", your capital", ", on the route"; Shift+V reads the market's summary from the market map mode: surplus goods, owner and capital). Enter on one adds it to the route, with the same check as your capital ("Added: …" or "Not added: …"). On a market already on the route, Enter says so: use its stop to remove it. The goods: the carried goods with their expected profit (Enter removes one), "Add the chosen good" (Enter), the other goods the route can trade with their profit (Enter adds one), the main needs (Enter chooses the good) and all goods, one line per category (Right and Left; Enter chooses). On a distribution route, "Route results" comes after the markets on the map (since CK3 1.21.2): "Showing: Results" or "Needs" (Enter switches), "Your Holdings: checked" or "unchecked" (Enter switches), and for each market of the route what the route changes there (your holdings, counties, characters and other holdings, each with its description) or the needs it covers ("Grain: covers 2.0 of 5.0, met"). With fewer than two markets, or with no changes, you hear the game's message. Ctrl+Enter creates the route or confirms the changes, or says why not; on a route you are editing without changes it closes the planner. Escape discards (game).
+**Route planner** (Create Route or Edit Route in F5): the mod speaks while it is open. Page Down moves between the route, the markets on the map, the best trades (profit routes only) and the goods. The route: its type (distribution or profit, new or being edited), the market stops with their maximum, each stop (Enter removes it), your capital's market (Enter adds it), the route length with its maximum (and the game's warning if it is too long), the capacity and the expected profit. Adding or removing a market is checked: after a moment you hear "Added: …" or "Not added: …" with the number of stops. Best trades are the ones the game suggests ("Silk. Buy in A, sell in B. Expected profit: 2.5"): Enter adds both markets to the route, with the same check. The game only computes this list for profit routes, the merchants' ones: on a distribution route it is empty and the section does not appear. The list has room for up to 12 map markets. It includes the ones the game marks on the map as markets the route can take plus those already on the route (", your capital", ", on the route"; Shift+V reads the market's summary from the market map mode: surplus goods, owner and capital). Enter on one adds it to the route, with the same check as your capital ("Added: …" or "Not added: …"). On a market already on the route, Enter says so: use its stop to remove it. The goods: the carried goods with their expected profit (Enter removes one), "Add the chosen good" (Enter), the other goods the route can trade with their profit (Enter adds one), the main needs (Enter chooses the good) and all goods, one line per category (Right and Left; Enter chooses). On a distribution route, "Route results" comes after the markets on the map (since CK3 1.21.2): "Showing: Results" or "Needs" (Enter switches), "Your Holdings: checked" or "unchecked" (Enter switches), and for each market of the route what the route changes there (your holdings, counties, characters and other holdings, each with its description) or the needs it covers ("Grain: covers 2.0 of 5.0, met"). With fewer than two markets, or with no changes, you hear the game's message. Ctrl+Enter creates the route or confirms the changes, or says why not; on a route you are editing without changes it closes the planner. Escape discards (game).
 
-**Intrigue (F7)**: schemes, hooks and secrets; Enter on a person opens their sheet.
+**Intrigue (F7)**: schemes, hooks and secrets; Enter on a person opens their sheet. Under each of your schemes come its agent slots: Enter on an empty one opens the candidates, where **Ctrl+Enter invites**; **Ctrl+Enter** on a filled one removes the agent, with the game's confirmation. The Puppets tab is unread.
 
 **Factions (F8)**: Enter expands a faction; Enter on Join or Leave; **Ctrl+Enter** presses demands or creates a faction.
 
-**Decisions (F9)**: Enter collapses a group or opens a decision's detail. In the detail, **Ctrl+Enter takes the decision** from any row. In decisions with options, Enter chooses the option, Ctrl+Enter moves on to "Choose an action" and another Ctrl+Enter takes it; Back (Enter) returns to the options. Enter checks or unchecks "Notify when available".
+**Decisions (F9)**: Enter collapses a group or opens a decision's detail. In the detail, **Ctrl+Enter takes the decision** from any row. In decisions with options, Enter chooses the option, Ctrl+Enter moves on to "Choose an action" and another Ctrl+Enter takes it; Back (Enter) returns to the options. Decisions that ask you to choose a character, a county, a rite, a tenet or another target work the same way. Enter checks or unchecks "Notify when available".
 
 **Arrange marriage**:
 
@@ -330,7 +390,7 @@ It opens with comma (game). The game hides it while a window on the right is ope
 - **Page Down** from the candidates: "Sort and filter". Enter expands a filter and chooses an option; Home and End; **X** resets the filters.
 - **Ctrl+Enter**: sends the proposal.
 
-**Title elections**: Ctrl+1 and Ctrl+2 (game) show candidates and electors; Ctrl+Enter nominates.
+**Title elections**. Ctrl+1 opens Candidates and Ctrl+2 Electors. Ctrl+Enter nominates a candidate or, on an elector, opens the force vote interaction if available.
 
 **Vassal contract**: Enter chooses a level or toggles a right; Ctrl+Enter modifies the contract.
 
@@ -375,13 +435,15 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 - **Invitations**: Ctrl+Enter on "Join" or "Decline invitation".
 - **Shift+F9 again**: closes the window.
 
-**Planner**: the first row is always "Stop planning the activity" (Enter leaves). Enter chooses the type, the location (without a mouse) and each option; Shift+V reads its description; **Ctrl+Enter presses Confirm or Start**.
+**Planner**: the first row is always "Stop planning the activity" (Enter leaves). Enter chooses the type, the location (without a mouse) and each option; Shift+V reads its description; **Ctrl+Enter presses Confirm or Start**. The list holds up to eight map locations. Choosing multiple destinations is still unread. Enter on an honored guest opens the list to choose them.
+
+**Guests** (Enter on the planner's guests row): Enter includes or excludes a category or changes an honored guest; **Ctrl+Enter** removes an honored guest; Shift+V on a guest says why they will accept or not; Page Down, sort and filter; Escape goes back to the planner.
 
 ## Epidemics and situations
 
 **Epidemics** (P, or Ctrl+3 in Situations): Enter on a section collapses or expands it; Enter on an epidemic opens its detail and moves the camera; Backspace or B go back to Epidemics; Enter on a barony opens its view; Shift+V reads the infection levels.
 
-**Situations** (0): Enter on a situation opens its window, with its phase, regions and participants.
+**Situations** (0): Enter on a situation opens its window, with its phase, regions and participants. Catalysts, future phases and situation-specific details are still unread.
 
 ## Tutorial lessons and messages
 
@@ -389,7 +451,7 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 - You still hear the game’s original instructions, including references to clicking or hovering. The **With the mod** row explains the keyboard controls or tells you which actions still require a mouse. When Next is disabled, Enter repeats the instructions and any keyboard hint.
 - When the lesson asks you to open a tooltip inside another tooltip, press **Enter on Continue without the mouse** to reach the same step.
 - Escape returns focus to the campaign and leaves the lesson open. Once your portrait appears, F1 opens your character sheet even if the main tabs are hidden. **Ctrl+Shift+T** returns to the lesson.
-- **M (game)** opens the message settings and **Ctrl+2 (game)** the Message Log, with the last 75 notices. Shift+V reads each one's tooltip.
+- **M (game)** opens Messages. Press **Ctrl+2** for the last 75 notices. Shift+V reads each tooltip. The settings tab is unread.
 
 ## Pause menu (Escape)
 
@@ -420,6 +482,7 @@ To avoid accidental actions, the mod changes some game keys:
 - **Escape** does not close an unanswered proposal (it would decline it).
 - **Delete** does nothing in the Diplomacy category of Tips (it would decline the offer).
 - **J** does not disband an army while the mod is reading it.
+- **G** and **H** do nothing in "Find a vassal" (they would create a noble and give them the title at once).
 - **Enter** does not start a new campaign; you start it with Ctrl+Enter. **Alt+C** does not either.
 - In the main menu, **Enter** acts on the option the mod has announced, not always on Continue as in the game.
 - **Ctrl+Shift+S** and **Ctrl+Shift+T**, which in 1.21 are game map modes, give way to stationing and to the tutorial lesson when those are open.

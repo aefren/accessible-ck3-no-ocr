@@ -261,10 +261,10 @@ class PlannerTests(unittest.TestCase):
         self.planner = Planner(self.log, stage='special_option_category', IsEditingOption=True, GetEditingOption=editing,
                                HasSelectedSpecialOption=True, GetSelectedSpecialOption=self.hunt,
                                GetActivityType=kind('Cacería', 70), CanProgressPlanningStage=True,
-                               GetCanProgressPlanningStageTooltip='', AccessOptions=[],
+                               GetCanProgressPlanningStageTooltip='', AccessOptions=[], AccessSpecialGuests=[],
                                AccessAsTravelPlanner=Obj(GetTravelPlanData=Obj(HasNextDestination=False)),
                                GetNumInvitedCharacters=0, AccessCostBreakdown=Obj(GetDescription='70', CanAffordCosts=False),
-                               GetTotalEstimatedTravelDays=0, GetSelectedHostIntent=Obj(GetType=Obj(GetName='Relajarse')))
+                               GetSelectedHostIntent=Obj(GetType=Obj(GetName='Relajarse')))
         self.h = harness(self, pn, self.CONTEXTS, {'ActivityPlanner.GetSelectedSpecialOption': 'ActivityOption',
                                                     'ActivityPlanner.GetEditingOption': 'ActiveActivityOption'},
                          ActivityPlanner=self.planner, ObjectsEqual=lambda a, b: getattr(a, 'Self', a) == b, StringIsEmpty=lambda s: not s,
@@ -293,6 +293,23 @@ class PlannerTests(unittest.TestCase):
         h.claim()
         h.press('confirm')
         self.assertEqual(self.log, ['Close'])
+
+    def test_options_stage_reads_the_trip_without_planned_phases(self):
+        """0.16.1: al planear un festín CK3 se cerró en GetTotalEstimatedTravelDays (lista de fases vacía)."""
+        self.assertNotIn('GetTotalEstimatedTravelDays', pn.SHEET.window_widgets('activity-test'))
+        self.planner.stage, self.planner.IsEditingOption, self.planner.GetEditingOption = 'options', False, None
+        plan = self.planner.AccessAsTravelPlanner.GetTravelPlanData
+        arrival = Obj(GetTimeDiffFromNow='12 días')
+        plan.HasNextDestination = True
+        plan.GetNextDestination = plan.GetFinalDestination = Obj(GetProvince=Obj(GetName='Leinster', GetBaronyNameExplicitlyNoTooltip='Loch Garman'), GetEstimatedArrivalDate=arrival)
+        h = self.h
+        h.claim()
+        h.speak()
+        h.press('_down')
+        self.assertEqual(h.speak('_down'), 'Destino: Loch Garman. Viaje estimado: 12 días.')
+        plan.HasNextDestination, plan.GetNextDestination, plan.GetFinalDestination = False, None, None
+        h.settle()  # el ciclo de 0,2 s ve el cambio y lleva el cursor a la fila que existe
+        self.assertEqual(h.speak(), 'ACTIVITY_DESTINATION_NO_TRAVEL_TIME.')
 
     def test_map_icons_fill_slots_and_intro_clicks_the_icon(self):
         h, e = self.h, self.h.e

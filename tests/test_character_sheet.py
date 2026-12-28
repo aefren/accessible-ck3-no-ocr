@@ -795,7 +795,9 @@ class SheetTests(unittest.TestCase):
         # Con Ctrl no se abre la ficha, y sin Ctrl no se hace el clic de la guerra.
         context = {**self.row_context('diplomacy_rows', 0), 'IsAltDown': False, 'IsCtrlDown': True, 'IsShiftDown': False}
         self.assertFalse(self.evaluate(self.window['aac_cs_diplomacy_rows_open'].get('enabled'), **context))
-        context['IsCtrlDown'] = False
+        # 0.18.2: que haga falta Ctrl lo garantiza el atajo; con Mayús no actúa.
+        self.assertEqual(self.window['aac_cs_diplomacy_rows_ctrl0'].get('shortcut'), '_ctrl_return')
+        context['IsShiftDown'] = True
         self.assertFalse(self.evaluate(self.window['aac_cs_diplomacy_rows_ctrl0'].get('enabled'), **context))
         # Una alianza no tiene vista de guerra: ni texto ni acción.
         self.e.values['aac_cs_cursor'] = 'diplomacy_rows/1'

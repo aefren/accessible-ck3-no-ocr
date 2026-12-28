@@ -307,7 +307,12 @@ class TitleTests(unittest.TestCase):
         adapted = ti.adapt_window(source, '0' * 8)
         close = 'onclick = "[TitleViewWindow.CloseClaimants]"'
         at = adapted.index(close) + len(close)
-        self.assertTrue(adapted[at:at + 80].startswith(" enabled = \"[Not(GetVariableSystem.HasValue('aac_cl_open', 'yes'))]\""))
+        enabled = adapted[at:].split('"')[1].strip('[]')
+        for child in ('', 'aac_cl_open', 'aac_th_open', 'aac_fv_open'):  # 0.16.1: también historia, leyes y buscar vasallo
+            self.h.e.values.update({v: '' for v in ('aac_cl_open', 'aac_th_open', 'aac_fv_open')})
+            if child:
+                self.h.e.values[child] = 'yes'
+            self.assertEqual(bool(self.h.evaluate(enabled)), not child, child)
 
     def test_registration_audit_and_layer(self):
         self.assertEqual(ti.SPEC.protocol, 'AACTI1')

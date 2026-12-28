@@ -15,9 +15,15 @@ Decisión del jugador (7 de noviembre de 2026): **Intro elige la opción** enfoc
 ventana** desde cualquier fila («Elegir una acción» o tomar la decisión), en todas las decisiones. Los botones nativos
 se ceden (enabled) mientras la hoja tiene el foco; «Atrás» es una fila con Intro. Al cambiar de vista (siguiente paso
 o Atrás), el cursor salta a los efectos o a las opciones y los lee.
+
+0.15.0 (docs/elegir-y-sucesion-0.15.0.md): también los once selectores de select_scope_object (personaje, condado, rito,
+dogma, lugar sagrado, ruta, mercado, artefacto, edificio, categoría de bienes y monopolio). Cada archivo lleva la misma
+lista «options» con los tipos de su widget (SELECT_WIDGETS). Las decisiones sin segundo paso (mejorar una ciudad…) muestran
+el widget en la vista por defecto, la única que tienen: la lista también está presente ahí (WIDGET_VIEW).
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import campaign_sheets
@@ -62,8 +68,10 @@ OPTION_WIDGETS = {
 WIDGET_MARKERS = ('Required controller: decision_option_list_controller', f'datamodel = "[{ENTRIES}]"',
                   'onclick = "[DecisionViewWidgetOptionList.OnSelect(Entry.Self)]"', 'enabled = "[Entry.IsEnabled]"',
                   'text = "[Entry.GetName]"')
-# La vista propia de esta decisión es una lista de opciones (el espejo del widget anotó su título).
-OPTIONS = f'And(Not({DEFAULT}), EqualTo_string({get(OPTS)}, {D}.GetTitle))'
+# Vista que muestra el widget: la propia o, en una decisión sin segundo paso, la única que hay (la de por defecto).
+WIDGET_VIEW = f'Or(Not({DEFAULT}), Not({D}.HasNextStep))'
+# La vista que se ve es una lista de opciones (el espejo del widget anotó el título de la decisión).
+OPTIONS = f'And({WIDGET_VIEW}, EqualTo_string({get(OPTS)}, {D}.GetTitle))'
 
 
 def view_is(view: str) -> str:
@@ -94,6 +102,53 @@ OPTION_LIST = DecisionOptions(
     action=Act('DecisionViewWidgetOptionList.OnSelect(Entry.Self)', enabled='Entry.IsEnabled',
                reason="Concatenate('No disponible. ', Entry.GetTooltip)",
                said="Concatenate('Seleccionada: ', Entry.GetName)"))
+
+# --- selectores de un objeto (controlador select_scope_object, 0.15.0) ---
+SO, SCOPE_ENTRY = 'DecisionViewWidgetSelectScopeObject', 'SelectScopeObjectEntry'
+SELECT_ENTRIES = f'{SO}.GetEntries'
+SCOPE = f'{SCOPE_ENTRY}.GetScopeObject'
+# El dogma y la relación se escriben en la ventana con una clave de localización, que fuera de su contexto fallaría: se
+# rehacen con sus funciones.
+RELATION = 'Character.GetRelationToString(GetPlayer)'
+# archivo → (datacontext de la fila en el widget nativo, texto de la fila). Solo lo que muestra la fila: los personajes pueden
+# estar muertos (antepasados) y el dueño o la categoría de un monopolio pueden faltar, así que no se leen.
+SELECT_WIDGETS = {
+    'decision_view_widget_select_character.gui': (f'{SCOPE}.GetCharacter', join([
+        'Character.GetUINameNoTooltip',
+        f"Select_CString(EqualTo_string({RELATION}, ''), '', Concatenate(', ', {RELATION}))"])),
+    'decision_view_widget_select_realm_county.gui': (f'{SCOPE}.Title', 'Title.GetNameNoTierNoTooltip'),
+    'decision_view_widget_select_rite.gui': (f'{SCOPE}.Rite', 'Rite.GetNameNoTooltip'),
+    'decision_view_widget_select_tenet.gui': (f'{SCOPE}.TenetType', 'TenetType.GetName(GetPlayer.GetRite)'),
+    'decision_view_widget_select_holy_site.gui': (f'{SCOPE}.HolySite', 'HolySite.GetNameNoTooltip'),
+    'decision_view_widget_select_trade_route.gui': (f'{SCOPE}.TradeRoute', 'TradeRoute.GetNameNoTooltip'),
+    'decision_view_widget_select_trade_market.gui': (f'{SCOPE}.TradeMarket', 'TradeMarket.GetNameNoTooltip'),
+    'decision_view_widget_select_artifact.gui': (f'{SCOPE}.Artifact', 'Artifact.GetNameNoTooltip'),
+    'decision_view_widget_select_building.gui': (f'{SCOPE}.BuildingType', 'BuildingType.GetNameNoTooltip'),
+    'decision_view_widget_select_trade_good_category.gui': (f'{SCOPE}.TradeGoodCategoryType',
+                                                            'TradeGoodCategory.GetNameNoTooltip'),
+    'decision_view_widget_select_trade_monopoly.gui': (f'{SCOPE}.TradeMonopoly', join([
+        "Select_CString(StringIsEmpty(TradeMonopoly.GetName), '', Concatenate(TradeMonopoly.GetName, '. '))",
+        "'Mercado: '", 'TradeMonopoly.GetTradeMarket.GetNameNoTooltip'])),
+}
+SELECT_MARKERS = ('Required controller: select_scope_object', f'datamodel = "[{SELECT_ENTRIES}]"',
+                  f'onclick = "[{SO}.OnSelect(', f'enabled = "[{SCOPE_ENTRY}.IsEnabled]"')
+# Los selectores no llevan rótulo en la ventana: los presentan la descripción de la decisión y esta indicación del juego.
+SELECT_LABEL, SELECT_VIEW = 'SELECT_VALID_OPTION', 'description'
+WIDGET_FILES = (*OPTION_WIDGETS, *SELECT_WIDGETS)
+
+
+def selector(name: str) -> DecisionOptions:
+    """La lista «options» de un widget selector: nombre, seleccionada y disponible; Intro elige como el clic."""
+    context, label = SELECT_WIDGETS[name]
+    return DecisionOptions(
+        'options', SELECT_ENTRIES,
+        join([label, f"Select_CString({SCOPE_ENTRY}.IsSelected, ', seleccionada', '')",
+              f"Select_CString({SCOPE_ENTRY}.IsEnabled, '', ', no disponible')"]), None,
+        detail=f'{SCOPE_ENTRY}.GetTooltip', context=context,
+        action=Act(f'{SO}.OnSelect({SCOPE_ENTRY}.Self)', enabled=f'{SCOPE_ENTRY}.IsEnabled',
+                   reason=f"Concatenate('No disponible. ', {SCOPE_ENTRY}.GetTooltip)",
+                   said=join(["'Seleccionada: '", label])))
+
 
 BUTTON = (f"Select_CString({NEXT_STEP}, Concatenate({D}.GetNextStepButtonLabel, ', Control Intro'), "
           f"Concatenate({D}.GetConfirmText, Select_CString({D}.CanConfirm, ', Control Intro', "
@@ -134,10 +189,18 @@ DEFAULT_TARGET = chain([(f'{D}.HasEffect', "'effects'"), (f'{D}.HasRequirements'
                         (f'{D}.HasCost', "'cost'")], "'button'")
 VIEW_JUMP = (f"Select_CString({DEFAULT}, 'default', 'custom')",
              f"Select_CString({DEFAULT}, {DEFAULT_TARGET}, Select_CString({OPTIONS}, 'options/first', 'title'))")
-SHEET = Sheet(
-    **sheet_options(SPEC), root=D, root_widget='aac_decision_detail_sheet', identity=f'{D}.GetDecision.GetKey',
-    categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES, confirm=CONFIRM_ACTS, ceded=(CONFIRM, TOGGLE),
-    jumps=(VIEW_JUMP,), valid=VALID)
+
+
+def sheet(options: DecisionOptions = OPTION_LIST) -> Sheet:
+    """La hoja con la lista de opciones de un widget: las mismas claves y variables, con otro modelo de datos."""
+    categories = tuple(replace(c, segments=tuple(options if s is OPTION_LIST else s for s in c.segments)) for c in CATEGORIES)
+    return Sheet(
+        **sheet_options(SPEC), root=D, root_widget='aac_decision_detail_sheet', identity=f'{D}.GetDecision.GetKey',
+        categories=categories, tabs=(), fixed_count=1, notices=NOTICES, confirm=CONFIRM_ACTS, ceded=(CONFIRM, TOGGLE),
+        jumps=(VIEW_JUMP,), valid=VALID)
+
+
+SHEET = sheet()
 # aac_dd_open es <prefijo>open, ya entre las variables del motor (como aac_cs_open en F1).
 VARIABLES = SHEET.variables() + (OPTS, OPT_LABEL, OPT_VIEW)
 MARKERS = (f'onclick = "{CONFIRM}"', f'onclick = "{TOGGLE}"', f'text = "[{D}.GetTitle]"',
@@ -151,9 +214,9 @@ def adapt_window(source: str, session: str) -> str:
 
 
 def mirror(label: str | None, view: str) -> str:
-    """Anota que la vista propia es esta lista. El ciclo corre una vez al crearse aunque no se vea: cada valor comprueba
+    """Anota que la vista mostrada es esta lista. El ciclo corre una vez al crearse aunque no se vea: cada valor comprueba
     su condición dentro de la sentencia (CLAUDE.md, 0.4.1)."""
-    shown = f'And({VALID}, Not({DEFAULT}))'
+    shown = f'And({VALID}, {WIDGET_VIEW})'
     statements = '\n'.join((
         set_value(OPTS, f'Select_CString({shown}, {D}.GetTitle, {get(OPTS)})'),
         set_value(OPT_LABEL, f"Select_CString({shown}, {f'Localize({chr(39)}{label}{chr(39)})' if label else chr(39) * 2}, {get(OPT_LABEL)})"),
@@ -166,8 +229,13 @@ def mirror(label: str | None, view: str) -> str:
 
 def adapt_option_widget(name: str, source: str, session: str) -> str:
     """Espejo y lista de opciones de la hoja dentro del widget de la decisión (raíz del archivo)."""
-    label, view = OPTION_WIDGETS[name]
-    missing = [m for m in WIDGET_MARKERS + ((f'"{label}"',) if label else ()) if m not in source]
+    if name in SELECT_WIDGETS:
+        label, view, options = SELECT_LABEL, SELECT_VIEW, selector(name)
+        markers = SELECT_MARKERS + (f'datacontext = "[{SELECT_WIDGETS[name][0]}]"',)
+    else:
+        label, view = OPTION_WIDGETS[name]
+        options, markers = OPTION_LIST, WIDGET_MARKERS + ((f'"{label}"',) if label else ())
+    missing = [m for m in markers if m not in source]
     if missing:
         raise ValueError(f'Widget de opciones de decisión no reconocido: {name}: {missing}')
     if 'shortcut' in source:
@@ -175,13 +243,16 @@ def adapt_option_widget(name: str, source: str, session: str) -> str:
     roots = [b for b in parse(source).children if b.kind in ('vbox', 'flowcontainer', 'widget', 'hbox')]
     if len(roots) != 1 or roots[0].get('name') != name.removesuffix('.gui'):
         raise ValueError(f'Raíz del widget de opciones no reconocida: {name}')
-    widgets = mirror(label, view) + '\n' + OPTION_LIST.file_widgets(SHEET, session)
+    variant = sheet(options)
+    if variant.variables() != SHEET.variables():
+        raise ValueError(f'La lista de {name} no tiene las claves de la hoja.')
+    widgets = mirror(label, view) + '\n' + options.file_widgets(variant, session)
     return apply_edits(source, [(roots[0].closing, roots[0].closing, '\n' + widgets + '\n')])
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
     hud, windows = main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings)
-    for name in OPTION_WIDGETS:
+    for name in WIDGET_FILES:
         relative = f'{WIDGETS}/{name}'
         windows[relative.removeprefix('game/')] = adapt_option_widget(
             name, (game / relative).read_text(encoding='utf-8-sig'), session)

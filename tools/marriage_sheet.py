@@ -98,21 +98,9 @@ INDEX = 'PdxGuiWidget.GetIndexInDataModel'
 CHOOSE = Act("CharacterListItem.OnClick('character')", enabled='CharacterListItem.IsSelectable',
              reason='CharacterListItem.GetUnselectableReason', said=join(["'Elegido: '", parts.name('Character')]))
 ALLIANCE = f"Select_CString(GreaterThan_int32({size(ALLIES)}, '(int32)0'), 'alianza posible', '')"
-# Salud en palabras del juego (HEALTH_STATE_LEVELS_VALUES: 0, 1, 3, 5, 7; la base es 5 = «Normal»). GetHealthInfo es un
-# tooltip de varias líneas con las fuentes de salud (run del 20 de octubre): demasiado largo para la fila.
-def _health_state() -> str:
-    h = 'Character.GetHealth'
-    result = "'excelente'"
-    for limit, word in ((7, 'buena'), (5, 'normal'), (3, 'mala'), (1, 'a punto de morir'), (0, 'agonizando')):
-        result = f"Select_CString(GreaterThan_CFixedPoint({h}, '(CFixedPoint){limit}'), {result}, '{word}')"
-    return result
-
-
-HEALTH_STATE = _health_state()
-HEALTH_DETAIL = join(["'Salud '", decimal('Character.GetHealth'), "': '", 'Character.GetHealthInfo'])
 LINE_ONE = join([parts.name('Character'), "', '", years('Character.GetAge'),
                  f"Select_CString(Character.HasRelationTo(GetPlayer), Concatenate(', ', Character.GetRelationToString(GetPlayer)), '')",
-                 f"Select_CString(Character.IsDeadAndValid, '', Concatenate(', salud ', {HEALTH_STATE}))",
+                 f"Select_CString(Character.IsDeadAndValid, '', Concatenate(', salud ', {character_list.HEALTH_STATE}))",
                  f"Select_CString(Character.IsLocalPlayer, '', Concatenate(', opinión ', {signed('Character.GetOpinionOf(GetPlayer)')}))"])
 SKILLS = character_list.skills()
 TRAITS_TEXT = join([SKILLS, "'. Rasgos: '", list_text.value(TRAIT_PREFIX, TRAIT_OWNER, 'names', "'ninguno'",
@@ -147,10 +135,10 @@ def readers(sheet: Sheet) -> str:
 CANDIDATES = NestedRows(
     'candidates', f'{M}.GetCharacterList.GetList', LINE_ONE, "GetNullCharacterDataModel('(int32)2')",
     detail=join([parts.optional("Not(EqualTo_string(Character.GetRelationToStringExtended(GetPlayer), ''))",
-                      join(['Character.GetRelationToStringExtended(GetPlayer)', "'. '"])), HEALTH_DETAIL]), context=character_list.ROW_CONTEXT,
+                      join(['Character.GetRelationToStringExtended(GetPlayer)', "'. '"])), character_list.HEALTH_DETAIL]), context=character_list.ROW_CONTEXT,
     child_context=character_list.ROW_CONTEXT, action=CHOOSE, child_variants=CANDIDATE_LINES, numbered=False,
     available=f'And({CHOOSING}, Not({BUILDING}))', inspect=("GetVariableSystem.Set('aac_mg_inspecting', 'yes')",),
-    unfolded=readers)
+    unfolded=readers, leaps=True)
 PROMPT = Scalar('prompt', 'MarriageInteractionWindow.GetPrompt',
                 f"And(Not({PICKED}), Not(EqualTo_string(MarriageInteractionWindow.GetPrompt, '')))")
 MATRILINEAL_DESC = f'{INFO}.GetMatrilinealDesc'

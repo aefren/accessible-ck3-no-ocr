@@ -204,9 +204,10 @@ class SettingsReadingTests(unittest.TestCase):
         self.assertIn('shortcut = _ctrl_space', ss.keyboard())
         enabled = re.search(r'enabled = "\[(.*)\]"', ss.keyboard()).group(1)
         evaluate = lambda: eval(enabled, {'__builtins__': {}}, self.e.environment)
-        self.assertFalse(evaluate())   # sin Ctrl
-        self.e.environment['IsCtrlDown'] = True
-        self.assertTrue(evaluate())
+        self.assertTrue(evaluate())    # 0.18.2: Ctrl lo exige el atajo, no IsCtrlDown
+        self.e.environment['IsShiftDown'] = True
+        self.assertFalse(evaluate())
+        self.e.environment['IsShiftDown'] = False
         # Regresión run 92ea3c7a: fuera de la partida o con otro ajuste enfocado el control no recibe la tecla.
         self.e.environment['IsPauseMenuShown'] = False
         self.assertFalse(evaluate())

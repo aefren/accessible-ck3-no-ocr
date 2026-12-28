@@ -152,6 +152,8 @@ NOT_LOADED_NOTICE = 'game_not_loading'
 TUTORIAL_NOTICE = 'starting_tutorial'
 TUTORIAL_PLAYS = frozenset(('play_first', 'play_second'))
 
+LOADED_WINDOW = 120.0   # tras confirmar una carga, otro Intro sobre el mismo foco no abre un plazo nuevo
+
 
 class LoadWatch:
     """Aviso de carga: al pulsar Intro sobre Continuar habilitado y confirmación del motor.
@@ -166,6 +168,8 @@ class LoadWatch:
         self.tail = b''
         self.enter: float | None = None
         self.warned = False
+        self.stamp: tuple | None = None                 # foco del último Intro anunciado
+        self.loaded: tuple[tuple | None, float] | None = None   # ese foco y la hora, al confirmarse la carga
 
     def reset(self) -> None:
         self.tail = b''
@@ -177,8 +181,12 @@ class LoadWatch:
                 and event.get('phase') == 'down' and not event.get('repeat') and isinstance(snapshot, dict)):
             return None
         if not any(modifiers.values()) and snapshot.get('window') == 'main' and snapshot.get('focus') == 'continue':
-            self.enter = now
-            self.warned = False
+            stamp = (snapshot.get('generation'), snapshot.get('revision'))
+            # Run 5ea67a4b: otro Intro ya cargando (el foco sigue siendo Continuar) abría un plazo nuevo, y 15 s después,
+            # dentro de la partida, decía que no había empezado a cargar.
+            if self.loaded is None or self.loaded[0] != stamp or now - self.loaded[1] > LOADED_WINDOW:
+                self.enter, self.warned, self.loaded = now, False, None
+            self.stamp = stamp
             return voice_text.t(CONTINUE_NOTICE)
         # Sin marca «Load Save» ni plazo: el tutorial empieza generando desde un destacado (idler 'Bookmark').
         if (modifiers.get('ctrl') and not modifiers.get('shift') and not modifiers.get('alt')
@@ -201,6 +209,7 @@ class LoadWatch:
             return None, False
         recent = self.enter is not None and now - self.enter <= ENTER_WINDOW
         warned, self.enter, self.warned = self.warned, None, False
+        self.loaded = (self.stamp, now)
         if recent and warned:
             return voice_text.t(LOADING_NOTICE), True     # se avisó de que no cargaba: la carga llegó tarde y se dice
         return (None, True) if recent else (voice_text.t(LOADING_NOTICE), False)

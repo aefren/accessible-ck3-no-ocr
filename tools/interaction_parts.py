@@ -16,7 +16,7 @@ opciones (usar anzuelo, gran boda…) se alternan con Intro.
 from __future__ import annotations
 
 import character_list
-from gui_expr import YES, signed, tenths, whole
+from gui_expr import YES, has_items, signed, tenths, whole
 from sheet_engine import Act, NestedRows, Rows, Scalar, Variant
 from shortcut_diagnostics import join
 
@@ -87,21 +87,79 @@ def candidates(model: str, picked: str = PICKED, extra: str | None = None, more:
                                       available=f'Not({picked})'))
 
 
-def targets() -> tuple[Scalar, ...]:
-    """Título, artefacto u hombres de armas: se dice el elegido; elegir otro aún no se lee.
+# --- título, artefacto, hombres de armas y distrito (0.15.0) ---
+TI = 'InteractionTitleItem'
+NO_TARGET = "Localize('CHARACTER_INTERACTION_NO_TARGET_SELECTED')"
+# En la guerra santa el selector de título solo se ve tras elegir personaje (interaction_confirmation.gui).
+TITLE_SHOWN = f'And({W}.UsesTitleTarget, Or(Not(IsInciteHolyWar), {PICKED}))'
 
-    Un elemento por caso: Select_CString no cortocircuita y el nombre de un objeto no
-    elegido daría errores de script en cada pulso del productor.
+
+def closes(kind: str) -> str:
+    """Cierra la lista nativa de un objetivo. La ventana usa Toggle; el mod no la abre, así que solo borra la variable:
+    con ella puesta el juego oculta los efectos y sus pestañas."""
+    return f"GetVariableSystem.Clear( 'character_interaction_change_{kind}' )"
+
+
+def title_rows(key: str, available: str = YES, extra: str = "''", then: tuple[str, ...] = ()) -> Rows:
+    """Los títulos de la interacción (vbox_list_interaction_title_selection): nombre, elegido y sus iconos.
+
+    Intro hace el clic y relee la fila: según la interacción elige uno o suma y quita varios, y solo el juego lo sabe.
     """
-    pending = "'. Elegir otro: lectura pendiente'"
-    result = []
-    for key, label, uses, has, value in (
-            ('title', 'Título', f'{W}.UsesTitleTarget', f'{W}.GetSelectedTitle.IsValid', f'{W}.GetSelectedTitle.GetNameNoTooltip'),
-            ('artifact', 'Artefacto', f'{W}.UsesArtifactTarget', f'{W}.HasSelectedArtifact', f'{W}.GetSelectedArtifact.GetName'),
-            ('maa', 'Hombres de armas', f'{W}.UsesMaaTarget', f'{W}.HasSelectedMaa', f'{W}.GetSelectedMaa.GetName')):
-        result.append(Scalar(f'target_{key}', join([f"'{label}: '", value, pending]), f'And({uses}, {has})'))
-        result.append(Scalar(f'target_{key}_none', f"'{label}: ninguno{pending[1:]}", f'And({uses}, Not({has}))'))
-    return tuple(result)
+    marks = join([
+        optional(f'{TI}.IsSelected', "', elegido'"), optional(f'Not({TI}.IsSelectable)', "', no disponible'"),
+        "Select_CString(GetPlayer.HasPressedClaimOnTitle( Title.Self ), ', tienes un derecho reivindicado', "
+        "Select_CString(GetPlayer.HasClaimOnTitle( Title.Self ), ', tienes un derecho sin reivindicar', ''))",
+        optional('Title.HasLeasedOutVassal', "', con posesiones arrendadas'"),
+        optional('And(Title.HasTradeMarketCapital, Title.IsLanded)', "', capital de un mercado'"), extra])
+    return Rows(key, f'{W}.GetTitles', join(['Title.GetNameNoTooltip', marks]), f'{TI}.GetTooltip', context=f'{TI}.GetTitle',
+                available=available,
+                action=Act(f'{TI}.OnClick', then=then, enabled=f'{TI}.IsSelectable', reason=f'{TI}.GetTooltip'))
+
+
+def target(kind: str, uses: str, has: str, chosen_text: str, label: str, rows: Rows) -> tuple:
+    """El objetivo elegido (o que falta), el rótulo de la lista y la lista; Intro sobre una fila lo elige."""
+    # «lazy»: el nombre del elegido solo se evalúa cuando existe (nulo sin elección).
+    return (Scalar(f'target_{kind}', chosen_text, f'And({uses}, {has})', lazy=True),
+            Scalar(f'target_{kind}_none', NO_TARGET, f'And({uses}, Not({has}))'),
+            Scalar(f'target_{kind}_label', label, f'And({uses}, {has_items(rows.datamodel)})'), rows)
+
+
+def object_rows(key: str, model: str, kind: str, name_: str, text: str, uses: str, select: str, chosen: str | None) -> Rows:
+    """Filas de un objetivo que se elige con SetSelected…(objeto) y cierra su lista."""
+    state = optional(f'ObjectsEqual( {W}.{chosen}, {name_}.Self )', "', elegido'") if chosen else "''"
+    return Rows(key, f'{W}.{model}', join([text, state]), available=uses,
+                action=Act(f'{W}.{select}( {name_}.Self )', then=(closes(kind),), said=join(["'Elegido: '", text])))
+
+
+def targets() -> tuple:
+    """Título, artefacto, hombres de armas y distrito: el elegido y la lista para elegir otro (0.15.0)."""
+    district = join(['District.GetType.GetName', "' en '", 'District.GetHolding.GetName'])
+    picked_district = f'{W}.GetSelectedDistrict'
+    # Los títulos sin crear o sin titular solo los marca esta ventana (blockoverride extra_title_items).
+    holder = optional('Not(Title.HasHolder)', "Concatenate(', ', Select_CString(Title.HasClericalRegion, "
+                      "Localize('TV_NO_HOLDER'), Localize('TV_NOT_CREATED')))")
+    return (
+        *target('title', TITLE_SHOWN, f'{W}.GetSelectedTitle.IsValid',
+                join(["'Título elegido: '", f'{W}.GetSelectedTitle.GetNameNoTooltip']),
+                "'Títulos que puedes elegir. Intro: elegir'",
+                title_rows('titles', TITLE_SHOWN, holder, (closes('title'),))),
+        *target('artifact', f'{W}.UsesArtifactTarget', f'{W}.HasSelectedArtifact',
+                join(["'Artefacto elegido: '", f'{W}.GetSelectedArtifact.GetNameNoTooltip']),
+                "'Artefactos que puedes elegir. Intro: elegir'",
+                object_rows('artifacts', 'GetArtifacts', 'artifact', 'Artifact',
+                            join(['Artifact.GetNameNoTooltip', "', '", 'Artifact.GetRarityAndSlotType']),
+                            f'{W}.UsesArtifactTarget', 'SetSelectedArtifact', 'GetSelectedArtifact')),
+        # La ventana no marca los hombres de armas elegidos en la lista (sin «down»): se oyen en su dato.
+        *target('maa', f'{W}.UsesMaaTarget', f'{W}.HasSelectedMaa',
+                join(["'Hombres de armas elegidos: '", f'{W}.GetSelectedMaa.GetName']),
+                "'Hombres de armas que puedes elegir. Intro: elegir'",
+                object_rows('maa', 'GetMaa', 'maa', 'Regiment', 'Regiment.GetName', f'{W}.UsesMaaTarget', 'SetSelectedMaa', None)),
+        *target('district', f'{W}.UsesDistrictTarget', f'{W}.HasSelectedDistrict',
+                join(["'Distrito elegido: '", f'{picked_district}.GetType.GetName', "' en '", f'{picked_district}.GetHolding.GetName']),
+                "'Distritos que puedes elegir. Intro: elegir'",
+                object_rows('districts', 'GetDistricts', 'district', 'District', district,
+                            f'{W}.UsesDistrictTarget', 'SetSelectedDistrict', 'GetSelectedDistrict')),
+    )
 
 
 # --- monopolio comercial (1.21.2: vbox_trade_monopoly_picker, p. ej. romper un monopolio comercial de las repúblicas) ---
@@ -210,9 +268,32 @@ def effects(shown: str = PICKED, effects: str = EFFECTS) -> tuple:
     )
 
 
+def effects_simple(shown: str = YES, extra: str | None = None, effects: str = EFFECTS) -> tuple[Scalar, ...]:
+    """0.15.0: vbox_character_interaction_effects_simple (revocar y conceder títulos): un texto por pestaña.
+
+    «extra» es lo que la ventana añade a los efectos al aceptar (a quién se transfiere cada vasallo).
+    """
+    accept, veto = f'{effects}.IsShowingOnAcceptEffects', f'{effects}.IsShowingIntermediaryDeclineEffect'
+    decline = f'{effects}.IsShowingRecipientDeclineEffect'
+    rows = [('accept', accept, f'{effects}.GetAcceptEffectDescription'),
+            ('veto', veto, f'{effects}.GetIntermediaryRejectionEffectDescription'),
+            ('decline', decline, f'{effects}.GetRejectionEffectDescription')]
+    if extra:
+        rows.insert(1, ('extra', accept, extra))
+    return (Scalar('effects_tab', join(["'Efectos: '", tab_label(effects)]), f'And({shown}, {tabs(effects)})',
+                   detail=tab_keys(effects)),
+            *(Scalar(f'effects_{key}', text, f"And(And({shown}, {condition}), Not(EqualTo_string({text}, '')))")
+              for key, condition, text in rows))
+
+
 def effects_jump(effects: str = EFFECTS) -> tuple[str, str]:
-    """Ctrl+1…3 cambian los efectos mostrados: el cursor va a la pestaña y la lee."""
-    return (f"Select_CString({tabs(effects)}, {tab_label(effects)}, '')", "'effects_tab'")
+    """Ctrl+1…3 cambian los efectos mostrados: el cursor va a la pestaña y la lee.
+
+    0.15.0: sin pestañas vale lo mismo que «al aceptar». Elegir un título las crea y quitarlo las retira; con '' el
+    segundo caso se llevaba el cursor de la lista a una pestaña que ya no existe.
+    """
+    return (f"Select_CString({tabs(effects)}, {tab_label(effects)}, Localize('INTERACTION_SHOW_ACCEPT_EFFECTS'))",
+            "'effects_tab'")
 
 
 # --- opciones, respuesta, coste y enviar ---

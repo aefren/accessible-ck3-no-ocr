@@ -1,3 +1,153 @@
+## Estado de 0.18.2 experimental · Pulsaciones perdidas con Ctrl
+
+29 de diciembre de 2026. Pedido del jugador, tras la sesión `2713e58b`. **Implementado**: los botones con atajo `_ctrl_…` del motor de hojas y de Configuración ya no exigen `IsCtrlDown` (`gui_expr.CTRL_SHORTCUT`): Ctrl+Arriba, Ctrl+Abajo, Ctrl+Inicio, Ctrl+Fin, Ctrl+Intro y Ctrl+Espacio. Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Comprobado técnicamente.** Pasan los 37 módulos de prueba que usan atajos con Ctrl y `test_sheet_engine`, `test_character_sheet`, `test_translation`, `test_expression_budget`, `test_engine_api`, `test_neighbors_sheet` y `test_station_probe`. Dos pruebas exigían `IsCtrlDown` (`test_character_sheet`, `test_settings_sheet`) y se actualizaron. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado en partida** (sesión `c6b42f47`): Ctrl+flecha avanza en 42 de 43 pulsaciones en el buscador, Cortesanos y Súbditos; en 0.18.1 respondían 17 de 26. **Visto**: en el resumen de Súbditos, Ctrl+Abajo no hace nada, porque la lista está en la categoría siguiente; Ctrl+2 en F2 tardó 7 s una vez y otra no respondió. **Sin probar**: Ctrl+Inicio y Ctrl+Fin tras el cambio. Los atajos de Ctrl+Mayús siguen mirando `IsCtrlDown`; sin fallos vistos.
+
+## Estado de 0.18.1 experimental · Cierre de CK3 en la segunda línea del buscador
+
+29 de diciembre de 2026, sesión `5ea67a4b` (0.18.0). **Causa**: `CharacterListItem.GetProwessSkill.GetValue`, añadida en 0.18.0 a la línea de habilidades, cierra el juego (volcado `ck3_20261229_035431`). **Implementado**: Destreza con `Character.GetSkill('prowess')`; `check_engine_api` rechaza funciones que CK3 no usa nunca en su GUI ni en sus textos (`VETTED` son las que ya usaba el mod) y tarda 20 s en vez de más de 90; otro Intro mientras carga la partida ya no provoca «La partida no ha empezado a cargar». Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Comprobado técnicamente.** Pasan `test_character_finder_sheet`, `test_courtier_item`, `test_engine_api`, `test_gui_diagnostics`, `test_translation`, `test_expression_budget`, `test_character_sheet`, `test_main_tab_sheets`, `test_interaction_menu_outliner`, `test_front_menus`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado en partida** (0.18.1, sesión `2713e58b`): sin cierre; tres líneas y su Mayús+V, recuento, orden, Inicio y Fin, salto de nombre a nombre en el buscador y en Cortesanos, y ningún aviso falso de carga. **Fallo sin corregir**: Ctrl+Arriba y Ctrl+Abajo no responden en 9 de 26 pulsaciones; causa probable, `IsCtrlDown` en `enabled`. También confirmados: Mayús+V sobre rasgos, casas y dinastías, dinastías con el mismo nombre distinguibles y «Written: …». **Visto una vez**: tras dos Escape seguidos al abrir el buscador, el menú de pausa tardó 11 s en hablar. **Sin probar**: el salto en Súbditos (F2).
+
+## Estado de 0.18.0 experimental · Tres líneas por personaje en el buscador y salto de nombre a nombre
+
+29 de diciembre de 2026. Pedido e idea del jugador. **Implementado**: tarjeta de tres líneas en el buscador (C), filtro Relación y filtros cambiados en el recuento, coincidencias iguales distinguibles, criterio y sentido del orden; Ctrl+Arriba y Ctrl+Abajo (`NestedRows.leaps`) en buscador, Cortesanos, Súbditos y matrimonio. **No posible**: cambiar «Ordenar por» y usar filtros guardados. Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Comprobado técnicamente.** Pasan `test_character_finder_sheet`, `test_courtier_item`, `test_sheet_engine`, `test_translation`, `test_character_sheet`, `test_main_tab_sheets`, `test_interaction_sheets`, `test_realm_sheet`, `test_diarchy_sheet`, `test_house_sheet`, `test_title_sheet`, `test_interaction_menu_outliner`, `test_campaign_clock`, `test_province_navigation`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 funciones ausentes y 0 de aridad. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Pendiente de la prueba del jugador.** Todo. Vigilar la memoria y la respuesta con 100 personajes.
+
+**Pendiente de hacer.** Al salir con Escape de una lección, su ventana sigue abierta sin decirlo.
+
+## Estado de 0.17.3 experimental · Recuento, nombre de pila e Inicio y Fin en el buscador (C)
+
+29 de diciembre de 2026. Pedido del jugador, tras la revisión de la sesión `aa76df20`. **Implementado**: rótulo de la coincidencia de nombre, recuento al elegir o quitar una búsqueda e Inicio y Fin en la lista (`edges=True` y `FILTER_VIEWS`). Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Comprobado técnicamente.** Pasan `test_character_finder_sheet`, `test_translation`, `test_sheet_engine`, `test_interaction_menu_outliner`, `test_campaign_clock`, `test_province_navigation`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 funciones ausentes y 0 de aridad. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado por el jugador** (sesión `03e0f19d`): los tres cambios, crear un ducado y conceder un condado. **Falta en el buscador**: rasgos, salud, casa, rito, cultura, reclamaciones, iconos del retrato, aviso de filtros cambiados y sentido del orden; tabla y propuesta en el documento. Al salir con Escape de una lección, su ventana sigue abierta sin decirlo.
+
+## Estado de 0.17.2 experimental · Oír el texto escrito en el buscador (C)
+
+29 de diciembre de 2026. Pedido del jugador: leer el texto al enfocar el cuadro de búsqueda. **Implementado**: el juego solo dice si hay texto; la compañera recuerda cuál por las pulsaciones (`keyboard_trace.TypedSearch`) y, si no es seguro, solo avisa de que hay. Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Comprobado técnicamente.** Pasan `test_character_finder_sheet`, `test_keyboard_trace`, `test_translation`, `test_sheet_engine`, `test_interaction_menu_outliner`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet`, `test_station_probe` y `test_events`. `check_engine_api`: 0 funciones ausentes y 0 de aridad. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Pendiente de la prueba del jugador.** Oír el texto en la fila: en la sesión `aa76df20` nunca se enfocó con texto.
+
+## Estado de 0.17.1 experimental · Búsqueda por texto del buscador (C)
+
+29 de diciembre de 2026. Aviso del jugador: «el que creo da problemas es el de escribir en el buscador de personas (C)». Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Causa.** Al salir del campo el juego llama a `CharacterSelectionList.FinishEdit`, que vacía las coincidencias. **Corregido**: el buscador tiene su copia del panel de filtros sin esa llamada. **Regla**: antes de reutilizar un campo de texto nativo, comprobar qué hace su `oneditingfinished`.
+
+**Comprobado técnicamente.** Pasan `test_character_finder_sheet`, `test_translation`, `test_sheet_engine`, `test_realm_windows`, `test_interaction_menu_outliner`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet`, `test_station_probe` y `test_events`. `check_engine_api`: 0 funciones ausentes y 0 de aridad. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Probado en una partida** (sesión `aa76df20`): buscar, elegir, quitar y borrar; recuento al abrir. Sin errores del mod.
+
+## Estado de 0.17.0 experimental · Buscador de personajes (C)
+
+28 de diciembre de 2026. Pedido del jugador: «Haz accesible el buscador de personajes con C». Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+**Implementado.** Hoja `character_finder_sheet.py` (`AACFI1`): recuento, búsqueda por texto con el campo nativo, coincidencias, 100 primeros personajes, orden y 18 filtros. **Regla**: una lista del juego que puede tener miles de elementos se corta con `DataModelFirst`, porque la hoja crea widgets para cada fila.
+
+**Comprobado técnicamente.** `test_character_finder_sheet`, `test_translation`, `test_sheet_engine`, `test_realm_windows`, `test_pause_save_load`, `test_interaction_menu_outliner`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 funciones ausentes y 0 de aridad. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Probado en una partida** (sesión `aac222df`): lista, fichas, orden y filtros. La búsqueda por texto falló: 0.17.1. Lista completa por orden de facilidad en [docs/pruebas-pendientes.md](docs/pruebas-pendientes.md). Sin leer: filtros guardados y la pestaña Configuración de Mensajes (M).
+
+## Estado de 0.16.5 experimental · Personajes fijados en la barra lateral
+
+28 de diciembre de 2026, sesión `436c2d4a`. El jugador no sabía quitar a su padre muerto de los fijados y pidió la guerra al principio de la fila. Detalle en [docs/barra-lateral-0.16.5.md](docs/barra-lateral-0.16.5.md).
+
+**Implementado.** Orden: en guerra, nombre, fuerza militar, opinión, edad, muerto, relación y «Ctrl+Intro: quitar». Mayús+Intro sobre un muerto lo explica (`Rows.menu_or`).
+
+**Comprobado técnicamente.** Pasan `test_interaction_menu_outliner`, `test_sheet_engine`, `test_translation`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 funciones ausentes y 0 con argumentos distintos. La suite completa y `tests/test-dev-install.ps1` no se pasaron.
+
+**Probado en una partida**: el texto de la fila y Ctrl+Intro para quitar, también a un muerto. «En guerra» va primero (sesión `aac222df`).
+
+## Estado de 0.16.4 experimental · Vista de condado: cultura, rito y opinión actual
+
+28 de diciembre de 2026. Pedido del jugador: «Propongo mover esto a la zona de summary y sacarlo de county statistic. […] De paso revisa si se están mostrando todos los tooltips.» Detalle en [docs/vista-condado-0.16.4.md](docs/vista-condado-0.16.4.md).
+
+**Diagnosticado.** La vista decía la opinión base (`AccessOpinion`) como si fuera la actual (`GetCurrentOpinion`). Mi señorío lo hacía bien.
+
+**Implementado.** Cultura, rito y modificadores van en el Resumen, tras el titular. Opinión y control dicen el valor actual, y al desplegarlos su base y su cambio mensual. Tooltips completados según la tabla del documento. **Regla**: desde CK3 1.21, un desglose de condado puede ser de la base o del cambio mensual; comprobar en la ventana cuál es antes de decirlo como valor.
+
+**Comprobado técnicamente.** Pasan los módulos afectados: `test_county_sheet`, `test_title_sheet`, `test_translation`, `test_front_menus`, `test_expression_budget`, `test_county_building_sheet`, `test_neighbors_sheet`, `test_interaction_menu_outliner` y `test_station_probe`. `check_engine_api`: 0 funciones ausentes y 0 con argumentos distintos. La suite completa y `tests/test-dev-install.ps1` no se pasaron.
+
+**Probado en una partida**: cultura, rito, modificadores y opinión actual. Intro sobre un bien producido, en la sesión `aac222df`. Sin leer: el desglose del impuesto. Sin explicar: parte del desglose de la opinión base que no suma.
+
+## Estado de 0.16.3 experimental · Cierre al responder un evento de actividad
+
+28 de diciembre de 2026. Pedido del jugador: «Hubo un crasheo al elegir la primera opción del evento.» Detalle en [docs/eventos-actividad-0.16.2.md](docs/eventos-actividad-0.16.2.md).
+
+**Diagnosticado.** `EventWindowData.HasPortraitCharacter` lee la lista de retratos sin comprobarla. CK3 la vacía al resolverse el evento y la ventana de la actividad sigue viva. Mismo fallo que la corte en 0.6.23.
+
+**Implementado.** Los retratos solo se consultan en los estados de captura y nunca con el evento resuelto (`aac_event_done`). Condiciones y navegación usan variables en todas las superficies. Un evento vacío no se reclama. **Regla**: en una ventana que sobrevive a su evento, no consultar sus datos en latidos ni en `enabled`; capturarlos al tomar el foco.
+
+**Comprobado técnicamente.** Pasan `test_events`, `test_activity_sheets`, `test_translation`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet`, `test_interaction_menu_outliner` y `test_station_probe`. `check_engine_api` sin funciones ausentes ni argumentos distintos. Sin ejecutar: la suite completa y `tests/test-dev-install.ps1`.
+
+**Probado en una partida** (28 de diciembre de 2026, sesión `81cf7ed9`, registro de 20:46 a 22:28 UTC). Seis eventos del festín respondidos, de «Making Time» a «A Celebration's End», sin cierre. También una guerra completa: declararla, llamar a un aliado, combate, asedio (`siege`: tiempo, progreso y bandos), imponer las exigencias y resultado (`war_results`, entero). Sin `console.cpp:1245`.
+
+**Observado.** «A Pleasing Atmosphere» llenó `error.log`: 36.272 avisos y 10 MB en 41 segundos. El valor `activity_guests_with_trait_in_common_value` de CK3 necesita `scope:activity`, ausente en el tooltip de su segunda opción. Por la cantidad, parece que el mod relee ese tooltip en cada fotograma; sin comprobar.
+
+**Pendiente de la prueba del jugador.** Volver con Escape de la ficha de un protagonista en un evento de actividad.
+
+## Estado de 0.16.2 experimental · Los eventos de las actividades toman el teclado
+
+28 de diciembre de 2026. Pedido del jugador: «el evento bloquéa al juego, ya que no está implementado aparentemente. Para no implementar uno a uno estos eventos, Revisa que otros eventos como este pueden beneficiarse de una mejora de implementación.» Detalle en [docs/eventos-actividad-0.16.2.md](docs/eventos-actividad-0.16.2.md).
+
+**Diagnosticado.** El lector existía (`activity_event`), pero no tomó el foco: con «Making Time» en pantalla no salió ningún `AACW1`. Es el fallo del evento de corte de 0.6.23, corregido entonces solo allí. No se ha podido separar si faltó el reclamo o la marca `aac_activity_window_active`: se cubren los dos.
+
+**Implementado.** `Provider.insert` marca los eventos insertados en una ventana que ya existe (`activity_event`, `activity_locale_event`, `activity_locale_fullscreen`, `court_event`); `insert_claim` les da el latido que toma el foco. La marca de la ventana tiene su propio latido. `meta_info` sigue visible en la ventana de lugar. El destino del planificador dice la baronía. **Regla**: un evento insertado no puede depender de `_show` ni de `trigger_on_create`.
+
+**Comprobado técnicamente.** Pasan `test_events`, `test_activity_sheets`, `test_translation`, `test_front_menus`, `test_expression_budget`, `test_neighbors_sheet`, `test_interaction_menu_outliner`, `test_station_probe` y las pruebas de `test_war_sheets` sobre la visibilidad del emisor. `check_engine_api` sin funciones ausentes ni argumentos distintos. Las simulaciones no reproducen por qué CK3 no ejecuta `_show`. Sin ejecutar: la suite completa y `tests/test-dev-install.ps1`.
+
+**Probado en una partida** (sesión `919400d7`): el evento del festín toma el foco y se lee entero. Elegir una opción cerró CK3: corregido en 0.16.3.
+
+## Estado de 0.16.1 experimental · Cierre al planear un festín y Escape en las ventanas del título
+
+28 de diciembre de 2026. Pedido del jugador: «Hay dos cosas que corregir. VUelve a leer el registro. CK3 se cerró cuando planeaba un festín.» Detalle en [docs/festin-y-escape-0.16.1.md](docs/festin-y-escape-0.16.1.md).
+
+**Diagnosticado.** El volcado sitúa el cierre en `ActivityPlanner.GetTotalEstimatedTravelDays`, que lee la última fase de una lista vacía. Solo la usaba el mod, en la fila «Destino» del planificador, desde 0.7.16.
+
+**Implementado.** El viaje se lee como en el juego, con la fecha de llegada del destino final; sin viaje, la fila dice que ya estás allí. El cierre de la vista del título cede Escape también a la historia, a añadir ley y a buscar vasallo. **Regla**: una función que ninguna interfaz de CK3 usa puede no comprobar sus datos; leer lo que lee la ventana, con su condición.
+
+**Comprobado técnicamente.** Pasan `test_title_sheet`, `test_activity_sheets`, `test_realm_windows`, `test_realm_sheet`, `test_translation`, `test_sheet_engine`, `test_expression_budget`, `test_front_menus`, `test_neighbors_sheet`, `test_interaction_menu_outliner` y `test_station_probe`. `check_engine_api` sin funciones ausentes ni argumentos distintos. Sin ejecutar: la suite completa y `tests/test-dev-install.ps1`.
+
+**Probado en una partida** (28 de diciembre de 2026, sesión `22efc015`, registro hasta las 19:54 UTC). Festín planeado de principio a fin y empezado, sin cierre: «Destination: Leinster. Estimated travel: 35 days». Escape en la historia del título vuelve a «Title history». Sin `console.cpp:1245`.
+
+**Pendiente de la prueba del jugador.** Escape en añadir ley y en buscar vasallo, la fila «ya estás allí» y la lista de invitados.
+
+## Estado de 0.16.0 experimental · Guerra, títulos, conjuras, recaudadores e invitados, comprobado técnicamente
+
+24 de diciembre de 2026. Pedido del jugador: «Si, implementa también la 1 y 2. También de la 3, creo que se ueden implementar los recaudadores y lo de las conjuras. También lo de los invitados.» Detalle en [docs/guerra-titulos-y-recaudadores-0.16.0.md](docs/guerra-titulos-y-recaudadores-0.16.0.md).
+
+**Implementado.** Diez hojas (91 en el registro): `war_results`, `siege`, `commander`, `designate_heir`, `find_vassal`, `title_child` (historia y añadir ley), `scheme_agent`, `tax`, `tax_slot` (recaudador, decreto y contribuyentes) y `guests`. Entradas nuevas en las hojas del ejército, Mi señorío, Intriga y el planificador. En Intriga, los puestos de agente van bajo cada conjura. Archivos nuevos del instalador en `$script:RealmWindowFiles` (10).
+
+**Comprobado técnicamente.** Generación completa. `check_engine_api` sin funciones ausentes ni argumentos distintos. Pasan los módulos de prueba afectados (relación en el documento). `hud.gui` pasa de 9,34 a 11,74 MB, con la expresión más larga en 29 KB. Las funciones nuevas coinciden en tipo con el volcado `data_types`. Instalado en el perfil habitual (sesión `97895095`) y arrancado con `start.bat` hasta el menú: `error.log` vacío y pico de memoria reservada de 8,75 GB. Sin ejecutar: la suite completa y `tests/test-dev-install.ps1`, que tiene un caso nuevo.
+
+**Primera prueba del jugador** (28 de diciembre de 2026, sesión `97895095`, registro hasta las 19:05 UTC). Leídos en el juego: la historia del título (cinco de sus siete filas) y el motivo por el que no se puede nombrar heredero. **Fallo encontrado, corregido en 0.16.1**: Escape en la historia cierra también la vista del título y lleva a F2; mismo síntoma que los pretendientes antes de [0.6.12](docs/pretendientes-foco-0.6.12.md). Sin `console.cpp:1245`.
+
+**Pendiente de la prueba del jugador.** Las demás hojas no se han abierto. Tampoco se ha comprobado con la sonda AACZ1 qué clases activan las ventanas nuevas. Sin lectura: cambiar la ley de sucesión del señorío, `window_tax_slot_assign_vassal` y abrir la lista de invitados de una actividad ya empezada.
+
+## Estado de 0.15.0 experimental · Elegir en decisiones e interacciones, y la sucesión, comprobado técnicamente
+
+24 de diciembre de 2026. Pedido del jugador: los tres primeros lotes de la [investigación de vistas pendientes](docs/investigacion-vistas-pendientes-2026-12-24.md) (selectores de las decisiones, objetivos de la ventana común de interacciones y una sola hoja para cinco ventanas) «y de paso, como es importante, lo de leer la vista de sucesión, cuando muere el gobernante». Detalle en [docs/elegir-y-sucesion-0.15.0.md](docs/elegir-y-sucesion-0.15.0.md).
+
+**Implementado.** `decision_detail_sheet.SELECT_WIDGETS`: once selectores con la misma lista `options`. `interaction_parts.targets()`: título, artefacto, hombres de armas y distrito en la ventana común, que pasa a `linked=True` (la expresión más larga baja de 110.283 a 20.021 caracteres). `interaction_choice_sheet` (`AACIC1`, `aac_ic_`): revocar título, conceder títulos, chantaje o exponer, puesto del consejo y puesto de la corte, una variante por ventana. `succession_sheet` (`AACSU1`, `aac_su_`): las dos raíces de `window_succession_event.gui`, cada una con su variante; Ctrl+Intro continúa y los siete botones nativos con Intro lo ceden. El registro tiene 81 hojas. Archivos nuevos del instalador en `$script:ChoiceFiles` (16). La ventana de sucesión ya la escribía el generador de eventos, que añade su guarda encima de la hoja.
+
+**Comprobado técnicamente.** Generación completa. `check_engine_api` sin funciones ausentes ni argumentos distintos. Pasan los módulos de prueba afectados (relación en el documento). Instalado en el perfil habitual (sesión `286b5464`) y arrancado con `start.bat` fuera del árbol de procesos de Claude: el menú se lee y `error.log` queda vacío. Sin ejecutar: la suite completa y `tests/test-dev-install.ps1`, que tiene un caso nuevo.
+
+**Primera prueba del jugador** (28 de diciembre de 2026, sesión `97895095`). Conceder un puesto de la corte: se abre, se leen dos de los cinco puestos con su aptitud y su salario, y Escape sale. No eligió ni envió ninguno.
+
+**Pendiente de la prueba del jugador.** Lo demás no se ha oído en el juego. No se ha comprobado con la sonda AACZ1 qué clases activan las cinco ventanas ni la de sucesión, ni si la raíz de la sucesión sigue visible bajo «Elegir otro destino» (cada variante calla según `IsSelectDestinyOpen`, así que el resultado no depende de ello). Un evento abierto a la vez conserva el foco y la sucesión espera a que se cierre. Siguen sin lectura y sin aviso los selectores de crear orden sagrada, revocar el arriendo de una orden, elegir reino y elegir condado o baronía de un título del señorío.
+
 ## Estado de 1.13.8 experimental · Tutorial con teclado probado en China
 
 21 de diciembre de 2026. Se adaptó la parte del tutorial del [PR 3 de mojsior](https://github.com/aefren/accessible-ck3-no-ocr/pull/3) sobre `1630c74`. El jugador pidió conservar Prism y usar solo los catálogos de inglés y español del mod. [Detalle y recorrido pendiente](docs/tutorial-1.13.8.md).

@@ -239,6 +239,12 @@ SHEETS = (
     SheetSpec('game_dialog', 'game_dialog_sheet', 'aac_gd_', 'AACG1', 'aac_game_dialog_outbox',
               "GetVariableSystem.HasValue('aac_gd_open', 'yes')", 'dialog', 'game_dialog_sheet', 'game_dialog_sheet',
               'native-game-dialog-window/', side='any'),
+    # 0.15.0: la ventana de sucesión (capa confirmation, creada por el juego al morir el gobernante). Solo una confirmación
+    # del juego puede quedar encima. No cede ante ventanas nativas, como las confirmaciones: sin leerla la partida no sigue.
+    # Clases y modo de la interfaz declarados sin sonda (AACZ1 dirá cuáles activa).
+    SheetSpec('succession', 'succession_sheet', 'aac_su_', 'AACSU1', 'aac_succession_outbox',
+              "GetVariableSystem.HasValue('aac_su_open', 'yes')", 'dialog', 'succession_sheet', 'succession_sheet',
+              'native-succession-window/', side='any', classes=DECLARABLE, gui_mode=True),
     # 0.3.9: propuestas que te hace el juego (aparecen solas, encima de cualquier hoja). Run
     # 12f7e8cf: activan las clases centro e interacción (C1 I1), que no las bloquean. Van antes
     # que la interacción: si llegan con una abierta, se leen primero. Apertura por latido.
@@ -251,6 +257,11 @@ SHEETS = (
     SheetSpec('call_ally_proposal', 'call_ally_proposal_sheet', 'aac_pg_', 'AACPG1', 'aac_call_ally_proposal_outbox',
               "GetVariableSystem.HasValue('aac_pg_open', 'yes')", 'dialog', 'call_ally_proposal_sheet',
               'call_ally_proposal_sheet', 'native-call-ally-proposal-window/', yields=True, side='any', classes=CLASSES),
+    # 0.16.0: resultado de una guerra (war_results): lo abre el juego solo, encima de cualquier hoja. Clases y modo de la
+    # interfaz sin sonda.
+    SheetSpec('war_results', 'war_results_sheet', 'aac_wr_', 'AACWR1', 'aac_war_results_outbox',
+              "GetVariableSystem.HasValue('aac_wr_open', 'yes')", 'dialog', 'war_results_sheet', 'war_results_sheet',
+              'native-war-results-window/', yields=True, side='any', classes=ALL_CLASSES, gui_mode=True),
     # 0.3.7: interacción genérica (514 de 558 interacciones, 87 pistas) y matrimonio. Se abren
     # con F1 o una pista debajo; su apertura es un latido (main_tab_sheet.beat) y su clase de
     # ventana, sin comprobar, no las bloquea.
@@ -267,6 +278,12 @@ SHEETS = (
     SheetSpec('trade_interaction', 'trade_interaction_sheet', 'aac_tk_', 'AACTK1', 'aac_trade_interaction_outbox',
               "GetVariableSystem.HasValue('aac_tk_open', 'yes')", 'dialog', 'trade_interaction_sheet',
               'trade_interaction_sheet', 'native-trade-interaction-window/', yields=True, side='any', classes=ALL_CLASSES,
+              gui_mode=True),
+    # 0.15.0: revocar título, conceder títulos, chantaje y los puestos del consejo y de la corte (cinco ventanas, una hoja).
+    # gui_mode y clases declarados sin sonda, como llamar a la guerra y transferir vasallo.
+    SheetSpec('interaction_choice', 'interaction_choice_sheet', 'aac_ic_', 'AACIC1', 'aac_interaction_choice_outbox',
+              "GetVariableSystem.HasValue('aac_ic_open', 'yes')", 'dialog', 'interaction_choice_sheet',
+              'interaction_choice_sheet', 'native-interaction-choice-window/', yields=True, side='any', classes=ALL_CLASSES,
               gui_mode=True),
     SheetSpec('interaction', 'interaction_sheet', 'aac_ia_', 'AACB1', 'aac_interaction_outbox',
               "GetVariableSystem.HasValue('aac_ia_open', 'yes')", 'dialog', 'interaction_sheet', 'interaction_sheet',
@@ -308,6 +325,14 @@ SHEETS = (
     SheetSpec('claimants', 'claimants_sheet', 'aac_cl_', 'AACCL1', 'aac_claimants_outbox',
               "GetVariableSystem.HasValue('aac_cl_open', 'yes')", 'dialog', 'claimants_sheet', 'claimants_sheet',
               'native-claimants-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.16.0: buscar un vasallo (desde el título o la vista de condado) y las dos ventanas pequeñas del título (historia y añadir
+    # ley): encima del título. Sin _show/_hide propios: latido. Clase de ventana sin sonda.
+    SheetSpec('find_vassal', 'find_vassal_sheet', 'aac_fv_', 'AACFV1', 'aac_find_vassal_outbox',
+              "GetVariableSystem.HasValue('aac_fv_open', 'yes')", 'dialog', 'find_vassal_sheet', 'find_vassal_sheet',
+              'native-find-vassal-window/', yields=True, side='any', classes=ALL_CLASSES),
+    SheetSpec('title_child', 'title_child_sheet', 'aac_th_', 'AACTH1', 'aac_title_child_outbox',
+              "GetVariableSystem.HasValue('aac_th_open', 'yes')", 'dialog', 'title_child_sheet', 'title_child_sheet',
+              'native-title-child-window/', yields=True, side='any', classes=ALL_CLASSES),
     SheetSpec('title', 'title_sheet', 'aac_ti_', 'AACTI1', 'aac_title_outbox',
               "GetVariableSystem.HasValue('aac_ti_open', 'yes')", 'dialog', 'title_sheet', 'title_sheet',
               'native-title-window/', yields=True, side='any', classes=ALL_CLASSES),
@@ -408,6 +433,14 @@ SHEETS = (
     SheetSpec('lesson', 'lesson_sheet', 'aac_lc_', 'AACLC1', 'aac_lesson_outbox',
               "GetVariableSystem.HasValue('aac_lc_open', 'yes')", 'dialog', 'lesson_sheet', 'lesson_sheet',
               'native-lesson-window/', yields=True, side='any'),
+    # 0.17.0: buscador de personajes (tecla C), encima de las pestañas y vistas abiertas y debajo de F1, que abre Intro.
+    SheetSpec('character_finder', 'character_finder_sheet', 'aac_fi_', 'AACFI1', 'aac_character_finder_outbox',
+              "GetVariableSystem.HasValue('aac_fi_open', 'yes')", 'maintab', 'character_finder_sheet', 'character_finder_sheet',
+              'native-character-finder-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.16.0: lista de invitados, encima del planificador (que cambia el modo de la interfaz y sigue abierto debajo).
+    SheetSpec('guests', 'guests_sheet', 'aac_gu_', 'AACGU1', 'aac_guests_outbox',
+              "GetVariableSystem.HasValue('aac_gu_open', 'yes')", 'maintab', 'guests_sheet', 'guests_sheet',
+              'native-guests-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
     # 0.7.16: planificador de actividades (window_activity_planner.gui), encima de todo lo de actividades. Sesión f7cca971:
     # tras abrirlo no salió ninguna sonda AACZ1 más; cambia el modo de la interfaz (gui_mode). Ocupa toda la pantalla.
     SheetSpec('activity_planner', 'activity_planner_sheet', 'aac_pn_', 'AACPN1', 'aac_activity_planner_outbox',
@@ -478,6 +511,10 @@ SHEETS = (
     SheetSpec('trade_planner', 'trade_planner_sheet', 'aac_tp_', 'AACTP1', 'aac_trade_planner_outbox',
               "GetVariableSystem.HasValue('aac_tp_open', 'yes')", 'maintab', 'trade_planner_sheet', 'trade_planner_sheet',
               'native-trade-planner-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
+    # 0.16.0: elegir comandante, encima del ejército (Intro sobre «Cambiar comandante»). Sin _show/_hide propios: latido.
+    SheetSpec('commander', 'commander_sheet', 'aac_sc_', 'AACSC1', 'aac_commander_outbox',
+              "GetVariableSystem.HasValue('aac_sc_open', 'yes')", 'maintab', 'commander_sheet', 'commander_sheet',
+              'native-commander-window/', yields=True, side='any', classes=ALL_CLASSES),
     # 0.8.0: ventana de un ejército (army_window, IsGameViewOpen('army')) y de un combate (combat_window,
     # IsGameViewOpen('combat')). Sonda AACZ1 (sesión e75ce1fe, 10 de noviembre de 2026): ninguna activa clase de ventana
     # ni cambia el modo de la interfaz; Escape cierra una por pulsación. Docs/diseno-vista-ejercito-2026-11-10.md.
@@ -493,6 +530,25 @@ SHEETS = (
     SheetSpec('raid', 'raid_sheet', 'aac_rd_', 'AACRD1', 'aac_raid_outbox',
               "GetVariableSystem.HasValue('aac_rd_open', 'yes')", 'maintab', 'raid_sheet', 'raid_sheet', 'native-raid-window/',
               yields=True, side='any'),
+    # 0.16.0: ventana de un asedio (siege_window), hermana de la incursión: tras el ejército y la vista de condado, que sus
+    # botones abren encima. Apertura por sus _show/_hide. Clase de ventana sin sonda.
+    SheetSpec('siege', 'siege_sheet', 'aac_si_', 'AACSI1', 'aac_siege_outbox',
+              "GetVariableSystem.HasValue('aac_si_open', 'yes')", 'maintab', 'siege_sheet', 'siege_sheet',
+              'native-siege-window/', yields=True, side='any'),
+    # 0.16.0: nombrar heredero (desde Mi señorío), un agente de una conjura (desde Intriga) y las jurisdicciones tributarias (desde
+    # Mi señorío; la pestaña del HUD la consulta con IsGameViewOpen) con las tres ventanas de cada una encima.
+    SheetSpec('designate_heir', 'designate_heir_sheet', 'aac_dh_', 'AACDH1', 'aac_designate_heir_outbox',
+              "GetVariableSystem.HasValue('aac_dh_open', 'yes')", 'maintab', 'designate_heir_sheet', 'designate_heir_sheet',
+              'native-designate-heir-window/', yields=True, side='any', classes=ALL_CLASSES),
+    SheetSpec('scheme_agent', 'scheme_agent_sheet', 'aac_sa_', 'AACSA1', 'aac_scheme_agent_outbox',
+              "GetVariableSystem.HasValue('aac_sa_open', 'yes')", 'maintab', 'scheme_agent_sheet', 'scheme_agent_sheet',
+              'native-scheme-agent-window/', yields=True, side='any', classes=ALL_CLASSES),
+    SheetSpec('tax_slot', 'tax_slot_sheet', 'aac_tc_', 'AACTC1', 'aac_tax_slot_outbox',
+              "GetVariableSystem.HasValue('aac_tc_open', 'yes')", 'maintab', 'tax_slot_sheet', 'tax_slot_sheet',
+              'native-tax-slot-window/', yields=True, side='any', classes=ALL_CLASSES),
+    SheetSpec('tax', 'tax_sheet', 'aac_tx_', 'AACTX1', 'aac_tax_outbox',
+              "IsGameViewOpen('manage_tax_slots')", 'maintab', 'tax_sheet', 'tax_sheet',
+              'native-tax-window/', yields=True, side='any'),
     # 0.4.4: vista de un regimiento de hombres de armas (Intro sobre un regimiento de F3), encima de F3.
     # Apertura por sus _show/_hide (menatarms_open), como nombrar consejero.
     # 0.4.4: caballeros (Intro sobre «Caballeros» en F3), encima de F3; _show/_hide.
@@ -623,7 +679,9 @@ outboxes = REGISTRY.outboxes
 FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
                 ('trade_interaction', 'trade_interaction'), ('trade_market', 'market'), ('trade_market', 'goods'),
                 ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'),
-                ('trade_planner', 'results'))
+                ('trade_planner', 'results'),
+                ('commander', 'filters'), ('designate_heir', 'filters'), ('scheme_agent', 'filters'), ('find_vassal', 'filters'),
+                ('tax_slot', 'filters'), ('guests', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'))
 
 
 def filter_keys_gate() -> str:

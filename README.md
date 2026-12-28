@@ -46,6 +46,62 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.18.2 experimental · Atajos con Ctrl que no respondían
+
+Ctrl+Arriba y Ctrl+Abajo fallaban en una de cada tres pulsaciones. Se quita la comprobación que lo causaba, también en Ctrl+Intro, Ctrl+Inicio y Ctrl+Fin. Probado en una partida: responden 42 de 43 pulsaciones.
+
+## 0.18.1 experimental · Cierre del juego en el buscador
+
+Leer las habilidades de un personaje en el buscador de 0.18.0 cerraba CK3. Corregido. También se quita un aviso falso de que la partida no cargaba. Probado en una partida; Ctrl+Arriba y Ctrl+Abajo a veces no responden.
+
+## 0.18.0 experimental · Tres líneas por personaje en el buscador
+
+Cada personaje del buscador ocupa tres líneas, con salud, rasgos, casa, reclamaciones, rito, cultura y estado. Ctrl+Arriba y Ctrl+Abajo saltan de nombre a nombre en todas las listas de tres líneas. Falta probarlo en una partida.
+
+## 0.17.3 experimental · Recuento e Inicio y Fin en el buscador
+
+Al elegir o quitar una búsqueda se oye cuántos personajes quedan. Inicio y Fin van a los extremos de la lista. Probado en una partida.
+
+## 0.17.2 experimental · Oír el texto buscado
+
+En el buscador de personajes, «Buscar por texto» dice el texto que quedó escrito. Falta probarlo en una partida.
+
+## 0.17.1 experimental · Búsqueda por texto en el buscador de personajes
+
+La búsqueda por texto nunca encontraba nada: el juego borraba las coincidencias al terminar de escribir. Corregido y probado en una partida. Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+## 0.17.0 experimental · Buscador de personajes
+
+La tecla C abre el buscador de personajes, con búsqueda por texto, filtros y orden. Lee los 100 primeros resultados. Falta probarlo en una partida. Detalle en [docs/buscador-personajes-0.17.0.md](docs/buscador-personajes-0.17.0.md).
+
+## 0.16.5 experimental · Personajes fijados en la barra lateral
+
+La guerra va delante del nombre y cada fila dice que Ctrl+Intro quita al personaje. Mayús+Intro sobre un muerto explica que no tiene interacciones. Falta probarlo en una partida. Detalle en [docs/barra-lateral-0.16.5.md](docs/barra-lateral-0.16.5.md).
+
+## 0.16.4 experimental · Vista de condado: cultura, rito y opinión actual
+
+La cultura, el rito y los modificadores del condado pasan al Resumen. La opinión popular decía el valor hacia el que tiende como si fuera el actual: ahora dice los dos. Se completan los tooltips de la vista. Falta probarlo en una partida. Detalle en [docs/vista-condado-0.16.4.md](docs/vista-condado-0.16.4.md).
+
+## 0.16.3 experimental · Cierre al responder un evento de actividad
+
+Elegir una opción en un evento de un festín u otra actividad cerraba CK3. El mod ya no consulta los retratos de un evento resuelto. Confirmado en una partida: un festín completo, sin cierre. Detalle en [docs/eventos-actividad-0.16.2.md](docs/eventos-actividad-0.16.2.md).
+
+## 0.16.2 experimental · Eventos de las actividades
+
+Los eventos que salen durante una actividad (festines, cacerías, giras, torneos…) toman el teclado y se leen; antes pausaban la partida sin poder responderlos. El planificador dice la baronía elegida como destino, no el condado. Probada en una partida la lectura de un evento de festín. Detalle en [docs/eventos-actividad-0.16.2.md](docs/eventos-actividad-0.16.2.md).
+
+## 0.16.1 experimental · Cierre al planear un festín y Escape en las ventanas del título
+
+Corrige el cierre de CK3 al empezar a planear un festín. Escape en la historia de un título, en añadir una ley y en buscar un vasallo vuelve a la vista del título. Probados en una partida el festín y la historia del título; añadir ley y buscar vasallo, sin probar. Detalle en [docs/festin-y-escape-0.16.1.md](docs/festin-y-escape-0.16.1.md).
+
+## 0.16.0 experimental · Guerra, títulos, conjuras, recaudadores e invitados
+
+Se leen y se manejan el resultado de una guerra, el asedio, elegir comandante, nombrar heredero, la historia de un título, buscar un vasallo, añadir una ley de sucesión a un título, los agentes de cada conjura, las jurisdicciones tributarias con sus recaudadores y los invitados de una actividad. Comprobado técnicamente; falta oírlo en una partida. Detalle en [docs/guerra-titulos-y-recaudadores-0.16.0.md](docs/guerra-titulos-y-recaudadores-0.16.0.md).
+
+## 0.15.0 experimental · Elegir en decisiones e interacciones, y la sucesión
+
+Se leen y se manejan las decisiones que piden elegir personaje, condado, rito, dogma, lugar sagrado y otros seis tipos de objetivo. En la ventana común de interacciones ya se puede elegir otro título, artefacto, distrito o unidad de hombres de armas. Revocar título, conceder títulos, chantaje o exponer un secreto, y los puestos del consejo y de la corte tienen lectura propia. Al morir el gobernante, la ventana de sucesión dice qué ha pasado, quién hereda, qué títulos se conservan y se pierden, y permite continuar o elegir otro destino. Falta la prueba en una partida. [Detalle y límites](docs/elegir-y-sucesion-0.15.0.md).
+
 ## 0.14.0 experimental · Cuarta release pública
 
 La 0.14.0 retoma la serie 0.x tras el error de numeración de la 1.13.0. Incluye el tutorial con teclado, mejoras en la vista de condado, la cola de construcción, las incursiones, las alertas y la lectura con Prism. El instalador y el arranque admiten CK3 1.21.x. [Notas de la versión en inglés](docs/release-notes-0.14.0.md).
@@ -1139,7 +1195,7 @@ Requiere Python 3 (probado con 3.12) con numpy y Pillow. Para jugar sin instalar
 
 Con CK3 cerrado y tu lector de pantalla abierto:
 
-- `dev_install.bat` genera el mod a partir de tu copia de CK3 (unos dos minutos) y lo instala o actualiza.
+- `dev_install.bat` genera el mod desde tu copia de CK3 o reutiliza la generación vigente y lo instala. `dev_prepare.bat` lo prepara sin instalarlo.
 - La instalación y el arranque buscan CK3 en las bibliotecas de Steam (registro y `libraryfolders.vdf`) y después en `C:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III` y `D:\SteamLibrary\steamapps\common\Crusader Kings III`. Muestran la carpeta elegida; para otra ubicación, usa `-GameRoot "ruta completa de Crusader Kings III"`.
 - `dev_start.bat` verifica el mod ya instalado y arranca CK3 en modo depuración con la compañera del lector, usando el perfil habitual. `start.bat` hace lo mismo sin el modo depuración.
 - `dev_start_collection_probe.bat` arranca la sonda de identidades previamente instalada con `dev_install.bat -CollectionProbe`. Equivale a `dev_start.bat -CollectionProbe`. Al entrar en Nueva partida publica grupos, escenarios y personajes, cambia una vez de escenario y no inicia campaña.
@@ -1148,19 +1204,9 @@ Con CK3 cerrado y tu lector de pantalla abierto:
 
 Windows resuelve Documentos, incluida su redirección a OneDrive. El juego base queda sin modificar. Arrancar mediante Steam por sí solo no inicia la compañera actual. Véase [instalación de desarrollo](docs/instalacion-desarrollo.md).
 
-Al aparecer el menú se anuncia automáticamente Continuar. Usa Abajo/Arriba para recorrer:
+Consulta [el menú principal y Nueva partida](ATAJOS.md#menú-principal) para los controles actuales, incluido el tutorial. [ESTADO.md](ESTADO.md) distingue las funciones probadas con lector de los recorridos pendientes.
 
-Continuar → Nueva partida → Cargar → Organizar partida → Unirse a partida → Salir a escritorio → Logros → Enciclopedia → Créditos → Cuenta → Configuración.
-
-Se incluyen las opciones deshabilitadas y su motivo. El cursor se detiene en los extremos. **Intro está vinculado al botón original de Nueva partida cuando esa sea la opción seleccionada**. Una sesión anterior necesitó dos intentos; la última abrió al primero. Falta comprobar fiabilidad repetida. Para el resto del menú, Intro sigue bloqueado; Alt+C permanece bloqueado. En la pantalla siguiente se han retirado de Empezar los atajos Intro/Alt+C.
-
-En la bienvenida, Arriba/Abajo recorren título, introducción, recomendación y Cerrar. Para repetir, vuelve a enfocar el texto o pulsa la flecha hacia el extremo cuando ya estés en él. **Intro sobre Cerrar está confirmado.** Escape sigue pendiente de una prueba separada.
-
-Tras cerrar se anuncia escenario/fecha. Izquierda/Derecha recorre resumen, fechas, escenarios, personajes, Opciones y Atrás; Arriba/Abajo recorre los elementos de cada sección. Intro selecciona fechas, escenarios y personajes mediante sus acciones nativas. En Atrás, Intro regresa al menú y recupera Nueva partida. La ficha completa y el inicio del tutorial siguen pendientes.
-
-En Opciones, Arriba/Abajo recorre Reglas, Ironman y DLC. Intro abre Reglas o DLC y, sobre Ironman, solicita cambiar su estado. En Reglas, Arriba/Abajo recorre, Izquierda/Derecha ajusta, y después de la última regla aparecen Aplicar y Cerrar. Inicio/Fin y Re/Av Pág permiten navegación rápida. Intro sobre Aplicar ejecuta la acción original; reabrir permite comprobar el valor. DLC tiene cabecera, filas de consulta y Cerrar; Arriba/Abajo recorre, Inicio/Fin salta a los extremos y Re/Av Pág salta veinte DLC. Cada fila anuncia nombre, habilitación y descripción. Intro o Escape sobre Cerrar cierra; Escape fuera de Cerrar no lo hace. Reglas y la lectura del estado DLC tienen confirmación del jugador en sus recorridos documentados; la conmutación física de Ironman sigue pendiente.
-
-El registro incluye `key_input` para las cuatro flechas, Intro y Escape cuando CK3 está en primer plano: pulsación/liberación, repetición, modificadores, hora y última instantánea conocida. No registra texto escrito ni teclas de otras aplicaciones.
+El registro incluye las pulsaciones de navegación con CK3 en primer plano. Antes de adjuntar registros, revisa la copia y oculta los datos personales. Pueden aparecer rutas con tu usuario de Windows, el texto enviado al lector y los caracteres escritos al nombrar una partida guardada.
 
 Los registros se reinician antes de cada arranque con `dev_start.bat`. El diagnóstico compacto de la ejecución actual está en `aac-dev-logs/current/reader.jsonl`, dentro del perfil del juego.
 
@@ -1168,7 +1214,7 @@ Los registros se reinician antes de cada arranque con `dev_start.bat`. El diagn�
 
 `Probar-menu.cmd` crea un perfil independiente, en español y sin tus partidas. En ese perfil Continuar y Cargar deben indicar que no hay partidas. Mantiene separadas las preferencias y configuración del perfil habitual.
 
-## Estado y comprobaciones
+## Comprobaciones históricas de las primeras versiones
 
 - Sonda de colecciones `.4`: comprobada en ejecución del jugador, sesión `51a70912`. Identidades, índices y visibilidad de las filas observadas; cambio de escenario y reconstrucción de cinco personajes sin arrastre, con 27 filas y cero errores GUI/consola. No entrega todavía navegación accesible de las fichas ni habilita Empezar. [Resultado y límites](docs/resultado-sonda-colecciones-2026-09-29.md).
 
@@ -1183,7 +1229,7 @@ Los registros se reinician antes de cada arranque con `dev_start.bat`. El diagn�
 - La sesión `e4398166` registra 32 eventos de teclado, 15 instantáneas, 14 salidas Tolk aceptadas y 64 diagnósticos. Intro/Escape ejecutaron los bloqueadores, sin callback de cierre ni salida del tutorial. [Evidencia](docs/evidencia/cierre-e4398166-0.1.5.json). La última instantánea recibida puede estar atrasada; esta instrumentación añade el contexto capturado dentro del callback.
 - Pendientes: validar Escape por separado, tecla mantenida, modificadores, pérdida de primer plano y nueva sesión; fichas e inicio del tutorial, Cargar/Configuración y demás modales.
 
-La cobertura vigente se resume al principio. La selección de personajes destacados y la apertura/cierre de DLC ya tienen evidencia posterior a los primeros recorridos del menú. La ficha completa, el inicio del tutorial y las filas de DLC siguen pendientes. No se promete compatibilidad con otras versiones, mods, lectores, logros, Ironman o multijugador.
+La cobertura actual y los límites se recogen en [ESTADO.md](ESTADO.md).
 
 ## Desarrollo y evidencia
 
@@ -1205,4 +1251,4 @@ El transporte sigue siendo experimental: mensajes semánticos propios en el rast
 
 - [Investigación del diálogo de bienvenida al tutorial](docs/tutorial-bienvenida.md) — fuentes nativas de lectura, cierre, personajes y plan de validación.
 
-Se reutilizan las DLL locales existentes. No redistribuirlas sin resolver su procedencia y obligaciones de licencia. Desde 0.9.1 la release incluye el mod generado desde CK3, por decisión del jugador; el repositorio sigue sin archivos del juego.
+La compañera actual usa [Prism](third_party/prism/README.md). El paquete incluye el mod generado desde CK3. El repositorio sigue sin archivos del juego.

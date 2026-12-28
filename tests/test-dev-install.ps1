@@ -50,10 +50,61 @@ Test-Case 'instalar, actualizar y desinstalar restaura bytes y conserva archivos
     Uninstall-DevPayload $dir | Out-Null
 }
 function Remove-TestTutorial($Paths, $Receipt) {
-    foreach ($relative in $script:TutorialFiles) {
+    foreach ($relative in $script:TutorialFiles + $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles) {
         $Receipt.files.PSObject.Properties.Remove($relative)
         Remove-Item -LiteralPath (Join-Path $Paths.Target $relative)
     }
+}
+Test-Case 'actualizar desde 0.16.5 añade el buscador de personajes' {
+    $dir = Join-Path $testRoot 'pre-finder'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:FinderFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:FinderFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
+}
+Test-Case 'actualizar desde 0.15.0 añade las ventanas de guerra, títulos, jurisdicciones e invitados' {
+    $dir = Join-Path $testRoot 'pre-realm-windows'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:RealmWindowFiles + $script:FinderFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:RealmWindowFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
+}
+Test-Case 'actualizar desde 0.14.0 añade las ventanas de elegir y los selectores' {
+    $dir = Join-Path $testRoot 'pre-choice'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:ChoiceFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
 }
 Test-Case 'actualizar desde 1.13.7 añade las lecciones y desinstalar limpia su carpeta' {
     $dir = Join-Path $testRoot 'pre-tutorial'

@@ -1,0 +1,53 @@
+Accessible CK3 (No OCR) for Crusader Kings III
+
+I loved CK3 back when I could still see. After the OCR mod stopped getting updates, I started working on a way to keep playing with a screen reader. This is the mod I've been using for the past few months. I hope it helps you enjoy CK3 too.
+
+Current release: 0.14.0, December 21, 2026
+
+If you're using 1.13.0, this is an update. I made a numbering mistake with that release and have gone back to the 0.x series.
+
+Download the ZIP under Assets here:
+https://github.com/aefren/accessible-ck3-no-ocr/releases/latest
+
+The mod reads text directly from the game's interface and lets you use the game's own controls from the keyboard. It keeps the game's rules, costs and decisions intact. It's experimental, so expect bugs and occasional crashes.
+
+What you need
+
+* 64-bit Windows and a screen reader. I use NVDA. The companion now uses Prism for speech and braille. Other readers, including JAWS and ZDSR, and output on a physical braille display still need testing.
+* Crusader Kings III from Steam, version 1.21.x. I built this release with 1.21.2. The installer and launcher accept other patches in the 1.21 series, but changes to the game can affect accessibility.
+* Single player only. I haven't verified Ironman, achievements or compatibility with other mods.
+
+Installing or updating
+
+1. Extract the ZIP into a new folder of your own, outside the game folder. Keep it while you use the mod.
+2. Close CK3 and run install.bat from that folder. You can install over an older version without uninstalling it first.
+3. Start your screen reader, then run start.bat from the new folder whenever you want to play. Starting CK3 directly from Steam or the Paradox launcher won't start the companion.
+4. To uninstall, close CK3 and run uninstall.bat. Your saves and other mods are kept.
+
+README.txt in the ZIP covers installation and common errors. The installer uses English. CK3's own text stays in the game's language. The mod's instructions and announcements are in Spanish if CK3 is in Spanish and in English otherwise.
+
+Getting started
+
+For the tutorial, choose New Game. If you hear the scenario summary, press Up once, then Enter on Start Tutorial. Choose a character with Up and Down and press Ctrl+Enter. China requires All Under Heaven. Press Ctrl+Shift+T to read the current lesson. Some steps include keyboard hints or explain a limitation. I've tested the opening part of the China tutorial. The three tutorial paths still need full playthroughs.
+
+When browsing starting characters, Shift+V selects a character and reads their details. Alt+V selects them and opens their sheet. Check who is selected before pressing Ctrl+Enter to start. During play, listen to each row before pressing Enter. On an event option, Enter chooses it immediately.
+
+What you can do
+
+More than 70 in-game windows and panels have their own reading, in addition to the main menu, New Game and the pause menu. You can explore the map county by county, inspect characters, manage your realm, work with your council and court, handle events, and use intrigue, factions, decisions, faith, culture, war and activity screens.
+
+F5 gives eligible rulers access to trade, including markets, goods and route planning. The county view includes production, settlement size, unmet market needs and road information where available. Press comma to open the construction queue. I've tested opening an empty queue. Roads and managing queued work still need confirmation in play. You can also open a raid from its alert and read its progress, troops and loot.
+
+You can play from the keyboard. For stationing men-at-arms, the companion makes a map click at the location you choose, checks the result and restores the pointer.
+
+What's still missing
+
+* Manual marching orders. For now, use the game's army automation. Siege windows are still unread.
+* The character and title finders and most map modes.
+* Reordering the construction queue, the Trade Experience tab and some merchant features.
+* Several major screens, including the ledger, encyclopedia, legends, dynasty tree, inventory and artifacts. Some adapted windows also have unread tabs or actions.
+
+The ZIP includes documents/english/KEYS.md for keyboard controls and documents/english/STATUS.md for coverage and known issues. Spanish guides are in documents/spanish.
+
+If something goes wrong, please tell me your CK3 version, which window you were in, what you pressed and what you heard. Reports are welcome here or at:
+https://github.com/aefren/accessible-ck3-no-ocr/issues

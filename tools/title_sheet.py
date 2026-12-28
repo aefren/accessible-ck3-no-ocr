@@ -26,7 +26,7 @@ from pathlib import Path
 import campaign_sheets
 import courtier_item as card
 import main_tab_sheet
-from gui_expr import num, tick
+from gui_expr import any_of, num, tick
 from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import join, set_value
 
@@ -216,7 +216,7 @@ ACTIONS = (
            f'And({T}.CanHaveClaim, Not({HOLDER}.GetGovernment.IsType(\'landless_adventurer_government\')))',
            action=Act(f'{W}.ToggleClaimants', enabled=f'GreaterThan_int32({W}.GetNumberOfClaimants, \'(int32)0\')',
                       reason="'Nadie pretende este título'", reread=False)),
-    Scalar('history', "'Historia del título. Intro: abrirla (sin lectura todavía)'",
+    Scalar('history', "'Historia del título. Intro: abrirla'",
            f'And(Not({T}.IsBarony), Not({T}.HasFaction))', action=Act(f'{W}.ToggleHistory', reread=False)),
     Scalar('back', "'Volver a la vista anterior. Intro: volver'", 'HasViewHistory', 'GetViewHistoryTooltip',
            action=Act('OpenFromViewHistory', reread=False)),
@@ -224,10 +224,10 @@ ACTIONS = (
     Scalar('me', "'Tu personaje. Intro: abrir tu ficha'", detail="Localize('CV_TOOLTIP_ME_BUTTON')", person='GetPlayer',
            person_then=CLOSE),
     *INTERACTION_ROWS,
-    Scalar('find_vassal', "'Buscar un vasallo para este título. Intro: abrir la lista (sin lectura todavía)'", FIND_VASSAL,
+    Scalar('find_vassal', "'Buscar un vasallo para este título. Intro: abrir la lista'", FIND_VASSAL,
            "'Puedes conceder títulos a uno de tus vasallos, de tus invitados o a cualquier cortesano de tu reino.'",
            action=Act(f'{W}.ToggleFindVassalListWindow', reread=False)),
-    Scalar('laws', "'Cambiar las leyes de sucesión del título. Intro: abrir las leyes (sin lectura todavía)'",
+    Scalar('laws', "'Cambiar las leyes de sucesión del título. Intro: abrir las leyes'",
            f'And({MINE}, {W}.CanAddLaws)', action=Act(f'{W}.ToggleLaws', reread=False)),
     Scalar('clear_laws', join(["'Quitar las leyes del título'", f"Select_CString(IsValidCommand({W}.GetClearLaws), "
                                f"'. Ctrl+Intro: pedir la confirmación', '. No disponible, Mayús+V lee el motivo')"]),
@@ -306,16 +306,17 @@ MARKERS = ('datacontext = "[TitleViewWindow.GetTitle]"', 'onclick = "[TitleViewW
 # 0.6.11 (prueba del 24 de octubre de 2026): con los pretendientes abiertos, Escape lo recibía el cierre de la vista del
 # título, que cierra también los pretendientes, y el foco volvía a la hoja de debajo (F2) en vez de a esta. Mientras los
 # pretendientes están abiertos ese cierre cede su tecla al de los pretendientes (ClaimantsWindow.Close).
+# 0.16.1 (sesión 97895095): lo mismo con la historia, añadir ley (title_child) y buscar vasallo.
 CLOSE_ALL = 'onclick = "[TitleViewWindow.CloseClaimants]"'
-CLAIMANTS_OPEN = "GetVariableSystem.HasValue('aac_cl_open', 'yes')"
+CHILD_OPEN = any_of([f"GetVariableSystem.HasValue('{prefix}open', 'yes')" for prefix in ('aac_cl_', 'aac_th_', 'aac_fv_')])
 
 
 def adapt_window(source: str, session: str) -> str:
-    """Apertura por los _show/_hide de la raíz y hoja al final de ella; el cierre nativo cede ante los pretendientes."""
+    """Apertura por los _show/_hide de la raíz y hoja al final de ella; el cierre nativo cede ante sus ventanas pequeñas."""
     if source.count(CLOSE_ALL) != 1:
         raise ValueError('Cierre nativo de la vista del título no reconocido.')
     at = source.index(CLOSE_ALL) + len(CLOSE_ALL)
-    cede = (at, at, f' enabled = "[Not({CLAIMANTS_OPEN})]"')
+    cede = (at, at, f' enabled = "[Not({CHILD_OPEN})]"')
     return main_tab_sheet.adapt_root(source, SHEET, ROOT, MARKERS, session,
                                      [*main_tab_sheet.lifecycle(source, ROOT, SHEET.v('open')), cede])
 

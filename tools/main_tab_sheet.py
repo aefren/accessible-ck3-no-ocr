@@ -119,14 +119,18 @@ def watch(sheet: Sheet, fresh: bool = False) -> str:
 
 
 def adapt_beating(source: str, sheet: Sheet, root: str, markers: tuple[str, ...], session: str,
-                  extra: list[tuple[int, int, str]] | None = None) -> str:
-    """Ventana creada para cada uso: latido y hoja al final de la raíz, más la marca de _show/_hide."""
+                  extra: list[tuple[int, int, str]] | None = None, states: bool = True) -> str:
+    """Ventana creada para cada uso: latido y hoja al final de la raíz, más la marca de _show/_hide.
+
+    0.16.0: con «states=False» la apertura es solo el latido, para las raíces que no tienen su par propio de _show/_hide
+    (los heredan de una plantilla o solo tienen uno): cada ventana lo declara, lifecycle sigue exigiendo los dos.
+    """
     block = root_block(source, root)
     for marker in markers:
         if marker not in source:
             raise ValueError(f'Estructura nativa de {root} no reconocida: {marker}')
     sheet.check_shortcuts(parse(source))
-    edits = [*lifecycle(source, root, sheet.v('open')), *(extra or [])]
+    edits = [*(lifecycle(source, root, sheet.v('open')) if states else ()), *(extra or [])]
     return apply_edits(source, [(block.closing, block.closing, '\n' + beat(sheet) + '\n' + sheet.window_widgets(session)),
                                 *edits])
 
@@ -143,7 +147,7 @@ def build(sheet: Sheet, source: str, adapt_window, game: Path, hud: str, session
     return adapt_hud(hud, sheet, session, beating, fresh), window_output(sheet, game, source, adapt_window, session, bindings)
 
 
-def build_windows(sheet: Sheet, windows: tuple[tuple[str, str, tuple[str, ...], Sheet], ...], game: Path, hud: str,
+def build_windows(sheet: Sheet, windows: tuple[tuple, ...], game: Path, hud: str,
                   session: str, bindings: dict[str, str], fresh: bool = False) -> tuple[str, dict[str, str]]:
     """Una hoja para varias ventanas creadas en cada uso: el HUD una vez y cada ventana con su variante.
 
@@ -151,14 +155,16 @@ def build_windows(sheet: Sheet, windows: tuple[tuple[str, str, tuple[str, ...], 
     y los botones cedidos de esa ventana; todas deben tener las mismas claves, porque el HUD,
     las variables y el contrato son los de «sheet». 0.3.9: propuestas recibidas (la misma hoja
     con otros botones cedidos); 0.4.2: llamar a la guerra e intervenir (otro contexto propio).
+    0.16.0: un quinto elemento opcional, False, si la raíz no tiene su par de _show/_hide (adapt_beating, «states»).
     """
     output: dict[str, str] = {}
-    for relative, root, markers, variant in windows:
+    for relative, root, markers, variant, *rest in windows:
+        states = rest[0] if rest else True
         if variant.variables() != sheet.variables():
             raise ValueError(f'La variante de {root} no tiene las claves de la hoja.')
 
-        def adapt(source: str, session_: str, variant=variant, root=root, markers=markers) -> str:
-            return adapt_beating(source, variant, root, markers, session_)
+        def adapt(source: str, session_: str, variant=variant, root=root, markers=markers, states=states) -> str:
+            return adapt_beating(source, variant, root, markers, session_, states=states)
         output.update(window_output(variant, game, relative, adapt, session, bindings))
     return adapt_hud(hud, sheet, session, beating=True, fresh=fresh), output
 
@@ -252,7 +258,9 @@ def keep_meta_info(source: str) -> str:
     natives = [b for b in root.children if b.kind not in ('size', 'state') and not (b.get('name') or '').startswith('aac_')]
     if [b.get('name') for b in natives] != list(META_NATIVES):
         raise ValueError(f'Contenido nativo de meta_info no reconocido: {[b.get("name") for b in natives]}')
-    edits = [(visible[0].start, visible[0].end, f'visible = "[Or(IsDefaultGUIMode, {campaign_sheets.MODE_WINDOWS})]"')]
+    # 0.16.2: la ventana de lugar de una actividad (torneos, giras) ocupa la pantalla; sus eventos necesitan el emisor.
+    kept = f"Or({campaign_sheets.MODE_WINDOWS}, GetVariableSystem.HasValue('aac_locale_window_active', 'yes'))"
+    edits = [(visible[0].start, visible[0].end, f'visible = "[Or(IsDefaultGUIMode, {kept})]"')]
     for block in natives:
         own = [p for p in block.properties if p.key == 'visible']
         if own:

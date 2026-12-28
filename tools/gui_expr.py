@@ -13,7 +13,9 @@ ACTIVE = 'And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))'
 PLAIN = 'Not(Or(IsAltDown, Or(IsCtrlDown, IsShiftDown)))'
 ALT_ONLY = 'And(IsAltDown, Not(Or(IsCtrlDown, IsShiftDown)))'
 SHIFT_ONLY = 'And(IsShiftDown, Not(Or(IsCtrlDown, IsAltDown)))'
-CTRL_ONLY = 'And(IsCtrlDown, Not(Or(IsAltDown, IsShiftDown)))'
+# 0.18.2: para botones con un atajo _ctrl_…, que ya exige Ctrl. Con IsCtrlDown se perdían 9 de 26 pulsaciones de Ctrl+flecha
+# (sesión 2713e58b): CK3 puede calcularlo antes de registrar Ctrl o después de soltarlo, y el botón lo mira dos veces.
+CTRL_SHORTCUT = 'Not(Or(IsAltDown, IsShiftDown))'
 YES = "'(bool)yes'"
 INDEX = 'PdxGuiWidget.GetIndexInDataModel'
 ZERO = "'(int32)0'"

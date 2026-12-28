@@ -211,6 +211,24 @@ $script:BeforeTutorialFiles = $script:ManagedFiles
 $script:TutorialFiles = @('common/tutorial_lessons/00_tutorial_lessons_basics.txt', 'common/tutorial_lessons/00_tutorial_lessons_china.txt')
 $script:ManagedFiles += $script:TutorialFiles
 
+# 0.15.0: ventanas de elegir títulos, secreto o puesto y selectores de las decisiones (con hoja).
+$script:BeforeChoiceFiles = $script:ManagedFiles
+$script:ChoiceFiles = @('gui/interaction_revoke_title.gui', 'gui/interaction_grant_titles.gui', 'gui/interaction_blackmail.gui', 'gui/interaction_council_task.gui', 'gui/interaction_court_task.gui', 'gui/decision_view_widgets/decision_view_widget_select_character.gui', 'gui/decision_view_widgets/decision_view_widget_select_realm_county.gui', 'gui/decision_view_widgets/decision_view_widget_select_rite.gui', 'gui/decision_view_widgets/decision_view_widget_select_tenet.gui', 'gui/decision_view_widgets/decision_view_widget_select_holy_site.gui', 'gui/decision_view_widgets/decision_view_widget_select_trade_route.gui', 'gui/decision_view_widgets/decision_view_widget_select_trade_market.gui', 'gui/decision_view_widgets/decision_view_widget_select_artifact.gui', 'gui/decision_view_widgets/decision_view_widget_select_building.gui', 'gui/decision_view_widgets/decision_view_widget_select_trade_good_category.gui', 'gui/decision_view_widgets/decision_view_widget_select_trade_monopoly.gui')
+$script:ManagedFiles += $script:ChoiceFiles
+$script:EventFiles += $script:ChoiceFiles
+
+# 0.16.0: guerra, herederos, títulos, agentes, jurisdicciones tributarias e invitados (con hoja).
+$script:BeforeRealmWindowFiles = $script:ManagedFiles
+$script:RealmWindowFiles = @('gui/window_war_results.gui', 'gui/window_army_select_commander.gui', 'gui/window_succession_designate_heir.gui', 'gui/window_title_history.gui', 'gui/window_title_add_law.gui', 'gui/window_intrigue_potential_scheme_agent.gui', 'gui/window_manage_tax_slots.gui', 'gui/window_appoint_tax_collector.gui', 'gui/window_tax_slot_obligations.gui', 'gui/window_activity_guest_list.gui')
+$script:ManagedFiles += $script:RealmWindowFiles
+$script:EventFiles += $script:RealmWindowFiles
+
+# 0.17.0: buscador de personajes (con hoja).
+$script:BeforeFinderFiles = $script:ManagedFiles
+$script:FinderFiles = @('gui/window_character_finder.gui')
+$script:ManagedFiles += $script:FinderFiles
+$script:EventFiles += $script:FinderFiles
+
 # 0.9.1: la carpeta app/ de una release (tools/build_release.py) lleva aac-release.json y su propio Python.
 $script:DevAppRoot = Split-Path $PSScriptRoot -Parent
 $script:DevRelease = Test-Path -LiteralPath (Join-Path $script:DevAppRoot 'aac-release.json') -PathType Leaf
@@ -393,6 +411,9 @@ function Read-DevReceipt($Paths) {
     $beforeVassalInventory = -not @(Compare-Object ($script:BeforeVassalFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforePrismInventory = -not @(Compare-Object ($script:BeforePrismFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeTutorialInventory = -not @(Compare-Object ($script:BeforeTutorialFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeRealmWindowInventory = -not @(Compare-Object ($script:BeforeRealmWindowFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeFinderInventory = -not @(Compare-Object ($script:BeforeFinderFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeChoiceInventory = -not @(Compare-Object ($script:BeforeChoiceFiles | Sort-Object) ($names | Sort-Object)).Count
     $currentInventory = -not @(Compare-Object ($script:ManagedFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeGeographyInventory = -not @(Compare-Object ($script:BeforeGeographyFiles | Sort-Object) ($names | Sort-Object)).Count
     $legacyInventory = -not @(Compare-Object ($legacyFiles | Sort-Object) ($names | Sort-Object)).Count
@@ -408,7 +429,7 @@ function Read-DevReceipt($Paths) {
             if (-not @(Compare-Object ($beforeWindows | Sort-Object) ($names | Sort-Object)).Count) { $preWindowsInventory = $true }
         }
     }
-    if (-not $beforeTutorialInventory -and -not $beforePrismInventory -and -not $beforeRaidInventory -and -not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
+    if (-not $beforeFinderInventory -and -not $beforeRealmWindowInventory -and -not $beforeChoiceInventory -and -not $beforeTutorialInventory -and -not $beforePrismInventory -and -not $beforeRaidInventory -and -not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
     foreach ($relative in $names) {
         $path = Join-Path $Paths.Target $relative
         Assert-NoLinks $path

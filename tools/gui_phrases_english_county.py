@@ -10,7 +10,7 @@ Resistance, Steppe Season, Supply Limit, Popular Opinion. Las teclas siguen `KEY
 
 PHRASES = {
     # --- Categorías y avisos de borde (county_sheet) ---
-    'Estadísticas y modificadores del condado': 'County statistics and modifiers',
+    'Estadísticas del condado': 'County statistics',
     'Baronías': 'Baronies',
     'Posesión seleccionada': 'Selected holding',
     'Distritos': 'Districts',
@@ -47,7 +47,14 @@ PHRASES = {
     'Abandonar las tierras del condado': 'Abandon the county lands',
     'Mover tu domicilio a ': 'Move your domicile to ',
 
-    # --- Estadísticas y modificadores ---
+    # --- Estadísticas ---
+    # 0.16.4: valor base (Baseline) y cambio mensual (Monthly Change) de la opinión popular, el control y el tamaño.
+    ', tiende a ': ', trending towards ',
+    'Opinión base, a la que tiende: ': 'Baseline opinion, trending towards: ',
+    'Control base, al que tiende: ': 'Control Baseline, trending towards: ',
+    'Tamaño base, al que tiende: ': 'Size baseline, trending towards: ',
+    'Cambio mensual: ': 'Monthly Change: ',
+    '. Suministro de alimentos: ': '. Food Supply: ',
     ', rito de la fe ': ', rite of the faith: ',
     'Control: ': 'Control: ',
     ' al mes)': ' per month)',

@@ -171,6 +171,7 @@ TEXTS = {
     'collection_timeout': 'Lectura incompleta: se agotó el tiempo de espera. Cambia de sección para reintentar.',
     # Eco al escribir (keyboard_trace).
     'capital_letter': 'mayúscula {0}',
+    'typed_text': 'Escrito: {0}',
 }
 
 # Expresiones regulares que leen el texto del propio juego en este idioma (voice_text.rule; sin distinguir mayúsculas).
@@ -189,6 +190,8 @@ RULES = {
     'advantage_terrain': r' en [^:\r\n.!?]+:[ \t\xa0]*\Z',
     # 0.9.3: La fila de la hoja de guardar donde se escribe el nombre (el hook deja pasar las letras).
     'typing_row': r'Escribe el nombre\b',
+    # 0.17.2: La fila del buscador de personajes cuando su campo tiene texto (keyboard_trace.TypedSearch).
+    'typed_row': r'\bHay texto escrito\b',
 }
 
 # Iconos presentes directa o indirectamente en las descripciones de 867/1066/1178.

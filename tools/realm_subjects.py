@@ -188,7 +188,7 @@ def vassals(key: str, model: str, vassal: bool) -> NestedRows:
                       ctrl=(GIVE_DIRECTIVE,) if vassal else (),
                       child_ctrl=modify_contract(), child_variants=(
                           Variant(card.LINE_TWO, line_two(), detail_two(), person=True), *contract_variants()),
-                      numbered=False, child_lazy=True)
+                      numbered=False, child_lazy=True, leaps=True)
 
 
 # --- cabecera: opinión, temor, límite y posturas ---

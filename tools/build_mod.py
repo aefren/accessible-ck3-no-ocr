@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.14.0-experimental'
+VERSION = '0.18.2-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -400,12 +400,18 @@ def generate(game: Path, output: Path, session: str, test: bool,
                      'window_army_automation_options.gui', 'window_kill_list.gui',
                      'window_dynasty_house_members.gui', 'window_house_aspiration.gui',
                      'window_house_relation_history.gui', 'window_title_claimants.gui', 'window_tutorial.gui', 'window_diarchy.gui', 'window_rite_creation.gui', 'window_epidemics.gui', 'window_activity_list.gui', 'window_activity_planner.gui', 'window_army.gui', 'window_combat.gui', 'window_raid.gui', 'window_trade.gui', 'window_trade_route_planner.gui', 'interaction_trade_market.gui', 'window_trade_market.gui', 'window_build_queue.gui', 'interaction_transfer_vassal.gui',
-                     'interaction_modify_vassal_window.gui'):
+                     'interaction_modify_vassal_window.gui', 'interaction_revoke_title.gui', 'interaction_grant_titles.gui',
+                     'interaction_blackmail.gui', 'interaction_council_task.gui', 'interaction_court_task.gui',
+                     # 0.16.0: ventanas nuevas con hoja (asedio, buscar vasallo y contribuyentes ya son salidas de eventos).
+                     'window_war_results.gui', 'window_army_select_commander.gui', 'window_succession_designate_heir.gui',
+                     'window_title_history.gui', 'window_title_add_law.gui', 'window_intrigue_potential_scheme_agent.gui',
+                     'window_manage_tax_slots.gui', 'window_appoint_tax_collector.gui', 'window_tax_slot_obligations.gui',
+                     'window_activity_guest_list.gui', 'window_character_finder.gui'):
             (output/'gui'/name).write_text((game/'game/gui'/name).read_text(encoding='utf-8-sig'), encoding='utf-8-sig')
-        # 0.7.6: widgets de opciones de las decisiones (decision_detail_sheet.OPTION_WIDGETS).
-        from decision_detail_sheet import OPTION_WIDGETS
+        # 0.7.6: widgets de opciones de las decisiones (decision_detail_sheet.WIDGET_FILES).
+        from decision_detail_sheet import WIDGET_FILES
         (output/'gui/decision_view_widgets').mkdir(parents=True, exist_ok=True)
-        for name in OPTION_WIDGETS:
+        for name in WIDGET_FILES:
             relative = f'gui/decision_view_widgets/{name}'
             (output/relative).write_text((game/'game'/relative).read_text(encoding='utf-8-sig'), encoding='utf-8-sig')
     (output/'gui/hud.gui').write_text(hud, encoding='utf-8-sig')

@@ -201,7 +201,7 @@ class OutlinerTests(unittest.TestCase):
         h.claim()
         self.assertEqual(h.e.values['aac_campaign_focus'], 'outliner')
         self.assertEqual(h.speak(), 'OUTLINER_PINNED_CHARACTERS (1).')
-        self.assertEqual(h.speak('_down'), 'Bjorn, 30 años, opinión +12, en guerra, Aliado, fuerza militar 2,1 mil.')
+        self.assertEqual(h.speak('_down'), 'En guerra, Bjorn, fuerza militar 2,1 mil, opinión +12, 30 años, Aliado. Ctrl+Intro: quitar.')
         h.press('confirm')
         self.assertEqual(self.opened, [4])
         h.press('_shift_return', IsShiftDown=True)
@@ -225,6 +225,21 @@ class OutlinerTests(unittest.TestCase):
         self.assertEqual(h.speak('_down'), 'Normandía, titular: Guillermo.')
         h.press('confirm')
         self.assertEqual(self.log[-1], ('title', 5))
+
+    def test_dead_pinned_character_says_how_to_remove_it(self):
+        """0.16.5 (sesión 436c2d4a): Mayús+Intro sobre un muerto fijado no decía nada."""
+        h = self.h
+        dead = self.outliner.GetPinnedCharacters[0]
+        dead.__dict__.update(IsAlive=False, IsDeadAndValid=True, IsAtWar=False, GetMilitaryStrengthText='',
+                             GetRelationToString=lambda other: 'Tu padre')
+        h.claim()
+        h.speak()
+        self.assertEqual(h.speak('_down'), 'Bjorn, 30 años, muerto, Tu padre. Ctrl+Intro: quitar.')
+        h.press('_shift_return', IsShiftDown=True)
+        self.assertEqual(self.log, [])
+        self.assertEqual(h.announce(), 'Un personaje muerto no tiene interacciones. Ctrl+Intro: quitar de la barra lateral.')
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(self.log[-1], ('unpin', 'Bjorn'))
 
     def test_escape_returns_to_campaign(self):
         h = self.h
@@ -328,7 +343,7 @@ class RegistryAndPayloadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
             manifest = generate(GAME, output, '00000000-0000-4000-8000-000000000038', False)
-            self.assertEqual(manifest['version'], '0.14.0-experimental')
+            self.assertEqual(manifest['version'], '0.18.2-experimental')
             self.assertIn('interaction_menu_sheet', manifest['sheets'])
             self.assertIn('outliner_sheet', manifest['sheets'])
             self.assertFalse((output / 'gui/aac.shortcuts').exists())

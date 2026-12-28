@@ -1,7 +1,7 @@
 """Ventana de un ejército (army_window, window_army.gui) con el motor de hojas (0.8.0, AACAR1).
 
 Se abre al seleccionar un ejército que no está en batalla (Intro en la barra lateral, Ctrl+Mayús+Q). Fase 2 de
-docs/diseno-vista-ejercito-2026-11-10.md: **solo lectura**. Orden de la ventana: cabecera, botín, desgaste, suministros,
+docs/diseno-vista-ejercito-2026-11-10.md: solo lectura, salvo «Cambiar comandante» (0.16.0, commander_sheet). Orden de la ventana: cabecera, botín, desgaste, suministros,
 comandante, soldados y calidad, tropas contratadas y especiales, tropas, caballeros aclamados, estado, ejército automático
 y ejército seguido. Mayús+V lee el tooltip del elemento.
 
@@ -20,7 +20,7 @@ from pathlib import Path
 import campaign_sheets
 import main_tab_sheet
 from gui_expr import num, truncated, whole
-from sheet_engine import Category, NativeKey, Rows, Scalar, Sheet, sheet_options
+from sheet_engine import Act, Category, NativeKey, Rows, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import join
 
 SPEC = campaign_sheets.spec('army')
@@ -83,6 +83,10 @@ CATEGORIES = (
         Scalar('commander', COMMANDER_TEXT, f'{COMMANDER}.IsValid', detail='Character.GetCommanderAdvantageDesc',
                person=COMMANDER, lazy=True, context=COMMANDER),
         Scalar('no_commander', "'Sin comandante'", f'Not({COMMANDER}.IsValid)'),
+        # 0.16.0: el botón «Cambiar comandante» de la ventana (hoja commander_sheet).
+        Scalar('change_commander', join(["'Cambiar comandante'", f"Select_CString({W}.CanShowCommanders, '. Intro: elegir', '. No disponible, Mayús+V lee el motivo')"]),
+               f"Not( {A}.GetOwner.HasActiveWarfareAutomationSetting('assign_commanders') )", f'{W}.GetShowCommandersTooltip',
+               action=Act(f'{W}.ShowCommanders', enabled=f'{W}.CanShowCommanders', reason=f'{W}.GetShowCommandersTooltip', reread=False)),
         Scalar('soldiers', SOLDIERS, detail=f'{W}.GetArmyCompositionString'),
         Scalar('special', SPECIAL, f'{A}.HasEventTroops', detail=f'{W}.BuildEventTroopList'),
         # ARMY_VIEW_TROOP_TT: su función, con el ejército de la raíz.

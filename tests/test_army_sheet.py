@@ -39,9 +39,9 @@ class ArmyTests(unittest.TestCase):
                         BuildAcclaimedKnightsBreakdown='Caballeros aclamados', IsControlledByCompanionAI=False,
                         CommanderIsOwner=True, GetMovementInfoForTooltip='Quedan 12 días', GetAIOrderDesc='Reunirse',
                         GetRaidLoot=0, GetLootCap=0, GetBarterLoot=0, GetArmyAttrition=0,
-                        GetOwner=Obj(Custom=lambda key: {'KnightCulturePluralNoTooltip': 'Campeones'}[key]),
+                        GetOwner=Obj(HasActiveWarfareAutomationSetting=lambda key: False, Custom=lambda key: {'KnightCulturePluralNoTooltip': 'Campeones'}[key]),
                         GetArmyAttritionBreakdownPercentage='', GetTruncatedSupplyChange=0)
-        self.window = Obj(GetUnitItem=Obj(GetStatusDescription='En movimiento: quedan 12 días'), GetCurrentSupply=870,
+        self.window = Obj(CanShowCommanders=True, GetShowCommandersTooltip='', GetUnitItem=Obj(GetStatusDescription='En movimiento: quedan 12 días'), GetCurrentSupply=870,
                           GetFullSupplyCapacity=1000, ShowSupplyTrend=False, GetMaxNumberOfSoldiers=1400,
                           GetCurrentNumberOfSoldiers=1261,
                           GetArmyCompositionString='Levas 900', IsAttachedToAnyUnit=False,
@@ -61,6 +61,7 @@ class ArmyTests(unittest.TestCase):
         self.assertEqual(h.speak('_down'), 'Desgaste: 0%.')
         self.assertEqual(h.speak('_down'), 'Suministros: 870 de 1000.')
         self.assertEqual(h.speak('_down'), 'Comandante: Tú (tú), ventaja 12, comandado por el gobernante.')
+        self.assertEqual(h.speak('_down'), 'Cambiar comandante. Intro: elegir.')
         self.assertEqual(h.speak('_down'), 'Soldados: 1261, Calidad buena, de 1400.')
         self.assertEqual(h.speak('_down'), 'Levas: 900.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Levas de tu dominio')
@@ -82,6 +83,7 @@ class ArmyTests(unittest.TestCase):
         self.assertEqual(h.speak('_down'), 'Desgaste: 5%.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Desgaste mensual: 5%, soldados al mes: -63. Invierno: 5%')
         self.assertEqual(h.speak('_down'), 'Suministros: 870 de 1000, subiendo.')
+        h.speak('_down')
         h.speak('_down')
         self.assertEqual(h.speak('_down'), 'Soldados: 1261, Calidad buena.')
         for _ in range(4):

@@ -316,6 +316,17 @@ class LoadWatchTests(unittest.TestCase):
         self.assertEqual(watch.feed(self.LINE, 104.0), (None, True))
         self.assertIsNone(watch.expired(200.0))
 
+    def test_a_second_enter_while_loading_does_not_warn_inside_the_campaign(self) -> None:
+        """Run 5ea67a4b: Intro otra vez con la carga ya confirmada."""
+        from gui_diagnostics import LoadWatch
+        watch = LoadWatch()
+        watch.key(self.enter(), 100.0)
+        self.assertEqual(watch.feed(self.LINE, 102.0), (None, True))
+        self.assertIsNotNone(watch.key(self.enter(), 102.2))
+        self.assertIsNone(watch.expired(140.0))
+        watch.key(self.enter(), 400.0)                                    # de vuelta en el menú, el plazo vuelve a contar
+        self.assertIsNotNone(watch.expired(415.0))
+
     def test_campaign_windows_are_valid_diagnostic_contexts(self) -> None:
         from gui_diagnostics import parse_context
         for window in ('campaign', 'event'):

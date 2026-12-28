@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.14.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 21 de diciembre de 2026.
+Versión del mod: **0.18.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 28 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -12,16 +12,17 @@ El mod lleva un cursor propio por la ventana que tiene el foco y el lector de pa
 
 Hay dos reglas que valen en casi todas partes:
 
-- **Intro elige, abre o despliega.** Abre la ficha de una persona, despliega un grupo, elige una opción de una lista. No hace nada que no se pueda deshacer.
-- **Ctrl+Intro hace la acción definitiva**: enviar una interacción, nombrar a alguien, declarar una guerra, tomar una decisión, construir, guardar o cargar. Si la acción no está disponible, Ctrl+Intro te dice por qué.
+- **Intro** abre, elige o despliega. **También puede ejecutar una acción inmediata**, como resolver una opción de evento, entrar en una facción, abandonarla o asignar una tarea. Escucha la fila antes de pulsar Intro.
+- **Ctrl+Intro** suele realizar la acción definitiva, como enviar una interacción, declarar una guerra, construir, guardar o cargar. Consulta las instrucciones de cada ventana.
 
-Si se abre una ventana del juego que el mod aún no lee, oirás «Ventana del juego sin lectura todavía». Escape la cierra.
+Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el siguiente Intro. Prueba Escape para volver. Algunas ventanas sin adaptar pueden abrirse sin aviso.
 
 ## Teclas comunes de las ventanas
 
 - **Arriba y Abajo**: elemento anterior y siguiente.
 - **Re Pág y Av Pág**: categoría o sección anterior y siguiente. Al cambiar se dice su nombre.
 - **Ctrl+Inicio y Ctrl+Fin**: primer y último elemento de la categoría (en la ficha F1, fe, cultura, divergir cultura, crear rito y creencias personales).
+- **Ctrl+Arriba y Ctrl+Abajo**: en las listas con tres líneas por personaje (cortesanos, súbditos, candidatos de matrimonio y buscador), saltan de nombre a nombre. Desde otra línea, Ctrl+Arriba vuelve primero al nombre de ese personaje.
 - **Intro**: elegir, abrir o desplegar. Sobre una persona, abre su ficha.
 - **Ctrl+Intro**: acción definitiva.
 - **Mayús+V**: lee el tooltip del juego del elemento: desgloses, requisitos y el motivo de un «no disponible».
@@ -62,7 +63,7 @@ Si cierras la bienvenida que abriste con Intro, vuelves a «Iniciar tutorial». 
 - **Izquierda y Derecha**: pasan entre Iniciar tutorial, el resumen, las fechas, los escenarios, los personajes, Opciones y Atrás.
 - **Arriba y Abajo**: recorren los elementos de cada sección.
 - **Intro**: elige la fecha, el escenario o el personaje. Sobre Atrás, vuelve al menú principal.
-- **Mayús+V**: tooltip del personaje enfocado, sin necesidad de elegirlo.
+- **Mayús+V** selecciona al personaje destacado y lee su información sin abrir la ficha. Si consultas a varios, vuelve a seleccionar al que quieras antes de empezar.
 - **Alt+V**: selecciona el personaje enfocado y abre su ficha completa. Dentro, Arriba y Abajo recorren los datos, Re Pág y Av Pág cambian de categoría (también «Personajes relacionados») y Escape vuelve.
 - **Ctrl+Intro**: empieza la partida con el personaje elegido. Intro nunca empieza la partida, para que no ocurra sin querer.
 
@@ -74,16 +75,16 @@ Si cierras la bienvenida que abriste con Intro, vuelves a «Iniciar tutorial». 
 
 **Elegir otro personaje** (Derecha desde Personajes hasta el botón e Intro):
 
-- **G**: abre la lista de todas las regiones.
+- **G** abre la lista de regiones o vuelve a su raíz. Inicio y Fin saltan a los extremos. Re Pág y Av Pág avanzan o retroceden hasta 20 filas.
 - **Arriba y Abajo**: recorren. **Intro**: entra en una región, reino, ducado o condado. **Retroceso**: vuelve al nivel anterior.
 - **Alt+V**: **selecciona al gobernante del título enfocado** (el personaje que lo posee) y abre su ficha. Así se elige con quién jugar: Intro solo entra en el título y no selecciona a nadie. Escape cierra la ficha y el gobernante sigue seleccionado.
-- **Mayús+V**: tooltip del gobernante del título enfocado, sin seleccionarlo.
+- **Mayús+V** también selecciona al titular y lee su información sin abrir la ficha.
 - **X y Z**: suben y bajan la dificultad.
 - **Alt+R**: abre las Reglas.
-- **Ctrl+Intro**: empieza con el gobernante que seleccionaste con Alt+V. Si no has seleccionado a nadie, el mod lo dice y la partida no empieza.
-- **Escape**: sale al menú principal.
+- **Ctrl+Intro** empieza con la selección actual, incluso desde la ficha, si CK3 lo permite. Si falta la selección, el mod te avisa.
+- **Escape** cierra la ficha. En la lista retrocede un nivel y en la raíz cierra la lista. Desde el vestíbulo vuelve al menú principal.
 
-En resumen, para jugar con alguien que no está entre los personajes destacados: G, baja con Arriba, Abajo e Intro hasta su reino, ducado o condado, Alt+V sobre ese título para seleccionar a su gobernante, Escape para cerrar la ficha y Ctrl+Intro para empezar.
+Para comprobar con quién vas a jugar, pulsa Alt+V sobre su título y escucha el nombre antes de pulsar Ctrl+Intro.
 
 ## En la partida: teclas generales
 
@@ -101,14 +102,14 @@ Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del 
 
 **Mapa**
 
-- **Alt+X**: dice el condado actual (el de la vista abierta o, si no hay, el de tu capital) con su cultura, rito y gobernante. **Alt+X dos veces sin soltar Alt** abre su vista.
-- **Ctrl+Mayús+1 a Ctrl+Mayús+0**: dicen los diez condados vecinos del condado actual, en el sentido de las agujas del reloj desde el norte, con su gobernante. **El mismo número otra vez sin soltar Ctrl+Mayús** abre la vista de ese condado y centra la cámara; desde entonces Alt+X y los vecinos parten de él.
-- **Inicio (juego)**: lleva la cámara a tu capital; el mod lo anuncia y Alt+X vuelve a partir de la capital.
+- **Alt+X** lee el condado enfocado, su cultura, rito y gobernante. Empiezas en la capital. Al cerrar la vista con Escape conservas el foco. Con la vista cerrada, pulsa X dos veces sin soltar Alt para abrirla.
+- **Ctrl+Mayús+1 a Ctrl+Mayús+0** recorren hasta diez posiciones vecinas en sentido horario desde el norte. Repite el número sin soltar Ctrl+Mayús para abrir el condado y centrar la cámara. Puedes cruzar estrechos. Las zonas de mar solo se anuncian y puede haber posiciones vacías.
+- **Inicio** devuelve la cámara y el foco a la capital. La vista del condado anterior puede quedar abierta. Comprueba el destino con Alt+X antes de asignar una tarea del consejo.
 
 **Paneles y listas**
 
 - **Tab (juego)**: Pistas y alertas.
-- **M (juego)**: configuración de mensajes; **Ctrl+2** pasa al Registro de mensajes.
+- **M (juego)** abre Mensajes. La pestaña Configuración sigue sin lectura. Pulsa **Ctrl+2** para leer el registro.
 - **Ctrl+Mayús+Q**: barra lateral (la muestra si estaba oculta).
 - **Ctrl+Mayús+W**: lista de tus guerras.
 - **Alt+W (juego)**: Ver guerra.
@@ -137,7 +138,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), C (buscar personaje), V (buscar título) y L (leyendas).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), V (buscar título) y L (leyendas).
 
 ## Eventos
 
@@ -171,9 +172,22 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 - **Alt+R (juego)**: marca todo como leído.
 - **Mayús+V**: tooltip, con las teclas en lugar del clic.
 
+## Buscador de personajes (C)
+
+- **Arriba y Abajo**: cuántos personajes hay, buscar por texto, coincidencias y los 100 primeros personajes. El recuento dice también el filtro Relación y si hay filtros cambiados.
+- **Cada personaje son tres líneas**: nombre, edad, relación, salud, opinión y estado; habilidades; casa, rasgos, reclamaciones, fe y cultura. **Mayús+V** da el detalle de cada una.
+- **Ctrl+Abajo y Ctrl+Arriba**: de nombre a nombre. Desde el recuento o una coincidencia, Ctrl+Abajo va al primer personaje.
+- **Inicio y Fin**: el recuento y el último personaje leído.
+- **Intro sobre «Buscar por texto»**: empieza a escribir. **Intro o Escape** terminan. Después baja y pulsa Intro sobre una coincidencia para buscarla; Intro otra vez la quita. Las búsquedas elegidas se suman; cada vez oyes cuántos personajes quedan. Si quedó texto escrito, «Buscar por texto» lo dice al enfocarlo; empezar otra búsqueda lo borra.
+- **Intro** abre la ficha de un personaje. **Mayús+Intro**: interacciones.
+- **Av Pág**: ordenar y filtrar. **X** restablece los filtros.
+- **Escape o C**: cierra el buscador.
+
 ## Barra lateral (Ctrl+Mayús+Q)
 
 - **Arriba y Abajo**: personajes fijados, ejércitos, posesiones, residencia y títulos fijados.
+- Cada personaje fijado empieza por «En guerra» si lo está; siguen nombre, fuerza militar, opinión y edad.
+- **Ctrl+Intro** quita al personaje fijado, también si ha muerto. Para fijarlo o quitarlo desde su menú de interacciones, pulsa Intro en la acción correspondiente.
 - **Intro**: despliega o pliega un grupo, o abre la fila como el clic (la ficha de un personaje, la ventana de un ejército, la vista de una posesión).
 - **Mayús+Intro**: interacciones con el personaje.
 - **Escape**: vuelve a la campaña.
@@ -190,7 +204,26 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 - **Ctrl+1, Ctrl+2, Ctrl+3 (juego)**: efectos si acepta o si rechaza.
 - **Mayús+V sobre la respuesta**: por qué aceptará o no.
 - **Monopolio comercial** (desde CK3 1.21.2, por ejemplo al romper un monopolio): se oye el monopolio elegido, o que no hay ninguno, y después los monopolios que puedes elegir, cada uno con lo que cubre, su mercado y su dueño. Intro elige uno.
+- **Otro título, artefacto, distrito o unidad de hombres de armas**: se oye el elegido, o que falta elegirlo, y después la lista. Intro elige.
 - **Ctrl+Intro**: envía.
+
+**Revocar título, conceder títulos, chantaje o exponer un secreto, y puestos del consejo y de la corte** tienen su propia ventana, con las mismas teclas:
+
+- **Intro** sobre un título lo añade o lo quita: puedes elegir varios. Sobre un secreto o un puesto, lo elige. En «Conceder títulos», también activa el filtro de títulos recientes y elige el gobierno.
+- Después de la lista se oye tu nuevo tamaño de dominio y, donde el juego los muestra, los efectos.
+- **Ctrl+Intro**: envía. Si falta algo, dice qué.
+
+## Sucesión (al morir tu gobernante)
+
+La ventana aparece sola. Para seguir jugando hay que elegir una salida.
+
+- **Arriba y Abajo**: qué ha pasado, el personaje y los años jugados, el heredero y los botones.
+- **Ctrl+Intro**: continuar como el heredero, desde cualquier fila.
+- **Intro**: activa el botón enfocado: elegir otro destino o, sin heredero, elegir otro personaje, observar o salir al menú.
+- **Re Pág y Av Pág**: Sucesión, Títulos y Linaje.
+- **Mayús+V** sobre un personaje del linaje: fechas, fama, devoción, guerras y actividades.
+
+**Elegir otro destino**: Intro sobre un candidato lo elige y otra vez Intro lo quita. **Ctrl+Intro** continúa con el elegido. Mayús+V explica el tipo de destino. En los destinos al azar, el juego no dice qué personaje te tocará. «Atrás» (Intro) vuelve a la ventana anterior.
 
 ## Ficha de personaje (F1)
 
@@ -224,7 +257,9 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 
 **Súbditos** (Ctrl+2): tres líneas por súbdito. Intro abre su ficha, Mayús+Intro sus interacciones y **Ctrl+Intro** hace la acción de la línea: dar una directiva (línea 1), liberar al tributario (línea 2) o modificar el contrato (línea 3).
 
-**Sucesión** (Ctrl+4): Intro sobre un título abre su vista.
+**Sucesión** (Ctrl+4): Intro sobre un título abre su vista. Sobre «Nombrar heredero» abre la elección: Intro elige y **Ctrl+Intro nombra** al elegido.
+
+**Jurisdicciones tributarias** (gobiernos de clan; Intro sobre su fila en el Resumen, Ctrl+1): Av Pág pasa del resumen a la lista. Dentro de cada jurisdicción, Intro abre la ventana de nombrar recaudador, la del decreto o la de los contribuyentes, y **Ctrl+Intro despide** al recaudador, con la confirmación del juego. Al nombrar y en el decreto, Intro elige y **Ctrl+Intro aplica**. En los contribuyentes, Intro marca o desmarca y **Ctrl+Intro quita** a los marcados; Av Pág lleva a los que puedes asignar, donde **Ctrl+Intro asigna**. Ctrl+1 y Ctrl+2 (juego) cambian entre las dos listas. Escape vuelve.
 
 **Diarquía**: Intro elige un mandato o despliega un desglose; Ctrl+Intro nombra regente al candidato.
 
@@ -232,12 +267,15 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 
 Se abre con Intro sobre una posesión en Mi señorío, desde una pista, con un vecino (Ctrl+Mayús+número dos veces), con Alt+X dos veces o con Alt+S (juego).
 
-- **Re Pág y Av Pág**: Resumen, Estadísticas, Modificadores, Baronías, Posesión seleccionada y Distritos.
+- **Re Pág y Av Pág**: Resumen, Estadísticas, Baronías, Posesión seleccionada y Distritos.
+- **Resumen**: tras el titular van la cultura, el rito y los modificadores del condado. **Mayús+V** sobre un modificador lee sus efectos y cuánto le queda.
+- **Opinión popular y control** (Estadísticas): se oye el valor actual; la opinión dice también hacia cuál tiende. **Intro** despliega el valor base y el cambio mensual, cada uno con sus causas. **Mayús+V** lee los efectos del nivel actual.
 - **Izquierda y Derecha**: baronía anterior y siguiente.
 - **Intro sobre «De iure…»**: abre la vista del título.
 - **Intro sobre los botones del Resumen**: ir a la capital del condado, volver, siguiente posesión, personalizar título.
-- **Estadísticas**: tras la prosperidad, la producción del condado y su producción posible, y las necesidades sin cubrir de tus posesiones en el mercado del condado; las ocultas van tras «Y N más».
-- **Posesión seleccionada**: Intro sobre el nombre de la baronía abre la vista del título de su condado, como el clic en su escudo. Tras el terreno se oye el camino, con su nivel y si mejora o se deteriora; Mayús+V lee sus efectos, sus reglas y cuándo cambiará. Antes del impuesto van el tamaño del asentamiento con su tendencia mensual (Intro despliega el desglose; Mayús+V lee los efectos del nivel, el progreso hacia el siguiente y el tamaño base) y el mercado de la posesión con su prioridad: **Intro abre la ventana del mercado**, y Mayús+V explica la prioridad.
+- **Estadísticas**: tras la prosperidad, la producción del condado (Intro sobre un bien despliega de dónde sale) y su producción posible, y las necesidades sin cubrir de tus posesiones en el mercado del condado; las ocultas van tras «Y N más».
+- **Posesión seleccionada**: Intro sobre el nombre abre el título del escudo. En las capitales probadas abrió el del condado. Tras el terreno se oye el camino, si lo hay, con su nivel y si mejora o se deteriora; Mayús+V lee sus efectos, sus reglas y cuándo cambiará. Antes del impuesto van el tamaño del asentamiento con su tendencia mensual (Intro despliega el desglose; Mayús+V lee los efectos del nivel, el progreso hacia el siguiente y el tamaño base) y el mercado de la posesión con su prioridad: **Intro abre la ventana del mercado**, y Mayús+V explica la prioridad.
+- **Baronía sin posesión**. Intro abre los tipos de posesión. Mayús+V lee el detalle y Ctrl+Intro inicia la construcción si está disponible.
 - **Distritos**: Intro abre un distrito o elige uno nuevo en una casilla vacía; Ctrl+Intro cancela una obra.
 - **Dentro de la construcción**: Re Pág y Av Pág pasan entre el distrito, el edificio elegido y las listas de lo que se puede construir; Intro elige; **Ctrl+Intro construye, mejora o pone la obra en cola**; Intro sobre «Cerrar la construcción» vuelve a la vista. Desde CK3 1.21.2 el distrito dice su tipo tras el nombre, las casillas y los edificios dicen «se podrá construir cuando puedas pagarlo» o «se podrá mejorar cuando puedas pagarlo», y si algo que no es el dinero impide construir se oye «Hay impedimentos: Mayús+V»: Mayús+V los lee.
 
@@ -257,11 +295,17 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **Re Pág y Av Pág**: Resumen, Vasallos, Sucesión y Acciones.
 - **Intro sobre una persona**: su ficha. **Sobre un título**: lo abre.
 - **Intro sobre «N pretendientes»**: la lista de pretendientes (Mayús+V compara las fuerzas; Escape vuelve al título).
+- **Intro sobre «Historia del título»**: los cambios de titular, uno por línea; Intro abre la ficha de cada titular y cierra las ventanas del título.
+- **Intro sobre «Buscar un vasallo»** (también en la vista de condado): la lista de candidatos; Intro abre la concesión del título. En baronías y condados, **Ctrl+Intro** sobre «Crear un noble…» lo crea y le da el título al momento, sin confirmación.
+- **Intro sobre «Cambiar las leyes de sucesión del título»**: Intro elige una ley y **Ctrl+Intro la añade**.
 - **Ctrl+Intro sobre una acción**: crear, usurpar, destruir, hacer primario…, con la confirmación del juego.
 
 ## Ejército (F3)
 
-- **Intro sobre un regimiento**: abre su vista.
+- **Intro** sobre Refuerzo mensual lo activa o desactiva. En Crear regimiento abre los tipos. Intro elige el tipo y Ctrl+Intro crea el regimiento.
+- **Intro sobre un regimiento** abre su vista. En la fila de acantonamiento, Intro permite elegir destino y Ctrl+Intro quita el acantonamiento. Ctrl+Intro en las filas de tamaño o destrucción aumenta, reduce o destruye el regimiento.
+- **Caballeros**. Intro abre la ficha. Ctrl+Intro cambia el permiso entre Permitir, Obligar y Prohibir. Un caballero aclamado no admite Prohibir. Sobre un invitado abre la interacción de reclutamiento.
+- **Ctrl+Intro** en la fila correspondiente recluta solo hombres de armas o disuelve todos los ejércitos. La pestaña de ejércitos provinciales sigue sin lectura.
 - **Ctrl+Intro sobre «Reclutar ejércitos»**: recluta.
 - **Intro sobre «Ejércitos automáticos»**: los activa o desactiva. **Intro sobre «Ajustes»**: abre los ajustes; Ctrl+Intro cambia cada opción y «Aplicar» los guarda.
 - **Intro sobre una compañía de mercenarios**: su detalle; Ctrl+Intro contrata, recluta o prorroga.
@@ -273,10 +317,11 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **Intro**: acantona allí. El acompañante hace el clic de mapa y dice si funcionó.
 - **Escape**: cancela.
 
-**Ejército seleccionado y combate** (desde la barra lateral; solo lectura):
+**Ejército seleccionado y combate** (desde la barra lateral). En un combate, Intro activa Ir allí o Cerrar. El mod no permite dar órdenes de marcha.
 
 - **B y N (juego)**: ejército anterior y siguiente.
 - **G, F, Alt+F, Alt+R y H (juego)**: unir, dividir a la mitad, crear ejército nuevo, dividir para asediar y detener.
+- **Intro sobre «Cambiar comandante»**: la lista de candidatos con la ventaja de cada uno. Intro abre su ficha; **Ctrl+Intro lo nombra** o, si es un invitado, lo recluta. La última fila quita al comandante, también con Ctrl+Intro. Av Pág, ordenar y filtrar.
 - **J (disolver) no funciona** mientras el mod lee el ejército, para que no lo disuelvas sin querer.
 
 **Incursión** (Intro sobre la alerta «Being Raided» de Pistas, o seleccionar un ejército que saquea):
@@ -286,41 +331,56 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **Intro**: sobre el incursor o el defensor, abre su ficha; sobre la posesión, la selecciona; sobre el botín, despliega o pliega su desglose; sobre «Tus ejércitos incursores» (solo en tu incursión), los selecciona; también «Ir allí» y «Cerrar».
 - **Escape (juego)**: cierra la ventana.
 
+**Asedio** (cuando el juego abre su ventana, por ejemplo al seleccionar un ejército que asedia):
+
+- **Arriba y Abajo**: tiempo restante, progreso, sitiador, defensor, soldados, armas de asedio, eventos, suministros, enfermedad, murallas, fuerte, botín y terreno.
+- **Ctrl+Intro sobre Asaltar**: empieza o detiene el asalto; si no se puede, se oye el motivo. Cuesta soldados cada día.
+- **F (juego)** también asalta o detiene el asalto, y **H (juego)** abre la posesión; el mod anuncia las dos.
+- **Escape (juego)**: cierra la ventana.
+
 ## Guerra
 
 **Declarar guerra** (desde el menú de interacciones):
 
 - **Intro**: elige el casus belli y el objetivo; sobre los aliados, abre su lista.
-- **Ctrl+1, Ctrl+2, Ctrl+3 (juego)**: efectos de rendición, paz blanca e imponer exigencias.
+- **Ctrl+1** muestra rendición, **Ctrl+2** paz blanca y **Ctrl+3** imponer exigencias. Sin paz blanca, **Ctrl+2** muestra imponer exigencias.
 - **Ctrl+Intro**: declara la guerra.
 
-**Ver guerra** (Alt+W, la lista de guerras o la ficha F1): Intro sobre «Aliados» despliega cada bando; Mayús+V da el tooltip de cada dato; Ctrl+Intro envía las condiciones de paz.
+**Ver guerra** (Alt+W, lista de guerras o F1). Intro sobre Aliados despliega cada bando. Mayús+V da detalles. Abre las condiciones de paz con las mismas pestañas que en Declarar guerra. Intro elige cautivos. Ctrl+Intro en Confirmar acepta esa elección y en Enviar remite las condiciones.
 
 **Lista de guerras** (Ctrl+Mayús+W): Intro abre la guerra elegida.
 
 **Llamar a la guerra e intervenir en una guerra**: Intro elige la guerra (Mayús+V dice por qué no está disponible); Ctrl+1 a Ctrl+3 (juego), efectos; Ctrl+Intro envía.
 
+**Resultado de una guerra** (se abre sola al terminar): Arriba y Abajo la recorren y **Ctrl+Intro la cierra**. Intro no la cierra, para que no la pierdas sin haberla leído.
+
 **Resumen de batalla** (Intro sobre una batalla en Diplomacia, dentro de Tab): Intro sobre un comandante abre su ficha; en Detalles, Ctrl+1 y Ctrl+2 cambian de pestaña; Escape la oculta.
 
 ## Consejo, corte, intriga, facciones y decisiones
 
-**Consejo (F4)**: Intro sobre un puesto lo despliega (ficha, nombrar o cambiar consejero y sus tareas); Intro elige una tarea. En la lista de candidatos, Intro abre la ficha y **Ctrl+Intro asigna**. Las tareas que el juego pide elegir en el mapa se aplican al condado de Alt+X. Ctrl+2 (juego) es el consejo de tu señor.
+**Consejo (F4)**: Intro sobre un puesto lo despliega (ficha, nombrar o cambiar consejero y sus tareas); Intro elige una tarea. En la lista de candidatos, Intro abre la ficha y **Ctrl+Intro asigna**. Ctrl+2 muestra el consejo de tu señor y Ctrl+3 el del señor principal cuando existe. Ocho tareas de condado usan el foco de Alt+X, entre ellas Inventar derechos e Integrar título. Las tareas de corte que requieren mapa y otras tareas de mapa no reconocidas siguen sin acceso.
 
 **Corte (F6)**: Intro sobre un puesto lo despliega (nombrar o sustituir, automatización y tareas). Al nombrar, Intro elige al candidato y **Ctrl+Intro nombra**. En «Tus cortesanos», las primeras filas son Invitar a Campeones e Invitar a pretendientes (Intro abre su detalle); Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
 
-**Comercio (F5)**: se lee desde el lado del gobernante por ahora. Av Pág pasa entre tus rutas, las rutas por encargo y tus mercados. La primera línea de tus rutas es «Rutas automáticas: activadas» o «desactivadas»: Intro lo cambia y Mayús+V lee la explicación del juego (desde CK3 1.21.2). Ctrl+1 (juego) es Rutas comerciales y Ctrl+3 Mercaderes clientes; Ctrl+2, Experiencia comercial, solo existe para los mercaderes y si no, no hace nada. Solo un duque o superior puede crear una ruta de distribución: con un rango menor, Crear ruta dice que no está disponible e Intro lee el motivo del juego. Bajo cada ruta se oyen Editar ruta, Eliminar ruta (Intro pide la confirmación del juego) y los bienes que vende; Mayús+V sobre una ruta suspendida dice por qué. Bajo cada mercado: Ver el mercado, tus posesiones (Intro las pliega o despliega, como la flecha del juego) y sus necesidades sin cubrir; Mayús+V sobre una necesidad dice cuántas posesiones tuyas la necesitan y si la explota un monopolio. Las posesiones de los mercados desplegados se leen al final de Tus mercados, cada una con su prioridad y el nombre de sus necesidades. En Clientes, Intro abre la ficha de un mercader y Ctrl+Intro le encarga una ruta comercial. Crear ruta y Editar ruta abren el planificador de rutas, y Ver el mercado la ventana del mercado (las dos, más abajo). La pestaña de experiencia comercial todavía no se lee.
+**Prisión (Ctrl+3 en F6)**. Las acciones colectivas del juego siguen activas. Alt+1 pide rescate, Alt+2 libera y **Alt+3 ejecuta**.
+
+**Comercio (F5)**. Ctrl+1 abre Rutas comerciales y Ctrl+3 Mercaderes clientes. Ctrl+2 corresponde a Experiencia comercial para mercaderes y sigue sin lectura. Av Pág cambia entre rutas, encargos y mercados según tu personaje. En modo de beneficio se leen las rutas de beneficio y, cuando corresponde, los encargos recibidos.
+
+En Rutas automáticas, Intro cambia el estado y Mayús+V explica la opción. Si el juego impide planificar, por ejemplo al automatizar las rutas de distribución, desaparecen Crear ruta y las acciones de edición y eliminación de esas rutas. Crear una ruta de distribución requiere rango de duque o superior. Si Crear está deshabilitado, Intro lee el motivo. Eliminar solo aparece cuando es válido y pide confirmación. Mayús+V sobre una ruta suspendida explica la causa.
+
+Bajo cada mercado: Ver el mercado, tus posesiones (Intro las pliega o despliega, como la flecha del juego) y sus necesidades sin cubrir; Mayús+V sobre una necesidad dice cuántas posesiones tuyas la necesitan y si la explota un monopolio. Las posesiones de los mercados desplegados se leen al final de Tus mercados, cada una con su prioridad y el nombre de sus necesidades. En Clientes, Intro abre la ficha de un mercader y Ctrl+Intro le encarga una ruta comercial. Crear ruta y Editar ruta abren el planificador de rutas, y Ver el mercado la ventana del mercado (las dos, más abajo).
 
 **Encargar una ruta comercial** (Ctrl+Intro sobre un mercader cliente, o la interacción de su menú): en el orden de la ventana se oyen la interacción, «Elige un mercado» y cada mercado (Intro lo elige), después los bienes del mercado elegido, una línea por categoría con lo que le falta al mercado y los nombres de sus bienes («Cereales: faltan 2,3. Trigo, Arroz»). Arriba y Abajo cambian de categoría; Derecha e Izquierda recorren los bienes de la línea, cada uno con su balance («Trigo: -2,5», «Arroz. Cubierto»), e Izquierda desde el primero vuelve a la categoría. Intro elige un bien o dice por qué no se puede. Los bienes solos en su categoría van en una línea «Varios». Inicio y Fin saltan al principio y al final de la ventana. Después, el bien elegido, las opciones (Intro alterna el anzuelo fuerte), los efectos, la respuesta, el coste y el envío: Ctrl+Intro encarga la ruta o dice por qué no. Escape cierra la ventana. La misma ventana sirve para pedir un monopolio o una exención de peaje: ahí las opciones del monopolio y el nivel de peaje dicen «lectura pendiente».
 
 **Ventana del mercado** (Ver el mercado en F5, o los enlaces de mercado del juego): Av Pág pasa entre el mercado, sus bienes y la pestaña del bien elegido. El mercado: su dueño (Intro abre su ficha), la capital, la prosperidad media y el peaje con sus ingresos. Si el mercado es tuyo, cada nivel de peaje con lo que paga el dueño de la ruta, lo que recibes y los ingresos previstos (Intro elige uno, como las flechas del juego), y Cambiar la política de peaje (Intro abre la confirmación del juego); después los puestos comerciales y las rutas de distribución y de beneficio con su dueño. Los bienes van en una línea por categoría, como en la ventana del encargo («Cereales: -2,0. Lo necesitan tus posesiones. Trigo, Arroz»); Derecha e Izquierda recorren los bienes con su balance, e Intro elige uno. Ctrl+1, Ctrl+2 y Ctrl+3 (juego) cambian entre Necesidades, Compran y Venden del bien elegido; si el juego deshabilita una pestaña (nada que comprar o ninguna necesidad del bien) o no hay bien elegido, la tecla dice por qué. Cada pestaña empieza por el bien, su superávit o déficit, y los precios de compra y venta en Mayús+V. Necesidades lista tus posesiones que lo necesitan por prioridad («Tus posesiones, activado»: Intro pasa a todo el mercado); Compran y Venden, los mercaderes y la cantidad que comerciaron (Intro abre su ficha). Inicio y Fin saltan al principio y al final del mercado y de los bienes. Escape cierra la ventana.
 
-**Planificador de rutas** (Crear ruta o Editar ruta en F5): el mod habla mientras está abierto. Av Pág pasa entre la ruta, los mercados del mapa, los mejores comercios (solo en rutas de beneficio) y los bienes. La ruta: su tipo (distribución o beneficio, nueva o en edición), las paradas de mercado con su máximo, cada parada (Intro la quita), el mercado de tu capital (Intro lo añade), la longitud de la ruta con su máximo (y el aviso del juego si es demasiado larga), la capacidad y el beneficio previsto. Añadir o quitar un mercado se comprueba: al momento se oye «Añadido: …» o «No se ha añadido: …» con el número de paradas. Los mejores comercios son los que propone el juego («Seda. Compra en A, vende en B. Beneficio previsto: 2,5»): Intro añade los dos mercados a la ruta, con la misma comprobación. El juego solo calcula esta lista para las rutas de beneficio, las de los mercaderes: en una ruta de distribución llega vacía y la sección no aparece. Los mercados del mapa son los que el juego marca en el mapa como mercados que la ruta puede tomar y los que ya están en la ruta («, tu capital», «, en la ruta»; Mayús+V lee la ficha del mercado del modo de mapa: excedentes, dueño y capital). Intro sobre uno lo añade a la ruta, con la misma comprobación que la capital («Añadido: …» o «No se ha añadido: …»). Sobre un mercado que ya está en la ruta, Intro lo dice: usa su parada para quitarlo. Los bienes: los transportados con su beneficio previsto (Intro quita uno), «Añadir el bien elegido» (Intro), los otros bienes que puede llevar la ruta con su beneficio (Intro añade uno), las necesidades principales (Intro elige el bien) y todos los bienes, una línea por categoría (Derecha e Izquierda; Intro elige). En una ruta de distribución, tras los mercados del mapa viene «Resultados de la ruta» (desde CK3 1.21.2): «Mostrando: Resultados» o «Necesidades» (Intro cambia), «Tus posesiones: marcado» o «sin marcar» (Intro cambia), y por cada mercado de la ruta lo que la ruta cambia allí (tus posesiones, condados, personajes y posesiones de otros, cada uno con su descripción) o las necesidades que cubre («Grano: cubre 2,0 de 5,0, cubierta»). Con menos de dos mercados, o sin cambios, se oye el mensaje del juego. Ctrl+Intro crea la ruta o confirma los cambios, o dice por qué no; en una ruta que editas sin cambios, cierra el planificador. Escape descarta (juego).
+**Planificador de rutas** (Crear ruta o Editar ruta en F5): el mod habla mientras está abierto. Av Pág pasa entre la ruta, los mercados del mapa, los mejores comercios (solo en rutas de beneficio) y los bienes. La ruta: su tipo (distribución o beneficio, nueva o en edición), las paradas de mercado con su máximo, cada parada (Intro la quita), el mercado de tu capital (Intro lo añade), la longitud de la ruta con su máximo (y el aviso del juego si es demasiado larga), la capacidad y el beneficio previsto. Añadir o quitar un mercado se comprueba: al momento se oye «Añadido: …» o «No se ha añadido: …» con el número de paradas. Los mejores comercios son los que propone el juego («Seda. Compra en A, vende en B. Beneficio previsto: 2,5»): Intro añade los dos mercados a la ruta, con la misma comprobación. El juego solo calcula esta lista para las rutas de beneficio, las de los mercaderes: en una ruta de distribución llega vacía y la sección no aparece. La lista admite hasta 12 mercados del mapa. Incluye los que el juego marca en el mapa como mercados que la ruta puede tomar y los que ya están en la ruta («, tu capital», «, en la ruta»; Mayús+V lee la ficha del mercado del modo de mapa: excedentes, dueño y capital). Intro sobre uno lo añade a la ruta, con la misma comprobación que la capital («Añadido: …» o «No se ha añadido: …»). Sobre un mercado que ya está en la ruta, Intro lo dice: usa su parada para quitarlo. Los bienes: los transportados con su beneficio previsto (Intro quita uno), «Añadir el bien elegido» (Intro), los otros bienes que puede llevar la ruta con su beneficio (Intro añade uno), las necesidades principales (Intro elige el bien) y todos los bienes, una línea por categoría (Derecha e Izquierda; Intro elige). En una ruta de distribución, tras los mercados del mapa viene «Resultados de la ruta» (desde CK3 1.21.2): «Mostrando: Resultados» o «Necesidades» (Intro cambia), «Tus posesiones: marcado» o «sin marcar» (Intro cambia), y por cada mercado de la ruta lo que la ruta cambia allí (tus posesiones, condados, personajes y posesiones de otros, cada uno con su descripción) o las necesidades que cubre («Grano: cubre 2,0 de 5,0, cubierta»). Con menos de dos mercados, o sin cambios, se oye el mensaje del juego. Ctrl+Intro crea la ruta o confirma los cambios, o dice por qué no; en una ruta que editas sin cambios, cierra el planificador. Escape descarta (juego).
 
-**Intriga (F7)**: conjuras, anzuelos y secretos; Intro sobre una persona abre su ficha.
+**Intriga (F7)**: conjuras, anzuelos y secretos; Intro sobre una persona abre su ficha. Bajo cada conjura tuya van sus puestos de agente: Intro sobre uno vacío abre los candidatos, donde **Ctrl+Intro invita**; **Ctrl+Intro** sobre uno ocupado retira al agente, con la confirmación del juego. La pestaña Títeres sigue sin lectura.
 
 **Facciones (F8)**: Intro despliega una facción; Intro sobre Unirse o Abandonar; **Ctrl+Intro** presenta exigencias o crea una facción.
 
-**Decisiones (F9)**: Intro pliega un grupo o abre el detalle de una decisión. En el detalle, **Ctrl+Intro toma la decisión** desde cualquier fila. En las decisiones con opciones, Intro elige la opción, Ctrl+Intro pasa a «Elegir una acción» y otro Ctrl+Intro la toma; Atrás (Intro) vuelve a las opciones. Intro marca o desmarca «Notificar cuando esté disponible».
+**Decisiones (F9)**: Intro pliega un grupo o abre el detalle de una decisión. En el detalle, **Ctrl+Intro toma la decisión** desde cualquier fila. En las decisiones con opciones, Intro elige la opción, Ctrl+Intro pasa a «Elegir una acción» y otro Ctrl+Intro la toma; Atrás (Intro) vuelve a las opciones. Las que piden elegir un personaje, un condado, un rito, un dogma u otro objetivo se manejan igual. Intro marca o desmarca «Notificar cuando esté disponible».
 
 **Concertar matrimonio**:
 
@@ -328,7 +388,7 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **Av Pág** desde los candidatos: «Ordenar y filtrar». Intro despliega un filtro y elige una opción; Inicio y Fin; **X** restablece los filtros.
 - **Ctrl+Intro**: envía la propuesta.
 
-**Elecciones de un título**: Ctrl+1 y Ctrl+2 (juego) muestran candidatos y electores; Ctrl+Intro nomina.
+**Elecciones de un título**. Ctrl+1 abre Candidatos y Ctrl+2 Electores. Ctrl+Intro nomina a un candidato o, sobre un elector, abre la interacción para obligarlo a votar si está disponible.
 
 **Pacto de vasallaje**: Intro elige un nivel o alterna un derecho; Ctrl+Intro modifica el pacto.
 
@@ -373,13 +433,15 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 - **Invitaciones**: Ctrl+Intro sobre «Unirse» o «Rechazar invitación».
 - **Mayús+F9 otra vez**: cierra la ventana.
 
-**Planificador**: la primera fila es siempre «Dejar de planificar la actividad» (Intro sale). Intro elige el tipo, el lugar (sin ratón) y cada opción; Mayús+V lee su descripción; **Ctrl+Intro pulsa Confirmar o Empezar**.
+**Planificador**: la primera fila es siempre «Dejar de planificar la actividad» (Intro sale). Intro elige el tipo, el lugar (sin ratón) y cada opción; Mayús+V lee su descripción; **Ctrl+Intro pulsa Confirmar o Empezar**. Se ofrecen hasta ocho lugares del mapa. La elección de varios destinos sigue sin lectura. Intro sobre un invitado de honor abre la lista para elegirlo.
+
+**Invitados** (Intro sobre la fila de invitados del planificador): Intro incluye o excluye una categoría o cambia a un invitado de honor; **Ctrl+Intro** quita a un invitado de honor; Mayús+V sobre un invitado dice por qué aceptará o no; Av Pág, ordenar y filtrar; Escape vuelve al planificador.
 
 ## Pestes y situaciones
 
 **Pestes** (P, o Ctrl+3 en Situaciones): Intro sobre una sección la pliega o la despliega; Intro sobre una peste abre su detalle y mueve la cámara; Retroceso o B vuelven a Pestes; Intro sobre una baronía abre su vista; Mayús+V lee los niveles de infección.
 
-**Situaciones** (0): Intro sobre una situación abre su ventana, con su fase, regiones y participantes.
+**Situaciones** (0): Intro sobre una situación abre su ventana, con su fase, regiones y participantes. Faltan catalizadores, fases futuras y detalles específicos de cada situación.
 
 ## Lecciones del tutorial y mensajes
 
@@ -387,7 +449,7 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 - Se conserva la instrucción original de CK3, incluso cuando pide hacer clic o pasar el cursor. La fila **Con el mod** explica cómo usar el teclado o indica qué acciones siguen requiriendo ratón. Si Siguiente está deshabilitado, Intro repite la instrucción y la pista cuando la hay.
 - En los pasos que piden abrir una ayuda dentro de otra, pulsa **Intro en Continuar sin ratón** para avanzar al mismo paso que con el ratón.
 - Escape devuelve el foco a la partida sin cerrar la lección. Cuando el tutorial muestre tu retrato, F1 abre tu ficha aunque las pestañas principales estén ocultas. **Ctrl+Mayús+T** vuelve a la lección.
-- **M (juego)** abre la configuración de mensajes y **Ctrl+2 (juego)** el Registro de mensajes, con los últimos 75 avisos. Mayús+V lee el tooltip de cada uno.
+- **M (juego)** abre Mensajes. Pulsa **Ctrl+2** para leer los últimos 75 avisos y Mayús+V para consultar cada tooltip. La pestaña de configuración sigue sin lectura.
 
 ## Menú de pausa (Escape)
 
@@ -418,6 +480,7 @@ Para evitar acciones sin querer, el mod cambia algunas teclas del juego:
 - **Escape** no cierra una propuesta sin responder (la rechazaría).
 - **Supr** no hace nada en la categoría Diplomacia de Pistas (rechazaría la oferta).
 - **J** no disuelve un ejército mientras el mod lo lee.
+- **G** y **H** no hacen nada en «Buscar un vasallo» (crearían un noble y le darían el título al instante).
 - **Intro** no empieza una partida nueva; se empieza con Ctrl+Intro. **Alt+C** tampoco.
 - En el menú principal, **Intro** actúa sobre la opción que el mod te ha anunciado, no siempre sobre Continuar como en el juego.
 - **Ctrl+Mayús+S** y **Ctrl+Mayús+T**, que en 1.21 son modos de mapa del juego, ceden ante acantonar y ante la lección del tutorial cuando estas están abiertas.

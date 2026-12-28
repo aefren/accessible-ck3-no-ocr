@@ -8,9 +8,7 @@ El heredero, el titular de un título y el heredero de una excepción pueden ser
 datacontext que solo existe con ellos (HasHeir, Character.IsValid, Title.GetHeir.IsValid), nunca en un texto suelto
 (Select_CString no cortocircuita y un nulo puede cerrar el juego).
 
-Designar heredero (MyRealmWindow.CanDesignateHeir) solo se anuncia: window_succession_designate_heir.gui tiene un
-botón primario que hereda Intro y se habilita con DesignateHeirWindow.CanDesignate; F2 no cede el foco ante ventanas sin
-hoja y una segunda pulsación podría designar a alguien sin que el jugador lo sepa (como el presupuesto del tesoro).
+Designar heredero abre su ventana desde 0.16.0, que tiene hoja (designate_heir_sheet) y cede su botón primario.
 """
 from __future__ import annotations
 
@@ -70,9 +68,12 @@ NOT_PRIMARY = Scalar('not_primary', join(['Character.GetShortUINameNoTooltip', t
 # El mismo bloque para el kurultái: «Tu sucesor preferido» y la advertencia del caos, con el tooltip del estado.
 KURULTAI_HEIR = Scalar('kurultai_heir', heir_card("'Tu sucesor preferido: '", 'Preferido'), f'And({KURULTAI_ON}, {HAS_HEIR})', HEIR_DETAIL,
                        person='Character', context=HEIR, lazy=True)
-DESIGNATE = Scalar('designate', join([text('Nombrar heredero'), f"Select_CString(MyRealmWindow.CanDesignateHeir, "
-                                      f"'. Se puede, pero su ventana aún no tiene lectura y la hoja no la abre', '. No disponible')"]),
-                   f'Or({NORMAL}, {HAS_HEIR})', join([text('Cambiar heredero designado. '), 'MyRealmWindow.GetDesignateTooltip']))
+DESIGNATE = Scalar('designate', join([text('Nombrar heredero'), "Select_CString(MyRealmWindow.CanDesignateHeir, "
+                                      "'. Intro: abrir la elección', '. No disponible, Mayús+V lee el motivo')"]),
+                   f'Or({NORMAL}, {HAS_HEIR})', join([text('Cambiar heredero designado. '), 'MyRealmWindow.GetDesignateTooltip']),
+                   # 0.16.0: la ventana tiene hoja (designate_heir_sheet).
+                   action=Act("OpenGameView( 'designate_heir' )", enabled='MyRealmWindow.CanDesignateHeir',
+                              reason='MyRealmWindow.GetDesignateTooltip', reread=False))
 
 # --- Kurultái (nómadas): estado, votos y electores ---
 STABLE = f'{KURULTAI}.IsStable'

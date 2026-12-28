@@ -6,7 +6,8 @@ CharacterInteractionConfirmationWindow; las piezas están en interaction_parts.
 
 Orden (decisión del jugador, 12 de octubre de 2026): la interacción y a quién;
 los personajes que hay que elegir (lista común, Intro elige); el título,
-artefacto u hombres de armas elegidos (elegir otro, lectura pendiente); los
+artefacto, los hombres de armas o el distrito elegidos y la lista para elegir otro
+(0.15.0, docs/elegir-y-sucesion-0.15.0.md; Intro elige y cierra la lista nativa); los
 efectos (Ctrl+1…3, pestañas nativas); las opciones (Intro alterna); la
 respuesta; el coste; «Enviar: Ctrl+Intro». El botón nativo de enviar hereda
 Intro y Alt+C: lo cede mientras la hoja, otra hoja o un evento tienen el foco.
@@ -54,7 +55,8 @@ SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_interaction_sheet',
     identity=join([f'{W}.GetSendName', "'/'", f'UIntToString({W}.GetRecipient.GetID)']),
     categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES, confirm=(parts.send_act(),), ceded=(SEND,),
-    jumps=(PICKED_JUMP, parts.effects_jump()))
+    # 0.15.0: con las listas de títulos, artefactos, hombres de armas y distritos, Arriba y Abajo pasaban de 110.000 caracteres.
+    jumps=(PICKED_JUMP, parts.effects_jump()), linked=True)
 VARIABLES = SHEET.variables() + (main_tab_sheet.seen(SHEET),)
 MARKERS = (f'onclick = "{SEND}"', f'enabled = "[{W}.CanSend]"', 'vbox_interaction_character_list = {',
            'hbox_character_interaction_acceptance = {', 'vbox_character_interaction_effects = {',

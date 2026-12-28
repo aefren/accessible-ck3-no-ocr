@@ -21,14 +21,14 @@ from pathlib import Path
 
 import campaign_sheets
 import main_tab_sheet
-from gui_expr import num, whole
-from sheet_engine import Category, NestedRows, Rows, Sheet, Tab, pending, sheet_options
+from gui_expr import any_of, has_items, num, whole
+from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, Tab, Variant, pending, sheet_options
 from shortcut_diagnostics import join
 
 SPEC = campaign_sheets.spec('intrigue')
 SOURCE = 'game/gui/window_intrigue.gui'
 ROOT = 'intrigue_window'
-NOTICES = ('', 'category', 'tab', 'native')
+NOTICES = ('', 'category', 'tab', 'native', 'nativekey')
 TABS = (
     Tab('schemes', "IntrigueWindow.IsTabShown('schemes')", "Localize('OPEN_SCHEMES_TAB')"),
     Tab('hooks', "IntrigueWindow.IsTabShown('hooks_and_secrets')", "Localize('OPEN_HOOKS_AND_SECRETS_TAB')"),
@@ -47,11 +47,36 @@ KNOWN = join([f'{S}.GetOwner.GetUINameNoTooltip', "': '", f'{S}.GetFullActionNam
 GROUPS = ('Contract', 'Hostile', 'Personal', 'Political')
 
 
-def own_rows(group: str) -> Rows:
+# --- agentes de una conjura (widget_scheme_agent_slot_item, 0.16.0) ---
+SLOT = 'SchemeAgentSlotItem'
+SLOT_NAME, FILLED = f'{SLOT}.GetSlot.GetSlotType.GetName', f'{SLOT}.IsFilled'
+CONTRIBUTION = join(["'Aportación: '", whole(f'{SLOT}.GetContribution')])
+SLOT_ABOUT = join([f'{SLOT}.GetSlot.GetSlotType.GetDesc', "'. '", f'{SLOT}.GetContributionDesc'])
+# Un puesto vacío no tiene Character: cada variante lee solo lo suyo. Intro abre la lista de candidatos (scheme_agent_sheet).
+AGENTS = (
+    Variant(FILLED, join([SLOT_NAME, "': '", 'Character.GetUINameNoTooltip', "'. '", CONTRIBUTION,
+                          f"Select_CString({SLOT}.IsExposed, '. Descubierto', '')", "'. Ctrl+Intro: retirarlo'"]),
+            join([SLOT_ABOUT, "'. '", f'{SLOT}.GetContributionBreakdown', "'. '", 'Character.GetRelationToStringExtended(GetPlayer)']), person=True),
+    Variant(f'Not({FILLED})', join([SLOT_NAME, "': vacío. Intro: elegir agente'"]), SLOT_ABOUT,
+            Act(f'SchemeItem.ShowPotentialAgents({SLOT}.Self)', reread=False)),
+)
+REMOVE_AGENT = Act(f'CreateCommandPopup( {SLOT}.RemoveAgent )', enabled=FILLED, reason="'Este puesto está vacío'", reread=False)
+SCHEMES = any_of([has_items(f'IntrigueWindow.Get{g}Schemes.GetSchemes') for g in GROUPS])
+AUTO_ASSIGN = Scalar(
+    'auto_agents', "Select_CString(IntrigueWindow.IsAutoAssigningAgents, 'Invitar agentes automáticamente: activado', "
+                   "'Invitar agentes automáticamente: desactivado')", SCHEMES,
+    "'Invita automáticamente a los personajes dispuestos para llenar los puestos de agente.'",
+    action=Act('IntrigueWindow.ToggleAutoAssigningAgents', said="Select_CString(IntrigueWindow.IsAutoAssigningAgents, 'Desactivado', 'Activado')"))
+
+
+def own_rows(group: str) -> NestedRows:
     # El objetivo puede ser un título, una fe o una cultura: sin contexto Character en la
     # fila (quedaría inválido); Intro abre la ficha del objetivo si es una persona.
-    return Rows(f'own_{group.lower()}', f'IntrigueWindow.Get{group}Schemes.GetSchemes', OWN, f'{S}.GetTooltip',
-                action=f'DefaultOnCharacterClick({S}.GetTargetCharacter.GetID)')
+    # 0.16.0: bajo cada conjura, sus puestos de agente (las simples no tienen, como en la ventana).
+    return NestedRows(f'own_{group.lower()}', f'IntrigueWindow.Get{group}Schemes.GetSchemes', OWN, 'SchemeItem.GetAgentSlots',
+                      detail=f'{S}.GetTooltip', action=f'DefaultOnCharacterClick({S}.GetTargetCharacter.GetID)',
+                      child_context=f'{SLOT}.GetCharacter', child_visible=f'Not({S}.GetSchemeType.IsBasic)',
+                      child_variants=AGENTS, child_ctrl=(REMOVE_AGENT,), child_lazy=True)
 
 
 HOOK = 'IntrigueWindowHookItem.GetHook'
@@ -65,7 +90,7 @@ SECRET_HOOK = ("Select_CString(IntrigueWindowSecretItem.IsStrongHook(Character.S
                "Select_CString(IntrigueWindowSecretItem.IsWeakHook(Character.Self), ', anzuelo débil', ''))")
 SHOW_ALL = "GetVariableSystem.Exists('secrets_show_all')"
 CATEGORIES = (
-    Category('own_schemes', "'Tus conjuras'", tuple(own_rows(g) for g in GROUPS), empty="'Ninguna.'", tab='schemes'),
+    Category('own_schemes', "'Tus conjuras'", (*(own_rows(g) for g in GROUPS), AUTO_ASSIGN), empty="'Ninguna.'", tab='schemes'),
     Category('known_schemes', "Localize('SCHEME_WINDOW_KNOWN_SCHEMES_TITLE')", (
         Rows('known_rows', 'IntrigueWindow.GetKnownSchemes', KNOWN, f'{S}.GetTooltip', f'{S}.GetOwner', True),
     ), empty="Localize('SCHEME_WINDOW_NOT_KNOWN_SCHEMES')", tab='schemes'),
@@ -98,6 +123,8 @@ SHEET = Sheet(
 VARIABLES = SHEET.variables()
 MARKERS = ("IntrigueWindow.IsTabShown( 'schemes' )", "IntrigueWindow.IsTabShown( 'hooks_and_secrets' )",
            *(f'datacontext = "[IntrigueWindow.Get{g}Schemes]"' for g in GROUPS), 'datamodel = "[SkillSchemeGroup.GetSchemes]"',
+           'datamodel = "[SchemeItem.GetAgentSlots]"', 'onclick = "[SchemeItem.ShowPotentialAgents(SchemeAgentSlotItem.Self)]"',
+           'onclick = "[CreateCommandPopup( SchemeAgentSlotItem.RemoveAgent )]"', 'onclick = "[IntrigueWindow.ToggleAutoAssigningAgents]"',
            'datamodel = "[IntrigueWindow.GetKnownSchemes]"', 'datamodel = "[IntrigueWindow.GetMyHooks]"',
            'datamodel = "[IntrigueWindow.GetHooksOnMe]"', 'datamodel = "[IntrigueWindow.GetMySecrets]"',
            'datamodel = "[IntrigueWindow.GetSecretsKnownToMe]"', 'datamodel = "[IntrigueWindowSecretGroup.GetSecrets]"')
@@ -113,4 +140,5 @@ def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple
 
 def contract() -> dict[str, object]:
     return main_tab_sheet.contract(SPEC, SHEET, tab_source='IntrigueWindow.IsTabShown',
-                                   shortcuts={'tabs': 'Ctrl+1…3 (nativo)', 'open': 'Intro (persona: ficha F1)'})
+                                   shortcuts={'tabs': 'Ctrl+1…3 (nativo)', 'open': 'Intro (persona: ficha F1; puesto vacío de una conjura: elegir agente)',
+                                              'confirm': 'Ctrl+Intro (retirar a un agente)'})

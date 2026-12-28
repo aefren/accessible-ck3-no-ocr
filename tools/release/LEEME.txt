@@ -40,7 +40,7 @@ TUTORIAL
 
 Si Nueva partida anuncia el resumen del escenario, pulsa Arriba y luego Intro en Iniciar tutorial. En la bienvenida, elige un personaje con Arriba y Abajo. Ctrl+Intro inicia el tutorial. China requiere All Under Heaven.
 
-Cuando oigas el aviso de una lección, pulsa Ctrl+Mayús+T. Busca con Arriba y Abajo la fila «Con el mod» para oír las indicaciones de teclado. Si la lección pide abrir una ayuda dentro de otra, pulsa Intro en «Continuar sin ratón». Escape devuelve el foco a la partida.
+Cuando oigas el aviso de una lección, pulsa Ctrl+Mayús+T. En los pasos que incluyen indicaciones, busca con Arriba y Abajo la fila «Con el mod» para oír las indicaciones de teclado. Si la lección pide abrir una ayuda dentro de otra, pulsa Intro en «Continuar sin ratón». Escape devuelve el foco a la partida.
 
 
 DESINSTALAR
@@ -67,5 +67,5 @@ La documentación está en la carpeta documents: en español en documents\spanis
 - documents\spanish\ESTADO.md: qué se puede hacer hoy, qué falta y los fallos conocidos.
 - documents\spanish\ATAJOS.md: las teclas, ventana por ventana.
 - Si algo falla, guarda los registros antes de volver a jugar, porque start.bat los vacía. Están en Documentos\Paradox Interactive\Crusader Kings III: aac-dev-logs\current\reader.jsonl, logs\debug.log y logs\error.log, y la carpeta crashes si el juego se cerró de golpe.
-- Para informar de un fallo, abre una issue en https://github.com/aefren/accessible-ck3-no-ocr/issues (hace falta una cuenta gratuita de GitHub; se puede escribir en español). Di qué ventana tenías abierta, qué tecla pulsaste y qué oíste, y adjunta los registros. Los registros pueden mostrar tu nombre de usuario de Windows dentro de las rutas de carpetas.
+- Para informar de un fallo, abre una issue en https://github.com/aefren/accessible-ck3-no-ocr/issues (hace falta una cuenta gratuita de GitHub; se puede escribir en español). Di qué ventana tenías abierta, qué tecla pulsaste y qué oíste, y adjunta los registros. Antes de adjuntar registros, revisa la copia y oculta los datos personales. Pueden aparecer rutas con tu usuario de Windows, el texto enviado al lector y los caracteres escritos al nombrar una partida guardada.
 - LICENSE y documents\spanish\COMPONENTES-DE-TERCEROS.md: las licencias del mod y de los componentes que incluye.

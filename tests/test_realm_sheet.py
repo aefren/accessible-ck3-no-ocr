@@ -203,8 +203,9 @@ class RealmSheetTests(unittest.TestCase):
                                                        'MY_REALM_WINDOW_LAWS_SPECIFIC_SUCCESSION_LAWS':
                                                            'Leyes de sucesión específica'}.get(key, key),
             IsLandlessAdventurer=lambda c: False, IsNomad=lambda c: False,
-            GetPlayer=Obj(MakeScope=Obj(Var=lambda key: Obj(GetValue=0))),
+            GetPlayer=Obj(MakeScope=Obj(Var=lambda key: Obj(GetValue=0)), HasTaxSlots=False, GetGovernment=Obj(IsType=lambda kind: False)),
             DefaultOnCharacterClick=self.opened.append, DefaultOnCoatOfArmsClick=self.titles.append,
+            OpenGameView=self.views.append,
             ToggleGameViewData=lambda view, target: self.views.append(view), MyRealmWindow=self.window)
         self.e.environment['GetPopularOpinionLevelNameNoTooltip'] = lambda level: {2: 'Neutral', 3: 'Favorable'}[number(level)]
         self.e.environment['ObjectsEqual'] = lambda a, b: a is b
@@ -946,18 +947,31 @@ class RealmSheetTests(unittest.TestCase):
         self.press('confirm')
         self.assertEqual(self.opened, [self.heir.GetID])
 
-    def test_designate_heir_is_announced_but_never_opened(self):
+    def test_designate_heir_opens_its_window(self):
+        """0.16.0: la ventana tiene hoja (designate_heir_sheet)."""
         self.open_succession()
         self.speak('_down')
-        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible.')
+        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible, Mayús+V lee el motivo.')
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True), 'Cambiar heredero designado. Necesitas 100 de oro')
-        self.window.CanDesignateHeir = True
-        self.assertEqual(self.speak('_alt_v', IsAltDown=True),
-                         'Nombrar heredero. Se puede, pero su ventana aún no tiene lectura y la hoja no la abre.')
-        # Ninguna acción de Intro sobre esta fila: ni abre la ventana nativa ni la menciona la hoja.
-        self.assertEqual([b.get('name') for b, _ in self.live() if b.kind == 'button' and 'designate' in (b.get('name') or '')], [])
+        self.press('confirm')
         self.assertEqual(self.views, [])
-        self.assertNotIn('designate_heir', rs.window_widgets(SESSION))
+        self.window.CanDesignateHeir = True
+        self.press('confirm')
+        self.assertEqual(self.views, ['designate_heir'])
+
+    def test_tax_jurisdictions_open_their_window_only_with_them(self):
+        """0.16.0: solo gobiernos de clan o quien ya tiene jurisdicciones (la condición de la pestaña del HUD)."""
+        self.claim()
+        self.speak()
+        lines = [self.speak('_down') for _ in range(12)]
+        self.assertFalse(any((line or '').startswith('Jurisdicciones') for line in lines))
+        self.e.environment['GetPlayer'].__dict__.update(HasTaxSlots=True, GetID=1)
+        self.settle()
+        while not (line := self.speak('_up')).startswith('Jurisdicciones'):
+            pass
+        self.assertEqual(line, 'Jurisdicciones tributarias. Intro: abrirlas.')
+        self.press('confirm')
+        self.assertEqual(self.views, ['manage_tax_slots'])
 
     def test_not_primary_heir_warns_only_for_vassals(self):
         self.e.environment['GetPlayer'].IsIndependentRuler = False
@@ -1015,8 +1029,8 @@ class RealmSheetTests(unittest.TestCase):
                                     GetTitleSuccession=[], GetSuccessionExceptions=[], GetLineOfSuccession=[])
         self.assertEqual(self.open_succession(),
                          'Pestaña Sucesión. Heredero. No tienes heredero. La partida terminará cuando mueras.')
-        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible.')
-        self.assertEqual(self.speak('zoom_in'), 'Heredero. Nombrar heredero. No disponible.')
+        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible, Mayús+V lee el motivo.')
+        self.assertEqual(self.speak('zoom_in'), 'Heredero. Nombrar heredero. No disponible, Mayús+V lee el motivo.')
 
     def test_kurultai_replaces_the_normal_heir_block_and_reads_electors(self):
         self.e.environment['IsNomad'] = lambda character: True
@@ -1027,7 +1041,7 @@ class RealmSheetTests(unittest.TestCase):
         self.assertIn('Un kurultái desobediente', self.speak('_shift_v', IsShiftDown=True))
         self.assertEqual(self.speak('_down'), 'Tu sucesor preferido: Brian, 20 años, Tu hijo, opinión +5. Preferido por Conservadores.')
         self.assertEqual(self.speak('_down'), '¡Sucederá una consecuencia al azar!')
-        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible.')
+        self.assertEqual(self.speak('_down'), 'Nombrar heredero. No disponible, Mayús+V lee el motivo.')
         self.assertEqual(self.speak('_down'), 'Aprobación de sucesión de kurultái: 3 aprueban, 1 se oponen, de 4.')
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True), 'Los personajes obedientes aceptarán al sucesor que elijas.')
         # La línea de sucesión normal no existe con kurultái; los electores sí.
@@ -1045,7 +1059,6 @@ class RealmSheetTests(unittest.TestCase):
         # La clave del juego en español repite GetPowerfulVassalLawApproves en «se opone»: lo lee la pestaña Leyes, no ésta.
         known.add('MyRealmWindow.GetPowerfulVassalLawOpposes')
         self.assertEqual(sorted(set(re.findall(pattern, text)) - known), [])
-        self.assertNotIn('designate_heir', text)
 
 
     # --- pestaña Súbditos (0.6.15) ---

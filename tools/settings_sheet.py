@@ -31,7 +31,7 @@ from pathlib import Path
 
 import campaign_sheets
 import main_tab_sheet
-from gui_expr import ACTIVE, ALT_ONLY, CTRL_ONLY, PLAIN, ROLLOVER, SHIFT_ONLY, YES, any_of, chain
+from gui_expr import ACTIVE, ALT_ONLY, CTRL_SHORTCUT, PLAIN, ROLLOVER, SHIFT_ONLY, YES, any_of, chain
 from gui_source import Block, apply_edits, parse
 from sheet_engine import Category, Custom, Sheet, sheet_options
 from shortcut_diagnostics import boolean, get, join, set_value
@@ -120,7 +120,7 @@ STEPPING = f"Not({empty('aac_cfg_step')})"
 DETAIL_ON = has('aac_cfg_detail', 'yes')
 SIGNATURE = join([get('aac_generation'), "'/'", get('aac_cfg_n'), "'/'", get('aac_cfg_detail')])
 PENDING = f"Not(EqualTo_string({get('aac_cfg_sig')}, {SIGNATURE}))"
-CTRL_SPACE_LIVE = f'And({SETTING_LIVE}, {CTRL_ONLY})'
+CTRL_SPACE_LIVE = f'And({SETTING_LIVE}, {CTRL_SHORTCUT})'
 
 OWN_VARIABLES = (
     'page', 'due', 'ready', 'after', 'collect', 'count', 'lastend', 'klast', 'kstart', 'n', 'kcur', 'target', 'title',
@@ -393,7 +393,7 @@ def receivers() -> str:
         button('aac_cfg_detail', '_shift_v', f'And({CFG_NAV}, {SHIFT_ONLY})',
                [assign('aac_cfg_detail', "'yes'"), assign('aac_cfg_notice', "''"), assign('aac_cfg_sig', "''")]),
         # Guardar y cerrar (lo que hacen Escape, la X y «Vale»): «Vale» cede Intro a la hoja, así que se ofrece aquí.
-        button('aac_cfg_save', '_ctrl_return', f'And({CFG_LIVE}, {CTRL_ONLY})', ['onclick = "[JominiSettingsWindow.SaveAndClose]"']),
+        button('aac_cfg_save', '_ctrl_return', f'And({CFG_LIVE}, {CTRL_SHORTCUT})', ['onclick = "[JominiSettingsWindow.SaveAndClose]"']),
     ]
     return '\n'.join(result)
 

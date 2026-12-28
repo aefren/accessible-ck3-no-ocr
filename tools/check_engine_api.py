@@ -12,6 +12,10 @@ ellos, o al revés, el motor la rechaza al cargar (0.9.0: HoldingTypeItem.GetToo
 HoldingView.GetHoldingUnderConstructionTooltip( GetPlayer.Self )). La prueba definitiva sigue siendo error.log tras
 arrancar: CK3 carga toda la GUI en el menú y anota allí cada función desconocida (pdx_data_factory).
 
+Tercera comprobación (0.18.1): las funciones que el juego no usa en su GUI ni en su localización. Existir no basta:
+CharacterListItem.GetProwessSkill existe y cerró CK3 al leer su valor. Las de VETTED ya las usaba el mod antes de 0.18.1; una
+nueva se rechaza hasta buscar otra que el juego sí use o probarla en una partida y añadirla. Mira nombres, no tipos.
+
 Uso: python -B tools/check_engine_api.py <carpeta de una generación>
 Lista cada nombre que falta con los archivos del mod (tools/*.py) que lo usan; termina con código 1 si alguno lo usa el
 propio mod (no solo el original del juego copiado en la generación).
@@ -35,6 +39,17 @@ BARE = re.compile(r'(?<![.\w])([A-Z]\w+)(?!\s*[.(\w])')
 # Funciones que el juego construye o resuelve sin texto propio en el ejecutable (comprobadas a mano).
 KNOWN: frozenset[str] = frozenset()
 
+# Funciones sin uso nativo que el mod ya usaba en 0.17.3.
+VETTED = frozenset('''AccessActivePage AddTradeMarketToRoute Add_float GetAllGeographicalRegions GetArmyCompositionString GetBookmarkGroup
+    GetDiplomacySkill GetExtraIconText GetFirstNameBase GetInfluenceLevel GetInteractionDescription GetIntrigueSkill GetIsValidTaskDesc
+    GetLearningSkill GetMAATooltip GetNextPhaseProgressDesc GetNextUpgradeCostBreakdown GetParent GetRawShortcut
+    GetRejectEffectDescription GetShortcut GetStackSizeString GetStewardshipSkill GetString_CVector2i GetTotalPerksCount GetTotalSoldiers
+    GetTruncatedSupplyChange GetUnlockedPerkCountForTrack GetViewerAlliesCount GetViewerTotal GetY_CVector2i HasDuration
+    HasInteractionDescription HasRejectEffectDescription HasSelectedLaw HasTitle HasUnlockTrait IsAltDown IsCenterWindowOpen
+    IsCountyTask IsCourtTask IsFullScreenWindowOpen IsInteractionConfirmationWindowOpen IsMapInteractionConfirmationWindowOpen
+    IsRightSubwindowOpen IsRightWindowNoSidebarOpen NOP RemoveTradeMarketFromRoute RouteContainsTradeMarket Subtract_float UIntToString
+    UsesMutuallyExclusiveTitles'''.split())
+
 
 def used_names(payload: Path) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
@@ -42,12 +57,13 @@ def used_names(payload: Path) -> dict[str, set[str]]:
         if path.suffix not in ('.gui', '.yml', '.txt'):
             continue
         text = path.read_text(encoding='utf-8-sig', errors='replace')
+        relative = path.relative_to(payload).as_posix()   # fuera del bucle: calcularla por nombre costaba minuto y medio
         for expression in EXPRESSION.findall(text):
             expression = re.sub(r"'[^']*'", "''", expression)   # los textos entre comillas no son funciones
             names = [dotted or called for dotted, called in NAME.findall(expression)] + BARE.findall(expression)
             for name in names:
                 if name[0].isupper():
-                    result.setdefault(name, set()).add(path.relative_to(payload).as_posix())
+                    result.setdefault(name, set()).add(relative)
     return result
 
 
@@ -57,6 +73,14 @@ def game_names(game: Path) -> set[str]:
     for path in [*(game / 'game/gui').rglob('*.gui'), *(game / 'game/data_binding').glob('*.txt')]:
         names.update(re.findall(r'[A-Za-z_]\w+', path.read_text(encoding='utf-8-sig', errors='replace')))
     return names
+
+
+def never_used(payload: Path, game: Path) -> list[str]:
+    """Funciones de la generación que el juego no usa en ningún .gui, macro ni texto, y que no están en VETTED."""
+    names = set(used_names(payload)) - VETTED - game_names(game)
+    for path in (game / 'game/localization/english').rglob('*.yml'):
+        names -= set(re.findall(r'[A-Za-z_]\w+', path.read_text(encoding='utf-8-sig', errors='replace')))
+    return sorted(names)
 
 
 CALL = re.compile(r'\b([A-Z]\w*)\.([A-Z]\w*)(\s*\(\s*(\)?))?')
@@ -103,7 +127,8 @@ def main() -> int:
     known = game_names(args.game)
     sources = {p.name: p.read_text(encoding='utf-8') for p in TOOLS.glob('*.py') if p.name != Path(__file__).name}
     missing = 0
-    for name, files in sorted(used_names(args.payload).items()):
+    used = used_names(args.payload)
+    for name, files in sorted(used.items()):
         if name in KNOWN or name in known or exe.find(name.encode()) >= 0 or database_getter(name, exe):
             continue
         modules = sorted(k for k, text in sources.items() if re.search(rf'\b{name}\b', text))
@@ -119,7 +144,11 @@ def main() -> int:
             wrong += 1
             print(f'{kind}.{name}: argumentos distintos de la GUI nativa ({", ".join(modules)})')
     print(f'{wrong} funciones del mod con argumentos distintos de la GUI nativa.')
-    return 1 if missing or wrong else 0
+    unused = [name for name in never_used(args.payload, args.game) if exe.find(name.encode()) >= 0]
+    for name in unused:
+        print(f'{name}: el juego no la usa nunca; sin comprobar en una partida ({", ".join(sorted(used[name])[:3])})')
+    print(f'{len(unused)} funciones del mod sin uso en el juego y sin comprobar.')
+    return 1 if missing or wrong or unused else 0
 
 
 if __name__ == '__main__':

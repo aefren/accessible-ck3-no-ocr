@@ -459,6 +459,8 @@ class EnglishCompanionTests(unittest.TestCase):
             self.assertTrue(is_typing(row('Type the name. Enter or Escape finish. Control Enter saves')))
             self.assertFalse(is_typing(row('Suggested name: autosave')))
             self.assertFalse(is_typing(row('Type the name.', window='pause_load_sheet')))
+            self.assertTrue(is_typing(row('Type the name, house, a trait, culture or faith. Enter or Escape finish',
+                                          window='character_finder_sheet')))
         with voice_text.speaking('spanish'):
             self.assertTrue(is_typing(row('Escribe el nombre. Intro o Escape terminan. Control Intro guarda')))
 

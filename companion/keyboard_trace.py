@@ -8,6 +8,7 @@ from event_model import EventEnterGuard, EventKeyGuard
 import voice_text
 import threading
 import time
+import unicodedata
 
 KEYS = {0x25: 'left', 0x26: 'up', 0x27: 'right', 0x28: 'down', 0x0D: 'enter', 0x1B: 'escape',
         0x24: 'home', 0x23: 'end', 0x21: 'page_up', 0x22: 'page_down', 0x20: 'space',
@@ -44,6 +45,64 @@ def key_text(vk: int, character: str) -> str:
         return NAMES[EDITING_KEYS[vk]]
     character = ''.join(c for c in character if c.isprintable())
     return spoken(character) if character else ''
+
+
+ACCENTS = {'´': '\u0301', "'": '\u0301', '`': '\u0300', '^': '\u0302', '¨': '\u0308', '~': '\u0303'}
+
+
+class TypedSearch:
+    """0.17.2: texto escrito en el buscador de personajes. El juego dice si hay texto, pero no cuál.
+
+    Se reconstruye con las pulsaciones. La fila «Escribe el nombre…» llega un momento después de Intro: las letras de
+    ese intervalo también cuentan. Con el cursor movido, un atajo de Ctrl o una apertura no vista, el texto es
+    desconocido (None) y la hoja solo dice que hay algo escrito."""
+
+    SURFACE = 'character_finder_sheet'
+
+    def __init__(self) -> None:
+        self.text: str | None = None    # lo que quedó escrito
+        self.draft: str | None = None   # lo que se está escribiendo
+        self.state = ''                 # '', 'armed' (Intro, sin confirmar), 'writing', 'done' (Intro o Escape al escribir)
+        self.accent = ''
+
+    def key(self, vk: int, character: str = '', dead: bool = False, ctrl: bool = False) -> None:
+        if vk == 0x0D and not self.state:
+            self.draft, self.state, self.accent = '', 'armed', ''
+        elif self.state not in ('armed', 'writing'):
+            return
+        elif vk in (0x0D, 0x1B):
+            # Sin confirmar puede ser otro Intro en otra fila: decide la fila que llegue.
+            self.state = 'done' if self.state == 'writing' else ''
+        elif self.draft is None:
+            return
+        elif vk in (0x25, 0x27, 0x24, 0x23, 0x2E) or ctrl:
+            self.draft = None
+        elif vk == 0x08:
+            self.draft = self.draft[:-1]
+        elif dead:
+            self.accent = character
+        else:
+            character = ''.join(c for c in character if c.isprintable())
+            if self.accent and character:
+                if len(unicodedata.normalize('NFD', character)) == 1:
+                    character = unicodedata.normalize('NFC', character + ACCENTS.get(self.accent, ''))
+                self.accent = ''
+            self.draft += character
+
+    def observe(self, text: str) -> str:
+        """Texto de una fila del buscador, con lo escrito en lugar de «Hay texto escrito»."""
+        if voice_text.rule('typing_row').match(text):
+            if not self.state:
+                self.draft = None
+            if self.state != 'done':
+                self.state = 'writing'
+            return text
+        if self.state in ('writing', 'done'):
+            self.text = self.draft
+        self.state = ''
+        if not self.text:
+            return text
+        return voice_text.rule('typed_row').sub(lambda _: voice_text.t('typed_text', self.text), text, count=1)
 
 
 DOWN = (0x100, 0x104)
@@ -315,7 +374,8 @@ class KeyboardTrace:
                         context = self.context()
                         modified = any(user.GetAsyncKeyState(key) & 0x8000 for key in (0x10, 0x11, 0x12, 0x5B, 0x5C, 0x2D, 0x14))
                         event_focus = context is not None and context.get('window') == 'event'
-                        if context and context.get('typing') and message in DOWN and pid.value == self.pid:
+                        searching = bool(context) and context.get('window') == TypedSearch.SURFACE
+                        if context and (context.get('typing') or searching) and message in DOWN and pid.value == self.pid:
                             # 0.6.2: eco de lo que se escribe en un campo del juego (companion/typing_echo.py).
                             state = (ctypes.c_ubyte * 256)()
                             for modifier in (0x10, 0x11, 0x12):
@@ -324,7 +384,10 @@ class KeyboardTrace:
                             buffer = ctypes.create_unicode_buffer(8)
                             produced = user.ToUnicodeEx(data.vkCode, data.scanCode, state, buffer, 8, 4, user.GetKeyboardLayout(0))
                             text = key_text(data.vkCode, buffer.value if produced > 0 else '')
-                            if text:
+                            if searching and data.vkCode not in (0x10, 0x11, 0x12, 0x14, *range(0xA0, 0xA6)):
+                                self.enqueue({'event': 'search_key', 'vk': data.vkCode, 'character': buffer.value if produced else '',
+                                              'dead': produced < 0, 'ctrl': bool(state[0x11]) and not state[0x12]})
+                            if text and context.get('typing'):
                                 self.enqueue({'event': 'typed_key', 'vk': data.vkCode, 'text': text})
                         reader_chord = any(user.GetAsyncKeyState(key) & 0x8000 for key in (0x11, 0x5B, 0x5C, 0x2D, 0x14))
                         blocked = self.event_navigation and enter_guard.observe(data.vkCode,

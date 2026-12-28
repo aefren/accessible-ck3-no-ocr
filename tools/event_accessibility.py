@@ -49,6 +49,9 @@ class Provider:
     # Retratos por posición (left_portrait…). El evento de corte no los tiene: sus personajes son GetInvolvedCharacters y,
     # al elegir una opción, consultar las posiciones durante el cambio de escena cerró el juego (0.6.23, crash 17:01:20).
     portraits: bool = True
+    # 0.16.2: el evento se inserta en una ventana que ya existe (actividades, corte) y no trae la suya. Su toma del foco no
+    # puede depender de _show ni de trigger_on_create: lleva un latido propio (insert_claim).
+    insert: bool = False
 
 
 PROVIDERS = (
@@ -58,13 +61,13 @@ PROVIDERS = (
     Provider('gui/event_windows/fullscreen_event.gui', 'window', 'fullscreen_event', 'fullscreen_event',
              'And(SplashItem.IsSelected, Not(SplashItem.IsResolved))'),
     Provider('gui/window_activity.gui', 'type activity_event_widget', '', 'activity_event',
-             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_activity_window_active', 'yes'))"),
+             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_activity_window_active', 'yes'))", insert=True),
     Provider('gui/window_activity.gui', 'type activity_event_widget_base', '', 'activity_locale_event',
-             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_locale_window_active', 'yes'))"),
+             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_locale_window_active', 'yes'))", insert=True),
     Provider('gui/window_activity_locale.gui', 'type widget_activity_locale_fullscreen_event', '', 'activity_locale_fullscreen',
-             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_locale_window_active', 'yes'))"),
+             "And(EventWindowViewInsert.HasOpenEvent, GetVariableSystem.HasValue('aac_locale_window_active', 'yes'))", insert=True),
     Provider('gui/window_court_events.gui', 'type widget_court_event', '', 'court_event',
-             "And(EventWindowViewInsert.HasOpenEvent, And(CourtEventWindow.IsVisible, GetVariableSystem.HasValue('aac_court_window_active', 'yes')))", foldout=True, portraits=False),
+             "And(EventWindowViewInsert.HasOpenEvent, And(CourtEventWindow.IsVisible, GetVariableSystem.HasValue('aac_court_window_active', 'yes')))", foldout=True, portraits=False, insert=True),
 )
 
 
@@ -93,11 +96,20 @@ def contract() -> dict[str, object]:
                 human_validation=False)
 
 
+# 0.16.3 (volcado de 05:19:36): al resolverse, CK3 reinicia los datos del evento (título vacío, ninguna opción, sin lista de
+# retratos) con la ventana de la actividad aún viva. Eso no es un evento: ni se reclama ni retiene el teclado.
+LOADED = f"Or(Not(EqualTo_string(EventWindowData.GetTitle, '')), GreaterThan_int32({COUNT}, '(int32)0'))"
+
+
+def visible(provider: Provider) -> str:
+    return f'And({provider.visible}, {LOADED})' if provider.insert and provider.portraits else provider.visible
+
+
 def presence(provider: Provider) -> str:
     level = priority(provider)
     higher = f"Or(GetVariableSystem.HasValue('aac_event_priority', '3'), GetVariableSystem.HasValue('aac_event_priority', '2'))" if level == 1 else "GetVariableSystem.HasValue('aac_event_priority', '3')" if level == 2 else "'(bool)no'"
     ownership = f'Or(Not({EVENT_FOCUS}), Not({higher}))'
-    return f'And(Not(GameHasMultiplePlayers), And({provider.visible}, And({ownership}, Not(IsPauseMenuShown))))'
+    return f'And(Not(GameHasMultiplePlayers), And({visible(provider)}, And({ownership}, Not(IsPauseMenuShown))))'
 
 
 def gate(provider: Provider) -> str:
@@ -219,6 +231,41 @@ def narrative(provider: Provider) -> str:
     return join([description, "Localize('double_line_break')", get('aac_event_extra')])
 
 
+def resolved() -> str:
+    """Antes de elegir: desde aquí CK3 puede vaciar los datos del evento (event_names.person_avail)."""
+    return set_value('aac_event_busy', "'yes'", 'onclick') + '\n' + set_value(event_names.DONE, FINGERPRINT, 'onclick')
+
+
+# Otro evento insertado (la misma prioridad) tiene el foco y sigue vivo: no se lo quitan uno a otro sin fin.
+PEER = ("And(GetVariableSystem.HasValue('aac_event_priority', '1'), "
+        "Not(GetVariableSystem.HasValue('aac_event_missing', 'yes')))")
+TICK_FINGERPRINT = 'aac_event_tick_fingerprint'
+
+
+def insert_claim(provider: Provider, claim: str, inspecting: str, visible: str) -> str:
+    """Latido que toma el foco para un evento insertado en una ventana que ya existía.
+
+    Corte real (0.6.23, prueba del 30 de octubre): con el evento abierto desde antes de entrar en la corte, ni
+    trigger_on_create ni _show de aac_event_claim reclamaron el foco (sonda: «p1 … s0 … fcampaign»); el latido del
+    diagnóstico, con esta misma visibilidad, sí corría. Festín (0.16.2, sesión 22efc015, 28 de diciembre): «Making Time»
+    pausó la partida y nunca salió AACW1; el foco siguió en Campaña y ninguna tecla llegaba al evento. Lo comparten todas
+    las actividades (activity_event, activity_locale_event y activity_locale_fullscreen).
+
+    Un evento encadenado en la misma ventana se reclama cuando su huella difiere de la guardada y se ha visto igual en dos
+    pasos: una huella que no pudiera compararse no reclama nunca, en vez de hacerlo en cada paso.
+    """
+    mine = f"GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}')"
+    stable = (f'And(Not(EqualTo_string({get("aac_event_fingerprint")}, {FINGERPRINT})), '
+              f'EqualTo_string({get(TICK_FINGERPRINT)}, {FINGERPRINT}))')
+    held = f'And({EVENT_FOCUS}, Or(And({mine}, Not({stable})), And(Not({mine}), {PEER})))'
+    unclaimed = f'And({presence(provider)}, And(Not({inspecting}), Not({held})))'
+    statements = claim.replace(presence(provider), unclaimed) + '\n' + set_value(TICK_FINGERPRINT, FINGERPRINT)
+    return f'''widget = {{ name = aac_event_claim_tick_{provider.surface} size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[{visible}]"
+        {tick('aac_event_claim_tick', statements, resume=True)}
+    }}'''
+
+
 def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> str:
     live = active(provider)
     first_person = event_names.FIRST_PERSON if provider.portraits else "''"
@@ -235,6 +282,7 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
         # 0.7.7: al volver de la ficha de un protagonista, la misma fila.
         ('aac_event_cursor', f"Select_CString(EqualTo_string({get(event_names.INSPECT_FP)}, {FINGERPRINT}), {get(event_names.INSPECT_CURSOR)}, 'title')"),
         ('aac_event_sig', "''"), ('aac_event_busy', "''"), ('aac_event_extra', "''"),
+        *((name, "''") for name in event_names.person_variables()),
         ('aac_event_pending', "''"), ('aac_nm_edit', "''"), ('aac_nm_fin', "''"), ('aac_event_last', "'description'"), ('aac_event_alive', "'yes'"),
         (event_names.INSPECT_FP, "''"), (event_names.INSPECT, "''")))
     transition = join([f"'help help AACW1|{session}|'", get('aac_generation'), "'|'",
@@ -245,6 +293,8 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
     # 0.7.7: con la ficha de un protagonista abierta (u otra hoja abierta desde ella) el evento espera.
     inspecting = f"And({event_names.INSPECTING}, Not(Or({EVENT_FOCUS}, {INSPECT_RETURN})))"
     needs_claim = f"And({presence(provider)}, And(Not({inspecting}), Not(And({EVENT_FOCUS}, And(GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}'), EqualTo_string({get('aac_event_fingerprint')}, {FINGERPRINT}))))))"
+    if provider.insert:
+        needs_claim = f"And({needs_claim}, Not(And({EVENT_FOCUS}, And(Not(GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}')), {PEER}))))"
     # La primera creación, la reaparición y los cambios de contenido invalidan filas.
     claim_widget = f'''widget = {{ name = aac_event_claim size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{needs_claim}]"
@@ -308,7 +358,7 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
     action_gate = f"And({action_gate}, EqualTo_string({get('aac_event_sig')}, {state_signature('EventOption.GetText', 'EventOption.GetTooltip', 'EventOption.IsValid')}))"
     activate = f'''button = {{ name = aac_event_activate size = {{ 1 1 }} alpha = 0
         shortcut = confirm shortcut = confirm_2 enabled = "[{action_gate}]"
-        {set_value('aac_event_busy', "'yes'", 'onclick')}
+        {resolved()}
         onclick = "[EventOption.Select]" clicksound = "[EventOption.GetClickSound]" }}
         button = {{ name = aac_event_invalid_enter size = {{ 1 1 }} alpha = 0
             shortcut = confirm shortcut = confirm_2 enabled = "[And({option_gate}, Not({action_gate}))]" onclick = "[NOP]" }}'''
@@ -320,10 +370,10 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
                 shortcut = confirm shortcut = confirm_2 enabled = "[{tip_gate}]" onclick = "[NOP]" }}
             {tick('aac_event_row', row_tick + chr(10) + remembered)}
         }} }} }}'''
-    actual_presence = f'And(Not(GameHasMultiplePlayers), And({provider.visible}, Not(IsPauseMenuShown)))'
+    actual_presence = f'And(Not(GameHasMultiplePlayers), And({visible(provider)}, Not(IsPauseMenuShown)))'
     observer = f'''widget = {{ name = aac_event_presence_{provider.surface} size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{actual_presence}]"
-        {tick('aac_event_presence', guarded_set(f'aac_event_seen_{priority(provider)}', "'yes'", actual_presence))}
+        {tick('aac_event_presence', guarded_set(f'aac_event_seen_{priority(provider)}', "'yes'", actual_presence), resume=provider.insert)}
     }}'''
     # Diagnóstico (0.3.9, runs 387718d6 y ddd54237): la carta de aceptación de matrimonio tomó el
     # foco (AACW1) y nunca publicó nada. La sonda AACZ1 del HUD añade este estado: presencia,
@@ -339,16 +389,8 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
             visible = "[{actual_presence}]"
             {tick('aac_event_diagnosis', set_value(DIAGNOSIS, diagnosis), duration='0.25')}
         }}'''
-    if provider.surface == 'court_event':
-        # Corte real (0.6.23, prueba del 30 de octubre): con el evento de corte abierto desde antes de entrar en la corte, ni
-        # trigger_on_create ni _show de aac_event_claim reclamaron el foco (sonda: «p1 … s0 … fcampaign» y luego froyal_court).
-        # El latido del diagnóstico, con esta misma visibilidad, sí corría: el reclamo va en un latido propio. Sin huella en la
-        # condición, para que una huella que no coincida no reclame en cada paso; los cambios de etapa siguen en aac_event_claim.
-        unclaimed = f"And({presence(provider)}, Not(And({EVENT_FOCUS}, GetVariableSystem.HasValue('aac_event_surface', '{provider.surface}'))))"
-        observer += f'''widget = {{ name = aac_event_claim_tick_{provider.surface} size = {{ 1 1 }} alwaystransparent = yes
-        visible = "[{actual_presence}]"
-        {tick('aac_event_claim_tick', claim.replace(presence(provider), unclaimed))}
-    }}'''
+    if provider.insert:
+        observer += insert_claim(provider, claim, inspecting, actual_presence)
     transitioning = f'And({presence(provider)}, EventWindowData.IsShowingTransition)'
     lifecycle = f'''widget = {{ name = aac_event_transition_generation size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{transitioning}]"
@@ -360,7 +402,7 @@ def widgets(provider: Provider, session: str, *, window_probe: bool = False) -> 
         state = {{ name = _show duration = 0.01 {claim} }}
         state = {{ name = aac_event_initial trigger_on_create = yes duration = 0.02 {claim.replace(presence(provider), needs_claim)} }}
         {transition_states}
-        {claim_widget} {lifecycle} {first} {last} {repeat} {text_rows} {passive} {rows} {publications} {event_names.persons(session, provider.surface, live) if provider.portraits else ''}
+        {claim_widget} {lifecycle} {first} {last} {repeat} {text_rows} {passive} {rows} {publications} {event_names.persons(session, provider.surface, live, provider.insert) if provider.portraits else ''}
         {tick('aac_event_root', root_tick)}
     }}'''
 
@@ -426,7 +468,7 @@ def campaign(source: str, session: str, *, trace: bool = False, window_probe: bo
         ('aac_generation', f"Concatenate({get('aac_generation')}, 'g')"), ('aac_revision', "'r'"),
         ('aac_campaign_focus', f"Select_CString({event_names.INSPECTING}, 'native', 'campaign')"), ('aac_window', "'campaign'"),
         ('aac_stack', "'campaign'"), ('aac_event_priority', "'0'"),
-        ('aac_event_cursor', "'campaign'"), ('aac_event_sig', "''")))
+        ('aac_event_cursor', "'campaign'"), ('aac_event_sig', "''"), (event_names.DONE, "''")))
     # La bandera de transición se captura antes de mutar el foco.
     changes = set_value('aac_event_return', f"Select_CString({initialize}, 'yes', '')") + '\n' + changes.replace(initialize, "GetVariableSystem.HasValue('aac_event_return', 'yes')")
     publication = publish(session, 'campaign', 'campaign', "'Campaña'", "''", "'(bool)yes'",
@@ -614,7 +656,7 @@ def frontend(source: str) -> str:
         for name in ('aac_campaign_active', 'aac_campaign_focus', 'aac_event_priority',
                      'aac_event_alive', 'aac_event_surface', 'aac_event_busy',
                      'aac_activity_window_active', 'aac_locale_window_active', 'aac_court_window_active',
-                     'aac_event_seen_1', 'aac_event_seen_2', 'aac_event_seen_3',
+                     TICK_FINGERPRINT, event_names.DONE, *event_names.person_variables(), 'aac_event_seen_1', 'aac_event_seen_2', 'aac_event_seen_3',
                      'aac_event_pending', 'aac_event_pending_transition', 'aac_nm_edit', 'aac_nm_fin',
                      'aac_clock_pending', 'aac_clock_outbox', 'aac_console_last', 'aac_console_retry',
                      # 0.6.22.1: el emisor de la partida empieza la siguiente sin mensaje ni enfriamiento a medias.
@@ -629,7 +671,7 @@ def frontend(source: str) -> str:
     return apply_edits(source, edits)
 
 
-def observe_parent(source: str, root_name: str, variable: str) -> str:
+def observe_parent(source: str, root_name: str, variable: str, active_event: str = '') -> str:
     root = next(b for b in parse(source).children if b.get('name') == root_name)
     edits: list[tuple[int, int, str]] = []
     for state in root.children:
@@ -638,6 +680,14 @@ def observe_parent(source: str, root_name: str, variable: str) -> str:
             edits.append((state.closing, state.closing, '\n' + set_value(variable, value, 'on_start')))
     if len(edits) != 2:
         raise ValueError(f'Ciclo de vida de ventana no reconocido: {root_name}')
+    if active_event:
+        # 0.16.2: la marca no depende solo de _show; un latido la repone mientras la ventana tenga un evento.
+        beat = set_value(variable, f"Select_CString({active_event}, 'yes', {get(variable)})")
+        edits.append((root.closing, root.closing, f'''
+    widget = {{ name = {variable}_beat size = {{ 1 1 }} alwaystransparent = yes
+        {tick(variable + '_beat', beat, resume=True)}
+    }}
+'''))
     return apply_edits(source, edits)
 
 
@@ -726,6 +776,12 @@ def observe_expansion(source: str) -> str:
                 '\n' + guarded_set('aac_event_sig', "''", EVENT_FOCUS, 'onclick') + '\n'))
     if len(edits) != 3:
         raise ValueError('Los tres receptores nativos de Alt+E cambiaron.')
+    # 0.16.3: Mayús+número y el clic nativo también resuelven el evento; la marca va delante de su Select.
+    selects = [(p, b) for b in parse(source).descendants() for p in b.properties
+               if p.key == 'onclick' and p.value == '[EventOption.Select]']
+    if len(selects) != 3:
+        raise ValueError(f'Botones nativos de opción no reconocidos: {len(selects)}')
+    edits += [(p.start, p.start, resolved() + '\n') for p, _ in selects]
     # SubTabShortcut es compartida con el HUD y cede en evento. Esta instancia
     # nativa de vista previa sobrescribe ese enabled con su propio contexto.
     preview = [b for b in parse(source).descendants()
@@ -780,8 +836,8 @@ def generate(game: Path, output: Path, session: str, enabled: bool,
         source = target.read_text(encoding='utf-8-sig') if relative in overlays else (game/'game'/relative).read_text(encoding='utf-8-sig')
         if enabled:
             parent = {
-                'gui/window_activity.gui': ('activity_window', 'aac_activity_window_active'),
-                'gui/window_activity_locale.gui': ('activity_locale_window', 'aac_locale_window_active'),
+                'gui/window_activity.gui': ('activity_window', 'aac_activity_window_active', 'ActivityWindow.HasActiveEvent'),
+                'gui/window_activity_locale.gui': ('activity_locale_window', 'aac_locale_window_active', 'ActivityLocaleWindow.HasActiveEvent'),
                 'gui/window_royal_court.gui': ('royal_court_window', 'aac_court_window_active'),
             }.get(relative)
             if parent:

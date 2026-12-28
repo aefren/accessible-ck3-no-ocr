@@ -12,13 +12,26 @@ Las expresiones se evalúan con Character en contexto (datacontext de la fila).
 """
 from __future__ import annotations
 
-from gui_expr import signed, years
+from gui_expr import decimal, signed, years
 from sheet_engine import Act, Rows
 from shortcut_diagnostics import join
 
 ROW_CONTEXT = 'CharacterListItem.GetCharacter'
 # Habilidades en el orden de la fila nativa (widget_character_list_item).
 SKILLS = ('diplomacy', 'martial', 'stewardship', 'intrigue', 'learning', 'prowess')
+
+# Salud en palabras del juego (HEALTH_STATE_LEVELS_VALUES: 0, 1, 3, 5, 7; la base es 5 = «Normal»). GetHealthInfo es un
+# tooltip de varias líneas con las fuentes de salud (run del 20 de octubre): demasiado largo para la fila.
+def _health_state() -> str:
+    h = 'Character.GetHealth'
+    result = "'excelente'"
+    for limit, word in ((7, 'buena'), (5, 'normal'), (3, 'mala'), (1, 'a punto de morir'), (0, 'agonizando')):
+        result = f"Select_CString(GreaterThan_CFixedPoint({h}, '(CFixedPoint){limit}'), {result}, '{word}')"
+    return result
+
+
+HEALTH_STATE = _health_state()
+HEALTH_DETAIL = join(["'Salud '", decimal('Character.GetHealth'), "': '", 'Character.GetHealthInfo'])
 
 
 def optional(value: str) -> str:

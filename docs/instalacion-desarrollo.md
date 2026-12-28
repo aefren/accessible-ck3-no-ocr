@@ -1,19 +1,21 @@
 # Instalación de desarrollo
 
-## Estado actual (0.9.1, 6 de diciembre de 2026)
+## Instalación de 0.14.0 experimental (23 de diciembre de 2026)
 
 Hay dos formas de instalar. Los pasos para el jugador están en [ESTADO.md](../ESTADO.md#instalar-jugar-y-desinstalar).
 
-- **Desde el código fuente** (esta página): `dev_install.bat`, `dev_start.bat`, `start.bat` y `dev_uninstall.bat`, en la raíz del proyecto. Requieren el `python` del PATH, probado con 3.12, con numpy y Pillow. `dev_install.bat` genera el mod a partir de la copia de CK3 del jugador (unos 80 s, más la copia) y lo instala.
+- **Desde el código fuente**. Usa Python 3 con numpy y Pillow. `dev_install.bat` genera o reutiliza el mod y lo instala con CK3 cerrado. `-Rebuild` fuerza la generación. `dev_prepare.bat` permite prepararla sin instalar, incluso con CK3 abierto. Consulta [cómo se reutiliza la generación](dev-install-reutilizable-1.13.5.md).
 - **Con el paquete de una release**: `install.bat`, `start.bat` y `uninstall.bat` usan los mismos scripts en modo release, con su propio Python y el mod ya generado. `install.bat` comprueba la versión y los archivos contratados del juego y copia; no genera. Detalle en [release-local-0.9.1.md](release-local-0.9.1.md).
 
-Cambios de 0.9.1 que afectan a los dos caminos:
+Ambos caminos admiten CK3 1.21.x. El paquete se generó con 1.21.2. Para jugar abre primero el lector y ejecuta `start.bat`. Desde el repositorio también puedes usar `dev_start.bat` para depurar y `dev_uninstall.bat` para desinstalar. La compañera usa [Prism](migracion-prism.md).
 
 - El juego se busca primero en las bibliotecas que declara Steam (registro y `steamapps\libraryfolders.vdf`) y después en `C:\Program Files (x86)\Steam\…` y `D:\SteamLibrary\…`. `-GameRoot` sigue sirviendo para otra carpeta.
 - En modo release, los errores se dicen en una línea («Error: …») y los mensajes nombran `install.bat`.
-- `tests/test-dev-install.ps1` pasa el primer caso (instalar, actualizar y desinstalar) y se detiene en el segundo («actualizar la sonda 0.3.8»: «Inventario de instalación incompatible»), un fallo previo a 0.9.1.
+- En las [pruebas del tutorial](tutorial-1.13.8.md) pasaron los 47 casos de instalación aislada y los 12 de arranque simulado.
 
-Lo que sigue es el historial de la instalación de desarrollo desde 0.1.x. Las versiones y recuentos de pruebas que cita son de su fecha; la sección «Archivos gestionados» sigue vigente.
+## Historial de la instalación desde 0.1.x
+
+Los pasos, inventarios, lectores y resultados siguientes corresponden a sus respectivas versiones.
 
 **Actualización posterior: 0.1.8 instalada.** Corrige la navegación de colecciones y conserva las protecciones anteriores. [Pruebas, instalación y pendientes](navegacion-colecciones-0.1.8.md). Los estados de versión siguientes son históricos.
 

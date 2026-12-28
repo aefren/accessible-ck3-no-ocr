@@ -58,14 +58,19 @@ def header(key: str, category: str, label: str) -> Scalar:
 
 # --- personajes fijados ---
 UNPIN = Act('Character.ToggleCharacterPinned', said=join(["'Quitado de la barra lateral: '", 'Character.GetUINameNoTooltip']))
+# 0.16.5 (pedido del jugador): la guerra va delante del nombre, para encontrar rápido a quien está en guerra; después, fuerza
+# militar, opinión y edad. La fila termina con la tecla que lo quita. Un muerto con títulos no tiene fuerza militar.
 PINNED_TEXT = join([
-    'Character.GetUINameNoTooltip', "', '", years('Character.GetAge'),
-    optional('Character.IsDeadAndValid', "Select_CString(Character.IsFemale, ', muerta', ', muerto')"),
+    optional('Character.IsAtWar', "'En guerra, '"),
+    'Character.GetUINameNoTooltip',
+    optional('And(Character.HasLandedTitles, Character.IsAlive)', join(["', fuerza militar '", 'Character.GetMilitaryStrengthText'])),
     optional('Character.IsAlive', join(["', opinión '", signed('Character.GetOpinionOf(GetPlayer)')])),
-    optional('Character.IsAtWar', "', en guerra'"),
+    "', '", years('Character.GetAge'),
+    optional('Character.IsDeadAndValid', "Select_CString(Character.IsFemale, ', muerta', ', muerto')"),
     optional("Not(EqualTo_string(Character.GetRelationToString(GetPlayer), ''))",
              join(["', '", 'Character.GetRelationToString(GetPlayer)'])),
-    optional('Character.HasLandedTitles', join(["', fuerza militar '", 'Character.GetMilitaryStrengthText']))])
+    "'. Ctrl+Intro: quitar'"])
+DEAD_HAS_NO_MENU = "'Un personaje muerto no tiene interacciones. Ctrl+Intro: quitar de la barra lateral'"
 # --- ejércitos ---
 COMMANDER = 'Army.GetCommander'
 ARMY_TEXT = join([
@@ -108,7 +113,8 @@ CATEGORIES = (
         Scalar('pinned_none', "Localize('OUTLINER_NO_PINNED_CHARACTERS')",
                f"And({shown('pinned_character')}, IsDataModelEmpty(Outliner.GetPinnedCharacters))"),
         Rows('pinned_rows', 'Outliner.GetPinnedCharacters', PINNED_TEXT, 'Character.GetRelationToStringExtended(GetPlayer)',
-             person=True, available=shown('pinned_character'), ctrl=(UNPIN,)),
+             person=True, available=shown('pinned_character'), ctrl=(UNPIN,),
+             menu_or=('Character.IsAlive', DEAD_HAS_NO_MENU)),
     )),
     Category('armies', "Localize('OUTLINER_ARMIES')", (
         header('armies', 'unit', "Localize('OUTLINER_ARMIES')"),
