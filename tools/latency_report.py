@@ -168,6 +168,100 @@ def transport_report(entries: list[dict], rows: list[dict], detail: bool = False
     return lines
 
 
+# Una consulta de la compañera a CK3 dura como mucho lo que tarde el fotograma; el margen separa el cálculo del envío.
+SEND_BEFORE, SEND_AFTER = 0.12, 0.08
+MOVES = ('up', 'down', 'page_up', 'page_down')
+
+
+def view_report(entries: list[dict], rows: list[dict]) -> list[str]:
+    """AACVP1 (tools/view_probe.py): tamaño de comando admitido, coste de la vista y congelamientos reales.
+
+    El coste es el tiempo que CK3 estuvo ocupado por encima de un fotograma, por segundo, frente al control, que hace lo
+    mismo sin calcular ningún dato. La consulta más larga no sirve: la tapa cualquier bloqueo periódico (sesión c76aaca9,
+    unos 100 ms cada 0,18 s, también en el control). Una medida con una tecla en medio no cuenta.
+    """
+    if not any(e.get('event') == 'start' and e.get('view_probe') for e in entries):
+        return []
+    probes = [e for e in entries if e.get('event') == 'view_probe']
+    pings = sorted((start, length) for e in probes for start, length in e.get('pings', ()))
+    pressed = sorted(e['input_perf'] for e in entries if e.get('event') == 'key_input' and 'input_perf' in e)
+
+    def longest(begin: float, finish: float) -> float | None:
+        inside = [length for start, length in pings if start < finish and start + length / 1000 > begin]
+        return max(inside) if inside else None
+
+    frame = median([length for _, length in pings]) if pings else 0.0
+
+    def busy(begin: float, finish: float) -> float | None:
+        inside = [length for start, length in pings if start < finish and start + length / 1000 > begin]
+        return sum(max(0, length - frame - 1) for length in inside) / (finish - begin) if inside else None
+
+    def described(values: list[float]) -> str:
+        return f'mediana {median(values):.1f} ms, máximo {max(values):.1f} ms' if values else 'sin medidas'
+
+    lines = []
+    sizes = [e for e in probes if e['stage'] == 'size']
+    intact = [e['expected'] for e in sizes if e['intact']]
+    lines.append(f"Comandos de tamaño creciente: {len(sizes)}. Mayor recibido entero: {max(intact, default=0)} bytes.")
+    for e in sizes:
+        stall = longest(e['read_perf'] - SEND_BEFORE, e['read_perf'] + SEND_AFTER)
+        lines.append(f"  {e['expected']} bytes: {'entero' if e['intact'] else 'cortado en ' + str(e['received'])}, "
+                     f"{'sin consultas' if stall is None else f'CK3 ocupado {stall:.1f} ms'}")
+    views = [e for e in probes if e['stage'] == 'view']
+    by_kind: dict[str, dict[str, list]] = {}
+    skipped = 0
+    for before, view in zip([None, *views], views):
+        if before is None or view['phase'] != before['phase'] + 1:
+            continue        # la primera medida no tiene comienzo conocido
+        begin, finish = before['read_perf'] + SEND_AFTER, view['read_perf']
+        if bisect_right(pressed, finish + SEND_AFTER) > bisect_left(pressed, begin - SEND_AFTER):
+            skipped += 1
+            continue
+        kind = by_kind.setdefault(view['kind'], {'bytes': [], 'items': [], 'busy': []})
+        kind['bytes'].append(view['bytes'])
+        kind['items'].append(view['items'])
+        # Desde la medida anterior hasta después del envío: calcular, unir y enviar.
+        if (value := busy(begin, finish + SEND_AFTER)) is not None:
+            kind['busy'].append(value)
+    lines.append(f"Medidas de la vista de F1: {len(views)}, {skipped} descartadas por una tecla.")
+    for name, kind in by_kind.items():
+        lines.append(f"  {name}: {len(kind['bytes'])} válidas, {median(kind['items']):g} datos, {median(kind['bytes']):g} bytes. "
+                     f"CK3 ocupado de más por segundo: {described(kind['busy'])}.")
+    if empty := [name for name, kind in by_kind.items() if name != 'control' and not median(kind['items'])]:
+        lines.append(f"Prueba no válida, sin ningún dato en: {', '.join(empty)}. Su coste no es bajo: no se calculó.")
+    if invalid := sum(e['stage'] == 'invalid' or not e['complete'] for e in probes):
+        lines.append(f'Mensajes de la sonda inválidos o cortados: {invalid}.')
+    # Bloqueos cortos que se repiten solos: el trabajo fijo de la interfaz, haya teclas o no.
+    ends = [start + length / 1000 for start, length in pings if length > 4 * frame and views and start > views[0]['read_perf']]
+    if len(ends) > 20:
+        lines.append(f"Bloqueo periódico en la partida: {median([l for s, l in pings if l > 4 * frame]):.0f} ms "
+                     f"cada {median([b - a for a, b in zip(ends, ends[1:])]):.3f} s.")
+    stalls = [e for e in entries if e.get('event') == 'game_stall']
+    lengths = [e['ms'] for e in stalls]
+    lines.append(f"Congelamientos de CK3 de 0,1 s o más: {len(stalls)}, {described(lengths)}. "
+                 f"De más de un segundo: {sum(ms > 1000 for ms in lengths)}.")
+    if not stalls:
+        lines.append('Ni siquiera al cargar la partida: la consulta no ve el trabajo de CK3 y los costes no valen.')
+    slow = [r for r in rows if r['key'] in MOVES and r['game_ms'] is not None and r['game_ms'] > 500]
+    # Una hoja pesada también congela CK3, porque se calcula en el hilo de la interfaz: lo que separa las causas es si el
+    # congelamiento ya estaba cuando se pulsó la tecla.
+    causes: Counter[str] = Counter()
+    for row in slow:
+        during = [s for s in stalls if s['start'] < row['read_perf'] and s['end'] > row['input_perf']]
+        overlap = lambda s: min(s['end'], row['read_perf']) - max(s['start'], row['input_perf'])
+        main = max(during, key=overlap, default=None)
+        # Uno breve dentro de una espera larga no la explica.
+        if main is not None and overlap(main) < (row['read_perf'] - row['input_perf']) / 2:
+            main = None
+        causes['none' if main is None else 'before' if main['start'] < row['input_perf'] else 'after'] += 1
+    lines.append(f"Flechas y Av/Re Pág con respuesta: {sum(r['key'] in MOVES and r['game_ms'] is not None for r in rows)}. "
+                 f"De más de 0,5 s: {len(slow)}. "
+                 f"CK3 ya estaba congelado al pulsar, y la copia ayudaría: {causes['before']}. "
+                 f"Se congeló después de pulsar, al calcular o al escribir el mensaje: {causes['after']}. "
+                 f"Sin un congelamiento que lo explique, por turnos de envío o pocos fotogramas: {causes['none']}.")
+    return lines
+
+
 def debug_stats(path: Path, entries: list[dict] | None = None) -> list[str]:
     data = path.read_bytes()
     lines = [line for line in data.split(b'\n') if b'Running console command: help help AAC' in line]
@@ -225,6 +319,8 @@ def main() -> None:
     if args.transport and not transport:
         print('Sesión sin traza de campaña AACTX1.')
     for line in transport:
+        print(line)
+    for line in view_report(entries, rows):
         print(line)
     if args.rows:
         print('Tecla, ' + ', '.join(field for field, _ in STAGES) + ', texto')

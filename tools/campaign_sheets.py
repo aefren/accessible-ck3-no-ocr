@@ -681,7 +681,9 @@ FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('charac
                 ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'),
                 ('trade_planner', 'results'),
                 ('commander', 'filters'), ('designate_heir', 'filters'), ('scheme_agent', 'filters'), ('find_vassal', 'filters'),
-                ('tax_slot', 'filters'), ('guests', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'))
+                ('tax_slot', 'filters'), ('guests', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'),
+                # 0.18.6: Inicio y Fin en Cargar partida; sin ceder, el Inicio nativo movía la cámara a la capital detrás del menú.
+                ('pause_load', 'load_window'))
 
 
 def filter_keys_gate() -> str:

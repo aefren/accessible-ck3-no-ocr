@@ -46,6 +46,22 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.18.6 experimental · Más avisos al cargar una partida
+
+En Cargar partida, cada fila dice si la partida no admite logros y si puede cerrar el juego. Mayús+V explica el motivo cuando el juego lo da. Inicio y Fin saltan a la primera partida y al último botón. Probado en una partida.
+
+## 0.18.5 experimental · Cargar una partida desde el menú de pausa
+
+A veces, al cargar otra partida desde el menú de pausa, el mod se quedaba mudo hasta volver al menú principal o reiniciar el juego. Ahora empieza limpio en cada carga y, si se atasca, se recupera solo en poco más de un segundo. Probado en una partida con dos cargas.
+
+## 0.18.4 experimental · Las ventanas cerradas dejan de frenar el juego
+
+El mod revisaba todas sus ventanas varias veces por segundo, también las cerradas, y eso frenaba a CK3 durante toda la partida. Ahora solo revisa las que están en uso. El arranque vacía además el historial de la consola, que crecía sin límite. En la primera prueba, los bloqueos de una décima de segundo pasaron de 205 a ninguno en poco más de un minuto.
+
+## 0.18.3 experimental · Flechas más ligeras en F1
+
+Arriba y Abajo dan la mitad de trabajo al juego en la ficha de personaje. El recorrido no cambia. Falta medir en una partida si responden antes. Se añade una prueba de desarrollo, que no va en la versión normal, para saber por qué el mod se queda mudo cuando CK3 se congela.
+
 ## 0.18.2 experimental · Atajos con Ctrl que no respondían
 
 Ctrl+Arriba y Ctrl+Abajo fallaban en una de cada tres pulsaciones. Se quita la comprobación que lo causaba, también en Ctrl+Intro, Ctrl+Inicio y Ctrl+Fin. Probado en una partida: responden 42 de 43 pulsaciones.

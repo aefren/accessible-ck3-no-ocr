@@ -27,6 +27,8 @@ TEXTS = {
     'per_month': ' al mes',
     'battle': '{0} bajas, {1} soldados contra {2} soldados, {3} bajas',
     # Avisos comunes (main.py).
+    'view_probe_ready': 'Medición del menú terminada. Ya puedes cargar la partida.',
+    'view_probe_done': 'Prueba de medición terminada.',
     'event_keyboard_error': 'La protección del teclado de eventos no está disponible. El error quedó registrado.',
     'menu_reconnected': 'Se ha reiniciado la conexión con el menú.',
     'character_field_error': 'No se pudo leer este campo de la ficha. Puedes pasar al siguiente o volver con Escape. El error quedó registrado.',

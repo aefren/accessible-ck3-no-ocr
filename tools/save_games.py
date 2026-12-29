@@ -20,16 +20,22 @@ def optional(condition: str, text: str) -> str:
     return f"Select_CString({condition}, {text}, '')"
 
 
+def no_achievements(item: str = ITEM) -> str:
+    """El trofeo tachado de la fila: por las reglas de la partida o por otro motivo (dos iconos, nunca a la vez)."""
+    return f'Or({item}.HasAchievementBlockingGameRules, Not({item}.CanGetAchievements))'
+
+
 def flags(item: str = ITEM) -> str:
-    """Marcas de la partida, cada una tras una coma: Ironman, nube, multijugador y lo que impide cargarla."""
+    """Marcas de la partida, cada una tras una coma: Ironman, nube, multijugador, lo que impide cargarla y sin logros."""
     return join([
         optional(f'{item}.IsIronmanSave', "', Ironman'"),
         optional(f'{item}.IsCloudSave', "', en la nube'"),
         optional(f'{item}.IsMultiplayer', "', multijugador'"),
-        optional(f'Not({item}.IsValid)', "', no válida'"),
+        optional(f'Not({item}.IsValid)', "', no válida, puede cerrar el juego'"),
         optional(f'{item}.HasMissingDLCs', "', faltan DLC'"),
         optional(f'{item}.HasMissingMods', "', faltan mods'"),
-        optional(f'{item}.IsDifferentVersion', "', otra versión del juego'")])
+        optional(f'{item}.IsDifferentVersion', "', otra versión del juego'"),
+        optional(no_achievements(item), "', sin logros'")])
 
 
 def row(item: str = ITEM, selected: bool = False) -> str:
@@ -42,7 +48,11 @@ def row(item: str = ITEM, selected: bool = False) -> str:
 
 
 def detail(item: str = ITEM) -> str:
-    """Lo que enseña la ventana de cargar de la partida elegida: personaje, título, casa, fechas y versión."""
+    """Lo que enseña la ventana de cargar de la partida elegida: personaje, título, casa, fechas, versión y avisos.
+
+    0.18.6: jugadores de una partida multijugador, partida no válida, reglas que bloquean los logros y el aviso de que
+    cargarla los desactivaría (partida con logros y otra suma de comprobación del juego). Los avisos son los del juego.
+    """
     return join([
         "'Jugador: '", cut(f'{item}.GetPlayerName'),
         optional(f'{item}.HasValidCharacterToShow', join(["'. Casa: '", cut(f'{item}.GetHouseName')])),
@@ -52,5 +62,10 @@ def detail(item: str = ITEM) -> str:
         "'. Versión: '", cut(f'{item}.GetVersionName'),
         optional(f'{item}.HasMissingDLCs', join(["'. '", f'{item}.GetMissingDLCInfo'])),
         optional(f'{item}.HasMissingMods', join(["'. '", f'{item}.GetMissingMods'])),
-        optional(f'Not({item}.CanGetAchievements)', "'. Sin logros'"),
+        optional(f'{item}.IsMultiplayer', join(["'. Jugadores: '", f'IntToString({item}.GetNumberOfPlayers)'])),
+        optional(f'Not({item}.IsValid)', join(["'. '", "Localize('LOAD_INVALID_TOOLTIP')"])),
+        f"Select_CString({item}.CanGetAchievements, '. Con logros', '. Sin logros')",
+        optional(f'{item}.HasAchievementBlockingGameRules', join(["'. '", f'{item}.GetAchievementBlockingGameRulesInfo'])),
+        optional(f'And({item}.CanGetAchievements, Not(IsGameChecksumOk))',
+                 join(["'. '", "Localize('GAME_CHECKSUM_CHANGED_FROM_SAVE_FILE')"])),
         "'.'"])

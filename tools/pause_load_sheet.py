@@ -62,7 +62,7 @@ def segments(window: str, on_load: str, ready: str) -> tuple[tuple, Act]:
 
 
 SEGMENTS, LOAD = segments(W, f'{W}.OnLoad', READY)
-CATEGORIES = (Category('load_window', "Localize('LOAD_GAME')", SEGMENTS, empty="'Cargar partida vacío.'"),)
+CATEGORIES = (Category('load_window', "Localize('LOAD_GAME')", SEGMENTS, empty="'Cargar partida vacío.'", edges=True),)
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_pause_load_sheet', identity="'load'",
     categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES, confirm=(LOAD,), ceded=(f'[{W}.OnLoad]',))

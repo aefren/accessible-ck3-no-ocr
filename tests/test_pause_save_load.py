@@ -15,6 +15,8 @@ from test_main_tab_sheets import BINDINGS, GAME, GUI, SESSION, harness  # noqa: 
 from test_pause_menu_sheet import LOC  # noqa: E402
 
 LOC = {**LOC, 'SAVE': 'Guardar', 'SAVE_WINDOW_OVERWRITE': 'Sobrescribir', 'START_IRONMAN_SAVE': 'Iniciar Ironman',
+       'LOAD_INVALID_TOOLTIP': '#X Partida no válida. Puede provocar cierres.#!',
+       'GAME_CHECKSUM_CHANGED_FROM_SAVE_FILE': 'Cargarla desactivará los logros.',
        'CANCEL': 'Cancelar', 'LOAD': 'Cargar', 'SAVE_TO_CLOUD_LABEL': 'Guardar en la nube'}
 
 
@@ -33,7 +35,8 @@ def save_item(name, player='Ragnar', **values):
                 HasMissingDLCs=False, HasMissingMods=False, IsDifferentVersion=False, IsSelected=False,
                 HasValidCharacterToShow=True, GetHouseName='Lodbrok', GetTitleName='Conde de Kent',
                 GetDate=Obj(GetString='1066.9.15'), GetLastPlayed='ayer', GetVersionName='1.20.1.2',
-                GetMissingDLCInfo='', GetMissingMods='', CanGetAchievements=True)
+                GetMissingDLCInfo='', GetMissingMods='', CanGetAchievements=True,
+                HasAchievementBlockingGameRules=False, GetAchievementBlockingGameRulesInfo='', GetNumberOfPlayers=1)
     item = Live(**{**base, **values})
     item.selected = []
     item.live = {'Select': lambda: item.selected.append(name)}
@@ -41,7 +44,7 @@ def save_item(name, player='Ragnar', **values):
 
 
 def environment(**extra):
-    return dict(IsPauseMenuShown=True, Localize=lambda key: LOC.get(key, key), GetString_CUTF8String=lambda text: text, **extra)
+    return dict(IsPauseMenuShown=True, IsGameChecksumOk=True, Localize=lambda key: LOC.get(key, key), GetString_CUTF8String=lambda text: text, **extra)
 
 
 class SaveSheetTests(unittest.TestCase):
@@ -68,7 +71,7 @@ class SaveSheetTests(unittest.TestCase):
     def test_it_opens_with_its_name_and_walks_the_window_in_order(self):
         self.assertEqual(self.open(), 'Guardar partida. Nombre propuesto: ragnar_1066_09_15.')
         self.assertEqual([self.h.speak('_down') for _ in range(7)], [
-            'Guardar en la nube: sí.', 'antigua, Ragnar.', 'rota, Ragnar, Ironman, no válida.', 'Mostrar no válidos: no.',
+            'Guardar en la nube: sí.', 'antigua, Ragnar.', 'rota, Ragnar, Ironman, no válida, puede cerrar el juego.', 'Mostrar no válidos: no.',
             'Cancelar, tecla Escape.', 'Guardar, tecla Control Intro.', 'Guardar, tecla Control Intro.'])
 
     def test_an_invalid_name_overwriting_and_saving_are_read(self):
@@ -93,7 +96,7 @@ class SaveSheetTests(unittest.TestCase):
         self.h.speak('_down')
         self.assertEqual(self.h.speak('_shift_v', IsShiftDown=True),
                          'Jugador: Ragnar. Casa: Lodbrok. Título: Conde de Kent. Fecha: 1066.9.15. Última vez jugada: ayer. '
-                         'Versión: 1.20.1.2.')
+                         'Versión: 1.20.1.2. Con logros.')
 
     def test_enter_on_the_name_starts_editing_and_the_sheet_keys_step_aside(self):
         self.open()
@@ -205,6 +208,46 @@ class LoadSheetTests(unittest.TestCase):
         self.assertEqual([self.h.speak('_down') for _ in range(5)], [
             'dos, Ragnar, faltan DLC.', 'Mostrar partidas no válidas: no.', 'Volver, tecla Escape.',
             'Borrar todas las partidas, solo con el ratón.', 'Cargar, tecla Control Intro, no disponible.'])
+
+    def test_home_and_end_jump_to_the_first_game_and_to_the_last_control(self):
+        # 0.18.6: desde una fila, desde un botón y en los propios extremos.
+        self.open()
+        self.assertEqual(self.h.speak('_end'), 'Cargar, tecla Control Intro, no disponible.')
+        self.assertEqual(self.h.speak('_end'), 'Cargar, tecla Control Intro, no disponible.')
+        self.assertEqual(self.h.speak('_home'), 'uno, Ragnar.')
+        self.assertEqual(self.h.speak('_home'), 'uno, Ragnar.')
+        self.h.speak('_down')
+        self.assertEqual(self.h.speak('_home'), 'uno, Ragnar.')
+        self.assertEqual(self.calls, [])
+        self.assertIn(('pause_load', 'load_window'), campaign_sheets.FILTER_VIEWS)      # cede el Inicio nativo (cámara)
+
+    def test_what_affects_loading_a_game_is_read(self):
+        # 0.18.6: el trofeo tachado de la fila y, con Mayús+V, el motivo y los avisos del panel de la derecha.
+        self.open()
+        item, detail = self.items[0], lambda: self.h.speak('_shift_v', IsShiftDown=True)
+        def row():
+            self.h.speak('_down')
+            return self.h.speak('_up')
+        self.assertEqual(row(), 'uno, Ragnar.')
+        item.CanGetAchievements = False
+        self.assertEqual(row(), 'uno, Ragnar, sin logros.')
+        self.assertTrue(detail().endswith('Versión: 1.20.1.2. Sin logros.'))
+        item.HasAchievementBlockingGameRules, item.GetAchievementBlockingGameRulesInfo = True, 'Regla: herencia igualitaria'
+        self.assertEqual(row(), 'uno, Ragnar, sin logros.')
+        self.assertTrue(detail().endswith('Sin logros. Regla: herencia igualitaria.'))
+        # Las reglas solas ya muestran el trofeo tachado.
+        item.CanGetAchievements = True
+        self.assertEqual(row(), 'uno, Ragnar, sin logros.')
+        item.HasAchievementBlockingGameRules = False
+        self.h.e.environment['IsGameChecksumOk'] = False
+        self.assertEqual(row(), 'uno, Ragnar.')
+        self.assertTrue(detail().endswith('Con logros. Cargarla desactivará los logros.'))
+        item.CanGetAchievements = False
+        row()
+        self.assertNotIn('Cargarla', detail())
+        item.IsMultiplayer, item.GetNumberOfPlayers, item.IsValid = True, 3, False
+        self.assertEqual(row(), 'uno, Ragnar, multijugador, no válida, puede cerrar el juego, sin logros.')
+        self.assertTrue(detail().endswith('Jugadores: 3. Partida no válida. Puede provocar cierres. Sin logros.'))
 
     def test_enter_on_a_game_chooses_it_and_never_loads(self):
         self.open()

@@ -42,7 +42,7 @@ class FrontLoadSheetTests(unittest.TestCase):
         decoder = {'sheets': {fl.SHEET.window: campaign_sheets.manifest_entry(fl.SPEC, pl.contract())}}
         self.h = SheetHarness(self, fl.SHEET, SESSION, {'FrontEndLoadView.GetSaveGames': 'SaveGameItem'},
                               {'FrontEndLoadView.GetSelectedSavegame': 'SaveGameItem'}, decoder=decoder,
-                              environment=dict(HasGameStartedForTheFirstTime=False, FrontEndLoadView=self.view,
+                              environment=dict(HasGameStartedForTheFirstTime=False, IsGameChecksumOk=True, FrontEndLoadView=self.view,
                                                Localize=lambda key: LOC.get(key, key), GetString_CUTF8String=lambda text: text,
                                                PdxGuiTriggerAllAnimations=lambda name: None))
         self.h.e.values[fl.OPEN] = 'yes'
@@ -54,8 +54,14 @@ class FrontLoadSheetTests(unittest.TestCase):
     def test_it_opens_outside_the_game_and_walks_like_the_pause_menu_window(self):
         self.assertEqual(self.open(), 'Cargar partida. antigua, Ragnar. 1 de 2.')
         self.assertEqual([self.h.speak('_down') for _ in range(5)], [
-            'rota, Ragnar, no válida, faltan DLC.', 'Mostrar partidas no válidas: no.', 'Volver, tecla Escape.',
+            'rota, Ragnar, no válida, puede cerrar el juego, faltan DLC.', 'Mostrar partidas no válidas: no.', 'Volver, tecla Escape.',
             'Borrar todas las partidas, solo con el ratón.', 'Cargar, tecla Control Intro, no disponible.'])
+
+    def test_home_and_end_and_the_warnings_work_outside_the_game_too(self):
+        self.open()
+        self.assertEqual(self.h.speak('_end'), 'Cargar, tecla Control Intro, no disponible.')
+        self.items[0].CanGetAchievements = False
+        self.assertEqual(self.h.speak('_home'), 'antigua, Ragnar, sin logros.')
 
     def test_enter_chooses_and_ctrl_enter_loads_only_a_loadable_choice(self):
         self.open()
@@ -305,7 +311,7 @@ class FrontGenerationTests(unittest.TestCase):
         self.assertEqual(source.count('ExecuteConsoleCommand'), 2)
         self.assertIn(f"GetVariableSystem.Get('{ss.SAVED}')", source)
         self.assertEqual(self.manifest['front_menus']['load']['protocol'], 'AACPL1')
-        self.assertEqual(self.manifest['version'], '0.18.2-experimental')
+        self.assertEqual(self.manifest['version'], '0.18.6-experimental')
 
     def test_load_view_is_generated_with_the_event_guards_and_settings_window_still_never_calls_the_console(self):
         load = self.read('gui/frontend_load.gui')

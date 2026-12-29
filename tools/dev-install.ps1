@@ -5,6 +5,8 @@
     [switch]$TransportTrace,
     [switch]$CharacterProbe,
     [switch]$WindowProbe,
+    # 0.18.3: mide el coste de enviar la vista entera de F1 (tools/view_probe.py).
+    [switch]$ViewProbe,
     # 1.13.5: genera aunque nada haya cambiado.
     [switch]$Rebuild,
     # 1.13.5: solo deja la generación lista (out/dev-payload); no instala, así que vale con CK3 abierto.
@@ -23,7 +25,7 @@ try {
     if ($script:DevRelease) {
         # 0.9.1: la release trae el mod ya generado (app/payload). Solo se copia si el juego es exactamente
         # aquel para el que se generó: la versión y los archivos contratados.
-        if ($CollectionProbe -or $CharacterProbe -or $TransportTrace -or $WindowProbe) { throw 'The release does not include the development probes.' }
+        if ($CollectionProbe -or $CharacterProbe -or $TransportTrace -or $WindowProbe -or $ViewProbe) { throw 'The release does not include the development probes.' }
         $payload = Join-Path $repo 'payload'
         $manifestPath = Join-Path $payload 'aac-manifest.json'
         if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'The mod is missing from the release. Extract the complete release again.' }
@@ -41,6 +43,7 @@ try {
         }
         if ($Rebuild) { $buildArguments += '--rebuild' }
         if ($WindowProbe) { $buildArguments += '--window-probe' }
+        if ($ViewProbe) { $buildArguments += '--view-probe' }
         if ($TransportTrace) { $buildArguments += '--transport-trace' }
         if ($CollectionProbe) { $buildArguments += '--collection-probe' }
         if ($CharacterProbe) { $buildArguments += '--character-probe' }

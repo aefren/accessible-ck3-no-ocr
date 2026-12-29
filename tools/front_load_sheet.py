@@ -41,7 +41,7 @@ ON_BACK = f'[{W}.OnBack]'
 RETURN = 'aac_return_sub'
 NATIVE_ENABLED = '[Not( SaveGameItem.HasMissingDLCs )]'
 SEGMENTS, LOAD = pause_load_sheet.segments(W, ON_LOAD, READY)
-CATEGORIES = (Category('load_window', "Localize('LOAD_GAME')", SEGMENTS, empty="'Cargar partida vacío.'"),)
+CATEGORIES = (Category('load_window', "Localize('LOAD_GAME')", SEGMENTS, empty="'Cargar partida vacío.'", edges=True),)
 SHEET = FrontSheet(
     shown=LIVE, prefix=P, root=W, focus='front_load', window=SPEC.window, protocol=SPEC.protocol, outbox=OUTBOX,
     root_widget='aac_front_load_sheet', identity="'load'", opened=LIVE, categories=CATEGORIES, tabs=(), fixed_count=1,

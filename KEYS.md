@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.18.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 28 December 2026.
+Mod version: **0.18.6 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 29 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -43,7 +43,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 Since CK3 1.21 the 1, 2, 3, 4 and 0 keys do nothing in the main menu: use the arrows and Enter.
 
-**Load**: Up and Down browse the saves and buttons, Enter chooses a save, Shift+V reads its data, Ctrl+Enter loads it and Escape goes back to the menu.
+**Load**: Up and Down browse the saves and buttons, Enter chooses a save, Home and End go to the first save and the last button, Shift+V reads its data and warnings, Ctrl+Enter loads it and Escape goes back to the menu.
 
 **Settings**: the same keys as from the pause menu (see "Settings" below).
 
@@ -462,7 +462,7 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 
 **Save**: Enter on the name starts typing it (each letter is announced; Enter or Escape finish). Shift+V on an existing save gives its data. **Ctrl+Enter saves.**
 
-**Load**: Enter chooses a save or toggles "Show invalid saves"; Shift+V reads the save's data; **Ctrl+Enter loads**.
+**Load**: Enter chooses a save or toggles "Show invalid saves"; **Home and End** go to the first save and the last button; Shift+V reads the save's data and warnings; **Ctrl+Enter loads**.
 
 **Quit** (also with Alt+F4): Enter checks or unchecks saving before quitting; **Ctrl+Enter** on "Exit to main menu" or "Exit to desktop"; Enter or Escape cancel.
 

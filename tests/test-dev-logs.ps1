@@ -45,12 +45,35 @@ Test-Case 'reiniciar en cada arranque conservando partidas y diagnósticos ajeno
         Assert-True ([IO.File]::ReadAllText((Join-Path $profile $relative)) -ceq 'conservar') "Se modificó $relative"
     }
 }
+Test-Case 'vaciar el historial de la consola sin crearlo si no existe' {
+    $history = Join-Path $profile 'console_history.txt'
+    Assert-True (-not (Test-Path -LiteralPath $history)) 'Se creó un historial que no existía.'
+    [IO.File]::WriteAllText($history, 'help help AAC1|x|AAC_END| xxxx')
+    $logs = Reset-DevLogs $profile
+    Assert-True ($logs -is [hashtable]) 'Reset-DevLogs devuelve algo más que las rutas.'
+    Assert-True ((Get-Item -LiteralPath $history).Length -eq 0) 'No se vació el historial.'
+}
+Test-Case 'un historial retenido avisa y no impide arrancar' {
+    $history = Join-Path $profile 'console_history.txt'
+    [IO.File]::WriteAllText($history, 'retenido')
+    $locked = [IO.File]::Open($history, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try { $logs = Reset-DevLogs $profile -WarningVariable warned -WarningAction SilentlyContinue 3>$null } finally { $locked.Dispose() }
+    Assert-True (Test-Path -LiteralPath $logs.DebugLog -PathType Leaf) 'No se prepararon los registros.'
+    Assert-True ([IO.File]::ReadAllText($history) -ceq 'retenido') 'Se vació un archivo retenido.'
+    # OneDrive abre para leer y permite escribir a otros: en ese caso sí se vacía.
+    $shared = [IO.File]::Open($history, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    try { Reset-DevLogs $profile | Out-Null } finally { $shared.Dispose() }
+    Assert-True ((Get-Item -LiteralPath $history).Length -eq 0) 'No se vació con un lector que lo permite.'
+}
 Test-Case 'CK3 abierto impide truncar cualquier registro' {
     $debugPath = Join-Path $profile 'logs/debug.log'
     [IO.File]::WriteAllText($debugPath, 'en uso')
+    $history = Join-Path $profile 'console_history.txt'
+    [IO.File]::WriteAllText($history, 'en uso')
     $script:gameRunning = $true
     try { Assert-Throws { Reset-DevLogs $profile } } finally { $script:gameRunning = $false }
     Assert-True ([IO.File]::ReadAllText($debugPath) -ceq 'en uso') 'Se truncó un log activo.'
+    Assert-True ([IO.File]::ReadAllText($history) -ceq 'en uso') 'Se vació el historial con CK3 abierto.'
 }
 Test-Case 'un escritor anterior bloqueado conserva los logs anteriores' {
     $debugPath = Join-Path $profile 'logs/debug.log'

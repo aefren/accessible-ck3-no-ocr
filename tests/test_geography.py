@@ -462,6 +462,8 @@ class LobbyGuiTests(unittest.TestCase):
         self.assertEqual(e.values['aac_lobby_active'], '')
         self.assertIn('created', e.commands[0])
         self.assertIn('initialization_skipped', e.commands[-1])
+        # 0.18.5: cada carga vacía el emisor de la partida, sin tocar la consola otra vez.
+        self.assertEqual((e.values['aac_console_ready'], e.values['aac_pause_load_outbox']), ('', ''))
 
     def test_initialization_does_not_run_twice_or_after_hide(self):
         source, _ = adapt_lobby((GAME / 'game/gui/multiplayer_lobby.gui').read_text(encoding='utf-8-sig'), fixture(), SESSION)

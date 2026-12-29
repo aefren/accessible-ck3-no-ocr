@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.18.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 28 de diciembre de 2026.
+Versión del mod: **0.18.6 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 29 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -41,7 +41,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 Desde CK3 1.21 las teclas 1, 2, 3, 4 y 0 del menú principal ya no hacen nada: usa las flechas e Intro.
 
-**Cargar**: Arriba y Abajo recorren las partidas y los botones, Intro elige una partida, Mayús+V lee sus datos, Ctrl+Intro la carga y Escape vuelve al menú.
+**Cargar**: Arriba y Abajo recorren las partidas y los botones, Intro elige una partida, Inicio y Fin van a la primera partida y al último botón, Mayús+V lee sus datos y avisos, Ctrl+Intro la carga y Escape vuelve al menú.
 
 **Configuración**: las mismas teclas que desde el menú de pausa (ver «Configuración» más abajo).
 
@@ -460,7 +460,7 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 
 **Guardar**: Intro sobre el nombre empieza a escribirlo (se anuncia cada letra; Intro o Escape terminan). Mayús+V sobre una partida existente da sus datos. **Ctrl+Intro guarda.**
 
-**Cargar**: Intro elige una partida o alterna «Mostrar partidas no válidas»; Mayús+V lee los datos de la partida; **Ctrl+Intro carga**.
+**Cargar**: Intro elige una partida o alterna «Mostrar partidas no válidas»; **Inicio y Fin** van a la primera partida y al último botón; Mayús+V lee los datos y los avisos de la partida; **Ctrl+Intro carga**.
 
 **Salir de la partida** (también con Alt+F4): Intro marca o desmarca guardar antes de salir; **Ctrl+Intro** sobre «Salir al menú principal» o «Salir a escritorio»; Intro o Escape cancelan.
 

@@ -21,7 +21,8 @@ from character_sheet_model import CAMPAIGN_NOTICES, CharacterSheetMessage, Sheet
 import character_sheet_model as sheet_icons
 from speech import Speech
 from keyboard_trace import KeyboardTrace, TypedSearch
-from gui_diagnostics import DiagnosticDecoder, CharacterProbeFeedback, LoadWatch, TransportTrace
+from gui_diagnostics import (DiagnosticDecoder, CharacterProbeFeedback, GameWindow, LoadWatch, StallWatch, TransportTrace,
+                             ViewProbe)
 from collection_model import CollectionMessage, CollectionStore, CollectionView
 from control_model import ControlSnapshot
 from window_state import WindowStack, WindowTransition
@@ -231,6 +232,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                      **{surface: entry['source'] for surface, entry in manifest.get('sheets', {}).items()}}
     gui_config = manifest.get('gui_diagnostics', {})
     trace = TransportTrace(manifest['session']) if manifest.get('transport_trace') == 'AACTX1' else None
+    # 0.18.3 (-ViewProbe): coste de enviar la vista entera y congelamientos reales de CK3.
+    view_probe = ViewProbe(manifest['session'], manifest['view_probe']) if manifest.get('view_probe') else None
     gui_decoder = DiagnosticDecoder(manifest['session'], gui_config.get('targets', []))
     probe_feedback = CharacterProbeFeedback(manifest['session'], manifest.get('character_probe', {}))
     probe_notice: str | None = None
@@ -242,6 +245,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     collections = CollectionStore(manifest['session'], manifest.get('collections', {}))
     recorder = Recorder(audit)
     process = GameProcess(pid)
+    stalls = StallWatch(GameWindow(pid), recorder.write) if view_probe else None
+    probed_at = 0.0
     speech = None if diagnostic else Speech(Path(__file__).resolve().parents[1]/'mod', recorder.write)
     tail = LogTail(log)
     previous_read: float | None = None
@@ -306,6 +311,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     keyboard_error_reported = False
     recorder.write({'event': 'start', 'transport_trace': bool(trace),
                     'window_probe': manifest.get('window_probe') == 'AACZ1',
+                    'view_probe': bool(view_probe),
                     'pid': pid, 'session': manifest['session'], 'diagnostic': diagnostic, 'offset': tail.offset})
     # 0.9.2: la voz sigue al idioma del juego. Hasta la primera marca de un mensaje (AACLANG), el de pdx_settings.txt
     # del perfil (padre de logs/); sin él, el inglés con el que arranca voice_text.
@@ -317,6 +323,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     language_marks = voice_text.LanguageMarks()
     if gui_config:
         recorder.write({'event': 'gui_diagnostic_started', **gui_config})
+    if stalls:
+        stalls.start()
     try:
         while process.alive():
             for event in keyboard.drain():
@@ -371,6 +379,8 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                 gui_decoder.reset()
                 if trace:
                     trace = TransportTrace(manifest['session'])
+                if view_probe:
+                    view_probe.pending = b''
                 loads.reset()
                 focus = Focus()
                 events = EventReader()
@@ -726,12 +736,23 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
             if chunk and trace:
                 for record in trace.feed(chunk, round(received, 6)):
                     recorder.write(record)
+            if chunk and view_probe and stalls:
+                for record in view_probe.feed(chunk, round(received, 6)):
+                    # Las consultas posteriores a esta lectura llegan con la medida siguiente.
+                    recorder.write({**record, 'pings': stalls.take(max(probed_at, received - 3))})
+                    probed_at = received
+                    # Lectura rápida durante la prueba: la llegada de cada mensaje separa una medida de otra.
+                    fast_until = time.perf_counter() + 2
+            if view_probe and (notice := view_probe.take_notice(bool(speech and active))):
+                speech.say(voice_text.t(notice), interrupt=False)
             if len(chunk) < 1024 * 1024:
                 keyboard.activity.wait(0.005 if active and time.perf_counter() < fast_until else 0.025)
         recorder.write({'event': 'game_disconnected'})
     finally:
         if gui_config:
             recorder.write(gui_decoder.coverage())
+        if stalls:
+            stalls.close()
         tail.close()
         keyboard.close()
         for event in keyboard.drain():

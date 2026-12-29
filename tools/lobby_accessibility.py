@@ -1,6 +1,7 @@
 """Entrada nativa a Elegir otro personaje y superficie geográfica del lobby."""
 from __future__ import annotations
 
+from event_accessibility import load_reset
 from geography_inventory import Geography
 from geography_gui import TARGETS as GEO_TARGETS, build, equals, lobby_active, lobby_present, lobby_unobstructed
 from lobby_options import TARGETS as OPTION_TARGETS, build as build_options
@@ -193,6 +194,7 @@ def adapt_lobby(source: str, geography: Geography, session: str) -> tuple[str, d
             {set_value('aac_lobby_live', "'yes'", 'oncreate')}
             {set_value('aac_lobby_session', "''", 'oncreate')}
             {set_value('aac_lobby_active', "''", 'oncreate')}
+            {load_reset()}
             state = {{ name = aac_lobby_initialize trigger_on_create = yes duration = 0.05
                 {initialize}
                 on_finish = "[ExecuteConsoleCommand(Select_CString({allowed}, {load_marker(session, 'initialized')}, {load_marker(session, 'initialization_skipped')}))]"

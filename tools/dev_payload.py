@@ -33,7 +33,7 @@ CANONICAL = str(uuid.UUID(int=0x0AAC0000_0000_4000_8000_000000000001))
 # El generador solo lee Python y datos de tools/; los lanzadores, la release y las notas no cuentan.
 SKIPPED_DIRS = {'__pycache__', 'release', 'memoria-pico'}
 SKIPPED_SUFFIXES = {'.ps1', '.cs', '.bat', '.md', '.pyc'}
-PROBES = ('character_probe', 'collection_probe', 'transport_trace', 'window_probe')
+PROBES = ('character_probe', 'collection_probe', 'transport_trace', 'window_probe', 'view_probe')
 
 
 def tools_hash() -> str:

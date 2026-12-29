@@ -1,8 +1,14 @@
 """AACD1: diagnóstico propio del motor, separado del foco y de la voz."""
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Callable
+import ctypes
+from ctypes import wintypes
 from dataclasses import asdict, dataclass
 import re
+import threading
+import time
 
 import voice_text
 
@@ -15,7 +21,7 @@ class TransportTrace:
     """AACTX1 viaja después de AAC_END. Nunca retiene la publicación de voz."""
     command = b'Running console command: help help AAC'
     end = b'|AAC_END|'
-    trailer = re.compile(rb' AACTX1=(c{0,127}):(c{0,10}):(c{0,127}):(c{0,10}):([a-z0-9_]+):([a-z0-9_,]*)')
+    trailer = re.compile(rb' AACTX1=(c{0,127}):(c{0,10}):(c{0,127}):(c{0,10}):([a-z0-9_]+):([a-z0-9_,]*)(?: AACRESCUE=)?')
     rejection = b'console.cpp:1245'
 
     def __init__(self, session: str) -> None:
@@ -80,6 +86,183 @@ class TransportTrace:
                 continue
             self.pending = data
             return result
+
+class ViewProbe:
+    """AACVP1 (tools/view_probe.py): longitudes y recuentos, nunca los textos. No se anuncia ni mueve el foco."""
+    command = b'Running console command: help help '
+    end = b'|AAC_END|'
+    item = b'|D|'
+
+    def __init__(self, session: str, contract: dict[str, object]) -> None:
+        self.prefix = self.command + f"{contract['protocol']}|{session}|".encode()
+        self.sizes: list[int] = list(contract['sizes'])
+        self.kinds: list[str] = list(contract['kinds'])
+        self.phases = int(contract['phases'])
+        self.pending = b''
+        self.notice: str | None = None
+
+    def feed(self, chunk: bytes, read_perf: float) -> list[dict[str, object]]:
+        result: list[dict[str, object]] = []
+        data = self.pending + chunk
+        while True:
+            start = data.find(self.prefix)
+            if start < 0:
+                self.pending = data[1-len(self.prefix):]
+                return result
+            data = data[start:]
+            end = data.find(self.end)
+            following = data.find(self.command, 1)
+            if end < 0 and following < 0:
+                # Un comando cortado no trae cierre: se da por cortado cuando llega el siguiente.
+                self.pending = data
+                return result
+            whole = end >= 0 and (following < 0 or end < following)
+            stop = end if whole else following
+            result.append(self.record(data[len(self.prefix):stop], whole, read_perf))
+            if result[-1].get('last'):
+                self.notice = 'view_probe_ready' if result[-1]['stage'] == 'size' else 'view_probe_done'
+            data = data[stop:]
+
+    def take_notice(self, audible: bool) -> str | None:
+        """Texto del aviso de final, una vez, cuando se pueda oír.
+
+        Sesión c76aaca9: CK3 perdió el primer plano 6 s antes del final y el aviso se perdió.
+        """
+        if not audible:
+            return None
+        notice, self.notice = self.notice, None
+        return notice
+
+    def record(self, body: bytes, whole: bool, read_perf: float) -> dict[str, object]:
+        base = {'event': 'view_probe', 'read_perf': read_perf, 'complete': whole}
+        fields = body.split(b'|', 3 if body.startswith(b'view|') else 2)
+        if fields[0] == b'size' and len(fields) == 3 and re.fullmatch(b'n+', fields[1]) and len(fields[1]) <= len(self.sizes):
+            expected = self.sizes[len(fields[1]) - 1]
+            received = len(re.match(b'x*', fields[2])[0])
+            return {**base, 'stage': 'size', 'expected': expected, 'received': received,
+                    'intact': whole and fields[2] == b'x' * expected, 'last': len(fields[1]) == len(self.sizes)}
+        if fields[0] == b'view' and len(fields) == 4 and re.fullmatch(b'n+', fields[1]) and fields[2].decode('ascii', 'replace') in self.kinds:
+            return {**base, 'stage': 'view', 'phase': len(fields[1]), 'kind': fields[2].decode(), 'bytes': len(fields[3]),
+                    'items': fields[3].count(self.item), 'last': len(fields[1]) >= self.phases}
+        return {**base, 'stage': 'invalid', 'bytes': len(body)}
+
+
+# --- Congelamientos reales de CK3, medidos desde fuera (0.18.3) ---
+# WM_NULL no hace nada en la ventana que lo recibe; solo vuelve cuando el hilo de la interfaz atiende sus mensajes. No
+# es una pulsación ni una entrada. Va en su propio hilo: ni el gancho del teclado (Windows lo retira si tarda) ni el
+# bucle que da la voz pueden esperar a un juego congelado. Solo se usa con la sonda de la vista (-ViewProbe).
+STALL = 0.1             # segundos sin atender mensajes que cuentan como congelamiento
+PAUSE = 0.002
+TIMEOUT_MS = 5000
+WM_NULL = 0
+
+
+class GameWindow:
+    """Ventana principal del proceso. Se busca por pid: la de primer plano puede ser la fantasma de Windows."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid = pid
+        self.handle = 0
+        user = self.user = ctypes.WinDLL('user32', use_last_error=True)
+        self.callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        user.EnumWindows.argtypes = [self.callback, wintypes.LPARAM]
+        user.EnumWindows.restype = wintypes.BOOL
+        for name in ('IsWindow', 'IsWindowVisible'):
+            getattr(user, name).argtypes = [wintypes.HWND]
+            getattr(user, name).restype = wintypes.BOOL
+        user.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        user.GetWindowThreadProcessId.restype = wintypes.DWORD
+        user.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+        user.GetWindowRect.restype = wintypes.BOOL
+        user.SendMessageTimeoutW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
+                                             wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t)]
+        user.SendMessageTimeoutW.restype = ctypes.c_ssize_t
+
+    def find(self) -> int:
+        """La ventana visible más grande del proceso: la pantalla de carga se cierra y da paso a la del juego."""
+        found: list[tuple[int, int]] = []
+
+        def visit(handle: int, _: int) -> bool:
+            pid, rect = wintypes.DWORD(), wintypes.RECT()
+            self.user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+            if pid.value == self.pid and self.user.IsWindowVisible(handle) and self.user.GetWindowRect(handle, ctypes.byref(rect)):
+                found.append(((rect.right - rect.left) * (rect.bottom - rect.top), handle))
+            return True
+
+        self.user.EnumWindows(self.callback(visit), 0)
+        return max(found)[1] if found else 0
+
+    def __call__(self) -> bool | None:
+        """True si atendió el mensaje, False si se agotó la espera y None si no hay ventana."""
+        if not self.handle or not self.user.IsWindow(self.handle):
+            self.handle = 0
+        if not self.handle or not self.user.IsWindowVisible(self.handle):
+            # Una pantalla de carga puede ocultarse sin destruirse. Si no hay otra ventana se conserva la conocida:
+            # Windows también oculta la de un juego colgado al poner la suya.
+            self.handle = self.find() or self.handle
+            if not self.handle:
+                return None
+        answer = ctypes.c_size_t()
+        # Sin SMTO_ABORTIFHUNG: con él, un cuelgue de más de 5 s volvería al instante y parecería atendido tarde.
+        return bool(self.user.SendMessageTimeoutW(self.handle, WM_NULL, 0, 0, 0, TIMEOUT_MS, ctypes.byref(answer)))
+
+
+class StallWatch:
+    def __init__(self, ping: Callable[[], bool | None], write: Callable[[dict[str, object]], None],
+                 clock: Callable[[], float] = time.perf_counter) -> None:
+        self.ping, self.write, self.clock = ping, write, clock
+        self.lock = threading.Lock()
+        self.pings: deque[tuple[float, float]] = deque(maxlen=4096)
+        self.since: float | None = None
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self.run, name='AAC-stall-watch', daemon=True)
+
+    def step(self) -> bool:
+        """Una consulta. False si todavía no hay ventana que consultar."""
+        start = self.clock()
+        answered = self.ping()
+        end = self.clock()
+        if answered is None:
+            self.since = None
+            return False
+        if not answered:
+            if self.since is None:
+                self.since = start
+                self.write({'event': 'game_stall_open', 'start': round(start, 6)})
+            return True
+        start, self.since = self.since if self.since is not None else start, None
+        with self.lock:
+            self.pings.append((start, end - start))
+        if end - start >= STALL:
+            self.write({'event': 'game_stall', 'start': round(start, 6), 'end': round(end, 6),
+                        'ms': round((end - start) * 1000, 1)})
+        return True
+
+    def take(self, since: float) -> list[list[float]]:
+        """Consultas terminadas desde la última llamada, sin las anteriores a «since»: [inicio, milisegundos]."""
+        with self.lock:
+            taken = [[round(start, 4), round(length * 1000, 1)] for start, length in self.pings if start >= since]
+            self.pings.clear()
+        return taken
+
+    def run(self) -> None:
+        try:
+            while not self.stop.is_set():
+                if self.step():
+                    time.sleep(PAUSE)       # Event.wait redondea a 15 ms en Windows y se saltaría bloqueos cortos
+                else:
+                    self.stop.wait(0.5)
+        except Exception as error:  # la voz no depende de esta medida
+            self.write({'event': 'stall_watch_error', 'error': f'{type(error).__name__}: {error}'})
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def close(self) -> None:
+        self.stop.set()
+        if self.thread.is_alive():
+            self.thread.join(0.5)
+
 
 WINDOW_IDS = frozenset(('', 'main', 'tutorial', 'bookmarks', 'rules', 'rules_preset', 'dlc', 'dlc_info', 'character', 'lobby', 'geography', 'lobby_character', 'campaign', 'event'))
 

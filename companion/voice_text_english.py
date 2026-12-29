@@ -27,6 +27,8 @@ TEXTS = {
     'per_month': ' per month',
     'battle': '{0} casualties, {1} soldiers against {2} soldiers, {3} casualties',
     # Common notices (main.py).
+    'view_probe_ready': 'Menu measurement finished. You can load your game now.',
+    'view_probe_done': 'Measurement test finished.',
     'event_keyboard_error': 'Event keyboard protection is not available. The error was logged.',
     'menu_reconnected': 'The connection with the menu was restarted.',
     'character_field_error': 'This field of the character sheet could not be read. You can move to the next one or go back with Escape. The error was logged.',

@@ -1344,6 +1344,10 @@ class Sheet:
                 after += '\n' + set_value(self.v('notice'), scalar.notice, 'onclick')
             result += self.action_button(f'{self.p}{scalar.key}_open', focused, scalar.action, after)
         result += self.ctrl_buttons(f'{self.p}{scalar.key}_ctrl', focused, scalar.ctrl)
+        return self.scalar_scope(scalar, result, f'{self.p}{scalar.key}')
+
+    def scalar_scope(self, scalar: Scalar, result: str, name: str) -> str:
+        """Contextos y contenedor «lazy» de un dato fijo: fuera de ellos su texto puede leer un objeto nulo."""
         if scalar.context:
             contexts = scalar.context if isinstance(scalar.context, tuple) else (scalar.context,)
             for expression in reversed(contexts):
@@ -1351,7 +1355,7 @@ class Sheet:
         {result}
     }}'''
         if scalar.lazy and scalar.available != YES:
-            result = f'''widget = {{ name = {self.p}{scalar.key}_lazy size = {{ 1 1 }} alwaystransparent = yes
+            result = f'''widget = {{ name = {name}_lazy size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{scalar.available}]"
         {result}
     }}'''
@@ -1637,8 +1641,22 @@ class Sheet:
     def _scalar_cursor(self) -> str:
         return any_of([self.cursor_is(f"'{value}'") for value in self.scalar_cursors()])
 
+    def awake(self) -> str:
+        """El ciclo del HUD tiene trabajo: ventana abierta, foco propio o estado por limpiar (0.18.4).
+
+        Sesión c76aaca9: los ciclos de todas las hojas latían a la vez con las ventanas cerradas, 10,5 MB de
+        expresiones cada 0,15 s, y CK3 se bloqueaba unos 100 ms en cada pulso. Se evalúa en cada fotograma y
+        And/Or no cortocircuitan: nada de self.opened ni NATIVE_BLOCKER aquí. Sin ventana, open_now, closing y
+        char son lo único que otro ciclo o la próxima apertura leerían; el último pulso los deja vacíos.
+        """
+        if not self.raw:
+            return ACTIVE
+        pending = any_of([self.raw, self.focus, self.has('open_now', 'yes'), self.has('closing', 'yes'),
+                          f"Not(EqualTo_string({self.g('char')}, ''))"])
+        return f'And({ACTIVE}, {pending})'
+
     def hud_widgets(self, session: str = '') -> str:
-        """Toma y devuelve el foco de la hoja desde el HUD, que late siempre.
+        """Toma y devuelve el foco de la hoja desde el HUD, que late mientras la hoja tenga trabajo (awake).
 
         Run 0e2b8be8: un widget de toma dentro de la ventana ya era visible con
         ella cerrada y su _show no se disparó al abrirla. El HUD observa la
@@ -1687,7 +1705,7 @@ class Sheet:
             set_value(self.v('missing'), f"Select_CString(And({focus}, And(Not(IsPauseMenuShown), Not({self.has('alive', 'yes')}))), 'yes', '')"),
             set_value(self.v('alive'), "''")))
         result = f'''widget = {{ name = {self.root_widget}_release size = {{ 1 1 }} alwaystransparent = yes
-        visible = "[{ACTIVE}]"
+        visible = "[{self.awake()}]"
         {tick(self.p + 'release', statements, '0.15')}
     }}'''
         if self.announces:

@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.18.2-experimental'
+VERSION = '0.18.6-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,7 +142,7 @@ def verify_game_contract(game: Path) -> dict[str, str]:
 def generate(game: Path, output: Path, session: str, test: bool,
              experiment: str = 'baseline', *,
              collection_probe: bool = False, character_probe: bool = False,
-             transport_trace: bool = False, window_probe: bool = False) -> dict[str, object]:
+             transport_trace: bool = False, window_probe: bool = False, view_probe: bool = False) -> dict[str, object]:
     uuid.UUID(session)
     if experiment not in EXPERIMENTS or (test and experiment != 'baseline'):
         raise ValueError('Variante de teclado incompatible con navegación automática.')
@@ -154,8 +154,8 @@ def generate(game: Path, output: Path, session: str, test: bool,
     from character_details import TARGETS as detail_targets
     from lobby_accessibility import TARGETS as lobby_targets
     details = not (character_probe or collection_probe or test) and experiment == 'baseline'
-    if (transport_trace or window_probe) and not details:
-        raise ValueError('Los diagnósticos de transporte y ventanas necesitan la campaña normal.')
+    if (transport_trace or window_probe or view_probe) and not details:
+        raise ValueError('Los diagnósticos de transporte, ventanas y vista necesitan la campaña normal.')
     probe_targets = (probe_target,) if character_probe else ()
     extra_targets = (*detail_targets, *lobby_targets) if details else probe_targets
     allowed = {'gui/frontend_bookmarks.gui', 'gui/frontend_main.gui', 'gui/game_rules.gui',
@@ -187,7 +187,9 @@ def generate(game: Path, output: Path, session: str, test: bool,
     import settings_sheet
     front = '\n' + settings_sheet.front_widgets(session) + '\n' + main_menu.return_watch() if details else ''
     confirmable = main_menu.OPENABLE if details else main_menu.CONFIRMABLE
-    edits: list[tuple[int, int, str]] = [(root.closing, root.closing, navigation(test, confirmable) + TRANSPORT + front)]
+    import view_probe as view_measure
+    main_transport = transport(view_probe=view_measure.MENU_OUTBOX) if view_probe else TRANSPORT
+    edits: list[tuple[int, int, str]] = [(root.closing, root.closing, navigation(test, confirmable) + main_transport + front)]
     edits.extend(main_menu.edits(tree, session))
     for control in inventory:
         edits.append((control.block.closing, control.block.closing, annotation(control, session)))
@@ -257,6 +259,8 @@ def generate(game: Path, output: Path, session: str, test: bool,
             if prop.key == 'onclick' and prop.value not in result:
                 raise ValueError('Se perdió un callback nativo')
     (output/'gui').mkdir(parents=True, exist_ok=True)
+    if view_probe:
+        result = view_measure.adapt_menu(result, session)
     (output/'gui/frontend_main.gui').write_text(instrument(result, 'main', session, extra_targets=extra_targets), encoding='utf-8-sig')
     bookmarks = (game/BOOKMARKS).read_text(encoding='utf-8-sig')
     collection_reading = not collection_probe and experiment == 'baseline' and not test
@@ -378,6 +382,10 @@ def generate(game: Path, output: Path, session: str, test: bool,
         if window_probe:
             hud = adapt_hud_probe(hud, session)
         hud = keep_meta_info(hud)
+        if view_probe:
+            import character_sheet
+            target = output/character_sheet.SOURCE.removeprefix('game/')
+            target.write_text(view_measure.adapt_character(target.read_text(encoding='utf-8-sig'), session), encoding='utf-8-sig')
         # 0.8.1: vista de cargar del menú principal (misma hoja que la del menú de pausa, con emisor propio).
         import front_load_sheet
         (output/front_load_sheet.OUTPUT).write_text(
@@ -422,12 +430,12 @@ def generate(game: Path, output: Path, session: str, test: bool,
         from probe_bookmark_collections import instrument_payload
 
         collection_contract = instrument_payload(game, output, session, auto_open=False)
-    generate_events(game, output, session, details, province_overlays, trace=transport_trace, window_probe=window_probe)
+    generate_events(game, output, session, details, province_overlays, trace=transport_trace, window_probe=window_probe, view_probe=view_probe)
     # 0.9.3: las frases que el generador escribe en español pasan a Localize al final, sobre todos los .gui del mod.
     phrases_used = gui_text.localize_output(output)
     if transport_trace:
         from event_accessibility import stamp_producers
-        stamp_producers(output, window_probe=window_probe)
+        stamp_producers(output, window_probe=window_probe, view_probe=view_probe)
     # 0.9.2: en todas las variantes, porque las expresiones comunes (gui_expr) ya piden Localize('AAC_…').
     hints = tutorial_hints.step_hints(game) if details else {}
     gui_text.write_localization(game, output, hints)
@@ -484,6 +492,8 @@ def generate(game: Path, output: Path, session: str, test: bool,
     manifest['generated_for'] = game_version(game)
     if window_probe:
         manifest['window_probe'] = 'AACZ1'
+    if view_probe:
+        manifest['view_probe'] = view_measure.contract()
     if transport_trace:
         manifest['transport_trace'] = 'AACTX1'
     manifest['translation'] = {'enabled': True, 'languages': list(gui_text.LANGUAGES), 'catalogs': sorted(gui_text.CATALOGS),
@@ -535,10 +545,12 @@ if __name__ == '__main__':
     parser.add_argument('--character-probe', action='store_true')
     parser.add_argument('--transport-trace', action='store_true')
     parser.add_argument('--window-probe', action='store_true')
+    parser.add_argument('--view-probe', action='store_true')
     args = parser.parse_args()
     data = generate(args.game, args.output, args.session, args.test_navigation,
                     collection_probe=args.collection_probe, character_probe=args.character_probe,
-                    transport_trace=args.transport_trace, window_probe=args.window_probe)
+                    transport_trace=args.transport_trace, window_probe=args.window_probe,
+                    view_probe=args.view_probe)
     print(json.dumps({'output': str(args.output), 'session': data['session'],
                       'controls': len(data['controls']),
                       'collection_probe': data['collection_probe']['enabled']}))

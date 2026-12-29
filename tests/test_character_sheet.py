@@ -215,6 +215,9 @@ class SheetTests(unittest.TestCase):
         return eval(expression[1:-1] if expression.startswith('[') else expression, {'__builtins__': {}}, environment)
 
     def execute(self, block, event='on_finish', **context):
+        # 0.18.4: el ciclo del HUD solo late si su widget se ve (Sheet.awake).
+        if block.get('name') == 'aac_cs_release_step' and not self.evaluate(block.parent.get('visible')):
+            return
         saved = dict(self.e.environment)
         self.e.environment.update(context)
         try:

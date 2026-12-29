@@ -868,11 +868,96 @@ class CampaignTransportTests(unittest.TestCase):
         # Cinco pasos después vuelve a verse: la transición de visibilidad dispara su _show.
         self.assertIsNotNone(self.emit())
 
+    def play(self, steps: int, *, watch_phase: int = 0) -> list[int]:
+        """Partida en marcha, sin ningún _show del transporte: reloj cada paso y vigilancia cada diez.
+
+        El emisor dispara como en CK3, solo al pasar de oculto a visible (self.shown). Devuelve los pasos con comando.
+        """
+        sent = []
+        for n in range(steps):
+            self.step('aac_campaign_transport', 'aac_console_clock_step')
+            if n % 10 == watch_phase:
+                self.step('aac_campaign_emitter_watch', 'aac_console_watch_step')
+            visible = self.emitter_visible()
+            if visible and not self.shown:
+                self.run_block(next(b for b in self.blocks['aac_campaign_emitter'].children if b.get('name') == '_show'))
+                sent.append(n)
+                visible = self.emitter_visible()
+            self.shown = visible
+        return sent
+
+    def test_emitter_born_visible_after_a_pause_menu_load_is_rescued(self) -> None:
+        # 0.18.5 (sesión 8ea458bb): cargar desde la pausa dejó el emisor visible con «Cargando partida» en su buzón y
+        # sin transición. El _show del transporte no corrió, y el reloj por sí solo no lo saca de ahí.
+        for phase in range(10):
+            self.e.commands.clear()
+            self.e.values.update(aac_console_ready='yes', aac_console_age='c' * 10, aac_console_quiet='yes',
+                                 aac_console_stuck='', aac_console_rescue='', aac_console_retry='',
+                                 aac_pause_load_outbox='', aac_clock_outbox='M|AAC_END|')
+            self.shown = True
+            self.clock(200)
+            self.assertTrue(self.emitter_visible())
+            sent = self.play(60, watch_phase=phase)
+            self.assertEqual(len(sent), 2, phase)                 # el mensaje y su reenvío de seguridad
+            self.assertLessEqual(sent[0], 25, phase)              # 1,25 s
+            self.assertTrue(self.e.commands[0].startswith('M|AAC_END| AACRESCUE= AACLANG=spanish x'))
+            # El siguiente mensaje sale normal, sin marca de rescate.
+            self.e.values['aac_clock_outbox'] = 'N|AAC_END|'
+            self.play(3, watch_phase=phase)
+            self.assertTrue(self.e.commands[2].startswith('N|AAC_END| AACLANG=spanish x'))
+            self.play(60, watch_phase=phase)
+
+    def test_watch_never_delays_or_drops_healthy_messages(self) -> None:
+        self.shown = False
+        self.play(20)
+        for phase in range(10):
+            for gap in (1, 4, 6, 13):
+                self.play(40, watch_phase=phase)
+                self.e.commands.clear()
+                self.e.values['aac_clock_outbox'] = 'A|AAC_END|'
+                self.assertEqual(self.play(gap, watch_phase=phase)[:1], [0], (phase, gap))
+                self.e.values['aac_clock_outbox'] = 'B|AAC_END|'
+                sent = self.play(20, watch_phase=phase)
+                texts = [c.split('|')[0] for c in self.e.commands]
+                self.assertIn('B', texts, (phase, gap))
+                self.assertLessEqual(sent[0], 4, (phase, gap))
+                self.assertTrue(all(b - a >= 5 for a, b in zip(sent, sent[1:])), (phase, gap))
+                self.assertNotIn('AACRESCUE', ''.join(self.e.commands))
+
+    def test_every_load_starts_with_a_clean_emitter(self) -> None:
+        # El vestíbulo se crea en cada carga, también desde la pausa; ahí se vacían el emisor y todos los buzones.
+        from event_accessibility import EMITTER_STATE, OUTBOXES, VIEW_PROBE, load_reset
+        used = set(re.findall(r"aac_console_\w+", self.hud)) - {
+            name for name in re.findall(r"aac_console_\w+", self.hud) if name.startswith(('aac_console_clock', 'aac_console_watch'))}
+        self.assertEqual(used, set(EMITTER_STATE))
+        block = parse(f'widget = {{ {load_reset()} }}').children[0]
+        names = [*EMITTER_STATE, 'aac_pl_said', *(box for _, box in (*OUTBOXES, VIEW_PROBE))]
+        self.e.values.update(dict.fromkeys(names, 'yes'))
+        self.run_block(block, 'oncreate')
+        self.assertEqual({name: self.e.values[name] for name in names}, dict.fromkeys(names, ''))
+        self.shown = True
+        self.e.values['aac_clock_outbox'] = 'M|AAC_END|'
+        self.shown = self.emitter_visible()
+        self.assertFalse(self.shown)
+        self.assertEqual(self.play(10)[0], 4)
+        self.assertNotIn('AACRESCUE', self.e.commands[0])
+
+    def test_trace_decodes_a_rescued_message(self) -> None:
+        from gui_diagnostics import TransportTrace
+        hud = campaign(self.clock_hud, SESSION, trace=True)
+        self.blocks = {b.get('name'): b for b in parse(hud).descendants() if b.get('name')}
+        self.e.values.update(aac_console_ready='yes', aac_console_age='c' * 10, aac_console_quiet='yes', aac_tx_tick='cc',
+                             aac_event_pending=wire().decode().removeprefix('Running console command: ') + ' AACTX1=c:c')
+        self.shown = True
+        self.play(30)
+        self.assertIn(' AACRESCUE= AACLANG=', self.e.commands[0])
+        record, = TransportTrace(SESSION).feed(b'Running console command: ' + self.e.commands[0].encode(), 1.0)
+        self.assertEqual((record['event'], record['kind']), ('transport', 'event'))
+
     def test_main_menu_clears_the_campaign_emitter_state(self) -> None:
-        from event_accessibility import OUTBOXES
+        from event_accessibility import EMITTER_STATE, OUTBOXES
         adapted = frontend((GAME/'game/gui/frontend_main.gui').read_text(encoding='utf-8-sig'))
-        for name in ('aac_console_ready', 'aac_console_age', 'aac_console_quiet', 'aac_console_kind',
-                     'aac_console_wire', *(box for _, box in OUTBOXES)):
+        for name in (*EMITTER_STATE, *(box for _, box in OUTBOXES)):
             self.assertIn(f"GetVariableSystem.Clear('{name}')", adapted, name)
 
     def test_fresh_campaign_publishes_campaign_focus_through_single_emitter(self) -> None:
@@ -1082,7 +1167,7 @@ class CampaignCycleResumeTests(unittest.TestCase):
                             cycles[name] = (state.get('next'), shows)
         for name in ('aac_campaign_transport', 'aac_campaign_clock', 'aac_campaign_focus_state',
                      'aac_campaign_summary', 'aac_campaign_summary_watch', 'aac_province_navigation',
-                     'aac_province_view'):
+                     'aac_province_view', 'aac_campaign_emitter_watch'):
             self.assertIn(name, cycles)
             self.assertEqual(cycles[name][1], [cycles[name][0]], name)
         # Cualquier otro ciclo de partida necesita su _show (los avisos ya lo tenían, con su propio destino).

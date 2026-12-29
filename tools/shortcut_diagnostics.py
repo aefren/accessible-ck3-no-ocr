@@ -215,7 +215,7 @@ def instrument(source: str, surface: str, session: str, experiment: str = 'basel
 
 
 def transport(*, collection_probe: bool = False, collections: bool = False, windows: bool = False,
-              extra_targets: tuple[Target, ...] = ()) -> str:
+              view_probe: str = '', extra_targets: tuple[Target, ...] = ()) -> str:
     """Un único emisor por superficie, turnos justos y buzón persistente por receptor."""
     identities = [t.identity for t in (*TARGETS, *(COLLECTION_TARGETS if collections else ()), *extra_targets)] + list(STATES)
     def choose(field: str) -> str:
@@ -235,9 +235,11 @@ def transport(*, collection_probe: bool = False, collections: bool = False, wind
     wire = f"Select_CString(GetVariableSystem.HasValue('aac_transport_kind', 'diag'), {choose('out')}, {get('aac_pending')})"
     probe_prepare = ''
     probe_ack = ''
-    if collection_probe or collections:
+    if collection_probe or collections or view_probe:
         channels = (('aac_probe_pending', 'aac_probe_initialized_pending', 'aac_probe_entry_pending')
-                    if collection_probe else ('aac_collection_pending',))
+                    if collection_probe else ('aac_collection_pending',) if collections else ())
+        # 0.18.3: comandos de tamaño creciente de la sonda de la vista (view_probe.MENU_OUTBOX).
+        channels += (view_probe,) if view_probe else ()
         if windows:
             channels += ('aac_identity_pending',)
         channel = "''"

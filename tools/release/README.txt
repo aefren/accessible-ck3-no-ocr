@@ -67,5 +67,6 @@ The documentation is in the documents folder: in English in documents\english an
 - documents\english\STATUS.md: what works today, what is missing and the known bugs.
 - documents\english\KEYS.md: the keys, window by window.
 - If something goes wrong, save the logs before playing again, because start.bat empties them. They are in Documents\Paradox Interactive\Crusader Kings III: aac-dev-logs\current\reader.jsonl, logs\debug.log and logs\error.log, and the crashes folder if the game closed suddenly.
+- start.bat also empties console_history.txt, in that same Crusader Kings III folder. CK3 stores every message of the mod there and never trims it, so it could grow beyond 1 GB. If you type your own console commands, their history is lost too.
 - To report a bug, open an issue at https://github.com/aefren/accessible-ck3-no-ocr/issues (you need a free GitHub account). Say which window you had open, which key you pressed and what you heard, and attach the logs. Before attaching logs, review the copy and remove personal information. Logs may include paths with your Windows user name, text sent to your screen reader and characters typed when naming a save.
 - LICENSE and documents\english\THIRD-PARTY-NOTICES.md: the licenses of the mod and of the components it includes.

@@ -659,7 +659,9 @@ SHEET = CharacterSheet(
     # Retroceso es del botón nativo button_back con historial; la hoja solo avisa sin él.
     fixed_count=len(FIXED), notices=NOTICES, shared_keys=('go_back_2',),
     # 0.3.8: Mayús+Intro abre el menú de interacciones del personaje mostrado (o de la persona enfocada).
-    menu=W, section_edges=True)
+    menu=W, section_edges=True,
+    # 0.18.3: enlazados, los botones de Arriba y Abajo ocupan la mitad (docs/lectura-anticipada-sonda-0.18.3.md).
+    linked=True)
 VARIABLES = SHEET.variables() + COURT_VARIABLES + (controls.open_variable(SPEC.prefix),)
 
 

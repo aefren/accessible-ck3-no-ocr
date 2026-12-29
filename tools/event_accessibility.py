@@ -448,7 +448,7 @@ def adapt(source: str, provider: Provider, session: str, *, window_probe: bool =
     return apply_edits(source, [(host.closing, host.closing, '\n' + extra + widgets(provider, session, window_probe=window_probe))])
 
 
-def campaign(source: str, session: str, *, trace: bool = False, window_probe: bool = False) -> str:
+def campaign(source: str, session: str, *, trace: bool = False, window_probe: bool = False, view_probe: bool = False) -> str:
     tree = parse(source)
     root = next(b for b in tree.children if b.get('name') == 'meta_info')
     alive = "GetVariableSystem.HasValue('aac_event_alive', 'yes')"
@@ -495,7 +495,7 @@ def campaign(source: str, session: str, *, trace: bool = False, window_probe: bo
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         {tick('aac_campaign_focus', changes, duration='0.15', resume=True)} {publication}
     }}
-    {campaign_emitter(trace=trace, window_probe=window_probe)}'''
+    {campaign_emitter(trace=trace, window_probe=window_probe, view_probe=view_probe)}'''
     return apply_edits(source, [(root.closing, root.closing, '\n' + widget)])
 
 
@@ -523,15 +523,57 @@ CONSOLE_PAD = "' " + 'x' * 8192 + "'"
 # (0.5.15): la sonda de ventanas veía el cursor nuevo antes que F1 y salía primero en casi
 # cada pulsación; F1 esperaba detrás los 0,2 s de enfriamiento (mediana de 260 ms).
 QUIET_OUTBOXES = ('window_probe',)
+# 0.18.5: vigilancia del emisor. Dos pasos seguidos viéndolo listo y sin emitir significan que perdió su _show.
+EMITTER_WATCH = '0.5'
+# Marca de un mensaje que salió tras ese rescate, delante del idioma: solo se lee en debug.log.
+RESCUE_MARK = "' AACRESCUE='"
+# Estado propio del emisor: se vacía al volver al menú principal y al crearse el vestíbulo, que CK3 crea en cada carga.
+EMITTER_STATE = ('aac_console_ready', 'aac_console_age', 'aac_console_quiet', 'aac_console_kind', 'aac_console_wire',
+                 'aac_console_last', 'aac_console_retry', 'aac_console_seen', 'aac_console_stuck', 'aac_console_rescue')
+# 0.18.3: medidas de la vista (view_probe). Ceden además el turno al reenvío de seguridad, que el emisor elige el último.
+VIEW_PROBE = ('view_probe', 'aac_vp_outbox')
 
 
-def active_outboxes(window_probe: bool) -> tuple[tuple[str, str], ...]:
-    return tuple((name, box) for name, box in OUTBOXES if window_probe or name != 'window_probe')
+def active_outboxes(window_probe: bool, view_probe: bool = False) -> tuple[tuple[str, str], ...]:
+    boxes = tuple((name, box) for name, box in OUTBOXES if window_probe or name != 'window_probe')
+    return (*boxes, VIEW_PROBE) if view_probe else boxes
 
 
-def stamp_producers(output: Path, *, window_probe: bool = False) -> None:
+def load_reset(event: str = 'oncreate') -> str:
+    """Emisor y buzones vacíos al empezar una carga (0.18.5, sesión 8ea458bb).
+
+    Cargar desde el menú de pausa no pasa por el menú principal, que es donde se limpiaban: el mensaje «Cargando
+    partida» quedaba en su buzón con el emisor ya visible, y toda la partida siguiente callaba.
+    """
+    boxes = [box for _, box in (*OUTBOXES, VIEW_PROBE)]
+    # El aviso «Cargando partida» aún sin pasar al buzón: el HUD lo publicaría con la partida ya cargada.
+    said = campaign_sheets.spec('pause_load').prefix + 'said'
+    return '\n'.join(set_value(name, "''", event) for name in (*EMITTER_STATE, said, *boxes))
+
+
+def emitter_watch(emitting: str) -> str:
+    """Rescate del emisor atascado: visible y listo en dos pasos seguidos sin haber emitido entre medias (0.18.5).
+
+    El emisor solo dispara al pasar de oculto a visible. Si una carga corta su _show, o si el HUD nace con el emisor
+    ya visible, no hay otra transición: el reloj solo escribe «listo» y nadie vuelve a ocultarlo. Aquí se reinicia el
+    enfriamiento, el emisor se oculta y cinco pasos después su _show vuelve a correr. Va en su propio ciclo lento
+    porque la condición son unos 8 KB, y ninguna expresión de CK3 cortocircuita.
+    """
+    seen, stuck, rescue = (f"GetVariableSystem.HasValue('aac_console_{name}', 'yes')" for name in ('seen', 'stuck', 'rescue'))
+    statements = '\n'.join((
+        set_value('aac_console_seen', f"Select_CString({emitting}, 'yes', '')"),
+        set_value('aac_console_rescue', f"Select_CString(And({seen}, {stuck}), 'yes', '')"),
+        set_value('aac_console_stuck', f"Select_CString(And({seen}, Not({rescue})), 'yes', '')"),
+        *(guarded_set(name, "''", rescue) for name in ('aac_console_age', 'aac_console_ready', 'aac_console_quiet'))))
+    return f'''widget = {{ name = aac_campaign_emitter_watch size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
+        {tick('aac_console_watch', statements, duration=EMITTER_WATCH, resume=True)}
+    }}'''
+
+
+def stamp_producers(output: Path, *, window_probe: bool = False, view_probe: bool = False) -> None:
     """Fechar la creación del mensaje, nunca la rama que conserva uno pendiente."""
-    producers = {box for _, box in active_outboxes(window_probe)} - {'aac_event_pending', 'aac_clock_outbox'}
+    producers = {box for _, box in active_outboxes(window_probe, view_probe)} - {'aac_event_pending', 'aac_clock_outbox'}
     producers.update(('aac_event_wire', 'aac_clock_wire'))
     seen: set[str] = set()
     assignment = re.compile(r"""GetVariableSystem.Set\('(aac_\w+)', [^"\r\n]*""")
@@ -556,7 +598,7 @@ def stamp_producers(output: Path, *, window_probe: bool = False) -> None:
         raise ValueError(f'Productores sin traza de transporte: {sorted(producers - seen)}')
 
 
-def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
+def campaign_emitter(*, trace: bool = False, window_probe: bool = False, view_probe: bool = False) -> str:
     """Emisor único de la partida: emite en cuanto hay mensaje, con enfriamiento y un reenvío.
 
     0.5.15: antes emitía solo dentro de un pulso fijo de 0,2 s (de 0 a 200 ms de espera por
@@ -565,14 +607,17 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
     comandos, la separación que evita console.cpp:1245) y emite al instante. El juego no
     informa del rechazo de un comando: el último mensaje se reenvía una vez, pero solo tras
     0,5 s de silencio, para no ocupar el turno de la siguiente pulsación. La compañera
-    descarta duplicados por generación y revisión. El reloj nunca se detiene, así que
-    ningún estado del emisor puede quedarse bloqueado.
+    descarta duplicados por generación y revisión. El reloj nunca se detiene, pero eso no
+    basta: solo escribe «listo», y el emisor necesita una transición de visibilidad para
+    disparar. Una carga puede dejarlo visible sin ella; emitter_watch lo rescata (0.18.5).
     """
-    boxes = active_outboxes(window_probe)
+    boxes = active_outboxes(window_probe, view_probe)
     quiet = "GetVariableSystem.HasValue('aac_console_quiet', 'yes')"
 
     def waiting(name: str, box: str) -> str:
         filled = f"Not(EqualTo_string({get(box)}, ''))"
+        if name == VIEW_PROBE[0]:
+            return f"And({filled}, And({quiet}, Not(GetVariableSystem.HasValue('aac_console_retry', 'yes'))))"
         return f'And({filled}, {quiet})' if name in QUIET_OUTBOXES else filled
 
     kind = "'retry'"
@@ -605,11 +650,14 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
         before_clear.append(set_value('aac_tx_send', join([
             "':'", tick, "':'", age, "':'", get('aac_console_kind'), "':'", pending])))
         payload = join([payload, get('aac_tx_send')])
+    payload = join([payload, f"Select_CString(GetVariableSystem.HasValue('aac_console_rescue', 'yes'), {RESCUE_MARK}, '')"])
     # El reenvío de seguridad se reserva a los mensajes funcionales. La sonda
     # de ventanas no debe consumir dos turnos por una sola captura.
     no_retry = "GetVariableSystem.HasValue('aac_console_kind', 'retry')"
     if window_probe:
         no_retry = f"Or({no_retry}, GetVariableSystem.HasValue('aac_console_kind', 'window_probe'))"
+    if view_probe:
+        no_retry = f"Or({no_retry}, GetVariableSystem.HasValue('aac_console_kind', '{VIEW_PROBE[0]}'))"
     statements = '\n'.join((
         set_value('aac_console_kind', kind), set_value('aac_console_wire', wire), *before_clear,
         *(set_value(box, f"Select_CString(GetVariableSystem.HasValue('aac_console_kind', '{name}'), '', {get(box)})")
@@ -618,16 +666,18 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
         set_value('aac_console_last', get('aac_console_wire')),
         # El enfriamiento empieza con el comando: el emisor deja de verse hasta 5 pasos después.
         set_value('aac_console_age', "''"), set_value('aac_console_ready', "''"), set_value('aac_console_quiet', "''"),
+        set_value('aac_console_stuck', "''"),
         # 0.9.2: el idioma del juego viaja tras |AAC_END|, delante del relleno (gui_text.language_pad).
         f'on_finish = "[ExecuteConsoleCommand(Concatenate({payload}, {language_pad(CONSOLE_PAD)}))]"'))
+    emitting = f"And(GetVariableSystem.HasValue('aac_console_ready', 'yes'), {dirty})"
+    # 0.6.22.1: fuera de la partida el emisor se oculta y su reloj se detiene; al empezar otra
+    # partida en el mismo proceso el HUD no se recrea, así que _show lo reanuda. Salir de la
+    # partida puede cortar el _show del emisor antes de vaciar su buzón: aac_console_ready se
+    # quedaba en «yes» y el emisor, visible desde el principio, no volvía a dispararse. Se
+    # reinicia el enfriamiento para que el emisor se oculte y su _show vuelva a correr.
     return f'''widget = {{ name = aac_campaign_transport size = {{ 1 1 }} alwaystransparent = yes
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         state = {{ name = aac_console_clock_wait trigger_on_create = yes duration = {float(CONSOLE_TICK) - 0.01:.2f} next = aac_console_clock_step on_finish = "[NOP]" }}
-        # 0.6.22.1: fuera de la partida el emisor se oculta y su reloj se detiene; al empezar otra
-        # partida en el mismo proceso el HUD no se recrea, así que _show lo reanuda. Salir de la
-        # partida puede cortar el _show del emisor antes de vaciar su buzón: aac_console_ready se
-        # quedaba en «yes» y el emisor, visible desde el principio, no volvía a dispararse. Se
-        # reinicia el enfriamiento para que el emisor se oculte y su _show vuelva a correr.
         state = {{ name = _show duration = 0.01 next = aac_console_clock_step
             {reset} {set_value('aac_console_age', "''")} {set_value('aac_console_ready', "''")} {set_value('aac_console_quiet', "''")}
         }}
@@ -635,12 +685,13 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False) -> str:
             {clock}
         }}
         widget = {{ name = aac_campaign_emitter size = {{ 1 1 }} alwaystransparent = yes
-            visible = "[And(GetVariableSystem.HasValue('aac_console_ready', 'yes'), {dirty})]"
+            visible = "[{emitting}]"
             state = {{ name = _show duration = 0.01
                 {statements}
             }}
         }}
-    }}'''
+    }}
+    {emitter_watch(emitting)}'''
 
 
 
@@ -658,9 +709,9 @@ def frontend(source: str) -> str:
                      'aac_activity_window_active', 'aac_locale_window_active', 'aac_court_window_active',
                      TICK_FINGERPRINT, event_names.DONE, *event_names.person_variables(), 'aac_event_seen_1', 'aac_event_seen_2', 'aac_event_seen_3',
                      'aac_event_pending', 'aac_event_pending_transition', 'aac_nm_edit', 'aac_nm_fin',
-                     'aac_clock_pending', 'aac_clock_outbox', 'aac_console_last', 'aac_console_retry',
+                     'aac_clock_pending', 'aac_clock_outbox',
                      # 0.6.22.1: el emisor de la partida empieza la siguiente sin mensaje ni enfriamiento a medias.
-                     'aac_console_ready', 'aac_console_age', 'aac_console_quiet', 'aac_console_kind', 'aac_console_wire',
+                     *EMITTER_STATE,
                      *(box for _, box in OUTBOXES if box not in ('aac_clock_outbox', 'aac_province_outbox', 'aac_event_pending', 'aac_event_pending_transition')),
                      'aac_campaign_owner', 'aac_timeline_alive',
                      'aac_province_request', 'aac_province_armed', 'aac_province_target',
@@ -824,7 +875,8 @@ def generate_localization(game: Path, output: Path) -> None:
 
 
 def generate(game: Path, output: Path, session: str, enabled: bool,
-             extra_overlays: tuple[str, ...] = (), *, trace: bool = False, window_probe: bool = False) -> None:
+             extra_overlays: tuple[str, ...] = (), *, trace: bool = False, window_probe: bool = False,
+             view_probe: bool = False) -> None:
     verify(game)
     generate_localization(game, output)
     # Solo estas GUI se acaban de generar en esta invocación de build_mod.
@@ -846,7 +898,7 @@ def generate(game: Path, output: Path, session: str, enabled: bool,
                 if provider.path == relative:
                     source = adapt(source, provider, session, window_probe=window_probe)
             if relative == 'gui/hud.gui':
-                source = campaign(source, session, trace=trace, window_probe=window_probe)
+                source = campaign(source, session, trace=trace, window_probe=window_probe, view_probe=view_probe)
             if relative == 'gui/frontend_main.gui':
                 source = frontend(source)
             if relative == 'gui/event_window_widgets/event_window_widget_struggle_info.gui':

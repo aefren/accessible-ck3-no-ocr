@@ -38,5 +38,20 @@ function Reset-DevLogs([string]$UserDir) {
     } finally {
         foreach ($stream in $streams) { $stream.Dispose() }
     }
+    Clear-ConsoleHistory $profileRoot
     return @{ AuditDir=$auditDir; DebugLog=(Join-Path $gameLogs 'debug.log') }
+}
+# CK3 añade a console_history.txt cada comando de la consola y nunca lo recorta. El mod envía así cada mensaje,
+# con 8 KB de relleno: 1,1 GB en 419 sesiones (0.18.4). No es un registro de diagnóstico: si no se puede vaciar
+# (OneDrive puede retenerlo mientras lo sube), se avisa y el juego arranca igual.
+function Clear-ConsoleHistory([string]$ProfileRoot) {
+    $path = Join-Path $ProfileRoot 'console_history.txt'
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return }
+    try {
+        Assert-NoLinks $path
+        $stream = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+        try { $stream.SetLength(0) } finally { $stream.Dispose() }
+    } catch {
+        Write-Warning "The CK3 console history could not be emptied. The game starts anyway. $($_.Exception.Message)"
+    }
 }

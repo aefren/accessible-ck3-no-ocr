@@ -1,10 +1,14 @@
 # Pruebas pendientes en partida
 
-Actualizada el 29 de diciembre de 2026, para 0.18.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066.
+Actualizada el 29 de diciembre de 2026, para 0.18.6. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066.
+
+## Lo primero
+
+- **Cargar partida (0.18.6)**: la tecla Inicio en la lista. Fin ya está probado. Sirve sin cargar nada.
 
 ## Se puede hacer nada más cargar
 
-1. **Ctrl+Inicio y Ctrl+Fin (0.18.2)**: en la ficha (F1). Deben funcionar igual que antes.
+1. **Ctrl+Inicio y Ctrl+Fin (0.18.2)**: en la ficha (F1). Deben funcionar igual que antes. Recorrer también F1 con las flechas durante un rato (0.18.3): falta saber si responden antes.
 2. **Invitados de una actividad (0.16.0)**: planear una, «Gestionar invitados», elegir un invitado de honor. Se puede cancelar antes de empezar.
 3. **Actividad donde ya estás (0.16.1)**: elegir ese lugar y leer «Destino».
 
@@ -28,6 +32,7 @@ Actualizada el 29 de diciembre de 2026, para 0.18.2. De la más fácil a la más
 
 ## Ya probado
 
+- **Medición de la vista (0.18.3)**: hecha en la sesión `c76aaca9`; resultados en [lectura-anticipada-sonda-0.18.3.md](lectura-anticipada-sonda-0.18.3.md).
 - **Buscador (0.17.2 y 0.18.0)**: texto escrito, Mayús+V sobre rasgos, casas y dinastías, y dinastías con el mismo nombre (sesión `2713e58b`).
 - **Buscador de personajes (0.18.1)**: tres líneas con Mayús+V, recuento, orden, Inicio y Fin y salto con Ctrl (sesión `2713e58b`). Ctrl+flecha fallaba a veces: corregido en 0.18.2, 42 de 43 pulsaciones (sesión `c6b42f47`), también en Súbditos.
 - Buscador: recuento al elegir y quitar, Inicio y Fin, e Inicio a la capital fuera de él (0.17.3, sesión `03e0f19d`).
