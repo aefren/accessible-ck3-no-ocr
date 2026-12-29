@@ -50,17 +50,68 @@ Test-Case 'instalar, actualizar y desinstalar restaura bytes y conserva archivos
     Uninstall-DevPayload $dir | Out-Null
 }
 function Remove-TestTutorial($Paths, $Receipt) {
-    foreach ($relative in $script:TutorialFiles + $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles) {
+    foreach ($relative in $script:TutorialFiles + $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles + $script:AccoladeFiles + $script:FindTitleFiles + $script:InventoryFiles) {
         $Receipt.files.PSObject.Properties.Remove($relative)
         Remove-Item -LiteralPath (Join-Path $Paths.Target $relative)
     }
+}
+Test-Case 'actualizar desde 0.20.0 añade el inventario y las otras ventanas' {
+    $dir = Join-Path $testRoot 'pre-inventory'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:InventoryFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:InventoryFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
+}
+Test-Case 'actualizar desde 0.19.2 añade Buscar título' {
+    $dir = Join-Path $testRoot 'pre-find-title'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:FindTitleFiles + $script:InventoryFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:FindTitleFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
+}
+Test-Case 'actualizar desde 0.18.6 añade las ventanas de galardones' {
+    $dir = Join-Path $testRoot 'pre-accolade'
+    Install-Test $dir
+    $paths = Get-DevPaths $dir
+    $receipt = Read-DevReceipt $paths
+    foreach ($relative in $script:AccoladeFiles + $script:FindTitleFiles + $script:InventoryFiles) {
+        $receipt.files.PSObject.Properties.Remove($relative)
+        Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
+    }
+    [IO.File]::WriteAllBytes($paths.Receipt, (ConvertTo-DevBytes $receipt))
+    Install-Test $dir
+    foreach ($relative in $script:AccoladeFiles) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $paths.Target $relative)) "Falta $relative."
+    }
+    Uninstall-DevPayload $dir | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $paths.Target)) 'Quedaron archivos gestionados.'
 }
 Test-Case 'actualizar desde 0.16.5 añade el buscador de personajes' {
     $dir = Join-Path $testRoot 'pre-finder'
     Install-Test $dir
     $paths = Get-DevPaths $dir
     $receipt = Read-DevReceipt $paths
-    foreach ($relative in $script:FinderFiles) {
+    foreach ($relative in $script:FinderFiles + $script:AccoladeFiles + $script:FindTitleFiles + $script:InventoryFiles) {
         $receipt.files.PSObject.Properties.Remove($relative)
         Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
     }
@@ -77,7 +128,7 @@ Test-Case 'actualizar desde 0.15.0 añade las ventanas de guerra, títulos, juri
     Install-Test $dir
     $paths = Get-DevPaths $dir
     $receipt = Read-DevReceipt $paths
-    foreach ($relative in $script:RealmWindowFiles + $script:FinderFiles) {
+    foreach ($relative in $script:RealmWindowFiles + $script:FinderFiles + $script:AccoladeFiles + $script:FindTitleFiles + $script:InventoryFiles) {
         $receipt.files.PSObject.Properties.Remove($relative)
         Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
     }
@@ -94,7 +145,7 @@ Test-Case 'actualizar desde 0.14.0 añade las ventanas de elegir y los selectore
     Install-Test $dir
     $paths = Get-DevPaths $dir
     $receipt = Read-DevReceipt $paths
-    foreach ($relative in $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles) {
+    foreach ($relative in $script:ChoiceFiles + $script:RealmWindowFiles + $script:FinderFiles + $script:AccoladeFiles + $script:FindTitleFiles + $script:InventoryFiles) {
         $receipt.files.PSObject.Properties.Remove($relative)
         Remove-Item -LiteralPath (Join-Path $paths.Target $relative)
     }

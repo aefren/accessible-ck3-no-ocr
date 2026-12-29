@@ -31,12 +31,16 @@ from station_model import Mouse, StationProbe
 import voice_text
 
 
+# Hojas con un campo de texto del juego: guardar, buscadores (V, 0.20.0), el nombre de un galardón (0.19.0) y el de un título (0.21.0).
+TYPING_WINDOWS = ('pause_save_sheet', *TypedSearch.SURFACES, 'create_accolade_sheet', 'accolade_sheet', 'title_customization_sheet')
+
+
 def is_typing(item: Item) -> bool:
     """0.6.2: el nombre de la partida se escribe en la fila de la hoja de guardar que dice «Escribe el nombre».
 
     0.9.3 (sesión f8130438): la hoja llega convertida en Item y el texto de la fila va en `name`; se leía un `text` que
     Item no tiene y el eco de las letras nunca se activaba. La regla `typing_row` reconoce la fila en los dos idiomas."""
-    return item.window in ('pause_save_sheet', 'character_finder_sheet') and bool(voice_text.rule('typing_row').match(item.name))
+    return item.window in TYPING_WINDOWS and bool(voice_text.rule('typing_row').match(item.name))
 
 
 def collection_item(view: CollectionView) -> Item:
@@ -280,7 +284,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                              province=manifest.get('province_navigation', {}).get('enabled', False),
                              summary=bool(summary_entries))
     active = False
-    typed_search = TypedSearch()
+    typed_searches = {surface: TypedSearch(surface) for surface in TypedSearch.SURFACES}
     last_item: Item | None = None
     clock_stamp = (0, 0)
     province_stamp = (0, 0)
@@ -329,7 +333,7 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
         while process.alive():
             for event in keyboard.drain():
                 if event.get('event') == 'search_key':
-                    typed_search.key(event['vk'], event['character'], event['dead'], event['ctrl'])
+                    typed_searches[event['surface']].key(event['vk'], event['character'], event['dead'], event['ctrl'])
                     continue
                 if event.get('phase') == 'down' or event.get('event') == 'typed_key':
                     fast_until = time.perf_counter() + 0.5
@@ -555,8 +559,10 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
                             recorder.write({'event': f'{item.surface}_stale_rejected', 'message': asdict(item)})
                             continue
                         sheet_stamp = stamp
-                        if item.surface == TypedSearch.SURFACE and not item.detail:
-                            item = replace(item, text=typed_search.observe(item.text))
+                        if item.surface in typed_searches and not item.detail:
+                            if item.notice == 'open':
+                                typed_searches[item.surface].opened()
+                            item = replace(item, text=typed_searches[item.surface].observe(item.text))
                         now = time.monotonic()
                         after_confirmation = follows_confirmation(last_sheet_notice, item, now)
                         last_sheet_notice = (item.surface, item.notice, now)

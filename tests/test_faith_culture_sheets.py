@@ -303,7 +303,7 @@ class FaithTests(unittest.TestCase):
         self.h = harness(
             self, fh, self.CONTEXTS, self.DATACONTEXTS, **environment(
                 (), self.opened, FaithWindow=self.window, Faith=self.faith, Rite=self.rite, GetPlayer=self.player,
-                ObjectsEqual=lambda a, b: a is b, StringIsEmpty=lambda v: v == '', IsDataModelEmpty=lambda model: not model,
+                And3=lambda a, b, c: a and b and c, ObjectsEqual=lambda a, b: a is b, StringIsEmpty=lambda v: v == '', IsDataModelEmpty=lambda model: not model,
                 CalcDivergenceScore=lambda rite: 0.2, CalcDivergencePercent=lambda rite: 0.2,
                 GreaterThanOrEqualTo_CFixedPoint=lambda a, b: number(a) >= number(b), HasViewHistory=False,
                 GreaterThan_CFixedPoint=lambda a, b: number(a) > number(b), LessThan_CFixedPoint=lambda a, b: number(a) < number(b),
@@ -369,6 +369,22 @@ class FaithTests(unittest.TestCase):
         self.assertEqual(h.speak('_down'), 'Crear rito separado de la fe católica. Intro: abrir.')
         h.press('confirm')
         self.assertEqual(self.log, [('rite_creation', 'selected')])
+
+    def test_actions_open_the_conversion_only_when_the_game_offers_it(self):
+        """0.21.0: el botón «convert_rite» de la ventana, con su misma condición."""
+        self.window.__dict__.update(CanEditRite=False, CanCreateRite=False, ConvertButtonIsShown=True)
+        self.rite.__dict__['IsHistoricalOnly'] = False
+        h = self.h
+        h.claim()
+        h.speak()
+        for _ in range(5):
+            said = h.speak('zoom_in')
+        self.assertEqual(said, 'Acciones. Convertirse a esta fe. Intro: abrir.')
+        h.press('confirm')
+        self.assertEqual(self.log, [('faith_conversion', 'selected')])
+        self.window.__dict__['ConvertButtonIsShown'] = False
+        h.settle()
+        self.assertNotIn('Convertirse', h.speak() or '')
 
     def test_f1_has_control_home_and_end(self):
         self.assertIn('_ctrl_home', cs.SHEET.window_widgets('x'))

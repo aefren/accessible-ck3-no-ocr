@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -115,6 +116,17 @@ class DevPayloadTests(unittest.TestCase):
         self.assertEqual(dev_payload.variant(OPTIONS), 'normal')
         self.assertEqual(dev_payload.variant(dict(OPTIONS, window_probe=True, transport_trace=True)),
                          'transport-trace-window-probe')
+
+
+class InstallerInventoryTests(unittest.TestCase):
+    def test_no_file_is_listed_twice(self):
+        """0.21.0: dos ventanas repetidas en ManagedFiles se instalaban bien, pero start.bat rechazaba el recibo."""
+        common = Path(__file__).resolve().parents[1] / 'tools/dev-common.ps1'
+        script = (f". '{common}'; $ManagedFiles | Group-Object | Where-Object Count -gt 1 | ForEach-Object Name; "
+                  "'total ' + $ManagedFiles.Count")
+        result = subprocess.run(['powershell', '-NoProfile', '-Command', script], capture_output=True, text=True, timeout=60)
+        lines = result.stdout.split('\n')
+        self.assertTrue(lines[0].startswith('total '), result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

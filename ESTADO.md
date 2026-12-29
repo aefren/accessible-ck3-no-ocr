@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.18.6 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 29 de diciembre de 2026.
+Versión del mod: **0.21.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 30 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -101,6 +101,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
 - **Probado en parte.** El mod lee las lecciones y los consejos. En CK3 1.21.2, 282 de los 538 pasos tienen una indicación de teclado o un aviso sobre una limitación. «Continuar sin ratón» aparece en los tres pasos de ayudas anidadas. El jugador confirmó la lectura en el tutorial de China. Queda por comprobar el recorrido completo de las tres modalidades. [Teclas del tutorial](ATAJOS.md#iniciar-el-tutorial).
+- **Probado** (nuevo de 0.20.0): buscar un título por su nombre (V), abrirlo, volver a la lista e ir a su condado en el mapa.
 
 ### Eventos, propuestas y confirmaciones
 
@@ -118,6 +119,8 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: las casillas libres de la familia: buscar cónyuge, buscar concubina, educar a un vástago, ofrecer un pupilo o una tutela.
 - **Probado en parte**: el menú de vecinos del señorío: los gobernantes que rodean tu señorío, con su rumbo. Está **sin confirmar** la versión actual, que los separa por tierra y por mar y dice sus soldados y si están en guerra.
 - **Sin confirmar**: la vista detallada de Diplomacia.
+- **Probado en parte** (nuevo de 0.21.0): el inventario, propio y ajeno, y el detalle de un artefacto con su historia. Lo no probado: equipar, quitar y las acciones sobre un artefacto.
+- **Probado** (nuevo de 0.21.0): el linaje, con un solo personaje jugado.
 - **Probado en parte**: el estilo de vida y el enfoque de educación de un niño. Desbloquear un don funciona. Lo no probado: reiniciar los dones y elegir el enfoque de un niño.
 - **Probado**: las guerras de un personaje, incluidas las ajenas, y la vista Ver guerra.
 - **No se leen todavía**: las filas nuevas de la ficha en 1.21 (mercaderes, puestos comerciales, compañía).
@@ -139,6 +142,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado** (nuevo de 1.13.1): en la vista de condado, el tamaño del asentamiento y el mercado de la posesión (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones, e Intro sobre el nombre de la baronía, que en las capitales probadas abrió el título del condado (antes, Intro sobre la posesión seleccionada no hacía nada). **Sin confirmar**: el título que abre otra baronía, el camino de la posesión (la probada no tenía) y la **cola de construcción** (coma) con obras: obras activas y en cola, cancelarlas con Ctrl+Intro y la reserva. Abrirla sin obras está probado. Reordenar la cola necesita el ratón.
 - **Probado**: la vista de un título (ducado, reino, imperio): titular, vasallos, sucesión y pretendientes.
 - **Sin confirmar**: las acciones de la vista de título (crear, usurpar, destruir, hacer primario).
+- **Probado en parte** (nuevo de 0.21.0): personalizar un título. La ventana se lee. Lo no probado: cambiar el nombre y el adjetivo. El escudo y el color del mapa no se pueden cambiar.
 - **Probado en parte** (nuevo de 0.16.0): nombrar heredero desde Sucesión de Mi señorío. Se oye que no está disponible y el motivo. Lo no probado: la ventana para elegirlo.
 - **Probado en parte** (nuevo de 0.16.0): la historia de un título. Se leen los cambios de titular. Escape vuelve a la vista del título (corregido en 0.16.1). Lo no probado: abrir la ficha de un titular con Intro.
 - **Sin confirmar** (nuevo de 0.16.0): buscar un vasallo a quien concederlo (o crear un noble y dárselo) y añadirle una ley de sucesión. Cambiar la ley de sucesión de todo el señorío sigue sin lectura.
@@ -149,6 +153,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 ### Ejército y guerra
 
 - **Probado**: el ejército (F3): soldados, levas, hombres de armas, regimientos, caballeros, mercenarios y órdenes militares; reclutar ejércitos; contratar mercenarios.
+- **Sin confirmar**: los galardones (crear uno, su ventana y añadirle atributos) y los permisos de los caballeros, nuevos en 0.19.0. Los filtros Casa y Vasallos de los permisos se leen, pero no se pueden cambiar.
 - **Probado**: acantonar hombres de armas en una baronía de tu dominio, sabiendo lo que gana el regimiento en cada una (con el clic de mapa explicado arriba).
 - **Sin confirmar**: los ejércitos automáticos: activarlos y sus ajustes.
 - **Probado**: la ventana de un ejército seleccionado y la de un combate en curso, con lectura de datos: estado, desgaste, suministros, comandante, tropas, fase, ventaja, terreno… En combate, Intro permite ir allí o cerrar. Las teclas del juego para unir, dividir o detener ejércitos siguen funcionando; que el mod las anuncie está **sin confirmar**.
@@ -189,6 +194,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 ### Religión y cultura
 
 - **Probado**: la vista de la fe y la de la cultura: doctrinas, preceptos, virtudes y pecados, lugares sagrados, tradiciones, eras e innovaciones.
+- **Sin confirmar** (nuevo de 0.21.0): convertirse a otra fe o a otro rito, con su coste y los vasallos que te seguirían.
 - **Probado en parte**: crear o reformar un rito. Falta crear uno de verdad, porque hace falta mucha piedad.
 - **Sin confirmar**: divergir de la cultura.
 - **Probado en parte**: las creencias personales: adoptar y cambiar un dogma. Lo no probado: rechazar un dogma y la pestaña Doctrinas.
@@ -215,13 +221,13 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 Estas son las principales limitaciones de esta versión.
 
 1. **Mover ejércitos.** El mod no permite dar órdenes de marcha por teclado. Para los desplazamientos en guerra puedes usar los ejércitos automáticos. Los atajos originales para unir, dividir o detener siguen activos cuando el juego lo permite. Falta un recorrido accesible para seleccionar varios ejércitos y reorganizarlos.
-2. **Buscar en el mapa.** El buscador de títulos (V) no se lee, y los modos de mapa no se leen. Para llegar a un lugar hay que avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
-3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, inventario y artefactos, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, puntos de reunión y la actividad en curso (Alt+A).
+2. **Buscar en el mapa.** Los modos de mapa no se leen. Para llegar a un lugar puedes buscar su título (V), avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
+3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, puntos de reunión y la actividad en curso (Alt+A).
 4. **Interacciones con ventana propia**: conceder nombramientos, convertir en concubina, comenzar una facción de pretendiente y migrar. En la ventana común falta leer detalles de la conjura.
 5. **Algunas decisiones con ventana propia**: crear una orden sagrada, revocar el arriendo de una orden, y las que piden elegir un reino o un condado o una baronía de un título de tu señorío. La lista para elegir no se lee y el mod no avisa de ello.
 6. **Leyes de sucesión y tesoro**: cambiar la ley de sucesión del señorío, las leyes provinciales y el presupuesto del tesoro.
-7. **Fe y cultura**: hibridar o reformar una cultura, convertirse a otra fe, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
-8. **Corte real**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente».
+7. **Fe y cultura**: hibridar o reformar una cultura, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
+8. **Corte real y artefactos**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente». No se puede colocar un artefacto en la corte, repararlo, reforjarlo, cambiarle el nombre ni consagrarlo.
 9. **Corte**: el puesto de consejo del cónyuge, que en 1.21 aparece en la lista de puestos, no se lee; por eso los puestos ya no dicen «1 de N».
 10. **Actividades**: la selección de varios destinos, la lista de invitados de una actividad ya empezada, la ventana de intención y el panel de viaje del planificador. Además, el lugar donde está tu personaje no aparece en la lista de lugares.
 11. **Ejército**: los cambios de fase y el final de un combate no se anuncian solos; hay que recorrer la ventana.

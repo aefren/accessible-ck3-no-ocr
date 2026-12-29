@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.18.6 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 29 December 2026.
+Mod version: **0.21.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 30 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -103,6 +103,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
 - **Partly tested.** The mod reads lessons and tips. In CK3 1.21.2, 282 of 538 steps have an extra keyboard hint or a note about a limitation. “Continue without the mouse” is available in the three nested tooltip steps. The player confirmed that the China tutorial worked with a screen reader. Full walkthroughs of all three tutorials remain unverified. [Tutorial controls](KEYS.md#starting-the-tutorial).
+- **Tested** (new in 0.20.0): search for a title by name (V), open it, go back to the list and go to its county on the map.
 
 ### Events, proposals and confirmations
 
@@ -120,6 +121,8 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: the family's empty slots: find a spouse, find a concubine, educate a child, offer a ward or a guardian.
 - **Partly tested**: the realm neighbours menu: the rulers around your realm, with their direction. The current version, which separates them by land and by sea and says their soldiers and whether they are at war, is **unconfirmed**.
 - **Unconfirmed**: the detailed Diplomacy view.
+- **Partly tested** (new in 0.21.0): the inventory, yours and other characters', and the details of an artifact with its history. Not tested: equipping, unequipping and the actions on an artifact.
+- **Tested** (new in 0.21.0): the lineage, with a single character played.
 - **Partly tested**: lifestyle and a child's education focus. Unlocking a perk works. Not tested: resetting perks and choosing a child's focus.
 - **Tested**: a character's wars, including other people's, and the war overview.
 - **Not read yet**: the new rows of the sheet in 1.21 (merchants, trading posts, company).
@@ -141,6 +144,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested** (new in 1.13.1): in the county view, the holding's settlement size and market (Enter opens the market window), the county's production and the unmet market needs of your holdings, and Enter on the barony's name, which opened the county title in the capitals tested (before, Enter on the selected holding did nothing). **Unconfirmed**: which title opens for other baronies, the holding's road (the tested holding had none) and the **construction queue** (comma) with constructions in it: active and queued constructions, cancelling them with Ctrl+Enter and the reserve. Opening it with nothing queued was tested. Reordering the queue needs the mouse.
 - **Tested**: a title's view (duchy, kingdom, empire): holder, vassals, succession and claimants.
 - **Unconfirmed**: the title view's actions (create, usurp, destroy, make primary).
+- **Partly tested** (new in 0.21.0): customising a title. The window is read. Not tested: changing the name and the adjective. The coat of arms and the map colour cannot be changed.
 - **Partly tested** (new in 0.16.0): designating an heir from Succession in My Realm. You hear that it is not available, and why. Not tested: the window where you choose the heir.
 - **Partly tested** (new in 0.16.0): a title's history. The changes of holder are read. Escape returns to the title view (fixed in 0.16.1). Not tested: opening a holder's sheet with Enter.
 - **Unconfirmed** (new in 0.16.0): finding a vassal to grant it to (or creating a noble and granting it to them) and adding a succession law to it. Changing the succession law of the whole realm is still not read.
@@ -151,6 +155,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 ### Army and war
 
 - **Tested**: the military window (F3): soldiers, levies, men-at-arms, regiments, knights, mercenaries and holy orders; raising armies; hiring mercenaries.
+- **Unconfirmed**: accolades (creating one, its window and adding attributes) and knight permissions, new in 0.19.0. The House and Vassals filters of the permissions are read but cannot be changed.
 - **Tested**: stationing men-at-arms in a barony of your domain, knowing what the regiment gains in each (with the map click explained above).
 - **Unconfirmed**: automated armies: turning them on and their settings.
 - **Tested**: the window of a selected army and of an ongoing battle, including status, attrition, supply, commander, troops, phase, advantage, terrain… In battle, Enter can go there or close the window. The game's keys to merge, split or stop armies still work; whether the mod announces them is **unconfirmed**.
@@ -191,6 +196,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 ### Religion and culture
 
 - **Tested**: the faith and culture views: doctrines, tenets, virtues and sins, holy sites, traditions, eras and innovations.
+- **Unconfirmed** (new in 0.21.0): converting to another faith or rite, with its cost and the vassals who would follow you.
 - **Partly tested**: creating or reforming a faith. Actually creating one remains to be tested, because it takes a lot of piety.
 - **Unconfirmed**: diverging from your culture.
 - **Partly tested**: personal beliefs: adopting and changing a dogma. Not tested: rejecting a dogma and the Doctrines tab.
@@ -217,13 +223,13 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 These are the main limitations of this version.
 
 1. **Moving armies.** The mod cannot issue marching orders from the keyboard. You can use army automation for movement during wars. The game’s merge, split and halt shortcuts remain active when allowed. Selecting several armies and reorganising them still lack an accessible workflow.
-2. **Searching the map.** The title finder (V) is not read, and map modes are not read. To reach a place you move from neighbour to neighbour or open it from a sheet, a tip or your realm.
-3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, inventory and artifacts, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, rally points and the ongoing activity (Alt+A).
+2. **Searching the map.** Map modes are not read. To reach a place you can search for its title (V), move from neighbour to neighbour or open it from a sheet, a tip or your realm.
+3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, rally points and the ongoing activity (Alt+A).
 4. **Interactions with their own window**: granting appointments, making someone a concubine, starting a claimant faction and migrating. The common window does not read scheme details yet.
 5. **Some decisions with their own window**: creating a holy order, revoking a holy order's lease, and those that ask you to choose a kingdom, or a county or barony of a title in your realm. The list to choose from is not read and the mod does not warn you.
 6. **Succession laws and treasury**: changing the realm's succession law, provincial laws and the treasury budget.
-7. **Faith and culture**: hybridising or reforming a culture, converting to another faith, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
-8. **Royal court**: the Grandeur, Artifacts and Visuals tabs say "Reading pending".
+7. **Faith and culture**: hybridising or reforming a culture, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
+8. **Royal court and artifacts**: the Grandeur, Artifacts and Visuals tabs say "Reading pending". Artifacts cannot be placed in the court, repaired, reforged, renamed or enshrined.
 9. **Court**: the spouse's council position, which in 1.21 appears in the list of positions, is not read; that is why positions no longer say "1 of N".
 10. **Activities**: choosing multiple destinations, the guest list of an activity already under way, the intent window and the planner's travel panel. Also, the place where your character is does not appear in the list of locations.
 11. **Army**: phase changes and the end of a battle are not announced on their own; you have to browse the window.

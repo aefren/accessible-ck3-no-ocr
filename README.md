@@ -46,6 +46,34 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.21.2 experimental · Artefactos sin códigos de color
+
+En el inventario se oía el código del color junto a la rareza de cada artefacto. Ya no se lee.
+
+## 0.21.1 experimental · Inicio y Fin en la ficha
+
+Inicio y Fin van al primer y al último elemento de la categoría en la ficha (F1), el inventario, el linaje, la fe, la cultura y otras ventanas. Antes hacía falta Ctrl, e Inicio solo movía la cámara a la capital sin decirlo. Probado en una partida.
+
+## 0.21.0 experimental · Inventario, linaje, conversión y nombre de los títulos
+
+Cuatro ventanas nuevas con lectura. En la ficha (F1), Identidad, están el inventario, con el detalle de cada artefacto, y el linaje de los personajes que has jugado. En la vista de otra fe puedes convertirte, con el coste y los vasallos que te seguirían. Y puedes cambiar el nombre y el adjetivo de un título. Probados en una partida la lectura del inventario, el detalle de un artefacto y el linaje. Falta probar equipar, convertirse y cambiar el nombre de un título.
+
+## 0.20.0 experimental · Buscar título
+
+La tecla V ya se lee: escribe el nombre de un imperio, reino, ducado, condado o baronía y recorre los resultados. Intro abre el título y Ctrl+Intro lleva la cámara a su condado. Probado en una partida.
+
+## 0.19.2 experimental · Capital de otros gobernantes
+
+La vista de condado decía «capital de tu reino» también en las capitales ajenas. Ahora lo dice solo en la tuya; en las demás, «capital del señorío». Probado en una partida.
+
+## 0.19.1 experimental · Respuestas más rápidas al pulsar seguido
+
+Pulsar varias teclas seguidas hacía esperar más de la cuenta. El mod deja ahora menos pausa entre mensajes y repite más tarde la copia de seguridad, que antes coincidía con la tecla siguiente. En Crear galardón, cada candidato no disponible dice el motivo en su fila, y varias ventanas dejan de decir dos veces su título. En la primera partida de prueba, la espera media con las flechas bajó de 104 a 57 milésimas.
+
+## 0.19.0 experimental · Galardones y permisos de los caballeros
+
+La ventana de Caballeros se lee entera. Antes faltaba la fila de galardones, y el botón que los concede abría una ventana sin lectura. Ahora se puede elegir un caballero, ponerle nombre al galardón, escoger su atributo y crearlo. También se leen los galardones ya concedidos, quién sirve ahora como caballero y los permisos. Falta probarlo en una partida.
+
 ## 0.18.6 experimental · Más avisos al cargar una partida
 
 En Cargar partida, cada fila dice si la partida no admite logros y si puede cerrar el juego. Mayús+V explica el motivo cuando el juego lo da. Inicio y Fin saltan a la primera partida y al último botón. Probado en una partida.

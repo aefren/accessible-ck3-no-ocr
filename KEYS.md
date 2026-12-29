@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.18.6 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 29 December 2026.
+Mod version: **0.21.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 30 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -23,7 +23,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 - **Up and Down**: previous and next element.
 - **Page Up and Page Down**: previous and next category or section. Its name is said when it changes.
-- **Ctrl+Home and Ctrl+End**: first and last element of the category (in the F1 character sheet, faith, culture, diverge culture, create faith and personal beliefs).
+- **Home and End**, with or without Ctrl: first and last element of the category (in the F1 character sheet, inventory, artifact, lineage, faith, culture, diverge culture, create faith, convert and personal beliefs).
 - **Ctrl+Up and Ctrl+Down**: in lists with three lines per character (courtiers, subjects, marriage candidates and the finder), jump from name to name. From another line, Ctrl+Up first returns to that character's name.
 - **Enter**: choose, open or expand. On a person, opens their sheet.
 - **Ctrl+Enter**: final action.
@@ -140,7 +140,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity), V (find title), and L (legends).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity) and L (legends).
 
 ## Events
 
@@ -184,6 +184,15 @@ When an event appears it takes the focus and says its title. While it is open, t
 - **Enter** opens a character's sheet. **Shift+Enter**: interactions.
 - **Page Down**: sort and filter. **X** resets the filters.
 - **Escape or C**: closes the finder.
+
+## Find Title (V)
+
+- **Enter on "Search by name"**: start typing. **Enter or Escape** finish, and you hear how many titles there are. The previous text is kept: to search for another one, hold Backspace and type.
+- **Up and Down**: the first 50 titles, each with its holder. **Shift+V**: tooltip.
+- **Home and End**: the search and the last title read.
+- **Enter** opens the title; Escape goes back to the list.
+- **Ctrl+Enter**: moves the camera to the title's county, or to its de jure capital for a duchy or higher, and closes the finder. Alt+X starts from there.
+- **Escape or V**: closes the finder. If a character sheet or a title is open, close it before pressing V.
 
 ## Outliner (Ctrl+Shift+Q)
 
@@ -229,7 +238,7 @@ The window appears by itself. To keep playing you must choose a way out.
 
 ## Character sheet (F1)
 
-- **Up and Down**, **Page Up and Page Down**, **Ctrl+Home and Ctrl+End**: data and categories.
+- **Up and Down**, **Page Up and Page Down**, **Home and End**: data and categories.
 - **Ctrl+1 to Ctrl+4 (game)**: the sheet's tabs.
 - **Enter on a person**: opens their sheet. **Backspace (game)**: back to the previous sheet.
 - **Enter on House or Dynasty**: house and dynasty. **On Faith or Culture**: their views. **On Memories**: the memories. **On the lifestyle**: its window. **On an empty slot** ("Find spouse"…): the interaction.
@@ -246,6 +255,15 @@ The window appears by itself. To keep playing you must choose a way out.
 **Realm neighbours** (Ctrl+Shift+G): Up and Down browse; Right expands a ruler's vassals and Left collapses them; Page Up and Page Down move between neighbours by land and by sea; Enter opens the sheet.
 
 **Lifestyle** (Ctrl+Shift+L): Enter opens a lifestyle; Shift+V says the experience and requirements; Ctrl+Enter chooses a focus, unlocks a perk or resets the perks. For a child's education, Enter selects a focus and Ctrl+Enter chooses it. Ctrl+L remains the game's legends map mode.
+
+**Inventory and artifacts** (Enter on its line, in Identity): Page Up and Page Down go through slots, artifacts, court artifacts, claims, and order and commissions.
+
+- **Slots**: Enter shows the artifacts that fit and moves to the list. Ctrl+Enter unequips the current one.
+- **Artifacts**: Enter opens the details. **Ctrl+Enter equips or unequips it**. Home and End, to the filter and the last one. Enter on the filter shows all of them again.
+- **Artifact details**: Enter on the holder opens their sheet. In Actions, Enter opens the window to destroy it or, if you have a claim on it, to steal it, declare war or challenge its owner.
+- **Escape**: goes back from the details to the inventory, and from the inventory to the character sheet.
+
+**Lineage** (Enter on its line, in Identity): the characters you have played. Shift+V, their fame, devotion, wars and activities.
 
 **Memories**: each memory with its date (Shift+V, its type). Enter on the actions reverses the order, copies all memories to the clipboard or pins the window.
 
@@ -275,6 +293,7 @@ It opens with Enter on a holding in My Realm, from a tip, with a neighbour (Ctrl
 - **Left and Right**: previous and next barony.
 - **Enter on "De jure…"**: opens the title's view.
 - **Enter on the Summary buttons**: go to the county capital, go back, next holding, customise title.
+- **Customise title**: Enter on Name or Adjective starts typing; Enter or Escape finish. **Ctrl+Enter** finishes and the game asks for confirmation. The coat of arms and the map colour cannot be changed.
 - **Statistics**: after prosperity, the county's production (Enter on a good expands where it comes from) and its possible production, and the unmet needs of your holdings in the county's market; the hidden ones come after "And N more".
 - **Selected holding**: Enter on the name opens the title linked to the coat of arms. In the capitals tested, this was the county title. After the terrain you hear the road, if present, with its level and whether it is improving or deteriorating; Shift+V reads its effects, its rules and when it will change. Before the tax come the settlement size with its monthly trend (Enter expands the breakdown; Shift+V reads the level's effects, the progress towards the next level and the size baseline) and the holding's market with its priority: **Enter opens the market window**, and Shift+V explains the priority.
 - **Empty barony**. Enter opens the holding types. Shift+V reads details and Ctrl+Enter starts construction if available.
@@ -306,7 +325,12 @@ It opens with comma (game). The game hides it while a window on the right is ope
 
 - **Enter** toggles monthly reinforcement. On Create Regiment it opens the list of types. Enter selects a type and Ctrl+Enter creates the regiment.
 - **Enter on a regiment** opens its window. On the stationing row, Enter lets you pick a destination and Ctrl+Enter removes the stationing. On the corresponding rows, Ctrl+Enter increases size, reduces size or destroys the regiment.
-- **Knights**. Enter opens the character sheet. Ctrl+Enter cycles through Allow, Force and Forbid. Acclaimed knights skip Forbid. On a guest it opens the recruitment interaction.
+- **Knights and Accolades**. Three categories, with Plus and Minus: Accolades, Knights and Permissions.
+  - **Accolades**. Enter on an unassigned slot opens Create Accolade. Enter on a granted accolade opens its window.
+  - **Knights**. Enter opens the character sheet. Ctrl+Enter cycles through Allow, Force and Forbid. Acclaimed knights skip Forbid. On a guest it opens the recruitment interaction. "Serving now" means the character currently fights as a knight.
+  - **Permissions**. Enter on "Permissions", or the F key, opens and closes its filters. On minimum prowess, Enter adds and Ctrl+Enter subtracts. On check boxes, Enter ticks or unticks. House and Vassals are read-only.
+- **Create Accolade**. Enter chooses a knight; then the initial attribute and the name. **Ctrl+Enter on "Create Accolade" grants it**. B goes back to the list of knights. Right goes through the possible attributes of a candidate.
+- **A granted accolade**. Ctrl+Enter upgrades an attribute or retires the accolade. Enter on its name lets you change it; Enter finishes and Escape cancels.
 - **Ctrl+Enter** on the corresponding row raises only men-at-arms or disbands all armies. The provincial armies tab is unread.
 - **Ctrl+Enter on "Raise armies"**: raises them.
 - **Enter on "Automated armies"**: turns them on or off. **Enter on "Settings"**: opens the settings; Ctrl+Enter changes each option and "Apply" saves them.
@@ -404,6 +428,7 @@ Under each market: View the market, your holdings (Enter folds or unfolds them, 
 **Faith** (Alt+R or Enter on Faith in F1) and **culture** (Alt+T or Enter on Culture): Page Up and Page Down switch category; Enter on a person opens their sheet; in culture, Enter selects an era and Ctrl+Enter chooses an innovation as fascination (if you are the culture head).
 
 - **Enter on "Modify faith", "Reform faith" or "Create faith"** (the faith's Actions category): opens faith creation.
+- **Enter on "Convert to this faith" or "to this rite"** (the same category, in the view of another faith): opens the conversion, with its cost and the vassals who would follow you. **Ctrl+Enter converts at once from any line: the game does not ask for confirmation.**
 - **Enter on "Diverge culture"**: opens that window.
 - **Enter on "Spiritual fulfilment"**: opens personal beliefs.
 

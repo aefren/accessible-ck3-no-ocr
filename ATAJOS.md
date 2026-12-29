@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.18.6 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 29 de diciembre de 2026.
+Versión del mod: **0.21.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 30 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -21,7 +21,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 - **Arriba y Abajo**: elemento anterior y siguiente.
 - **Re Pág y Av Pág**: categoría o sección anterior y siguiente. Al cambiar se dice su nombre.
-- **Ctrl+Inicio y Ctrl+Fin**: primer y último elemento de la categoría (en la ficha F1, fe, cultura, divergir cultura, crear rito y creencias personales).
+- **Inicio y Fin**, con Ctrl o sin él: primer y último elemento de la categoría (en la ficha F1, inventario, artefacto, linaje, fe, cultura, divergir cultura, crear rito, convertirse y creencias personales).
 - **Ctrl+Arriba y Ctrl+Abajo**: en las listas con tres líneas por personaje (cortesanos, súbditos, candidatos de matrimonio y buscador), saltan de nombre a nombre. Desde otra línea, Ctrl+Arriba vuelve primero al nombre de ese personaje.
 - **Intro**: elegir, abrir o desplegar. Sobre una persona, abre su ficha.
 - **Ctrl+Intro**: acción definitiva.
@@ -138,7 +138,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso), V (buscar título) y L (leyendas).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso) y L (leyendas).
 
 ## Eventos
 
@@ -182,6 +182,15 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 - **Intro** abre la ficha de un personaje. **Mayús+Intro**: interacciones.
 - **Av Pág**: ordenar y filtrar. **X** restablece los filtros.
 - **Escape o C**: cierra el buscador.
+
+## Buscar título (V)
+
+- **Intro sobre «Buscar por nombre»**: empieza a escribir. **Intro o Escape** terminan y oyes cuántos títulos hay. El texto anterior se conserva: para buscar otro, mantén Retroceso y escribe.
+- **Arriba y Abajo**: los 50 primeros títulos, cada uno con su titular. **Mayús+V**: tooltip.
+- **Inicio y Fin**: la búsqueda y el último título leído.
+- **Intro** abre el título; Escape vuelve a la lista.
+- **Ctrl+Intro**: lleva la cámara al condado del título, o a su capital de iure si es ducado o superior, y cierra el buscador. Alt+X parte de allí.
+- **Escape o V**: cierra el buscador. Si tienes abierta una ficha o un título, ciérralos antes de pulsar V.
 
 ## Barra lateral (Ctrl+Mayús+Q)
 
@@ -227,7 +236,7 @@ La ventana aparece sola. Para seguir jugando hay que elegir una salida.
 
 ## Ficha de personaje (F1)
 
-- **Arriba y Abajo**, **Re Pág y Av Pág**, **Ctrl+Inicio y Ctrl+Fin**: datos y categorías.
+- **Arriba y Abajo**, **Re Pág y Av Pág**, **Inicio y Fin**: datos y categorías.
 - **Ctrl+1 a Ctrl+4 (juego)**: pestañas de la ficha.
 - **Intro sobre una persona**: abre su ficha. **Retroceso (juego)**: vuelve a la ficha anterior.
 - **Intro sobre Casa o Dinastía**: casa y dinastía. **Sobre Fe o Cultura**: sus vistas. **Sobre Memorias**: los recuerdos. **Sobre el estilo de vida**: su ventana. **Sobre una casilla libre** («Encontrar cónyuge»…): la interacción.
@@ -244,6 +253,15 @@ La ventana aparece sola. Para seguir jugando hay que elegir una salida.
 **Vecinos del señorío** (Ctrl+Mayús+G): Arriba y Abajo recorren; Derecha despliega los vasallos de un gobernante e Izquierda los pliega; Re Pág y Av Pág pasan entre vecinos por tierra y por mar; Intro abre la ficha.
 
 **Estilo de vida** (Ctrl+Mayús+L): Intro abre un estilo; Mayús+V dice la experiencia y los requisitos; Ctrl+Intro elige un enfoque, desbloquea un don o reinicia los dones. En la educación de un niño, Intro selecciona un enfoque y Ctrl+Intro lo elige. Ctrl+L sigue siendo el modo de mapa de leyendas del juego.
+
+**Inventario y artefactos** (Intro sobre su línea, en Identidad): Re Pág y Av Pág pasan por casillas, artefactos, artefactos de la corte, derechos, y orden y encargos.
+
+- **Casillas**: Intro muestra los artefactos que caben y pasa a la lista. Ctrl+Intro quita el equipado.
+- **Artefactos**: Intro abre el detalle. **Ctrl+Intro lo equipa o lo quita**. Inicio y Fin, al filtro y al último. Intro sobre el filtro vuelve a mostrar todos.
+- **Detalle de un artefacto**: Intro sobre el dueño abre su ficha. En Acciones, Intro abre la ventana para destruirlo o, si tienes derecho sobre él, para robarlo, declarar la guerra o retar a su dueño.
+- **Escape**: vuelve del detalle al inventario y del inventario a la ficha.
+
+**Linaje** (Intro sobre su línea, en Identidad): los personajes que has jugado. Mayús+V, su fama, devoción, guerras y actividades.
 
 **Memorias**: cada recuerdo con su fecha (Mayús+V, su tipo). Intro sobre las acciones invierte el orden, copia todos los recuerdos al portapapeles o fija la ventana.
 
@@ -273,6 +291,7 @@ Se abre con Intro sobre una posesión en Mi señorío, desde una pista, con un v
 - **Izquierda y Derecha**: baronía anterior y siguiente.
 - **Intro sobre «De iure…»**: abre la vista del título.
 - **Intro sobre los botones del Resumen**: ir a la capital del condado, volver, siguiente posesión, personalizar título.
+- **Personalizar título**: Intro sobre Nombre o Adjetivo empieza a escribir; Intro o Escape terminan. **Ctrl+Intro** termina y el juego pide confirmación. El escudo y el color del mapa no se pueden cambiar.
 - **Estadísticas**: tras la prosperidad, la producción del condado (Intro sobre un bien despliega de dónde sale) y su producción posible, y las necesidades sin cubrir de tus posesiones en el mercado del condado; las ocultas van tras «Y N más».
 - **Posesión seleccionada**: Intro sobre el nombre abre el título del escudo. En las capitales probadas abrió el del condado. Tras el terreno se oye el camino, si lo hay, con su nivel y si mejora o se deteriora; Mayús+V lee sus efectos, sus reglas y cuándo cambiará. Antes del impuesto van el tamaño del asentamiento con su tendencia mensual (Intro despliega el desglose; Mayús+V lee los efectos del nivel, el progreso hacia el siguiente y el tamaño base) y el mercado de la posesión con su prioridad: **Intro abre la ventana del mercado**, y Mayús+V explica la prioridad.
 - **Baronía sin posesión**. Intro abre los tipos de posesión. Mayús+V lee el detalle y Ctrl+Intro inicia la construcción si está disponible.
@@ -304,7 +323,12 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 
 - **Intro** sobre Refuerzo mensual lo activa o desactiva. En Crear regimiento abre los tipos. Intro elige el tipo y Ctrl+Intro crea el regimiento.
 - **Intro sobre un regimiento** abre su vista. En la fila de acantonamiento, Intro permite elegir destino y Ctrl+Intro quita el acantonamiento. Ctrl+Intro en las filas de tamaño o destrucción aumenta, reduce o destruye el regimiento.
-- **Caballeros**. Intro abre la ficha. Ctrl+Intro cambia el permiso entre Permitir, Obligar y Prohibir. Un caballero aclamado no admite Prohibir. Sobre un invitado abre la interacción de reclutamiento.
+- **Caballeros y galardones**. Tres categorías, con Más y Menos: Galardones, Caballeros y Permisos.
+  - **Galardones**. Intro sobre un hueco sin asignar abre Crear galardón. Intro sobre un galardón concedido abre su ventana.
+  - **Caballeros**. Intro abre la ficha. Ctrl+Intro cambia el permiso entre Permitir, Obligar y Prohibir. Un caballero aclamado no admite Prohibir. Sobre un invitado abre la interacción de reclutamiento. «Sirve ahora» significa que hoy combate como caballero.
+  - **Permisos**. Intro sobre «Permisos», o la tecla F, abre y cierra sus filtros. En la proeza mínima, Intro suma y Ctrl+Intro resta. En las casillas, Intro marca o desmarca. Casa y Vasallos solo se leen.
+- **Crear galardón**. Intro elige un caballero; después, su atributo inicial y el nombre. **Ctrl+Intro sobre «Crear galardón» lo concede**. B vuelve a la lista de caballeros. Derecha recorre los atributos posibles de un candidato.
+- **Un galardón concedido**. Ctrl+Intro mejora un atributo o retira el galardón. Intro sobre su nombre permite cambiarlo; Intro termina y Escape cancela.
 - **Ctrl+Intro** en la fila correspondiente recluta solo hombres de armas o disuelve todos los ejércitos. La pestaña de ejércitos provinciales sigue sin lectura.
 - **Ctrl+Intro sobre «Reclutar ejércitos»**: recluta.
 - **Intro sobre «Ejércitos automáticos»**: los activa o desactiva. **Intro sobre «Ajustes»**: abre los ajustes; Ctrl+Intro cambia cada opción y «Aplicar» los guarda.
@@ -402,6 +426,7 @@ Bajo cada mercado: Ver el mercado, tus posesiones (Intro las pliega o despliega,
 **Fe** (Alt+R o Intro sobre Fe en F1) y **cultura** (Alt+T o Intro sobre Cultura): Re Pág y Av Pág cambian de categoría; Intro sobre una persona abre su ficha; en la cultura, Intro selecciona una era y Ctrl+Intro elige una innovación como fascinación (si eres el cabeza de la cultura).
 
 - **Intro sobre «Modificar rito», «Reformar rito» o «Crear rito»** (categoría Acciones de la fe): abre la creación de un rito.
+- **Intro sobre «Convertirse a esta fe» o «a este rito»** (la misma categoría, en la vista de otra fe): abre la conversión, con su coste y los vasallos que te seguirían. **Ctrl+Intro convierte en el acto desde cualquier línea: el juego no pide confirmación.**
 - **Intro sobre «Divergir cultura»**: abre esa ventana.
 - **Intro sobre «Realización espiritual»**: abre las creencias personales.
 

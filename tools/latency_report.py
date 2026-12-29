@@ -21,6 +21,8 @@ from pathlib import Path
 from statistics import median
 
 WINDOW = 3.0
+# Pasos de enfriamiento del emisor (event_accessibility.CONSOLE_READY; 5 antes de 0.19.1).
+COOLDOWN = 3
 
 
 def records(path: Path) -> list[dict]:
@@ -122,7 +124,7 @@ def transport_report(entries: list[dict], rows: list[dict], detail: bool = False
     if waits:
         lines.append(f"Espera de originales sin AACZ1 en pasos de GUI (módulo 128): mediana {median(waits):g}, "
                      f"p90 {percentile(waits, .9)}, máximo {max(waits)}.")
-        lines.append(f"Preparados durante el enfriamiento: {sum(m['age_at_creation'] < 5 for m in fresh)}. "
+        lines.append(f"Preparados durante el enfriamiento: {sum(m['age_at_creation'] < COOLDOWN for m in fresh)}. "
                      f"Avisos y sondas de ventana: {sum(m['kind'] in ('notification', 'window_probe') for m in fresh)}.")
     starts = [row['input_perf'] for row in rows]
     announced = Counter(e.get('read_perf') for e in entries if e.get('event') in ('prism_output', 'tolk_output')
@@ -139,7 +141,7 @@ def transport_report(entries: list[dict], rows: list[dict], detail: bool = False
         lines.append(f"Campaña con envío único: {len(latency)} respuestas, mediana {median(latency):.2f} ms, "
                      f"p90 {percentile(latency, .9):.2f} ms, más de un segundo: {sum(t > 1000 for t in latency)}.")
         after_probe = {current['read_perf'] for previous, current in zip(messages, messages[1:])
-                       if previous['protocol'] == 'AACZ1' and current['age_at_creation'] < 5
+                       if previous['protocol'] == 'AACZ1' and current['age_at_creation'] < COOLDOWN
                        and current['kind'] != 'retry'}
         lines.append(f"Respuestas preparadas durante el enfriamiento posterior a AACZ1: "
                      f"{sum(row['read_perf'] in after_probe for row in responses)}.")

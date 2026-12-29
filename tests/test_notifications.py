@@ -309,10 +309,11 @@ class MessagesSheetTests(unittest.TestCase):
         # educación, tras los mensajes.
         # 0.6.9: la lección del tutorial es la última (las demás ganan si se abren encima).
         # 0.7.13: el resumen de batalla vuelve al registro tras Ver guerra.
-        self.assertEqual(campaign_sheets.layer('dialog')[-9:-1], (spec, *(campaign_sheets.spec(f) for f in
+        # 0.21.0: el detalle de un artefacto, el inventario y el linaje, entre los dos.
+        self.assertEqual(campaign_sheets.layer('dialog')[-12:-1], (spec, *(campaign_sheets.spec(f) for f in
                                                                        ('lifestyle', 'education_focus', 'neighbors',
-                                                                        'declare_war', 'war_choice', 'war_overview',
-                                                                        'battle_summary'))))
+                                                                        'declare_war', 'war_choice', 'war_overview', 'artifact_details',
+                                                                        'inventory', 'lineage', 'battle_summary'))))
         entry = campaign_sheets.manifest_entry(spec, ms.contract())
         self.assertEqual(entry['protocol'], 'AACMS1')
         for name in ms.VARIABLES:

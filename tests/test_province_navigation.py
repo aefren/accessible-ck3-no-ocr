@@ -342,6 +342,10 @@ class ProvinceGuiTests(unittest.TestCase):
             self.e.values.update(aac_campaign_focus=focus)
             self.e.values[campaign_sheets.spec(focus).prefix + 'cat'] = category
             self.assertFalse(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment), focus)
+        for focus in campaign_sheets.EDGE_SHEETS:                        # 0.21.1: en cualquier categoría
+            self.e.values.update(aac_campaign_focus=focus)
+            self.e.values[campaign_sheets.spec(focus).prefix + 'cat'] = 'otra'
+            self.assertFalse(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment), focus)
         self.e.values['aac_campaign_focus'] = 'marriage'
         self.e.values['aac_mg_cat'] = 'marriage'
         self.assertTrue(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment))

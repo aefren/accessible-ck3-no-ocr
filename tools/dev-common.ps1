@@ -229,6 +229,25 @@ $script:FinderFiles = @('gui/window_character_finder.gui')
 $script:ManagedFiles += $script:FinderFiles
 $script:EventFiles += $script:FinderFiles
 
+# 0.19.0: un galardón y añadirle un atributo (con hoja); crear galardón ya estaba en el inventario.
+$script:BeforeAccoladeFiles = $script:ManagedFiles
+$script:AccoladeFiles = @('gui/window_accolade.gui', 'gui/window_accolade_attribute_selection.gui')
+$script:ManagedFiles += $script:AccoladeFiles
+$script:EventFiles += $script:AccoladeFiles
+
+# 0.20.0: buscar título (con hoja).
+$script:BeforeFindTitleFiles = $script:ManagedFiles
+$script:FindTitleFiles = @('gui/window_find_title.gui')
+$script:ManagedFiles += $script:FindTitleFiles
+$script:EventFiles += $script:FindTitleFiles
+
+# 0.21.0: linaje, conversión, personalizar título, inventario y detalle de artefacto (con hoja). Los dos últimos ya estaban en el
+# inventario por event_contract.json: repetirlos hace que el arranque rechace el recibo.
+$script:BeforeInventoryFiles = $script:ManagedFiles
+$script:InventoryFiles = @('gui/window_lineage.gui', 'gui/window_faith_conversion.gui', 'gui/window_title_customization.gui')
+$script:ManagedFiles += $script:InventoryFiles
+$script:EventFiles += $script:InventoryFiles
+
 # 0.9.1: la carpeta app/ de una release (tools/build_release.py) lleva aac-release.json y su propio Python.
 $script:DevAppRoot = Split-Path $PSScriptRoot -Parent
 $script:DevRelease = Test-Path -LiteralPath (Join-Path $script:DevAppRoot 'aac-release.json') -PathType Leaf
@@ -413,6 +432,9 @@ function Read-DevReceipt($Paths) {
     $beforeTutorialInventory = -not @(Compare-Object ($script:BeforeTutorialFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeRealmWindowInventory = -not @(Compare-Object ($script:BeforeRealmWindowFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeFinderInventory = -not @(Compare-Object ($script:BeforeFinderFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeAccoladeInventory = -not @(Compare-Object ($script:BeforeAccoladeFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeInventorySheetInventory = -not @(Compare-Object ($script:BeforeInventoryFiles | Sort-Object) ($names | Sort-Object)).Count
+    $beforeFindTitleInventory = -not @(Compare-Object ($script:BeforeFindTitleFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeChoiceInventory = -not @(Compare-Object ($script:BeforeChoiceFiles | Sort-Object) ($names | Sort-Object)).Count
     $currentInventory = -not @(Compare-Object ($script:ManagedFiles | Sort-Object) ($names | Sort-Object)).Count
     $beforeGeographyInventory = -not @(Compare-Object ($script:BeforeGeographyFiles | Sort-Object) ($names | Sort-Object)).Count
@@ -429,7 +451,7 @@ function Read-DevReceipt($Paths) {
             if (-not @(Compare-Object ($beforeWindows | Sort-Object) ($names | Sort-Object)).Count) { $preWindowsInventory = $true }
         }
     }
-    if (-not $beforeFinderInventory -and -not $beforeRealmWindowInventory -and -not $beforeChoiceInventory -and -not $beforeTutorialInventory -and -not $beforePrismInventory -and -not $beforeRaidInventory -and -not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
+    if (-not $beforeInventorySheetInventory -and -not $beforeFindTitleInventory -and -not $beforeAccoladeInventory -and -not $beforeFinderInventory -and -not $beforeRealmWindowInventory -and -not $beforeChoiceInventory -and -not $beforeTutorialInventory -and -not $beforePrismInventory -and -not $beforeRaidInventory -and -not $beforeBuildQueueInventory -and -not $beforeSituationInventory -and -not $beforeTradeMarketInventory -and -not $beforeTradeInteractionInventory -and -not $beforeTradeInventory -and -not $beforeTranslationInventory -and -not $beforeArmyInventory -and -not $beforePlannerInventory -and -not $beforeActivityInventory -and -not $beforeDecisionOptionInventory -and -not $beforeEpidemicsInventory -and -not $beforeRiteCreationInventory -and -not $beforeDiarchyInventory -and -not $beforeLessonInventory -and -not $beforeClaimantsInventory -and -not $beforeNamePopeInventory -and -not $beforeNameWidgetInventory -and -not $beforeVassalInventory -and -not $beforeHouseDetailInventory -and -not $beforeDynastyHouseInventory -and -not $beforeKillListInventory -and -not $beforeAutomationInventory -and -not $beforeLevyInventory -and -not $beforeMaaTypeInventory -and -not $beforeStationInventory -and -not $beforeEducationFocusInventory -and -not $beforeWarChoiceInventory -and -not $beforeProposalInventory -and -not $probeShortcutInventory -and -not $beforeInteractionInventory -and -not $beforeDialogInventory -and -not $beforeDecisionDetailInventory -and -not $beforeSheetInventory -and -not $beforeProvinceInventory -and -not $beforeEventLocalizationInventory -and -not $beforeEventInventory -and -not $beforeClockInventory -and -not $currentInventory -and -not $beforeGeographyInventory -and -not $legacyInventory -and -not $previousInventory -and -not $keyboardInventory -and -not $preCollectionsInventory -and -not $preWindowsInventory) { throw 'Incompatible installation inventory. The installed mod may come from another version: use the install, start and uninstall files of the version you installed.' }
     foreach ($relative in $names) {
         $path = Join-Path $Paths.Target $relative
         Assert-NoLinks $path

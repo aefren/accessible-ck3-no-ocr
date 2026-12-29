@@ -719,7 +719,7 @@ class Sheet:
                  jumps: tuple[tuple[str, ...], ...] = (), confirm_ready: tuple[str, str] | None = None,
                  menu: str | None = None, pause: bool = False, submenu: str | None = None,
                  typing: str | None = None, section_edges: bool = False, linked: bool = False) -> None:
-        # 0.6.18: Ctrl+Inicio y Ctrl+Fin saltan al primer y último elemento de la categoría actual (F1, cultura, fe…).
+        # 0.6.18: Ctrl+Inicio y Ctrl+Fin (0.21.1: también sin Ctrl) van a los extremos de la categoría actual (F1, cultura, fe…).
         self.section_edges = section_edges
         # 1.13.1: Arriba y Abajo desde un dato fijo leen su vecino de una cadena de variables (linked_statements) en vez
         # de encadenar la presencia de todos los segmentos siguientes por cada dato (root_moves crecía con el cuadrado de
@@ -1582,15 +1582,25 @@ class Sheet:
     }}'''
 
     def section_edge_buttons(self) -> str:
-        """Ctrl+Inicio y Ctrl+Fin: primer y último elemento de la categoría del cursor, con cualquier cursor."""
+        """Inicio y Fin, con Ctrl o sin él: primer y último elemento de la categoría del cursor, con cualquier cursor.
+
+        0.21.1: sin Ctrl no respondía nadie en la hoja, y el Inicio del juego movía la cámara a la capital sin aviso. Se cede con
+        campaign_sheets.home_key_gate. Una categoría con edges ya tiene los suyos.
+        """
         if not self.section_edges:
             return ''
         cursor = self.v('cursor')
         first = chain([(self.cat_is(c), self.category_first(c)) for c in self.categories], self.g('cursor'))
         last = chain([(self.cat_is(c), self.category_last(c)) for c in self.categories], self.g('cursor'))
         enabled = f'And({self.keys_live}, {CTRL_SHORTCUT})'
+        edged = [self.cat_is(c) for c in self.categories if c.edges]
+        plain = f'And({self.keys_live}, {PLAIN})'
+        if edged:
+            plain = f'And({plain}, Not({any_of(edged)}))'
         return (self.button(f'{self.p}section_start', '_ctrl_home', enabled, [(cursor, first), *self.quiet()]) +
-                self.button(f'{self.p}section_end', '_ctrl_end', enabled, [(cursor, last), *self.quiet()]))
+                self.button(f'{self.p}section_end', '_ctrl_end', enabled, [(cursor, last), *self.quiet()]) +
+                self.button(f'{self.p}section_home_plain', '_home', plain, [(cursor, first), *self.quiet()]) +
+                self.button(f'{self.p}section_end_plain', '_end', plain, [(cursor, last), *self.quiet()]))
 
     @property
     def keys_live(self) -> str:

@@ -136,7 +136,7 @@ SUMMARY = (
     Scalar('holding', join([f'{W}.GetTypeOfLanded', "': '", 'Holding.GetProvince.GetNameNoTooltip',
                             "'. Intro: ir a la posesión'"]),
            f'And({HAS_HOLDER}, {T}.IsLanded)', "'Ir a la posesión.'",
-           action=Act(f'{W}.GoToHolding', reread=False), context=f'{W}.GetHolding', lazy=True),
+           action=Act(f'{W}.GoToHolding', reread=False, then=("CloseGameView( 'find_title' )",)), context=f'{W}.GetHolding', lazy=True),
 )
 
 # --- Vasallos ---

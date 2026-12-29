@@ -55,11 +55,17 @@ class TypedSearch:
 
     Se reconstruye con las pulsaciones. La fila «Escribe el nombre…» llega un momento después de Intro: las letras de
     ese intervalo también cuentan. Con el cursor movido, un atajo de Ctrl o una apertura no vista, el texto es
-    desconocido (None) y la hoja solo dice que hay algo escrito."""
+    desconocido (None) y la hoja solo dice que hay algo escrito.
 
-    SURFACE = 'character_finder_sheet'
+    0.20.0: el campo de Buscar título (V) no se vacía al volver a escribir (KEEPS): lo nuevo sigue a lo que había. Al
+    reabrir la ventana el juego selecciona el texto anterior y la primera letra podría sustituirlo: pasa a desconocido.
+    La fila que aún no menciona texto («Intro: escribir») dice que el campo está vacío, también en otra partida."""
 
-    def __init__(self) -> None:
+    SURFACES = ('character_finder_sheet', 'find_title_sheet')
+    KEEPS = ('find_title_sheet',)
+
+    def __init__(self, surface: str = 'character_finder_sheet') -> None:
+        self.keeps = surface in self.KEEPS
         self.text: str | None = None    # lo que quedó escrito
         self.draft: str | None = None   # lo que se está escribiendo
         self.state = ''                 # '', 'armed' (Intro, sin confirmar), 'writing', 'done' (Intro o Escape al escribir)
@@ -67,7 +73,7 @@ class TypedSearch:
 
     def key(self, vk: int, character: str = '', dead: bool = False, ctrl: bool = False) -> None:
         if vk == 0x0D and not self.state:
-            self.draft, self.state, self.accent = '', 'armed', ''
+            self.draft, self.state, self.accent = self.text if self.keeps else '', 'armed', ''
         elif self.state not in ('armed', 'writing'):
             return
         elif vk in (0x0D, 0x1B):
@@ -89,6 +95,11 @@ class TypedSearch:
                 self.accent = ''
             self.draft += character
 
+    def opened(self) -> None:
+        """La ventana se ha abierto de nuevo (aviso «open» de su hoja)."""
+        if self.keeps and (self.text or self.state):
+            self.text, self.state = None, ''
+
     def observe(self, text: str) -> str:
         """Texto de una fila del buscador, con lo escrito en lugar de «Hay texto escrito»."""
         if voice_text.rule('typing_row').match(text):
@@ -96,10 +107,17 @@ class TypedSearch:
                 self.draft = None
             if self.state != 'done':
                 self.state = 'writing'
-            return text
+            return self.known(text) if self.keeps else text
         if self.state in ('writing', 'done'):
             self.text = self.draft
         self.state = ''
+        if self.keeps and voice_text.rule('empty_search').match(text):
+            self.text = ''
+        return self.known(text)
+
+    def known(self, text: str) -> str:
+        if self.keeps and self.text == '':
+            return voice_text.rule('typed_row').sub(lambda _: voice_text.t('typed_nothing'), text, count=1)
         if not self.text:
             return text
         return voice_text.rule('typed_row').sub(lambda _: voice_text.t('typed_text', self.text), text, count=1)
@@ -374,7 +392,7 @@ class KeyboardTrace:
                         context = self.context()
                         modified = any(user.GetAsyncKeyState(key) & 0x8000 for key in (0x10, 0x11, 0x12, 0x5B, 0x5C, 0x2D, 0x14))
                         event_focus = context is not None and context.get('window') == 'event'
-                        searching = bool(context) and context.get('window') == TypedSearch.SURFACE
+                        searching = bool(context) and context.get('window') in TypedSearch.SURFACES
                         if context and (context.get('typing') or searching) and message in DOWN and pid.value == self.pid:
                             # 0.6.2: eco de lo que se escribe en un campo del juego (companion/typing_echo.py).
                             state = (ctypes.c_ubyte * 256)()
@@ -385,7 +403,7 @@ class KeyboardTrace:
                             produced = user.ToUnicodeEx(data.vkCode, data.scanCode, state, buffer, 8, 4, user.GetKeyboardLayout(0))
                             text = key_text(data.vkCode, buffer.value if produced > 0 else '')
                             if searching and data.vkCode not in (0x10, 0x11, 0x12, 0x14, *range(0xA0, 0xA6)):
-                                self.enqueue({'event': 'search_key', 'vk': data.vkCode, 'character': buffer.value if produced else '',
+                                self.enqueue({'event': 'search_key', 'surface': context.get('window'), 'vk': data.vkCode, 'character': buffer.value if produced else '',
                                               'dead': produced < 0, 'ctrl': bool(state[0x11]) and not state[0x12]})
                             if text and context.get('typing'):
                                 self.enqueue({'event': 'typed_key', 'vk': data.vkCode, 'text': text})

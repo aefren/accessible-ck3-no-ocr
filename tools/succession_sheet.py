@@ -127,12 +127,14 @@ TITLES = Category('titles', "'Títulos'", (
 ), empty="'Sin títulos.'")
 
 
-def legacy_detail(lifestyle: bool) -> str:
-    """Los iconos de hbox_legacy_status. Los nombres de la casa y de la fe fundadas pueden faltar: solo se dice que existen."""
+def legacy_detail(lifestyle: bool, reign: bool = True) -> str:
+    """Los iconos de hbox_legacy_status. Los nombres de la casa y de la fe fundadas pueden faltar: solo se dice que existen.
+
+    0.21.0: sin «reign», los del personaje actual (Linaje): su reinado no ha terminado y no hay fecha final que leer."""
     item = 'LegacyItem'
     dreaded = f"GreaterThanOrEqualTo_CFixedPoint({item}.GetDread, GetDefine('NCharacter', 'BOLD_LEVEL_INTIMIDATED'))"
     return join([
-        REIGN_DETAIL, "'. Fama: '", f'GetPrestigeLevelName({item}.GetPrestigeLevel)', "'. Devoción: '",
+        *([REIGN_DETAIL, "'. Fama: '"] if reign else ["'Fama: '"]), f'GetPrestigeLevelName({item}.GetPrestigeLevel)', "'. Devoción: '",
         f'GetPietyLevelName({item}.GetPietyLevel)',
         *(["'. Estilo de vida: '", f'{item}.GetLifestyle.GetName'] if lifestyle else []),
         optional(f'{item}.GetFoundedHouse.IsValid', "'. Fundó una casa'"), optional(f'{item}.GetFoundedFaith.IsValid', "'. Fundó una fe'"),

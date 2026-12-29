@@ -473,6 +473,13 @@ FIXED = (
         Scalar('dynasty', join(["'Dinastía: '", f'{W}.GetDynasty.GetBaseNameNoTooltip', "'. Intro para abrir'"]),
                f'{W}.HasDynasty', f'{W}.GetDynasty.GetPrestigeLevelProgressTooltip', lazy=True, action=OPEN_HOUSE),
         *LOCATION_ROWS,
+        # 0.21.0: el botón del inventario (button_open_inventory, con su misma condición) y el linaje, que el juego solo ofrece para
+        # ti en los botones de la interfaz (legacy_button). Los dos tienen hoja.
+        Scalar('inventory', "'Inventario y artefactos: Intro para abrir'",
+               f'And(Not({W}.IsDeadAndValid), Or({W}.IsLocalPlayer, Or({W}.HasArtifacts, {W}.HasAnyArtifactClaims)))',
+               action=Act(f"ToggleGameViewData( 'inventory', {W}.GetID )", reread=False)),
+        Scalar('lineage', "'Linaje, los personajes que has jugado: Intro para abrir'", f'{W}.IsLocalPlayer',
+               action=Act("ToggleGameViewData( 'lineage_view', GetPlayer.GetID )", reread=False)),
         # 0.3.9: el botón de memorias de la cabecera (open_memories, solo con el ratón sobre el
         # retrato). Decisión del jugador: un elemento de F1; la ventana tiene su hoja (memories_sheet).
         Scalar('memories', "'Memorias: Intro para abrir'", detail="Localize('OPEN_MEMORIES_TOOLTIP')",

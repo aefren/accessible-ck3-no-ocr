@@ -1,3 +1,59 @@
+## Estado de 0.21.2 experimental · Color de los artefactos
+
+30 de diciembre de 2026. Fallos vistos en la sesión `b917ea4a`. **Implementado**: `character_sheet_model.FORMAT` retira `COLOR:{r,g,b,a}`, que se leía junto a la rareza, y el motivo de una casilla ajena ya no evalúa un tooltip sin contexto. Detalle en [docs/color-de-los-artefactos-0.21.2.md](docs/color-de-los-artefactos-0.21.2.md).
+
+**Comprobado técnicamente.** Pasan los 13 módulos afectados. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`. **Instalada y lanzada**, sesión `3c199b67`. **Pendiente**: que el jugador lo pruebe.
+
+## Estado de 0.21.1 experimental · Inicio y Fin en las hojas con extremos
+
+30 de diciembre de 2026. Fallo comunicado por el jugador y visto en la sesión `6e57f9a0`. **Implementado**: `section_edges` atiende Inicio y Fin también sin Ctrl, y `campaign_sheets.EDGE_SHEETS` cede el Inicio nativo, que movía la cámara a la capital sin aviso. Detalle en [docs/inicio-y-fin-0.21.1.md](docs/inicio-y-fin-0.21.1.md).
+
+**Comprobado técnicamente.** Pasan los 19 módulos afectados. `check_engine_api` sobre la generación instalada: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`. **Instalada y lanzada**, sesión `b917ea4a`. **Confirmado en el registro**: Inicio y Fin en F1 (propia y ajena), inventario, linaje y detalle de artefacto. El jugador también los pulsó, sin respuesta, en F2, F3, F4, F6 y la vista de condado, que no los tienen. **Decisión del jugador**: no extenderlos a las demás ventanas.
+
+## Estado de 0.21.0 experimental · Inventario, linaje, conversión y personalizar título
+
+30 de diciembre de 2026. Pedido del jugador: un lote de cuatro ventanas para probarlas de una vez, instalado sin lanzar CK3. **Implementado**: hojas `inventory` (AACIN1), `artifact_details` (AACAD1), `lineage` (AACLI1), `faith_conversion` (AACFC1) y `title_customization` (AACTZ1). Inventario y linaje se abren desde Identidad de F1; la conversión, desde Acciones de la fe; personalizar, desde el botón que ya existía. **Límites**: sin reparar, reforjar, renombrar, consagrar ni colocar artefactos; sin escudo ni color del mapa. Las clases de estas ventanas están declaradas sin haberlas visto en la sonda. Detalle en [docs/inventario-linaje-y-conversion-0.21.0.md](docs/inventario-linaje-y-conversion-0.21.0.md).
+
+**Comprobado técnicamente.** Pasan todos los módulos afectados, con 32 pruebas nuevas (`test_inventory_sheets`, `test_lineage_conversion_title`). `check_engine_api` sobre la generación instalada: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Fallo encontrado y corregido el mismo día**: `start.bat` se negaba con «Incompatible installation inventory». `InventoryFiles` de `tools/dev-common.ps1` repetía `window_inventory.gui` y `window_artifact_details.gui`, que ya estaban en el inventario por `event_contract.json`. La instalación no lo nota, porque solo lee el recibo anterior; el arranque, sí. Antes de añadir una ventana a esa lista, comprobar que no esté ya. Lo vigila `test_dev_payload.InstallerInventoryTests`. No hizo falta reinstalar.
+
+**Instalada** el 30 de diciembre de 2026 sin lanzar CK3, por decisión del jugador. **Primer arranque correcto**, sesión `6e57f9a0`: CK3 llegó a la campaña con 0 `pdx_data_factory`, 0 `jomini_eventtarget` y ningún error del mod en `error.log`. **Confirmado en partida**: linaje e inventario se abren, se leen y vuelven a F1 con Escape. En la sesión `b917ea4a`: inventario ajeno, detalle de un artefacto con su historia (Reichskrone de Heinrich IV) y lectura de Personalizar título. **Pendiente**: equipar y quitar, acciones sobre un artefacto, conversión, y escribir el nombre o el adjetivo de un título.
+
+## Estado de 0.20.0 experimental · Buscar título (V)
+
+30 de diciembre de 2026. Pedido del jugador. **Implementado**: hoja `find_title` (`find_title_sheet.py`, AACFT1) para la ventana V: escribir un nombre, recorrer los títulos con su titular, Intro abre el título y Ctrl+Intro lleva la cámara y el foco de Alt+X a su condado. `TypedSearch` admite varios buscadores; en V el texto anterior se conserva porque el juego no ofrece función para vaciarlo. «Ir a la posesión» de la vista del título cierra el buscador. Detalle en [docs/buscar-titulo-0.20.0.md](docs/buscar-titulo-0.20.0.md).
+
+**Comprobado técnicamente.** Pasan los 33 módulos afectados. El instalador acepta el recibo de la 0.19.1 instalada (solo lectura). `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Instalada** el 30 de diciembre de 2026 (incluye 0.19.2), sesión `e8f70f4d`: CK3 llegó a la campaña sin errores del mod en `error.log`. **Confirmado en partida** (sesión `b917ea4a`): escribir, recuento, abrir un título y volver a la lista, buscar otro, reabrir con texto y Ctrl+Intro al condado.
+
+## Estado de 0.19.2 experimental · Capital de otros gobernantes en la vista de condado
+
+30 de diciembre de 2026. Fallo hallado al revisar la sesión `9e8092ff`. **Implementado**: la baronía seleccionada dice «capital de tu reino» solo si su titular es el jugador; si no, «capital del señorío» («realm capital»), el nombre que le da el juego. `IsRealmCapital` vale para la capital de cualquier titular. Está en `county_sheet.py`, `REALM_CAPITAL_NAME`. Detalle en [docs/capital-del-condado-0.19.2.md](docs/capital-del-condado-0.19.2.md).
+
+**Comprobado técnicamente.** Pasan `test_county_sheet`, `test_translation`, `test_expression_budget`, `test_idle_cycles` y los cuatro módulos de versión. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado en partida** (sesión `b917ea4a`): Gabhrán, en Ossory, dice «realm capital».
+
+## Estado de 0.19.1 experimental · Esperas del emisor y dos arreglos en Caballeros
+
+30 de diciembre de 2026. Pedido del jugador tras medir la sesión `d736b019`. **Implementado**: el emisor de campaña espera 3 pasos entre comandos en vez de 5 (`CONSOLE_READY`) y reenvía el último mensaje a los 30 en vez de a los 10 (`CONSOLE_RETRY`, separado del silencio de las sondas); la categoría no se dice si su primer elemento empieza por ella (todas las hojas); el candidato no disponible de Crear galardón dice el motivo del juego en su fila. Detalle en [docs/esperas-del-emisor-0.19.1.md](docs/esperas-del-emisor-0.19.1.md).
+
+**Comprobado técnicamente.** Pasan `test_events.CampaignTransportTests`, `test_latency_report`, `test_view_probe`, `test_accolade_sheets`, `test_knights_sheet`, `test_translation`, `test_idle_cycles`, `test_expression_budget`, `test_sheet_engine`, `test_main_tab_sheets`, los de versión y los módulos de las hojas y avisos que comprueban la voz. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Comprobado en partida** (registro de la sesión `9e8092ff`): flechas y Av/Re Pág pasan de 104 a 57 ms de media y de 22 % a 2 % de pulsaciones por encima de 150 ms; 1179 comandos y 0 `console.cpp:1245`, con una separación mínima de 0,144 s. El jugador creó su primer galardón y recorrió su ventana. **Sin probar**: el motivo del candidato en la fila y añadir un atributo.
+
+**Fallo encontrado**: la vista de condado decía «capital de tu reino» en la capital de cualquier gobernante. Corregido en 0.19.2.
+
+## Estado de 0.19.0 experimental · Caballeros y galardones
+
+29 de diciembre de 2026. Pedido del jugador, con una captura de «Knights and Accolades»: no podía conceder un galardón (sesión `c5db9c89`). **Investigado**: la hoja solo leía el número de caballeros y la lista; la fila de galardones no existía para el teclado y la ventana del «+» no tenía lectura. **Implementado**: `knights_sheet` lee la ventana entera en tres categorías (Galardones, Caballeros, Permisos) y hay tres hojas nuevas, `create_accolade_sheet` (AACAC1), `accolade_sheet` (AACAV1) y `accolade_attribute_sheet` (AACAB1). **Límite**: los filtros Casa y Vasallos de los permisos solo se leen. Detalle en [docs/caballeros-galardones-0.19.0.md](docs/caballeros-galardones-0.19.0.md).
+
+**Comprobado técnicamente.** Pasan `test_knights_sheet`, `test_accolade_sheets` (nuevo), `test_engine_api`, `test_main_tab_sheets`, `test_sheet_engine`, `test_idle_cycles`, `test_expression_budget`, `test_translation`, `test_dev_payload`, `test_front_menus`, `test_interaction_menu_outliner`, `test_neighbors_sheet` y `test_station_probe`. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`, que tiene un caso nuevo para actualizar desde 0.18.6.
+
+**Recorrido por el jugador** (sesión `d736b019`): las tres categorías, los permisos y la lista de candidatos. **Sin probar**: añadir un atributo (el galardón se creó en 0.19.1, sesión `9e8092ff`).
+
 ## Estado de 0.18.6 experimental · Avisos de las partidas e Inicio y Fin
 
 29 de diciembre de 2026. Pedido del jugador. **Implementado**: en Cargar partida (menú de pausa y principal), cada fila dice «sin logros» y «puede cerrar el juego» si no es válida; Mayús+V añade el motivo de las reglas, el aviso de suma de comprobación y los jugadores; Inicio y Fin van a los extremos y se cede el Inicio nativo. Detalle en [docs/avisos-partidas-inicio-fin-0.18.6.md](docs/avisos-partidas-inicio-fin-0.18.6.md).

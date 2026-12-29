@@ -37,7 +37,8 @@ LINK = re.compile(r'\x15(?:ONCLICK|TOOLTIP):[A-Z_]+(?:,[^\s\x15]*)?[ \t]+')
 # En la ficha se retira cualquier código de formato; el texto se conserva.
 # 0.7.1 (run cc6994f8): «\x15V;L; 50%» (TITLE_VIEW_COUNTIES, $PERCENTAGE|0%VL$) encadena formatos y dejaba «L;» suelto,
 # como en eventos en 0.6.23 (collection_model).
-FORMAT = re.compile(r'\x15(?:(?:[A-Z];){2,}[ \t]?|(?!!)[A-Za-z_][A-Za-z0-9_]*(?::[0-9]+)?;?[ \t]?)')
+# 0.21.2 (sesión b917ea4a): la rareza de un artefacto trae su color en números, «\x15COLOR:{0.721,0.321,0.894,0.8} Illustrious».
+FORMAT = re.compile(r'\x15(?:COLOR:\{[^}\x15]*\};?[ \t]?|(?:[A-Z];){2,}[ \t]?|(?!!)[A-Za-z_][A-Za-z0-9_]*(?::[0-9]+)?;?[ \t]?)')
 
 
 # Run d3e9cc6f: los tooltips de rasgos, recursos y derechos usan iconos con variantes por fe y nivel. La tabla común
@@ -79,6 +80,8 @@ BATTLE = re.compile(r'(-?[0-9][0-9.,]*)' + GAP + r'[\x16@]soldier_icon!' + GAP +
 
 def clean_sheet_text(value: str) -> str:
     value = BATTLE.sub(lambda match: voice_text.t('battle', *match.groups()), FORMAT.sub('', LINK.sub('', value)))
+    # 0.19.1: el motivo de un candidato abre con el icono de aviso y se oía «no disponible: Advertencia. Este…».
+    value = voice_text.rule('unavailable_warning').sub(r'\1', value)
     icons: dict[str, str] = {}
     for icon in set(ICON.findall(value)):
         # 0.10.1: el catálogo ya nombra todos los iconos del juego; los que preceden a su nombre siguen callados aquí.
@@ -176,7 +179,10 @@ class CharacterSheetMessage:
         # 0.4.3 (run fbd78cb3): la categoría que se llama como su primer elemento (el título de una
         # confirmación o del enfoque de educación) se oía dos veces: «Elegir enfoque de educación.
         # Elegir enfoque de educación».
-        same = self.category_label.rstrip('.').casefold() == self.text.rstrip('.').casefold()
+        # 0.19.1 (sesión d736b019): tampoco si el elemento empieza por ella («Permisos de caballero. Fija tus reglas»,
+        # «Caballeros: 6 de 7»).
+        label, text = self.category_label.rstrip('.').casefold(), self.text.casefold()
+        same = label == text.rstrip('.') or text.startswith((f'{label}. ', f'{label}: '))
         if self.notice in ('category', 'tab') and self.category_label and not same and not (
                 self.notice == 'tab' and self.category_label.casefold() == self.tab_label.casefold()):
             parts.append(capitalized(self.category_label))

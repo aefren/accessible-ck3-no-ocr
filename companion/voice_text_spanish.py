@@ -174,6 +174,7 @@ TEXTS = {
     # Eco al escribir (keyboard_trace).
     'capital_letter': 'mayúscula {0}',
     'typed_text': 'Escrito: {0}',
+    'typed_nothing': 'Sin texto escrito',
 }
 
 # Expresiones regulares que leen el texto del propio juego en este idioma (voice_text.rule; sin distinguir mayúsculas).
@@ -191,9 +192,13 @@ RULES = {
     # El efecto nativo inserta el terreno entre «Ventaja» y su valor: el icono no se dice.
     'advantage_terrain': r' en [^:\r\n.!?]+:[ \t\xa0]*\Z',
     # 0.9.3: La fila de la hoja de guardar donde se escribe el nombre (el hook deja pasar las letras).
-    'typing_row': r'Escribe el nombre\b',
-    # 0.17.2: La fila del buscador de personajes cuando su campo tiene texto (keyboard_trace.TypedSearch).
+    'typing_row': r'Escribe el (?:nombre|adjetivo)\b',
+    # 0.19.1: el icono de aviso que abre el motivo de una fila no disponible.
+    'unavailable_warning': r'(, no disponible: )(?:\s|\x15!)*[\x16@]warning_icon!(?:\s|\x15!)*',
+    # 0.17.2: La fila de un buscador cuando su campo tiene texto (keyboard_trace.TypedSearch).
     'typed_row': r'\bHay texto escrito\b',
+    # 0.20.0: La fila de Buscar título cuando aún no se ha escrito nada.
+    'empty_search': r'Buscar por nombre\. Intro: escribir\b',
 }
 
 # Iconos presentes directa o indirectamente en las descripciones de 867/1066/1178.

@@ -100,7 +100,7 @@ class View(Loose):
                    GetHighestTierRoad=w.road, GetOtherRoadsDescription='', GetProvinceSizeLevel=3, GetProvinceSizeLevelMax=9,
                    GetProvinceSizeValue=4.14, GetNextSizeLevelValue=6, GetProvinceSizeBaseline=5.2, GetTradeMarket=w.market, GetCountyCapitalProvince=Obj(GetTradeMarket=w.market),
                    Self='province',
-                   HasActiveSiege=False, HasActiveRaid=False, IsRealmCapital=False, IsOccupied=False, HasFort=b.index == 0,
+                   HasActiveSiege=False, HasActiveRaid=False, IsRealmCapital=self.world.realm_capital, IsOccupied=False, HasFort=b.index == 0,
                    GetFortLevel=2, GetEpidemicResistance=15, GetFaithsWithHolySiteInHoldingDesc='',
                    GetLoot=Obj(), GetLootTooltip='Botín', GetLootBreakdownTooltip=breakdown('0', sub_value('Impuesto', '0')), RazeHolding=lambda who: 'raze',
                    # 0.9.0: invierno, terreno y acantonamiento son datos propios de la ventana en CK3 1.21.
@@ -120,7 +120,7 @@ class View(Loose):
     @property
     def GetTitle(self):
         return Loose(HasHolder=self.barony.index != 2, IsLeasedOut=False, IsUnderTheocraticLease=False, CanUseFindVassal=lambda who: False,
-                     GetLesseeOrHolder=self.world.player, GetHolder=self.world.player,
+                     GetLesseeOrHolder=self.world.player, GetHolder=self.world.holder or self.world.player,
                      GetLessee=Loose(GetUINameNoTooltip='Obispo', IsPlayerInteractionWithTargetTitleValid=lambda a, b: True,
                                      IsPlayerInteractionShownAndCanPickTitle=lambda a, b: False,
                                      GetPlayerInteractionWithTargetTitleTooltip=lambda a, b: 'Revocar'))
@@ -142,6 +142,9 @@ class View(Loose):
 
 
 class World:
+    realm_capital = False
+    holder = None      # titular de la baronía mostrada; sin él, el jugador
+
     def __init__(self):
         self.selected = 0
         self.winter = 0
@@ -526,6 +529,14 @@ class CountyTests(unittest.TestCase):
         self.assertEqual(h.speak(), 'Carisbrooke, Tu posesión Castillo, capital del condado. Intro: abrir el título del condado.')
         h.press('confirm')
         self.assertEqual(self.w.log, [('title', '')])
+
+    def test_only_the_players_realm_capital_is_yours(self):
+        """0.19.2, sesión 9e8092ff: la capital de Oriel, de otro gobernante, decía «capital de tu reino»."""
+        self.w.realm_capital = True
+        for holder, expected in ((None, 'capital de tu reino'), (Loose(GetUINameNoTooltip='Conde Domnall', IsLocalPlayer=False, IsOtherLiegeOrAbove=lambda who: False), 'capital del señorío')):
+            self.w.holder = holder
+            self.goto('barony', 'holding')
+            self.assertEqual(self.h.speak(), f'Carisbrooke, Tu posesión Castillo, {expected}. Intro: abrir el título del condado.')
 
     def test_road_is_read_like_the_window(self):
         """1.13.1: el camino solo se lee con nivel o con un cambio en curso, como hbox_holding_road_indicator."""

@@ -89,6 +89,7 @@ PHRASES = {
     ', terreno ': ', terrain ',
     ', capital del condado': ', county capital',
     ', capital de tu reino': ', capital of your realm',
+    ', capital del señorío': ', realm capital',
     ', sin posesión': ', no holding',
     'Baronía sin posesión': 'Barony without a holding',
     'Sin posesión. Controlada por: ': 'No holding. Controlled by: ',

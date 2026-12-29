@@ -645,10 +645,11 @@ class RegistryTests(unittest.TestCase):
         # 0.4.2: llamar a la guerra e intervenir lo declaran desde el principio (decisión del jugador).
         # 0.4.3: el estilo de vida y el enfoque de educación también. 0.6.18: divergir de la cultura y crear rito; 0.6.23: la
         # corte real; 0.7.2: las creencias personales; 0.7.4: Pestes; 0.7.16: el planificador de actividades; 0.10.2: las interacciones de mercado.
+        # 0.21.0: personalizar título, convertirse, el detalle de un artefacto, el inventario y el linaje.
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.gui_mode],
-                         ['succession', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'title_election', 'diverge_culture', 'rite_creation',
-                          'personal_beliefs', 'domicile', 'lifestyle', 'education_focus', 'declare_war', 'war_choice',
-                          'war_overview', 'battle_summary', 'guests', 'activity_planner', 'royal_court', 'trade_planner', 'epidemics'])
+                         ['succession', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'title_election', 'title_customization', 'diverge_culture', 'rite_creation',
+                          'personal_beliefs', 'faith_conversion', 'domicile', 'lifestyle', 'education_focus', 'declare_war', 'war_choice',
+                          'war_overview', 'artifact_details', 'inventory', 'lineage', 'battle_summary', 'guests', 'activity_planner', 'royal_court', 'trade_planner', 'epidemics'])
 
     def test_windows_are_already_event_outputs(self):
         """Las dos ventanas ya las adapta la capa de eventos: no cambia el inventario del instalador."""

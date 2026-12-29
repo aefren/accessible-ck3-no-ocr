@@ -12,8 +12,8 @@ lee. Siete categorías (Re Pág/Av Pág), en el orden de la ventana:
 * **Preceptos centrales**, **Doctrinas** (por categoría, plegables con Intro), **Virtudes y pecados**.
 * **Lugares sagrados** y **Órdenes sagradas**, con lo que lee la ventana.
 
-Sin lectura todavía: comparar fes (religión, rito y precepto), santos, reformar o crear un rito, convertirse y los botones que abren
-otras ventanas. Los nulos (cabeza de la fe, cabeza del rito) se leen en contextos `lazy` que solo existen con ellos.
+Sin lectura todavía: comparar fes (religión, rito y precepto), santos y los botones que abren otras ventanas. Los nulos (cabeza de la fe,
+cabeza del rito) se leen en contextos `lazy` que solo existen con ellos.
 """
 from __future__ import annotations
 
@@ -202,7 +202,13 @@ CREATE_RITE = Scalar(
     f'And(GetPlayer.IsValid, {W}.CanCreateRite)',
     join([text('Crear un rito nuevo eligiendo preceptos centrales y doctrinas. Con suficiente divergencia se crea una fe nueva')]),
     action=OPEN_RITE_CREATION)
-ACTIONS = (EDIT_RITE, CREATE_RITE)
+# 0.21.0: el botón «convert_rite», con su misma condición; la ventana tiene su hoja (faith_conversion_sheet).
+CONVERT = Scalar(
+    'convert', f"Select_CString(ObjectsEqual({R}.GetFaith, GetPlayer.GetFaith), 'Convertirse a este rito. Intro: abrir', 'Convertirse a esta fe. Intro: abrir')",
+    f'And3( {W}.ConvertButtonIsShown, {R}.IsVisibleInGui, Not( {R}.IsHistoricalOnly ) )',
+    text('Ver el coste y quién se convertiría contigo antes de decidir'),
+    action=Act(f"OpenGameViewData( 'faith_conversion', {W}.GetSelectedRite )", reread=False))
+ACTIONS = (EDIT_RITE, CREATE_RITE, CONVERT)
 
 CATEGORIES = (
     Category('rite', text('Rito'), RITE),

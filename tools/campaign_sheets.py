@@ -333,6 +333,11 @@ SHEETS = (
     SheetSpec('title_child', 'title_child_sheet', 'aac_th_', 'AACTH1', 'aac_title_child_outbox',
               "GetVariableSystem.HasValue('aac_th_open', 'yes')", 'dialog', 'title_child_sheet', 'title_child_sheet',
               'native-title-child-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.21.0: personalizar un título (se abre desde su vista y desde la de condado, que siguen debajo). La confirmación del juego al
+    # terminar es game_dialog, que gana por ir la primera. Ventana de pantalla completa: clases y modo declarados sin sonda.
+    SheetSpec('title_customization', 'title_customization_sheet', 'aac_tz_', 'AACTZ1', 'aac_title_customization_outbox',
+              "GetVariableSystem.HasValue('aac_tz_open', 'yes')", 'dialog', 'title_customization_sheet', 'title_customization_sheet',
+              'native-title-customization-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
     SheetSpec('title', 'title_sheet', 'aac_ti_', 'AACTI1', 'aac_title_outbox',
               "GetVariableSystem.HasValue('aac_ti_open', 'yes')", 'dialog', 'title_sheet', 'title_sheet',
               'native-title-window/', yields=True, side='any', classes=ALL_CLASSES),
@@ -361,6 +366,10 @@ SHEETS = (
     SheetSpec('personal_beliefs', 'personal_beliefs_sheet', 'aac_pb_', 'AACPB1', 'aac_personal_beliefs_outbox',
               "GetVariableSystem.HasValue('aac_pb_open', 'yes')", 'dialog', 'personal_beliefs_sheet', 'personal_beliefs_sheet',
               'native-personal-beliefs-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
+    # 0.21.0: convertirse a otra fe o rito (Acciones de la vista de fe, que sigue debajo: va antes que ella). Sin sonda.
+    SheetSpec('faith_conversion', 'faith_conversion_sheet', 'aac_fc_', 'AACFC1', 'aac_faith_conversion_outbox',
+              "GetVariableSystem.HasValue('aac_fc_open', 'yes')", 'dialog', 'faith_conversion_sheet', 'faith_conversion_sheet',
+              'native-faith-conversion-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
     SheetSpec('faith', 'faith_sheet', 'aac_fh_', 'AACFH1', 'aac_faith_outbox',
               "GetVariableSystem.HasValue('aac_fh_open', 'yes')", 'dialog', 'faith_sheet', 'faith_sheet',
               'native-faith-window/', yields=True, side='any'),
@@ -422,6 +431,17 @@ SHEETS = (
     SheetSpec('war_overview', 'war_overview_sheet', 'aac_wo_', 'AACWO1', 'aac_war_overview_outbox',
               "GetVariableSystem.HasValue('aac_wo_open', 'yes')", 'dialog', 'war_overview_sheet', 'war_overview_sheet',
               'native-war-overview-window/', yields=True, side='any', gui_mode=True, classes=CLASSES),
+    # 0.21.0: el detalle de un artefacto, el inventario que lo abre y el linaje, todos desde F1. Van después de las interacciones y de
+    # las ventanas de guerra: robar, retar o declarar la guerra por un artefacto se abre encima y se lee primero. Sin sonda.
+    SheetSpec('artifact_details', 'artifact_details_sheet', 'aac_ad_', 'AACAD1', 'aac_artifact_details_outbox',
+              "GetVariableSystem.HasValue('aac_ad_open', 'yes')", 'dialog', 'artifact_details_sheet', 'artifact_details_sheet',
+              'native-artifact-details-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
+    SheetSpec('inventory', 'inventory_sheet', 'aac_in_', 'AACIN1', 'aac_inventory_outbox',
+              "GetVariableSystem.HasValue('aac_in_open', 'yes')", 'dialog', 'inventory_sheet', 'inventory_sheet',
+              'native-inventory-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
+    SheetSpec('lineage', 'lineage_sheet', 'aac_li_', 'AACLI1', 'aac_lineage_outbox',
+              "GetVariableSystem.HasValue('aac_li_open', 'yes')", 'dialog', 'lineage_sheet', 'lineage_sheet',
+              'native-lineage-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
     # 0.7.13 (docs/memoria-resumen-batalla-0.7.13.md): resumen de batalla otra vez en el registro. Desde 0.7.11 estaba fuera
     # porque el arranque se quedaba sin memoria; medido tras 0.7.12 aporta unos 0,4 GB al pico de arranque.
     SheetSpec('battle_summary', 'battle_summary_sheet', 'aac_bs_', 'AACBS1', 'aac_battle_summary_outbox',
@@ -433,6 +453,10 @@ SHEETS = (
     SheetSpec('lesson', 'lesson_sheet', 'aac_lc_', 'AACLC1', 'aac_lesson_outbox',
               "GetVariableSystem.HasValue('aac_lc_open', 'yes')", 'dialog', 'lesson_sheet', 'lesson_sheet',
               'native-lesson-window/', yields=True, side='any'),
+    # 0.20.0: buscar título (tecla V), junto al buscador de personajes. El juego consulta IsGameViewOpen('find_title') en hud.gui.
+    SheetSpec('find_title', 'find_title_sheet', 'aac_ft_', 'AACFT1', 'aac_find_title_outbox',
+              "IsGameViewOpen('find_title')", 'maintab', 'find_title_sheet', 'find_title_sheet',
+              'native-find-title-window/', yields=True, side='any', classes=ALL_CLASSES),
     # 0.17.0: buscador de personajes (tecla C), encima de las pestañas y vistas abiertas y debajo de F1, que abre Intro.
     SheetSpec('character_finder', 'character_finder_sheet', 'aac_fi_', 'AACFI1', 'aac_character_finder_outbox',
               "GetVariableSystem.HasValue('aac_fi_open', 'yes')", 'maintab', 'character_finder_sheet', 'character_finder_sheet',
@@ -568,6 +592,16 @@ SHEETS = (
     SheetSpec('army_automation', 'army_automation_sheet', 'aac_au_', 'AACAU1', 'aac_army_automation_outbox',
               "GetVariableSystem.HasValue('aac_au_open', 'yes')", 'maintab', 'army_automation_sheet', 'army_automation_sheet',
               'native-army-automation-window/', yields=True, side='any'),
+    # 0.19.0: galardones, encima de los caballeros que los abren (el «+» de un hueco, uno concedido y añadirle un atributo).
+    SheetSpec('accolade_attribute', 'accolade_attribute_sheet', 'aac_ab_', 'AACAB1', 'aac_accolade_attribute_outbox',
+              "GetVariableSystem.HasValue('aac_ab_open', 'yes')", 'maintab', 'accolade_attribute_sheet', 'accolade_attribute_sheet',
+              'native-accolade-attribute-window/', yields=True, side='any'),
+    SheetSpec('accolade', 'accolade_sheet', 'aac_av_', 'AACAV1', 'aac_accolade_outbox',
+              "GetVariableSystem.HasValue('aac_av_open', 'yes')", 'maintab', 'accolade_sheet', 'accolade_sheet',
+              'native-accolade-window/', yields=True, side='any'),
+    SheetSpec('create_accolade', 'create_accolade_sheet', 'aac_ac_', 'AACAC1', 'aac_create_accolade_outbox',
+              "GetVariableSystem.HasValue('aac_ac_open', 'yes')", 'maintab', 'create_accolade_sheet', 'create_accolade_sheet',
+              'native-create-accolade-window/', yields=True, side='any'),
     SheetSpec('knights', 'knights_sheet', 'aac_kn_', 'AACKN1', 'aac_knights_outbox',
               "GetVariableSystem.HasValue('aac_kn_open', 'yes')", 'maintab', 'knights_sheet', 'knights_sheet',
               'native-knights-window/', yields=True, side='any'),
@@ -682,6 +716,7 @@ FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('charac
                 ('trade_planner', 'results'),
                 ('commander', 'filters'), ('designate_heir', 'filters'), ('scheme_agent', 'filters'), ('find_vassal', 'filters'),
                 ('tax_slot', 'filters'), ('guests', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'),
+                ('find_title', 'find_title'), ('inventory', 'artifacts'),
                 # 0.18.6: Inicio y Fin en Cargar partida; sin ceder, el Inicio nativo movía la cámara a la capital detrás del menú.
                 ('pause_load', 'load_window'))
 
@@ -689,6 +724,15 @@ FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('charac
 def filter_keys_gate() -> str:
     return any_of([f"And(GetVariableSystem.HasValue('aac_campaign_focus', '{focus}'), "
                    f"GetVariableSystem.HasValue('{spec(focus).prefix}cat', '{category}'))" for focus, category in FILTER_VIEWS])
+
+
+# 0.21.1: hojas con section_edges. Inicio y Fin valen en todas sus categorías: ceden el Inicio nativo, pero no la X.
+EDGE_SHEETS = ('character', 'culture', 'faith', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith_conversion',
+               'artifact_details', 'inventory', 'lineage')
+
+
+def home_key_gate() -> str:
+    return any_of([filter_keys_gate(), *(f"GetVariableSystem.HasValue('aac_campaign_focus', '{focus}')" for focus in EDGE_SHEETS)])
 
 
 # Sonda de ventanas (0.3.5, diagnóstico): escribe en debug.log qué clases de ventana

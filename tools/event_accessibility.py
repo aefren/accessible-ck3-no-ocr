@@ -511,10 +511,14 @@ OUTBOXES = (('transition', 'aac_event_pending_transition'), ('clock', 'aac_clock
 
 
 CONSOLE_TICK = '0.05'
-# Pasos del reloj del emisor: 5 × 0,05 s garantizan al menos 0,2 s entre dos comandos
-# (el primer paso tras emitir llega entre 0 y 0,05 s después); 10 pasos, 0,5 s de silencio.
-CONSOLE_READY = 'c' * 5
+# Pasos del reloj del emisor. Un paso son dos estados, así que dura al menos dos fotogramas: unos 0,06 s medidos.
+# 0.19.1 (sesión d736b019, docs/esperas-del-emisor-0.19.1.md): con 5 pasos la separación más corta de 1011 comandos fue de
+# 0,278 s, no los 0,2 previstos; con 3 son unos 0,17 s y nunca menos de dos pasos completos (cuatro fotogramas).
+CONSOLE_READY = 'c' * 3
+# Silencio de las sondas (QUIET_OUTBOXES): unos 0,6 s.
 CONSOLE_QUIET = 'c' * 10
+# 0.19.1: reenvío de seguridad, unos 2 s después. Con 10 pasos salía a los 0,65 s y retrasaba las teclas pulsadas entonces.
+CONSOLE_RETRY = 'c' * 30
 # 0.5.15: el relleno que fuerza el volcado de debug.log se añade solo al emitir. Antes cada
 # productor lo concatenaba en cada latido (Select_CString no cortocircuita: unos 8 KB por
 # productor y pulso aunque no hubiera nada que enviar).
@@ -528,7 +532,7 @@ EMITTER_WATCH = '0.5'
 # Marca de un mensaje que salió tras ese rescate, delante del idioma: solo se lee en debug.log.
 RESCUE_MARK = "' AACRESCUE='"
 # Estado propio del emisor: se vacía al volver al menú principal y al crearse el vestíbulo, que CK3 crea en cada carga.
-EMITTER_STATE = ('aac_console_ready', 'aac_console_age', 'aac_console_quiet', 'aac_console_kind', 'aac_console_wire',
+EMITTER_STATE = ('aac_console_ready', 'aac_console_age', 'aac_console_quiet', 'aac_console_late', 'aac_console_kind', 'aac_console_wire',
                  'aac_console_last', 'aac_console_retry', 'aac_console_seen', 'aac_console_stuck', 'aac_console_rescue')
 # 0.18.3: medidas de la vista (view_probe). Ceden además el turno al reenvío de seguridad, que el emisor elige el último.
 VIEW_PROBE = ('view_probe', 'aac_vp_outbox')
@@ -556,7 +560,7 @@ def emitter_watch(emitting: str) -> str:
 
     El emisor solo dispara al pasar de oculto a visible. Si una carga corta su _show, o si el HUD nace con el emisor
     ya visible, no hay otra transición: el reloj solo escribe «listo» y nadie vuelve a ocultarlo. Aquí se reinicia el
-    enfriamiento, el emisor se oculta y cinco pasos después su _show vuelve a correr. Va en su propio ciclo lento
+    enfriamiento, el emisor se oculta y, al acabar, su _show vuelve a correr. Va en su propio ciclo lento
     porque la condición son unos 8 KB, y ninguna expresión de CK3 cortocircuita.
     """
     seen, stuck, rescue = (f"GetVariableSystem.HasValue('aac_console_{name}', 'yes')" for name in ('seen', 'stuck', 'rescue'))
@@ -564,7 +568,7 @@ def emitter_watch(emitting: str) -> str:
         set_value('aac_console_seen', f"Select_CString({emitting}, 'yes', '')"),
         set_value('aac_console_rescue', f"Select_CString(And({seen}, {stuck}), 'yes', '')"),
         set_value('aac_console_stuck', f"Select_CString(And({seen}, Not({rescue})), 'yes', '')"),
-        *(guarded_set(name, "''", rescue) for name in ('aac_console_age', 'aac_console_ready', 'aac_console_quiet'))))
+        *(guarded_set(name, "''", rescue) for name in ('aac_console_age', 'aac_console_ready', 'aac_console_quiet', 'aac_console_late'))))
     return f'''widget = {{ name = aac_campaign_emitter_watch size = {{ 1 1 }} alwaystransparent = yes
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         {tick('aac_console_watch', statements, duration=EMITTER_WATCH, resume=True)}
@@ -603,10 +607,10 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False, view_pr
 
     0.5.15: antes emitía solo dentro de un pulso fijo de 0,2 s (de 0 a 200 ms de espera por
     mensaje). Ahora un reloj libre de 0,05 s cuenta los pasos desde el último comando
-    (aac_console_age, saturado en 10): con 5 pasos el emisor queda listo (al menos 0,2 s entre
-    comandos, la separación que evita console.cpp:1245) y emite al instante. El juego no
-    informa del rechazo de un comando: el último mensaje se reenvía una vez, pero solo tras
-    0,5 s de silencio, para no ocupar el turno de la siguiente pulsación. La compañera
+    (aac_console_age, saturado en CONSOLE_RETRY): con CONSOLE_READY pasos el emisor queda listo
+    (la separación que evita console.cpp:1245) y emite al instante. El juego no informa del
+    rechazo de un comando: el último mensaje se reenvía una vez, pero solo tras CONSOLE_RETRY
+    pasos de silencio, para no ocupar el turno de la siguiente pulsación. La compañera
     descarta duplicados por generación y revisión. El reloj nunca se detiene, pero eso no
     basta: solo escribe «listo», y el emisor necesita una transición de visibilidad para
     disparar. Una carga puede dejarlo visible sin ella; emitter_watch lo rescata (0.18.5).
@@ -626,15 +630,16 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False, view_pr
     wire = get('aac_console_last')
     for name, box in reversed(boxes):
         wire = f"Select_CString(GetVariableSystem.HasValue('aac_console_kind', '{name}'), {get(box)}, {wire})"
-    retry = f"And(GetVariableSystem.HasValue('aac_console_retry', 'yes'), {quiet})"
+    retry = "And(GetVariableSystem.HasValue('aac_console_retry', 'yes'), GetVariableSystem.HasValue('aac_console_late', 'yes'))"
     dirty = retry
     for name, box in reversed(boxes):
         dirty = f"Or({waiting(name, box)}, {dirty})"
     age = get('aac_console_age')
     clock = '\n'.join((
-        set_value('aac_console_age', f"Select_CString(EqualTo_string({age}, '{CONSOLE_QUIET}'), {age}, Concatenate({age}, 'c'))"),
+        set_value('aac_console_age', f"Select_CString(EqualTo_string({age}, '{CONSOLE_RETRY}'), {age}, Concatenate({age}, 'c'))"),
         set_value('aac_console_ready', f"Select_CString(EqualTo_string({age}, '{CONSOLE_READY}'), 'yes', {get('aac_console_ready')})"),
-        set_value('aac_console_quiet', f"Select_CString(EqualTo_string({age}, '{CONSOLE_QUIET}'), 'yes', {get('aac_console_quiet')})")))
+        set_value('aac_console_quiet', f"Select_CString(EqualTo_string({age}, '{CONSOLE_QUIET}'), 'yes', {get('aac_console_quiet')})"),
+        set_value('aac_console_late', f"Select_CString(EqualTo_string({age}, '{CONSOLE_RETRY}'), 'yes', {get('aac_console_late')})")))
     before_clear = []
     payload = get('aac_console_wire')
     reset = ''
@@ -664,8 +669,9 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False, view_pr
           for name, box in boxes),
         set_value('aac_console_retry', f"Select_CString({no_retry}, '', 'yes')"),
         set_value('aac_console_last', get('aac_console_wire')),
-        # El enfriamiento empieza con el comando: el emisor deja de verse hasta 5 pasos después.
+        # El enfriamiento empieza con el comando: el emisor deja de verse hasta CONSOLE_READY pasos después.
         set_value('aac_console_age', "''"), set_value('aac_console_ready', "''"), set_value('aac_console_quiet', "''"),
+        set_value('aac_console_late', "''"),
         set_value('aac_console_stuck', "''"),
         # 0.9.2: el idioma del juego viaja tras |AAC_END|, delante del relleno (gui_text.language_pad).
         f'on_finish = "[ExecuteConsoleCommand(Concatenate({payload}, {language_pad(CONSOLE_PAD)}))]"'))
@@ -679,7 +685,7 @@ def campaign_emitter(*, trace: bool = False, window_probe: bool = False, view_pr
         visible = "[And(HasGameStartedForTheFirstTime, Not(GameHasMultiplePlayers))]"
         state = {{ name = aac_console_clock_wait trigger_on_create = yes duration = {float(CONSOLE_TICK) - 0.01:.2f} next = aac_console_clock_step on_finish = "[NOP]" }}
         state = {{ name = _show duration = 0.01 next = aac_console_clock_step
-            {reset} {set_value('aac_console_age', "''")} {set_value('aac_console_ready', "''")} {set_value('aac_console_quiet', "''")}
+            {reset} {set_value('aac_console_age', "''")} {set_value('aac_console_ready', "''")} {set_value('aac_console_quiet', "''")} {set_value('aac_console_late', "''")}
         }}
         state = {{ name = aac_console_clock_step duration = 0.01 next = aac_console_clock_wait
             {clock}

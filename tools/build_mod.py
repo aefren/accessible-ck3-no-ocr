@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.18.6-experimental'
+VERSION = '0.21.2-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -414,7 +414,13 @@ def generate(game: Path, output: Path, session: str, test: bool,
                      'window_war_results.gui', 'window_army_select_commander.gui', 'window_succession_designate_heir.gui',
                      'window_title_history.gui', 'window_title_add_law.gui', 'window_intrigue_potential_scheme_agent.gui',
                      'window_manage_tax_slots.gui', 'window_appoint_tax_collector.gui', 'window_tax_slot_obligations.gui',
-                     'window_activity_guest_list.gui', 'window_character_finder.gui'):
+                     'window_activity_guest_list.gui', 'window_character_finder.gui',
+                     'window_find_title.gui',
+                     # 0.21.0: linaje, conversión, personalizar título, inventario y detalle de artefacto.
+                     'window_lineage.gui', 'window_faith_conversion.gui', 'window_title_customization.gui', 'window_inventory.gui',
+                     'window_artifact_details.gui',
+                     # 0.19.0: galardones (crear uno ya es salida de eventos).
+                     'window_accolade.gui', 'window_accolade_attribute_selection.gui'):
             (output/'gui'/name).write_text((game/'game/gui'/name).read_text(encoding='utf-8-sig'), encoding='utf-8-sig')
         # 0.7.6: widgets de opciones de las decisiones (decision_detail_sheet.WIDGET_FILES).
         from decision_detail_sheet import WIDGET_FILES

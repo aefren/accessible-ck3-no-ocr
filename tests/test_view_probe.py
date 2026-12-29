@@ -164,7 +164,7 @@ class ViewTests(unittest.TestCase):
 
     def test_functional_retry_goes_before_the_probe(self):
         self.e.values.update(aac_clock_outbox='C', aac_vp_outbox='P', aac_vp_rung='')
-        for _ in range(40):
+        for _ in range(100):
             self.pulse()
         self.assertEqual([c.split(' ')[0].split('|')[0] for c in self.e.commands], ['C', 'C', 'P'])
 

@@ -172,7 +172,7 @@ class SheetTests(unittest.TestCase):
             CalcUnusedSecondarySpouseSlots=0, IsAdult=True, GetLiege=INVALID,
             # 0.4.3: enfoque del elemento «Estilo de vida» de Identidad.
             GetFocus=Obj(IsValid=True, GetNameNoTooltip='Asuntos exteriores'), PlayerCanManageFocus=True,
-            GetTotalPerkPoints=1, HasKillsKnownTo=lambda other: False, GetNumberOfKillsKnownTo=lambda other: 0,
+            GetTotalPerkPoints=1, HasArtifacts=False, HasAnyArtifactClaims=False, HasKillsKnownTo=lambda other: False, GetNumberOfKillsKnownTo=lambda other: 0,
             # 0.5.13: idiomas, legitimidad, cultura y «Encontrar cónyuge».
             GetKnownLanguages=['irlandés', 'latín'], GetKnownLanguagesString='irlandés, latín',
             MakeScope=Obj(ScriptValue=lambda key: {'current_extra_languages': 1, 'language_soft_cap': 2}[key]),
@@ -517,6 +517,19 @@ class SheetTests(unittest.TestCase):
         self.press('aac_cs_next')
         self.assertEqual(self.e.values['aac_cs_cat'], 'claims')
         self.assertEqual(self.publish().speech, 'Derechos. Condado de X. Título aún no creado. 1 de 1.')
+
+    def test_home_and_end_go_to_the_edges_of_the_category(self):
+        """0.21.1 (sesión 6e57f9a0): solo respondían con Ctrl."""
+        self.claim()
+        name = self.e.values['aac_cs_cursor']
+        self.press('aac_cs_section_end_plain')
+        last = self.e.values['aac_cs_cursor']
+        self.assertNotEqual(last, name)
+        self.press('aac_cs_section_end', IsCtrlDown=True)
+        self.assertEqual(self.e.values['aac_cs_cursor'], last)
+        self.press('aac_cs_section_home_plain')
+        self.assertEqual(self.e.values['aac_cs_cursor'], name)
+        self.assertTrue(self.publish().speech.startswith('Rey Haraldr'))
 
     def read(self, category, cursor, detail=False):
         self.e.values['aac_cs_cat'], self.e.values['aac_cs_cursor'] = category, cursor
@@ -991,6 +1004,11 @@ class SheetProtocolTests(unittest.TestCase):
                  '\x15high Alfríðr\x15!, 25 años')
         self.assertEqual(parse_sheet(court.encode(), SESSION, CATEGORIES).speech,
                          'Pestaña Cortesanos 17. Cortesanos. Alfríðr, 25 años. 1 de 17.')
+
+    def test_numeric_colors_are_not_read(self):
+        """0.21.2 (sesión b917ea4a): se oía «Reichskrone,:{0.721,0.321,0.894,0.8} Illustrious Headgear»."""
+        self.assertEqual(csm.clean_sheet_text('Reichskrone, \x15COLOR:{0.721,0.321,0.894,0.8} Illustrious Headgear\x15!, equipped'),
+                         'Reichskrone, Illustrious Headgear, equipped')
 
     def test_real_tooltips_with_faith_and_level_icons(self):
         """Run d3e9cc6f: Mayús+V en Ferviente, Prestigio o un derecho rechazaba el texto por sus iconos."""

@@ -21,7 +21,7 @@ class TransportTrace:
     """AACTX1 viaja después de AAC_END. Nunca retiene la publicación de voz."""
     command = b'Running console command: help help AAC'
     end = b'|AAC_END|'
-    trailer = re.compile(rb' AACTX1=(c{0,127}):(c{0,10}):(c{0,127}):(c{0,10}):([a-z0-9_]+):([a-z0-9_,]*)(?: AACRESCUE=)?')
+    trailer = re.compile(rb' AACTX1=(c{0,127}):(c{0,30}):(c{0,127}):(c{0,30}):([a-z0-9_]+):([a-z0-9_,]*)(?: AACRESCUE=)?')
     rejection = b'console.cpp:1245'
 
     def __init__(self, session: str) -> None:

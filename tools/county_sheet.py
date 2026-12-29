@@ -327,6 +327,9 @@ LESSEE = f'{W}.GetTitle.GetLesseeOrHolder'
 BARTER = f'{H}.GetHolder.HasBarterGoods'
 NO_LEVIES = f"{H}.GetType.HasParameter('no_levies')"
 REALM_CAPITAL = f'{P}.IsRealmCapital'
+# 0.19.2 (sesión 9e8092ff): IsRealmCapital es la capital del titular, sea quien sea; «tu reino» solo si es el jugador.
+REALM_CAPITAL_NAME = (f"Select_CString(ObjectsEqual({W}.GetTitle.GetHolder, GetPlayer), ', capital de tu reino', "
+                      "', capital del señorío')")
 COUNTY_CAPITAL = f'{P}.GetTitle.IsCountyCapital'
 HOLY = f'{P}.GetFaithsWithHolySiteInHoldingDesc'
 LEASE = "'revoke_leased_title_interaction'"
@@ -424,7 +427,7 @@ FIND_SHOWN = (f'And(And(ObjectsEqual({W}.GetTitle.GetHolder, GetPlayer), {W}.Get
               f'Not({W}.GetTitle.IsLeasedOut))')
 HOLDING = (
     Scalar('barony', join([f'{P}.GetTitle.GetNameNoTierNoTooltip', "', '", f'{W}.GetHoldingDesc',
-                           f"Select_CString({REALM_CAPITAL}, ', capital de tu reino', "
+                           f"Select_CString({REALM_CAPITAL}, {REALM_CAPITAL_NAME}, "
                            f"Select_CString({COUNTY_CAPITAL}, ', capital del condado', ''))", "'. Intro: abrir el título del condado'"]),
            HAS_HOLDER,
            f"Select_CString({REALM_CAPITAL}, Localize('game_concept_realm_capital_desc'), "

@@ -174,6 +174,7 @@ TEXTS = {
     # Typing echo (keyboard_trace).
     'capital_letter': 'capital {0}',
     'typed_text': 'Written: {0}',
+    'typed_nothing': 'No text written',
 }
 
 # Regular expressions that read the game's own text in this language (voice_text.rule; case is ignored).
@@ -190,9 +191,13 @@ RULES = {
     # Text after «Advantage» and before its value («Advantage in Hills: [icon] +5»): the icon is not read.
     'advantage_terrain': r' in [^:\r\n.!?]+:[ \t\xa0]*\Z',
     # 0.9.3: The save sheet row where the name is typed (the hook lets letters through there).
-    'typing_row': r'Type the name\b',
-    # 0.17.2: The character finder row when its field has text (keyboard_trace.TypedSearch).
+    'typing_row': r'Type the (?:name|adjective)\b',
+    # 0.19.1: el icono de aviso que abre el motivo de una fila no disponible.
+    'unavailable_warning': r'(, not available: )(?:\s|\x15!)*[\x16@]warning_icon!(?:\s|\x15!)*',
+    # 0.17.2: The row of a finder when its field has text (keyboard_trace.TypedSearch).
     'typed_row': r'\bThere is text written\b',
+    # 0.20.0: The Find Title row while nothing has been typed yet.
+    'empty_search': r'Search by name\. Enter: type\b',
 }
 
 # Icons inside game texts (collection_model.DESCRIPTION_ICONS): the spoken name of each icon. Taken from the game's own
