@@ -2,7 +2,7 @@
 
 30 de diciembre de 2026. Fallos vistos en la sesión `b917ea4a`. **Implementado**: `character_sheet_model.FORMAT` retira `COLOR:{r,g,b,a}`, que se leía junto a la rareza, y el motivo de una casilla ajena ya no evalúa un tooltip sin contexto. Detalle en [docs/color-de-los-artefactos-0.21.2.md](docs/color-de-los-artefactos-0.21.2.md).
 
-**Comprobado técnicamente.** Pasan los 13 módulos afectados. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`. **Instalada y lanzada**, sesión `3c199b67`. **Pendiente**: que el jugador lo pruebe.
+**Comprobado técnicamente.** Pasan los 13 módulos afectados. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`. **Instalada y lanzada**, sesión `3c199b67`. **Confirmado en el registro** de esa sesión: la lista dice «Reichskrone, Illustrious Headgear, equipped», sin números; 0 `console.cpp:1245` y 0 `pdx_data_factory`. **Pendiente**: el motivo de una casilla ajena.
 
 ## Estado de 0.21.1 experimental · Inicio y Fin en las hojas con extremos
 
