@@ -138,10 +138,11 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **Ctrl+Alt+R**: personal beliefs.
 - **P**: epidemics.
 - **0**: situations.
+- **L**: legends.
 - **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals) and L (legends).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration) and Alt+G (College of Cardinals).
 
 ## Events
 
@@ -469,11 +470,15 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 
 **Ongoing activity** (Alt+A, or Enter on it in Shift+F9): state, time, phases, location and characters. Enter on "Your intent", "Guest list" or "Activity log" opens that window and Escape goes back; on the location, it moves the camera; on a character, it opens their sheet; in a hunt, on the success chance, it unfolds what it depends on. At the end, the conclusion is read with its effects; Escape closes it.
 
-## Epidemics and situations
+## Epidemics, situations and legends
 
-**Epidemics** (P, or Ctrl+3 in Situations): Enter on a section collapses or expands it; Enter on an epidemic opens its detail and moves the camera; Backspace or B go back to Epidemics; Enter on a barony opens its view; Shift+V reads the infection levels.
+They are three tabs of the same window: Ctrl+1 Situations, Ctrl+2 Legends and Ctrl+3 Epidemics (the game calls them Plagues). Each one says its name when it opens.
 
-**Situations** (0): Enter on a situation opens its window, with its phase, regions and participants. Catalysts, future phases and situation-specific details are still unread.
+**Epidemics** (P, or Ctrl+3 in Situations): Enter on a section collapses or expands it; Enter on an epidemic opens its detail and moves the camera; Backspace or B go back to Epidemics; Enter on a barony or on the place of the outbreak opens its view; Shift+V reads the infection levels. The personal physician is at the end: Enter opens their card, or the appointment if the position is vacant; Enter on a task turns it on or off.
+
+**Situations** (0): Alt+1 your situations and Alt+2 the others. Enter on a situation opens its window, with its phase, regions and participants; Ctrl+Enter shows or hides its shortcut in the interface. Catalysts, future phases and situation-specific details are still unread.
+
+**Legends** (L): first, the legend you promote or have selected. Right moves to the visible tab: Alt+1 realm legends (seeds, forming, completed and the court chronicler), Alt+2 distant legends and Alt+3 the library. Enter on a section collapses it; on a legend it selects it and opens its chronicle; Ctrl+Enter selects it and moves the camera to its area. Enter on a seed starts the legend or says what is missing. The chronicle and the creation window are not read yet.
 
 ## Tutorial lessons and messages
 

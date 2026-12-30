@@ -95,6 +95,7 @@ TEXTS = {
     'th_factions': 'Pulsa F8: abre las facciones. Intro despliega una facción.',
     'th_trade': 'Pulsa F5: abre Comercio; Ver el mercado abre la ventana del mercado.',
     'th_epidemics': 'Pulsa P: abre las epidemias. Intro en una epidemia abre su detalle.',
+    'th_legends': 'Pulsa L: abre Leyendas, con la leyenda que impulsas, las semillas de leyenda y las leyendas de tu señorío.',
     'th_activities': 'Pulsa Mayús F9: abre las actividades.',
     'th_war_overview': 'Alt W abre la vista de la guerra, y Control Mayús W lista tus guerras.',
     'th_title_view': 'La vista de un título se abre con Intro en él, por ejemplo en Mi reino (F2) o en la ficha F1.',

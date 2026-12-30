@@ -910,49 +910,125 @@ class EmptyListTests(unittest.TestCase):
         self.assertIn("HasValue('aac_fa_cat', 'creatable')", empty.get('visible'))
 
 
+class SituationGroup(Obj):
+    """SituationGroupItem: la pestaña visible decide el recuento de su título, como en el juego."""
+
+    def involved(self, yours):
+        return [item for item in self.GetItems if (item.IsParticipant or item.IsStoryCycle) == yours]
+
+    def GetNumInvolvedItems(self, yours):
+        return len(self.involved(yours))
+
+    def GetGroupTitle(self, yours):
+        return f'{self.name} ({len(self.involved(yours))})'
+
+
 class SituationsTests(unittest.TestCase):
+    """0.26.0: «Tus situaciones» y «Otras situaciones», separadas como en la ventana (sesión 8e5c2f2e)."""
     CONTEXTS = {'SituationListWindow.GetSituationGroupItems': 'SituationGroupItem', 'SituationGroupItem.GetItems': 'SituationItem'}
+    DATACONTEXTS = {'SituationItem.GetSituation': 'Situation', 'SituationItem.GetStruggle': 'Struggle'}
+    TEXTS = {'situation_tab_your': 'Tus situaciones', 'situation_tab_other': 'Otras situaciones',
+             'SITUATION_LIST_NO_SITUATIONS': 'No te has involucrado en una situación',
+             'SITUATION_LIST_WINDOW_HEADER_DESC': 'Todas las situaciones, contiendas e historias en curso'}
 
     def setUp(self):
-        self.log = []
         story = Obj(GetName='Tu perro', GetDesc='Un perro fiel')
         steppe = Obj(GetNameNoTooltip='La Gran Estepa', GetTopCurrentPhase=Obj(GetName='Verano'), GetDesc='La estepa',
                      GetWindowName='the_great_steppe', GetID=9)
         struggle = Obj(GetNameNoTooltip='Lucha ibérica', GetCurrentPhase=Obj(GetName='Conflicto'), GetSummary='Iberia', GetID=4)
-        none = Obj()
-        items = [Obj(IsStoryCycle=True, IsSituation=False, IsStruggle=False, IsParticipant=True, GetStoryCycle=story,
-                     GetSituation=none, GetStruggle=none),
-                 Obj(IsStoryCycle=False, IsSituation=True, IsStruggle=False, IsParticipant=False, GetStoryCycle=none,
-                     GetSituation=steppe, GetStruggle=none),
-                 Obj(IsStoryCycle=False, IsSituation=False, IsStruggle=True, IsParticipant=True, GetStoryCycle=none,
-                     GetSituation=none, GetStruggle=struggle)]
-        groups = [Obj(GetGroupType=Obj(GetName='En curso'), GetItems=items), Obj(GetGroupType=Obj(GetName='Vacío'), GetItems=[])]
-        self.h = harness(self, sl, self.CONTEXTS, {}, SituationListWindow=Obj(GetSituationGroupItems=groups),
+
+        def item(participant, **kind):
+            return Obj(IsStoryCycle='story' in kind, IsSituation='situation' in kind, IsStruggle='struggle' in kind, IsParticipant=participant,
+                       GetStoryCycle=kind.get('story'), GetSituation=kind.get('situation'), GetStruggle=kind.get('struggle'))
+        self.start([item(True, story=story), item(False, situation=steppe), item(True, struggle=struggle)])
+
+    def start(self, items):
+        self.log, self.tab, self.hidden = [], 'your', set()
+        groups = [SituationGroup(name='En curso', GetItems=items), SituationGroup(name='Vacío', GetItems=[])]
+        window = Obj(GetSituationGroupItems=groups, HasAnyInvolvedSituationGroups=any(g.involved(True) for g in groups))
+
+        def priority(what, state):
+            return (what.GetID in self.hidden) == (state == 'hidden')
+
+        def pin(what, state):
+            return lambda: (self.hidden.add if state == 'hidden' else self.hidden.discard)(what.GetID)
+        self.h = harness(self, sl, self.CONTEXTS, self.DATACONTEXTS, SituationListWindow=window,
                          IsDataModelEmpty=lambda model: not model,
+                         PdxGuiTabs=Obj(IsTabSet=lambda key: self.tab == key, SetTabByKey=lambda key: setattr(self, 'tab', key)),
+                         IsSituationPriority=priority, IsStrugglePriority=priority, PinSituation=pin, PinStruggle=pin,
+                         PostCommand=lambda command: command(),
                          ToggleGameViewData=lambda view, ident: self.log.append((view, ident)),
-                         **environment(('situations',), []))
+                         **environment(('situations',), [], Localize=lambda key: self.TEXTS.get(key, key)))
         with_toggle(self.h)
         self.h.e.environment['IsRightWindowOpen'] = True
 
-    def test_groups_stories_situations_and_struggles(self):
+    def test_your_situations_only_have_the_ones_you_take_part_in(self):
         h = self.h
         h.claim()
-        self.assertEqual(h.speak(), 'En curso (3).')
+        self.assertEqual(h.speak(), 'Pestaña Tus situaciones. En curso (2).')
         self.assertEqual(h.speak('_down'), 'Tu perro.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Un perro fiel')
-        self.assertEqual(h.speak('_down'), 'La Gran Estepa, fase actual: Verano.')
+        self.assertEqual(h.speak('_down'), 'Lucha ibérica, fase actual: Conflicto, atajo visible.')
         h.press('confirm')
-        self.assertEqual(self.log, [('the_great_steppe', 9)])
-        self.assertEqual(h.speak('_down'), 'Lucha ibérica, fase actual: Conflicto, participas.')
-        h.press('confirm')
-        self.assertEqual(self.log[-1], ('struggle', 4))
+        self.assertEqual(self.log, [('struggle', 4)])
         self.assertEqual(h.announce(), 'Ventana de la lucha: lectura pendiente.')
-        # El grupo vacío se salta: al final se repite el último.
-        self.assertEqual(h.speak('_down'), 'Lucha ibérica, fase actual: Conflicto, participas.')
-        self.assertEqual(h.speak('_up'), 'La Gran Estepa, fase actual: Verano.')
+        # El grupo vacío se salta.
+        self.assertEqual(h.speak('_down'), 'Todas las situaciones, contiendas e historias en curso.')
+        self.assertEqual(h.speak('_down'), 'Otras situaciones. Intro o Alt+2: cambiar a esta pestaña.')
+        h.speak('_up')
+        h.speak('_up')
         h.speak('_up')
         h.speak('_up')
         self.assertEqual(h.speak('confirm'), 'Plegado.')
+
+    def test_the_other_tab_reads_the_rest_and_comes_back(self):
+        h = self.h
+        h.claim()
+        h.speak()
+        h.speak('_end')
+        h.press('confirm')
+        h.settle()
+        self.assertEqual(self.tab, 'other')
+        self.assertEqual(h.speak(), 'Pestaña Otras situaciones. En curso (1).')
+        self.assertEqual(h.speak('_down'), 'La Gran Estepa, fase actual: Verano, atajo visible.')
+        h.press('confirm')
+        self.assertEqual(self.log, [('the_great_steppe', 9)])
+        self.assertEqual(h.speak('_end'), 'Tus situaciones. Intro o Alt+1: cambiar a esta pestaña.')
+
+    def test_ctrl_intro_is_the_eye_button_of_each_entry(self):
+        h = self.h
+        self.tab = 'other'
+        h.claim()
+        h.speak()
+        h.speak('_down')
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(h.announce(), 'Atajo oculto: La Gran Estepa.')
+        self.assertEqual(h.speak('_alt_v', IsAltDown=True), 'La Gran Estepa, fase actual: Verano, atajo oculto.')
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(h.announce(), 'Atajo visible: La Gran Estepa.')
+        self.assertEqual(self.hidden, set())
+
+    def test_without_any_of_your_own_it_says_what_the_window_says(self):
+        steppe = Obj(GetNameNoTooltip='La Gran Estepa', GetTopCurrentPhase=Obj(GetName='Verano'), GetDesc='', GetWindowName='x', GetID=9)
+        self.start([Obj(IsStoryCycle=False, IsSituation=True, IsStruggle=False, IsParticipant=False, GetSituation=steppe,
+                        GetStoryCycle=None, GetStruggle=None)])
+        h = self.h
+        h.claim()
+        self.assertEqual(h.speak(), 'Pestaña Tus situaciones. No te has involucrado en una situación.')
+        self.assertEqual(h.speak('_down'), 'Todas las situaciones, contiendas e historias en curso.')
+
+
+class SituationTabsContextTests(unittest.TestCase):
+    def test_the_sheet_hangs_from_the_widget_that_binds_the_tabs(self):
+        """PdxGuiTabs no es global: solo lo ven los descendientes del bloque con BindTabsContext. Fuera de él, la hoja callaría."""
+        source = (GAME / sl.SOURCE).read_text(encoding='utf-8-sig')
+        adapted = sl.adapt_window(source, SESSION)
+        root = next(b for b in parse(adapted).children if b.get('name') == 'window_situation_list')
+        own = adapted[root.opening:root.children[0].opening]
+        self.assertIn('oncreate = "[BindTabsContext]"', own)
+        self.assertEqual(adapted.count('BindTabsContext'), 1)
+        self.assertIn('aac_situations_sheet', [b.get('name') for b in root.children])
+        self.assertNotIn('PdxGuiTabs', sl.SHEET.hud_widgets(SESSION))
 
 
 class SituationTests(unittest.TestCase):

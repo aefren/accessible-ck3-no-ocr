@@ -1,6 +1,21 @@
 # Pruebas pendientes en partida
 
-Actualizada el 31 de diciembre de 2026, para 0.25.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 31 de diciembre de 2026, para 0.26.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: Situaciones, Leyendas y Pestes (0.26.0)
+
+La sesión `1475c421` confirmó las tres pestañas, el médico y sus tareas, el lugar del brote y la separación de Situaciones. Queda:
+
+1. **Ayuda de una tarea del médico**: en Pestes, Fin y Mayús+V. Empieza por el nombre de la tarea, no por un punto.
+2. **Aptitud**: Mayús+V en «Aptitude» lee su desglose.
+3. **Detalle de una peste**: Intro sobre su nombre. Dice «Nearby Plagues» y la peste.
+4. **Atajo de una situación**: Ctrl+Intro sobre una de las otras dice «Shortcut shown», y otra vez «Shortcut hidden».
+5. **Leyendas**: Alt+2 y Alt+3 cambian de pestaña.
+6. **Escape en Pestes**: cerrarla y esperar cinco segundos. Si se vuelve a abrir sola, decirlo: queda en el registro.
+
+## Fácil: una leyenda de verdad (0.26.0)
+
+Hace falta una leyenda en el señorío o lejana. Sus líneas, Ctrl+Intro (cámara) e Intro (crónica: «not readable yet»; Escape la cierra). El cronista de la corte pide el DLC Legends of the Dead.
 
 ## Muy fácil: Reglas y Elegir otro personaje en una Nueva partida (0.25.2)
 

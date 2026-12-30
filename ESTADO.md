@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.25.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
+Versión del mod: **0.26.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -200,7 +200,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Sin confirmar**: divergir de la cultura.
 - **Probado en parte**: las creencias personales: adoptar y cambiar un dogma. Lo no probado: rechazar un dogma y la pestaña Doctrinas.
 
-### Actividades, situaciones y pestes
+### Actividades, situaciones, leyendas y pestes
 
 - **Probado**: la lista de actividades, el detalle de cada una y el planificador: tipo, un destino (hasta ocho lugares en la lista) y opciones, hasta empezarla.
 - **Sin confirmar**: responder a una invitación a una actividad.
@@ -209,7 +209,10 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Sin confirmar** (nuevo de 0.23.0): la ventana de una actividad en curso (Alt+A): estado, tiempo, fases, personajes, invitados, registro y conclusión con sus efectos; elegir o cambiar la intención; y la probabilidad de éxito y las recompensas de una cacería. No se leen las piezas propias de otras actividades, como torneos, giras o peregrinaciones, ni el progreso de una gran cacería nómada.
 - **Sin confirmar** (nuevo de 0.16.0): los invitados al planificar una actividad: incluir o excluir categorías, elegir a los invitados de honor y saber quién aceptará y cuánto tarda en llegar.
 - **Probado**. Se leen las situaciones en curso, fase actual, regiones y participantes. Faltan los catalizadores, las fases futuras y detalles propios de cada situación.
+- **Probado**: Situaciones separa las tuyas de las demás, como la ventana. **Sin confirmar**: Ctrl+Intro muestra u oculta el atajo de cada una.
 - **Probado**: las pestes del señorío, cercanas y mundiales, con el detalle de cada brote y su nivel de infección.
+- **Probado**: el médico personal al pie de Pestes, con su aptitud y sus tareas, y el lugar del brote como enlace a su baronía.
+- **Probado**: Leyendas (L o Ctrl+2) sin ninguna leyenda. **Sin confirmar**: una leyenda de verdad, las lejanas, la biblioteca y el cronista de la corte, que solo existe con el DLC Legends of the Dead. Falta la crónica, donde se impulsa, mejora y completa una leyenda, y la ventana de creación.
 
 ### Menú de pausa
 
@@ -224,7 +227,7 @@ Estas son las principales limitaciones de esta versión.
 
 1. **Mover ejércitos.** El mod no permite dar órdenes de marcha por teclado. Para los desplazamientos en guerra puedes usar los ejércitos automáticos. Los atajos originales para unir, dividir o detener siguen activos cuando el juego lo permite. Falta un recorrido accesible para seleccionar varios ejércitos y reorganizarlos.
 2. **Buscar en el mapa.** Los modos de mapa no se leen. Para llegar a un lugar puedes buscar su título (V), avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
-3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda y puntos de reunión.
+3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), crónica y creación de una leyenda, árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda y puntos de reunión.
 4. **Interacciones con ventana propia**: conceder nombramientos, convertir en concubina, comenzar una facción de pretendiente y migrar. En la ventana común falta leer detalles de la conjura.
 5. **Algunas decisiones con ventana propia**: crear una orden sagrada, revocar el arriendo de una orden, y las que piden elegir un reino o un condado o una baronía de un título de tu señorío. La lista para elegir no se lee y el mod no avisa de ello.
 6. **Leyes de sucesión y tesoro**: cambiar la ley de sucesión del señorío, las leyes provinciales y el presupuesto del tesoro.

@@ -91,6 +91,10 @@ class RowAction:
     visible: str = YES
     detail: str = "''"
     lazy: bool = False  # evita evaluar el texto de un hijo opcional sin su objeto (p. ej. elector sin candidato)
+    # 0.26.0: datacontext propio de la línea, dentro del contexto del padre (el lugar del brote de una peste es un Province):
+    # su texto, su detalle y sus acciones usan el nombre del tipo, porque una acción sobre el resultado temporal de una
+    # función cerró el juego (Scalar.context). La visibilidad se sigue evaluando en el contexto del padre.
+    context: str | None = None
 
 
 @dataclass(frozen=True)
@@ -107,6 +111,10 @@ class Variant:
     action: 'str | Act | None' = None
     # 0.6.5: Intro abre la ficha del Character del contexto (cortesanos en tres líneas).
     person: bool = False
+    # 0.26.0 (hijos de una NestedRows): Ctrl+Intro propio del tipo y su datacontext, como el botón nativo de cada uno (fijar una
+    # situación o una lucha). Todo cuelga de un contenedor visible solo con la condición: el objeto de otro tipo sería nulo.
+    ctrl: tuple[Act, ...] = ()
+    context: str | None = None
 
 
 @dataclass(frozen=True)
@@ -184,6 +192,10 @@ class Rows:
     lazy: bool = False
     # Alt+V abre la ficha sin ejecutar la selección de Intro; callbacks posteriores opcionales.
     inspect: tuple[str, ...] | None = None
+
+    def __post_init__(self) -> None:
+        if any(v.ctrl or v.context for v in self.variants):
+            raise ValueError('El contexto y el Ctrl+Intro propios de una variante son de los hijos de una lista anidada.')
 
 
 class Custom:
@@ -307,7 +319,7 @@ class NestedRows(Custom):
     def acts(self) -> tuple[Act, ...]:
         """Acciones con condición nativa: anuncian su «said» o su motivo."""
         found = [a for a in (self.action, self.child_action, *(v.action for v in self.child_variants)) if isinstance(a, Act)]
-        found += [*self.ctrl, *self.child_ctrl]
+        found += [*self.ctrl, *self.child_ctrl, *(a for v in self.child_variants for a in v.ctrl)]
         for row in self.actions:
             found += ([row.intro] if row.intro else []) + list(row.ctrl)
         return tuple(found)
@@ -478,16 +490,19 @@ class NestedRows(Custom):
                     visible = "[{row.visible}]"
                     {publication}
                 }}'''
+            own = (intro(f'{s.p}{key}_a{n}_open', afocused, row.intro, row.person or False) +
+                   s.ctrl_buttons(f'{s.p}{key}_a{n}_ctrl', afocused, row.ctrl) + publication)
+            if row.context:
+                own = f'''widget = {{ size = {{ 1 1 }} alwaystransparent = yes {bind_context(row.context)}
+                    {own}
+                }}'''
             fixed += (
                 s.button(f'{s.p}{key}_a{n}_up', '_up', nav(afocused), [(origin, mark), (cursor, up), *quiet]) +
                 s.button(f'{s.p}{key}_a{n}_down', '_down', nav(afocused), [(origin, mark), (cursor, down), *quiet]) +
                 resolver(s, f'{s.p}{key}_a{n}_forward', f"Concatenate({mark}, '/f')", [
                     (cursor, f'Select_CString({row.visible}, {mark}, {down})')]) +
                 resolver(s, f'{s.p}{key}_a{n}_back', f"Concatenate({mark}, '/b')", [
-                    (cursor, f'Select_CString({row.visible}, {mark}, {up})')]) +
-                intro(f'{s.p}{key}_a{n}_open', afocused, row.intro, row.person or False) +
-                s.ctrl_buttons(f'{s.p}{key}_a{n}_ctrl', afocused, row.ctrl) +
-                publication)
+                    (cursor, f'Select_CString({row.visible}, {mark}, {up})')]) + own)
             if row.visible != YES:
                 # Run 7cfbfa4b (0.3.7): tras despedir al médico, «Despedir a» siguió enfocado sin
                 # titular y se leyó «Despedir a.». Una acción que deja de verse pasa a la siguiente.
@@ -546,6 +561,17 @@ class NestedRows(Custom):
                 vfocused = f'And({cfocused}, {variant.condition})'
                 part = s.publisher(session, f'{s.p}{key}_child{n}_publish', vfocused, kind, variant.text,
                                    variant.detail, *ordinal(self.children))
+                if variant.context or variant.ctrl:
+                    bound = f' datacontext = "[{variant.context}]"' if variant.context else ''
+                    children += f'''widget = {{ name = {s.p}{key}_child{n}_own size = {{ 1 1 }} alwaystransparent = yes
+                visible = "[{variant.condition}]"
+                widget = {{ size = {{ 1 1 }} alwaystransparent = yes{bound}
+                    {intro(f'{s.p}{key}_child{n}_open', vfocused, variant.action, variant.person)}
+                    {s.ctrl_buttons(f'{s.p}{key}_child{n}_ctrl', vfocused, variant.ctrl)}
+                    {part}
+                }}
+            }}'''
+                    continue
                 if self.child_lazy:
                     part = f'''widget = {{ name = {s.p}{key}_child{n}_lazy size = {{ 1 1 }} alwaystransparent = yes
                 visible = "[{variant.condition}]"
@@ -718,13 +744,16 @@ class Sheet:
                  confirm: tuple[Act, ...] = (), ceded: tuple[str | tuple[str, str, str], ...] = (),
                  jumps: tuple[tuple[str, ...], ...] = (), confirm_ready: tuple[str, str] | None = None,
                  menu: str | None = None, pause: bool = False, submenu: str | None = None,
-                 typing: str | None = None, section_edges: bool = True, linked: bool = False) -> None:
+                 typing: str | None = None, section_edges: bool = True, linked: bool = False, named: bool = False) -> None:
         # 0.6.18: Ctrl+Inicio y Ctrl+Fin (0.21.1: también sin Ctrl) van a los extremos de la categoría actual. 0.22.0: todas las hojas.
         self.section_edges = section_edges
         # 1.13.1: Arriba y Abajo desde un dato fijo leen su vecino de una cadena de variables (linked_statements) en vez
         # de encadenar la presencia de todos los segmentos siguientes por cada dato (root_moves crecía con el cuadrado de
         # los datos: 478.066 caracteres en la vista de condado, docs/vista-condado-1.13.1.md).
         self.linked = linked
+        # 0.26.0: al abrirse dice antes su nombre («Pestes. Pestes del señorío»): Situaciones, Leyendas y Pestes son tres pestañas
+        # de la misma ventana y con Ctrl+1…3 hay que oír en cuál se está.
+        self.named = named
         self.yields = yields            # cede ante ventanas nativas sin lectura (campaign_sheets)
         # 0.3.8: Mayús+Intro abre el menú de interacciones de la persona enfocada; fuera de una
         # persona, el de este personaje (F1: el mostrado). Decisión del jugador del 12 de octubre.
@@ -798,7 +827,7 @@ class Sheet:
             raise ValueError('Pestañas de la hoja sin categorías o desconocidas.')
         if self.announces and 'nativekey' not in notices:
             raise ValueError('Una hoja con acciones anunciadas necesita el aviso nativekey.')
-        if confirm and any(getattr(s, 'ctrl', ()) or (isinstance(s, NestedRows) and (s.child_ctrl or any(a.ctrl for a in s.actions)))
+        if confirm and any(getattr(s, 'ctrl', ()) or (isinstance(s, NestedRows) and (s.child_ctrl or any(a.ctrl for a in (*s.actions, *s.child_variants))))
                            for s in self.segments):
             raise ValueError('Ctrl+Intro de la hoja y de un elemento a la vez.')
 
@@ -1509,7 +1538,7 @@ class Sheet:
         if self.fixed_categories:
             category = self.fixed_categories[0]
             # 0.6.1: el menú de pausa dice su nombre al abrirse («Menú de pausa. Continuar»).
-            return f"'{category.key}'", self.category_first(category), "'category'" if self.pause else "'open'"
+            return f"'{category.key}'", self.category_first(category), "'category'" if self.pause or self.named else "'open'"
         firsts = [(t.shown, next(c for c in self.tab_categories if c.tab == t.key)) for t in self.tabs]
         default = firsts[0][1]
         return (chain([(shown, f"'{c.key}'") for shown, c in firsts], f"'{default.key}'"),

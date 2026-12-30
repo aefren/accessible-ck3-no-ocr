@@ -125,7 +125,7 @@ WIDGETS: dict[str, str] = {
     'trade_routes_tab_content_tutorial_uses_this': 'trade', 'epidemics_window': 'epidemics',
     'epidemic_in_focus': 'epidemics', 'title_view_window': 'title_view',
     'clerical_regions': 'map_mode', 'religions': 'map_mode', 'holy_orders': 'map_mode',
-    'build_queue_window': 'queue', 'legends_window': 'not_read', 'travel_planner_window': 'not_read',
+    'build_queue_window': 'queue', 'legends_window': 'legends', 'travel_planner_window': 'not_read',
     'confederation_window': 'not_read', 'great_project': 'not_read', 'plan_great_project': 'not_read',
     'tab_projects': 'not_read', 'cardinals_window': 'not_read', 'inventory_view': 'royal_court',
 }

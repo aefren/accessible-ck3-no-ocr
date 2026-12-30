@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.25.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
+Mod version: **0.26.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -202,7 +202,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Unconfirmed**: diverging from your culture.
 - **Partly tested**: personal beliefs: adopting and changing a dogma. Not tested: rejecting a dogma and the Doctrines tab.
 
-### Activities, situations and epidemics
+### Activities, situations, legends and epidemics
 
 - **Tested**: the activity list, each activity's detail and the planner: type, a single destination (up to eight locations listed) and options, up to starting it.
 - **Unconfirmed**: answering an activity invitation.
@@ -211,7 +211,10 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Unconfirmed** (new in 0.23.0): an ongoing activity's window (Alt+A): state, time, phases, characters, guests, log and conclusion with its effects; choosing or changing your intent; and a hunt's success chance and rewards. Parts specific to other activities, such as tournaments, tours or pilgrimages, are not read, nor is the progress of a nomadic great hunt.
 - **Unconfirmed** (new in 0.16.0): the guests when planning an activity: including or excluding categories, choosing the honored guests and knowing who will accept and how long they take to arrive.
 - **Tested**. Current situations, phase, regions and participants are read. Catalysts, future phases and situation-specific details remain unread.
+- **Tested**: Situations separates yours from the others, as the window does. **Not confirmed**: Ctrl+Enter shows or hides the shortcut of each one.
 - **Tested**: epidemics in your realm, nearby and worldwide, with the detail of each outbreak and its infection level.
+- **Tested**: the personal physician at the bottom of Epidemics, with their aptitude and tasks, and the place of the outbreak as a link to its barony.
+- **Tested**: Legends (L or Ctrl+2) with no legend at all. **Not confirmed**: an actual legend, distant legends, the library and the court chronicler, who only exists with the Legends of the Dead DLC. Still missing: the chronicle, where a legend is promoted, upgraded and completed, and the creation window.
 
 ### Pause menu
 
@@ -226,7 +229,7 @@ These are the main limitations of this version.
 
 1. **Moving armies.** The mod cannot issue marching orders from the keyboard. You can use army automation for movement during wars. The game’s merge, split and halt shortcuts remain active when allowed. Selecting several armies and reorganising them still lack an accessible workflow.
 2. **Searching the map.** Map modes are not read. To reach a place you can search for its title (V), move from neighbour to neighbour or open it from a sheet, a tip or your realm.
-3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road and rally points.
+3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), a legend's chronicle and creation, dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road and rally points.
 4. **Interactions with their own window**: granting appointments, making someone a concubine, starting a claimant faction and migrating. The common window does not read scheme details yet.
 5. **Some decisions with their own window**: creating a holy order, revoking a holy order's lease, and those that ask you to choose a kingdom, or a county or barony of a title in your realm. The list to choose from is not read and the mod does not warn you.
 6. **Succession laws and treasury**: changing the realm's succession law, provincial laws and the treasury budget.

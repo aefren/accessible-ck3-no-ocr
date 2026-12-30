@@ -24,12 +24,18 @@ Una sola categoría («Pestes»), porque el juego muestra la lista o el detalle,
 
 Al pasar de la lista al detalle y al volver, el cursor salta y se lee (jumps). Apertura por
 latido: el juego no consulta IsGameViewOpen('epidemics') y la ventana no tiene _hide.
+
+0.26.0 (capturas del jugador, 31 de diciembre de 2026: «mejorar lo que ya se lee para que sea fiel a lo que se ve»): el pie con
+el médico personal (court_position_footer), al final de la lista y del detalle; el lugar del brote es un enlace (Intro abre la
+vista de la baronía y mueve la cámara); el tooltip de la enfermedad no la atribuye al jugador; el encabezado del detalle dice la
+peste; y al abrir se dice «Pestes», porque es una de las tres pestañas de la ventana (docs/ventana-situaciones-0.26.0.md).
 """
 from __future__ import annotations
 
 from pathlib import Path
 
 import campaign_sheets
+import court_position_footer
 import list_text
 import main_tab_sheet
 from gui_expr import chain, num, size, tick, whole
@@ -74,10 +80,20 @@ def exists(var: str) -> str:
 # --- ficha de una peste (epidemic_item_vbox), en el contexto Epidemic ---
 TRAIT_NAME = f'{TRAIT}.GetNameNoTooltipWithDefault(GetNullCharacter.Self)'
 # Run 1778463e: con el personaje vacío y su fe (GetNullCharacter.GetFaith, como el tooltip nativo) Mayús+V no publicó nada; el
-# nombre sí se leyó. La descripción se pide con el jugador y su rito, el patrón de los demás tooltips de rasgo.
-TRAIT_TOOLTIP = join([TRAIT_NAME, text('. '), f'{TRAIT}.GetFullDescription(GetPlayer.Self, GetPlayer.GetRite.Self)'])
+# nombre sí se leyó. 0.26.0 (sesión 8e5c2f2e): con el jugador se oía «Murchad sufre fiebre de campamento», y no la tiene. El
+# personaje vacío con el rito del jugador ya se lee así en el buscador de personajes (0.17.0).
+TRAIT_TOOLTIP = join([TRAIT_NAME, text('. '), f'{TRAIT}.GetFullDescription(GetNullCharacter, GetPlayer.GetRite.Self)'])
 HEADER = join([f'{E}.GetNameNoTooltip', text(', '), f'{TYPE}.GetName', text(', '), f'{E}.GetIntensityName'])
-WHERE = join([text('El brote comenzó el '), f'{E}.GetStartingOutbreakProvince.GetNameNoTooltip'])
+# El lugar es un enlace en pantalla (EPIDEMIC_OUTBREAK_LOCATION, GetName): su línea cuelga del Province y se abre como el escudo de
+# una baronía infectada. Con el resultado temporal de GetStartingOutbreakProvince la acción podría cerrar el juego (0.5.2).
+P = 'Province'
+PLACE = f'{E}.GetStartingOutbreakProvince'
+WHERE = join([text('El brote comenzó el '), f'{P}.GetNameNoTooltip'])
+WHERE_DETAIL = join([f'{P}.GetNameNoTooltip', text('. Condado: '), f'{P}.GetCounty.GetTitle.GetNameNoTooltip', text('. Terreno: '),
+                     f'{P}.GetTerrain.GetNameNoTooltip', text('. Resistencia a la peste: '), whole(f'{P}.GetEpidemicResistance'),
+                     text('. Intro: abrir la vista de la baronía')])
+# El escudo de una baronía: abre su vista y mueve la cámara.
+OPEN_PROVINCE = Act(f"OpenGameViewData('holding_view', {P}.Self)", then=(f'{P}.ZoomCameraTo',), reread=False)
 WHEN = join([text('El '), f'{E}.GetOutbreakStartDate.GetString'])
 DEATHS = join([loc('game_concept_fatalities'), text(': '), num(f'{E}.GetTotalCharacterDeaths')])
 DEATHS_DETAIL = join([loc('game_concept_fatalities'), text('. '), loc('game_concept_fatalities_desc')])
@@ -139,7 +155,7 @@ def fold(key: str, title: str, var: str, available: str) -> Scalar:
 
 def card(key: str, model: str, var: str, select: str) -> NestedRows:
     lines = (
-        RowAction('where', WHERE),
+        RowAction('where', WHERE, intro=OPEN_PROVINCE, detail=WHERE_DETAIL, context=PLACE),
         RowAction('when', WHEN),
         RowAction('deaths', DEATHS, detail=DEATHS_DETAIL),
         RowAction('modifiers', loc('AFFECTING_MODIFIERS_LABEL')),
@@ -158,10 +174,9 @@ def card(key: str, model: str, var: str, select: str) -> NestedRows:
         return readers(on('realm_mods'), on('local_mods'), text(key))
 
     # La lupa (select_epidemic_button): su tipo mueve la cámara y la fila elige la peste enfocada por su índice.
-    # Run 1778463e: al abrir el detalle solo se oía su encabezado («Pestes cercanas»), igual que la sección de la lista: se
-    # anuncia antes el tooltip de la lupa con el nombre de la peste.
-    view = Act(f'{E}.ZoomCameraTo', then=(f'{W}.{select}(PdxGuiWidget.GetIndexInDataModel)',),
-               said=join([loc('OPEN_EPIDEMIC_DETAIL'), text(': '), f'{E}.GetNameNoTooltip']))
+    # Run 1778463e: al abrir el detalle solo se oía su encabezado («Pestes cercanas»), igual que la sección de la lista. 0.26.0:
+    # el aviso «Ver peste: …» lo cortaba enseguida ese encabezado (sesión 8e5c2f2e); ahora el encabezado dice la peste (HEADING).
+    view = Act(f'{E}.ZoomCameraTo', then=(f'{W}.{select}(PdxGuiWidget.GetIndexInDataModel)',), reread=False)
     return NestedRows(key, model, HEADER, NO_CHILDREN, detail=join([TRAIT_TOOLTIP, text('. Intro: '), loc('OPEN_EPIDEMIC_DETAIL')]),
                       visible=f'{E}.IsValidCheck', action=view, numbered=False, actions=lines, lazy=True,
                       available=f"And({LISTING}, {exists(var)})", unfolded=unfolded)
@@ -185,19 +200,19 @@ FOCUS_REALM = 'aac_ep_focus_realm'
 FOCUS_LOCAL = 'aac_ep_focus_local'
 
 
-def focused_line(key: str, value: str, detail: str = "''", available: str = FOCUSED, **extra) -> Scalar:
+def focused_line(key: str, value: str, detail: str = "''", available: str = FOCUSED, context: tuple[str, ...] = (), **extra) -> Scalar:
     """Línea de la ficha de la peste enfocada: sus widgets cuelgan del Epidemic enfocado y solo existen con él."""
-    return Scalar(f'focus_{key}', value, available, detail, context=FOCUS_CONTEXT, lazy=True, **extra)
+    return Scalar(f'focus_{key}', value, available, detail, context=(FOCUS_CONTEXT, *context), lazy=True, **extra)
 
 
 GO_TO = Scalar('go_to', loc('EPIDEMIC_GO_TO'), FOCUSED, context=FOCUS_CONTEXT, lazy=True,
                action=Act(f'{E}.ZoomCameraTo', said=join([text('Cámara en '), f'{E}.GetNameNoTooltip'])))
 BACK = Scalar('back', loc('EPIDEMIC_BACK_LABEL'), FOCUSED, text('Retroceso o B también vuelven a la lista.'),
               action=Act(f'{W}.ClearFocusedEpidemic', said=loc('EPIDEMIC_BACK_LABEL')))
-HEADING = Scalar('heading', f'{W}.GetFocusedAreaHeading', FOCUSED)
+HEADING = Scalar('heading', join([f'{W}.GetFocusedAreaHeading', text(': '), f'{E}.GetNameNoTooltip']), FOCUSED, context=FOCUS_CONTEXT, lazy=True)
 FOCUS_CARD = (
     focused_line('header', HEADER, TRAIT_TOOLTIP),
-    focused_line('where', WHERE),
+    focused_line('where', WHERE, WHERE_DETAIL, context=(PLACE,), action=OPEN_PROVINCE),
     focused_line('when', WHEN),
     focused_line('deaths', DEATHS, DEATHS_DETAIL),
     focused_line('modifiers', loc('AFFECTING_MODIFIERS_LABEL')),
@@ -210,7 +225,6 @@ FOCUS_CARD = (
 
 # Baronías infectadas (epidemic_infected_province_item): nombre, capital, barra de infección y su tooltip.
 ITEM = 'EpidemicInfectedProvinceItem'
-P = 'Province'
 BAR = f'{ITEM}.GetInfectionProgress'
 PROVINCE_TEXT = join([f'{P}.GetNameNoTooltip', f"Select_CString({P}.IsRealmCapital, Concatenate(', ', {loc('game_concept_realm_capital')}), '')",
                       text(', '), loc('game_concept_infection_rate'), text(' '), percent(f'{BAR}.GetCurrentValue')])
@@ -219,8 +233,6 @@ PROVINCE_DETAIL = join([loc('game_concept_infection_rate'), text(' en '), f'{P}.
                         text('. Infección máxima: '), percent(f'{BAR}.GetMaxValue'),
                         text('. Resistencia a la peste: '), whole(f'{P}.GetEpidemicResistance'),
                         f"Select_CString({P}.IsRealmCapital, Concatenate('. ', {loc('REALM_CAPITAL_TOOLTIP')}), '')"])
-# El escudo de la baronía: abre su vista y mueve la cámara.
-OPEN_PROVINCE = Act(f"OpenGameViewData('holding_view', {P}.Self)", then=(f'{P}.ZoomCameraTo',), reread=False)
 DOMAIN_MODEL = f'{W}.GetFocusedEpidemicDomainInfections'
 DOMAIN_VAR = 'expand_epidemic_domain_infections'
 DOMAIN = (
@@ -231,10 +243,10 @@ DOMAIN = (
 
 # Señoríos infectados (epidemic_infected_realm_item): título, baronías infectadas y media, desplegables con sus baronías.
 REALM_ITEM = 'EpidemicInfectedRealm'
-REALM_TEXT = join(['Title.GetNameNoTooltip', text('. '), loc('game_concept_baronies'), text(' infectadas: '),
-                   num(size(f'{REALM_ITEM}.GetInfectedProvinces')), text(', '), loc('game_concept_infection_rate'), text(' medio '),
-                   percent(f'{REALM_ITEM}.GetAverageInfection')])
-REALM_DETAIL = join([loc('game_concept_infection_rate'), text(' medio en '), 'Title.GetNameNoTooltip', text(': '),
+# 0.26.0: frases enteras y no el concepto más «infectadas»: en inglés el adjetivo va delante («Infected Baronies: 3»).
+REALM_TEXT = join(['Title.GetNameNoTooltip', text('. Baronías infectadas: '), num(size(f'{REALM_ITEM}.GetInfectedProvinces')),
+                   text(', índice de infección medio: '), percent(f'{REALM_ITEM}.GetAverageInfection')])
+REALM_DETAIL = join([text('Índice de infección medio en '), 'Title.GetNameNoTooltip', text(': '),
                      percent(f'{REALM_ITEM}.GetAverageInfection')])
 
 
@@ -252,23 +264,30 @@ FOCUS_SEGMENTS = (GO_TO, BACK, HEADING, *FOCUS_CARD, *DOMAIN,
                   *realms('other_realms', 'EPIDEMIC_INFECTION_IN_OTHER_REALMS', 'expand_epidemic_other_realm_infections',
                           f'{W}.AccessFocusedEpidemicInfectedRealms'))
 
-CATEGORIES = (Category('epidemics', loc('EPIDEMICS_TITLE'), (*LIST_SEGMENTS, *FOCUS_SEGMENTS), empty=text('Sin pestes.')),)
-# Las pestañas (situation_tabs, Ctrl+1…3) son un tipo de window_situation_list.gui: sus controles no están en este archivo
-# y no se pueden anunciar desde aquí. Ctrl+1 abre Situaciones, que se anuncia sola; Ctrl+2 abre Leyendas, aún sin lectura.
+# El médico personal está al pie de la ventana, con la lista y con el detalle: va al final de las dos.
+PHYSICIAN = court_position_footer.Footer('physician', 'court_physician_court_position', SPEC.prefix)
+CATEGORIES = (Category('epidemics', loc('EPIDEMICS_TITLE'), (*LIST_SEGMENTS, *FOCUS_SEGMENTS, *PHYSICIAN.segments()),
+                       empty=text('Sin pestes.')),)
+# Las pestañas (situation_tabs, Ctrl+1…3) son un tipo de window_situation_list.gui: sus controles no están en este archivo.
+# Ctrl+1 abre Situaciones y Ctrl+2 Leyendas: cada una tiene su hoja y dice su nombre al abrirse (named).
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_epidemics_sheet', identity='UIntToString(GetPlayer.GetID)',
-    categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES,
+    categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES, named=True,
     # Lupa → detalle (en su encabezado) y Volver → lista (en la primera sección).
     jumps=((f"Select_CString({FOCUSED}, 'focus', 'list')", chain([(FOCUSED, "'heading'")], "'realm_head'")),))
 VARIABLES = (SHEET.variables() + (main_tab_sheet.seen(SHEET),) + list_text.names(REALM_READER, REALM_COLUMNS) +
-             list_text.names(LOCAL_READER, LOCAL_COLUMNS) + (FOCUS_REALM, FOCUS_LOCAL))
+             list_text.names(LOCAL_READER, LOCAL_COLUMNS) + (FOCUS_REALM, FOCUS_LOCAL) + PHYSICIAN.variables)
 MARKERS = (f'onclick = "[{W}.Close]"', f'datamodel = "[{W}.GetOwnRealmEpidemics]"', f'datamodel = "[{W}.GetNearbyEpidemics]"',
            f'datamodel = "[{W}.GetOtherEpidemics]"', f'datacontext = "[{W}.GetFocusedEpidemic]"',
            f'onclick = "[{W}.ClearFocusedEpidemic]"', 'onclick = "[Epidemic.ZoomCameraTo]"',
            f'onclick = "[{W}.SelectFocusedEpidemicNearby( PdxGuiWidget.GetIndexInDataModel )]"',
            f'datamodel = "[{DOMAIN_MODEL}]"', f'datamodel = "[{W}.AccessFocusedEpidemicOwnRealmInfections]"',
            f'datamodel = "[{W}.AccessFocusedEpidemicInfectedRealms]"', 'datamodel = "[EpidemicType.GetInfectionLevels]"',
-           "onclick = \"[GetVariableSystem.Toggle( 'expand_epidemics_realm' )]\"")
+           "onclick = \"[GetVariableSystem.Toggle( 'expand_epidemics_realm' )]\"", 'text = "EPIDEMIC_OUTBREAK_LOCATION"',
+           # 0.26.0: el pie del médico personal.
+           'court_position_footer_vbox = {', f'datacontext = "[GetCourtPositionType( \'{PHYSICIAN.position}\' )]"',
+           'visible = "[CourtPositionType.IsShown( GetPlayer )]"',
+           f'onclick = "[ShowAppointCourtPositionIfNoEmployee( GetPlayer.GetID, \'{PHYSICIAN.position}\' )]"')
 
 
 def focus_readers() -> str:
@@ -293,17 +312,18 @@ def adapt_window(source: str, session: str) -> str:
         if marker not in source:
             raise ValueError(f'Estructura nativa de {ROOT} no reconocida: {marker}')
     SHEET.check_shortcuts(parse(source))
-    widgets = '\n'.join((main_tab_sheet.beat(SHEET), focus_readers(), SHEET.window_widgets(session)))
+    widgets = '\n'.join((main_tab_sheet.beat(SHEET), focus_readers(), PHYSICIAN.readers(SHEET), SHEET.window_widgets(session)))
     return apply_edits(source, [(block.closing, block.closing, '\n' + widgets)])
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
+    court_position_footer.check(game)
     return main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings, beating=True, fresh=True)
 
 
 def contract() -> dict[str, object]:
     return main_tab_sheet.contract(SPEC, SHEET, tab_source=None, shortcuts={
         'open': 'Intro (sección: plegar o desplegar; peste: ver peste; Ir a la enfermedad; Volver a Pestes; '
-                'baronía: su vista; señorío: desplegar)',
+                'lugar del brote y baronía: su vista; señorío: desplegar; médico: su ficha o nombrarlo; tarea: activar)',
         'back': 'Retroceso o B (nativo, en el detalle: volver a Pestes)',
-        'tabs': 'Ctrl+1 (Situaciones) y Ctrl+2 (Leyendas, nativo, sin lectura)'})
+        'tabs': 'Ctrl+1 (Situaciones) y Ctrl+2 (Leyendas), nativo; cada una con su hoja'})

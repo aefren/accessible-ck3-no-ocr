@@ -100,6 +100,7 @@ TEXTS = {
     'th_factions': 'Press F8: it opens the factions. Enter expands a faction.',
     'th_trade': 'Press F5: it opens Trade; View the market opens the market window.',
     'th_epidemics': 'Press P: it opens the epidemics. Enter on an epidemic opens its detail.',
+    'th_legends': 'Press L: it opens Legends, with the legend you promote, the legend seeds and the legends of your realm.',
     'th_activities': 'Press Shift F9: it opens the activities.',
     'th_war_overview': 'Alt W opens the war overview, and Control Shift W lists your wars.',
     'th_title_view': 'The view of a title opens with Enter on it, for example in My Realm (F2) or in the F1 sheet.',

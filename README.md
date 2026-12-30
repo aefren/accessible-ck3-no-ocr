@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.26.0 experimental · Situaciones, Leyendas y Pestes, como en pantalla
+
+**Pestes** (P) lee al final al médico personal, con su salario, su aptitud y sus tareas, e Intro sobre el lugar del brote abre su baronía. **Situaciones** (0) separa las tuyas de las demás. **Leyendas** (L) se lee por primera vez: la que impulsas, las semillas, las del señorío, las lejanas, la biblioteca y el cronista de la corte. Las tres dicen su nombre al abrirse. Faltan la crónica y la creación de una leyenda. Detalle en [docs/ventana-situaciones-0.26.0.md](docs/ventana-situaciones-0.26.0.md).
+
 ## 0.25.2 experimental · Reglas con la partida empezada
 
 Alt+R en «Cambiar personaje» decía que las reglas no estaban disponibles si se había entrado con «Continuar» o cargando una partida. Ahora se leen las 86, en solo lectura como en el juego (confirmado en una partida), y Escape las cierra desde cualquiera.

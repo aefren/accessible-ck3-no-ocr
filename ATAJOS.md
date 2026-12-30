@@ -136,10 +136,11 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **Ctrl+Alt+R**: creencias personales.
 - **P**: pestes.
 - **0**: situaciones.
+- **L**: leyendas.
 - **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio) y L (leyendas).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración) y Alt+G (colegio cardenalicio).
 
 ## Eventos
 
@@ -467,11 +468,15 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 
 **Actividad en curso** (Alt+A, o Intro sobre ella en Mayús+F9): estado, tiempo, fases, lugar y personajes. Intro sobre «Tu intención», «Lista de invitados» o «Registro» abre esa ventana y Escape vuelve; sobre el lugar, mueve la cámara; sobre un personaje, abre su ficha; en una cacería, sobre la probabilidad de éxito, despliega de qué depende. Al terminar se lee la conclusión con sus efectos; Escape la cierra.
 
-## Pestes y situaciones
+## Pestes, situaciones y leyendas
 
-**Pestes** (P, o Ctrl+3 en Situaciones): Intro sobre una sección la pliega o la despliega; Intro sobre una peste abre su detalle y mueve la cámara; Retroceso o B vuelven a Pestes; Intro sobre una baronía abre su vista; Mayús+V lee los niveles de infección.
+Son tres pestañas de la misma ventana: Ctrl+1 Situaciones, Ctrl+2 Leyendas y Ctrl+3 Pestes. Cada una dice su nombre al abrirse.
 
-**Situaciones** (0): Intro sobre una situación abre su ventana, con su fase, regiones y participantes. Faltan catalizadores, fases futuras y detalles específicos de cada situación.
+**Pestes** (P, o Ctrl+3 en Situaciones): Intro sobre una sección la pliega o la despliega; Intro sobre una peste abre su detalle y mueve la cámara; Retroceso o B vuelven a Pestes; Intro sobre una baronía o sobre el lugar del brote abre su vista; Mayús+V lee los niveles de infección. Al final está el médico personal: Intro abre su ficha, o su nombramiento si el puesto está vacante; Intro sobre una tarea la activa o la desactiva.
+
+**Situaciones** (0): Alt+1 tus situaciones y Alt+2 las demás. Intro sobre una situación abre su ventana, con su fase, regiones y participantes; Ctrl+Intro muestra u oculta su atajo en la interfaz. Faltan catalizadores, fases futuras y detalles específicos de cada situación.
+
+**Leyendas** (L): primero, la leyenda que impulsas o has elegido. Derecha pasa a la pestaña visible: Alt+1 leyendas del señorío (semillas, en formación, completadas y el cronista de la corte), Alt+2 lejanas y Alt+3 biblioteca. Intro sobre una sección la pliega; sobre una leyenda la elige y abre su crónica; Ctrl+Intro la elige y lleva la cámara a su zona. Intro sobre una semilla empieza la leyenda o dice qué falta. La crónica y la creación todavía no se leen.
 
 ## Lecciones del tutorial y mensajes
 

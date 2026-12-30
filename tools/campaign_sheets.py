@@ -655,6 +655,11 @@ SHEETS = (
     SheetSpec('epidemics', 'epidemics_sheet', 'aac_ep_', 'AACEP1', 'aac_epidemics_outbox',
               "GetVariableSystem.HasValue('aac_ep_open', 'yes')", 'maintab', 'epidemics_sheet', 'epidemics_sheet',
               'native-epidemics-window/', yields=True, side='any', gui_mode=True),
+    # 0.26.0: Leyendas (L, o Ctrl+2 en Situaciones y en Pestes). Tampoco se consulta IsGameViewOpen('legends'): _show, _hide y latido. Va
+    # detrás de Pestes, cuya ventana no tiene _hide y tarda dos pulsos en darse por cerrada al pasar de una pestaña a otra.
+    SheetSpec('legends', 'legends_sheet', 'aac_ln_', 'AACLN1', 'aac_legends_outbox',
+              "GetVariableSystem.HasValue('aac_ln_open', 'yes')", 'maintab', 'legends_sheet', 'legends_sheet',
+              'native-legends-window/', yields=True, side='any', gui_mode=True),
     # 0.4.1: lista de guerras del jugador (Ctrl+Mayús+W). Menú propio con los estandartes de guerra
     # del HUD (InGameBottomBar.GetWarItems, solo en la raíz bottom_bar): lo abre la tecla y lo mantiene
     # un latido en esa raíz. Intro abre Ver guerra encima; al cerrarla se vuelve a la lista.
