@@ -484,13 +484,21 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 ## Menú de pausa (Escape)
 
 - **Arriba y Abajo**: recorren el menú; lo bloqueado dice «no disponible» y Mayús+V dice por qué.
-- **Intro**: abre Guardar partida, Cargar partida, Salir de la partida o Configuración.
+- **Intro**: abre Guardar partida, Cargar partida, Cambiar personaje, Salir de la partida o Configuración.
 - **1, 2, 3 y 0 (juego)**: Guardar, Cargar, Cambiar personaje y Configuración; el mod dice lo que hacen.
 - **Escape**: vuelve a la partida.
 
 **Guardar**: Intro sobre el nombre empieza a escribirlo (se anuncia cada letra; Intro o Escape terminan). Mayús+V sobre una partida existente da sus datos. **Ctrl+Intro guarda.**
 
 **Cargar**: Intro elige una partida o alterna «Mostrar partidas no válidas»; **Inicio y Fin** van a la primera partida y al último botón; Mayús+V lee los datos y los avisos de la partida; **Ctrl+Intro carga**.
+
+**Cambiar personaje** (Intro o 3). Es el vestíbulo de «Elegir otro personaje», con la partida empezada:
+
+- **Arriba y Abajo**: fecha, pestañas y ficha del personaje elegido. **Re Pág y Av Pág**: ficha, gobernantes sin tierras (con su pestaña), reglas y otros botones.
+- **Intro**: cambia de pestaña, elige un gobernante sin tierras, abre las Reglas, elige un personaje al azar u observa.
+- **G, Alt+V, Mayús+V y Alt+R**: como en «Elegir otro personaje». X y Z no cambian la dificultad, y las Reglas solo se leen: tras la última está Cerrar, y Escape las cierra desde cualquiera.
+- **Ctrl+Intro**: sigue la partida con el personaje elegido.
+- **Escape**: cierra la vista y vuelve a la partida con el personaje de antes.
 
 **Salir de la partida** (también con Alt+F4): Intro marca o desmarca guardar antes de salir; **Ctrl+Intro** sobre «Salir al menú principal» o «Salir a escritorio»; Intro o Escape cancelan.
 

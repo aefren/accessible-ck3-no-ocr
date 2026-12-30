@@ -1,6 +1,15 @@
 # Pruebas pendientes en partida
 
-Actualizada el 31 de diciembre de 2026, para 0.24.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 31 de diciembre de 2026, para 0.25.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: Reglas y Elegir otro personaje en una Nueva partida (0.25.2)
+
+Con la partida empezada ya están probadas. Cambió por dentro cómo se preparan, así que falta repetirlas al empezar:
+
+1. **Reglas**: en «New Game», abre las reglas, cambia una con Derecha, baja hasta «Apply» y pulsa Intro. Al reabrirlas, esa regla conserva el valor nuevo.
+2. **«Choose another character»**: se abre y se recorre como antes, y Alt+R abre las reglas también allí.
+3. **Con la partida empezada**: en «Switch Character», Alt+R, Abajo y Escape sobre una regla vuelve a la vista.
+4. **Regiones**: G, Alt+V sobre un título con titular, Escape hasta volver y Ctrl+Intro sigue con él.
 
 ## Muy fácil: Inicio y Fin (0.22.0)
 

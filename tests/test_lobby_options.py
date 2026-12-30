@@ -248,7 +248,7 @@ class LobbyModalTests(unittest.TestCase):
             self.assertFalse(eval(button.get('enabled')[1:-1], {'__builtins__': {}}, e.environment))
         source = (GAME / 'game/gui/multiplayer_types.gui').read_text(encoding='utf-8-sig')
         back = next(b for b in parse(adapt_types(source)).descendants() if b.kind == 'button_standard_back')
-        e.environment['LobbyView'] = SimpleNamespace(CanGoBack=True)
+        e.environment.update(LobbyView=SimpleNamespace(CanGoBack=True), HasGameStartedForTheFirstTime=False)
         e.values['aac_visible_rules'] = 'yes'
         self.assertFalse(eval(back.get('enabled')[1:-1], {'__builtins__': {}}, e.environment))
         # Hide puede cambiar la visibilidad durante el despacho de Escape.

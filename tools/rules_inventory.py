@@ -11,6 +11,8 @@ INDEX = 'IntToString(PdxGuiWidget.GetIndexInDataModel)'
 SLOT = f"Concatenate('aac_rules_slot_', {INDEX})"
 KEY = f'GetVariableSystem.Get({SLOT})'
 SETTING = 'GuiGameRule.GetSetting.GetKey'
+# Condición nativa de las flechas, Aplicar, Restablecer y los preajustes: con la partida empezada las reglas son de solo lectura.
+EDITABLE = 'And(IsHost, Not(HasGameStartedForTheFirstTime))'
 
 
 def variable(prefix: str, key: str = KEY) -> str:
@@ -51,5 +53,14 @@ def initialization(family: IdentityFamily) -> str:
              'aac_rules_map_generation', 'aac_rules_invalid_reason', 'aac_rules_invalid_row', 'aac_rules_timed_out']
     names += [f'aac_rules_{kind}_{key}' for key, _ in family.candidates
               for kind in ('edit', 'expected', 'before', 'request')]
-    return ('\n'.join(set_value(name, "''", 'on_start') for name in names) + '\n' +
-            '\n'.join(set_value(f'aac_rules_key_{key}', "'yes'", 'on_start') for key, _ in family.candidates))
+    return '\n'.join(set_value(name, "''", 'on_start') for name in names)
+
+
+def tables(contracts: dict[str, dict]) -> str:
+    """Claves y ajustes admitidos. Los rellena la propia ventana al preparar su lista: hasta 0.25.1 los rellenaba Nueva partida, y
+    con «Continuar» la primera regla era desconocida y anulaba las 86 (sesión 3c576bff)."""
+    names = []
+    for identity, spec in contracts.items():
+        key = identity.removeprefix('aac_rule_')
+        names += [f'aac_rules_key_{key}', *(f'aac_rules_setting_{key}_{setting}' for setting in spec['settings'])]
+    return '\n'.join(set_value(name, "'yes'") for name in names)

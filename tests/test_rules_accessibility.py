@@ -69,11 +69,6 @@ class RulesTests(unittest.TestCase):
             Localize=lambda key:key, PdxGuiWidget=SimpleNamespace(GetIndexInDataModel=0))
         self.engine.environment['GameSetup'].ShouldShowTutorialPrompt = False
         self.decoder = Decoder(SESSION, {}, controls=self.manifest['semantic_controls'])
-        for identity, spec in self.manifest['semantic_controls'].items():
-            if identity.startswith('aac_rule_'):
-                self.engine.values['aac_rules_key_'+identity.removeprefix('aac_rule_')] = 'yes'
-            for setting in spec.get('settings', []):
-                self.engine.values[f'aac_rules_setting_{identity.removeprefix("aac_rule_")}_{setting}'] = 'yes'
         self.row(0)
 
     def row(self, index):
@@ -271,6 +266,95 @@ class RulesTests(unittest.TestCase):
         self.engine.values['aac_rules_focus'] = 'rows'
         self.assertEqual(self.publish().rule.result, 'match')
         self.assertEqual(self.calls, ['next', 'apply', 'hide'])
+
+    def in_campaign(self):
+        """Alt+R desde «Cambiar personaje»: nadie ha pasado por Nueva partida."""
+        self.engine.values.pop('aac_bookmarks_active')
+        self.engine.values['aac_lobby_active'] = 'yes'
+        self.engine.environment['HasGameStartedForTheFirstTime'] = True
+
+    def publish_control(self, key):
+        self.engine.values['aac_bm_pending'] = ''
+        widget = self.blocks[f'aac_control_rules_{key}_publisher']
+        self.engine.values['aac_bm_transport_pulse'] = 'yes'
+        if not eval(widget.get('visible')[1:-1], {'__builtins__': {}}, self.engine.environment):
+            return None
+        self.engine.run(next(b for b in widget.children if b.kind == 'state'))
+        self.assertTrue(self.engine.values['aac_bm_pending'] or self.engine.values['aac_semantic_dirty'] == '')
+        items = self.decoder.feed(('Running console command: ' + self.engine.values['aac_bm_pending']).encode())
+        self.assertEqual(self.decoder.errors, [])
+        self.engine.values['aac_bm_pending'] = ''
+        return items[0] if items else None
+
+    def test_rules_open_in_a_campaign_without_passing_through_new_game(self):
+        """Sesión 3c576bff: la tabla de ajustes solo la llenaba Nueva partida; «empire_faith_gate_off» era desconocido y anulaba
+        las 86 reglas."""
+        self.in_campaign()
+        self.assertFalse([name for name in self.engine.values if name.startswith(('aac_rules_key_', 'aac_rules_setting_'))])
+        self.scan()
+        for index in range(len(self.keys)):
+            for setting in self.manifest['semantic_controls'][f'aac_rule_{self.keys[index]}']['settings']:
+                self.settings[self.keys[index]] = setting
+                self.row(index)
+                self.execute('aac_rules_stale_row')
+        self.assertEqual(self.engine.values['aac_rules_ready'], 'yes')
+        index = self.keys.index('empire_faith_gate')
+        self.engine.values.update(aac_rules_focus='rows', aac_rules_cursor=str(index))
+        self.row(index)
+        item = self.publish()
+        self.assertEqual((item.name, item.value), ('Regla empire_faith_gate', 'Valor empire_faith_gate_off'))
+        self.assertTrue(item.state.enabled)      # la voz no añade «No disponible» a cada regla
+        self.assertEqual(item.actions, ())
+        self.assertFalse(self.enabled('aac_semantic_rules_row_left'))
+        self.assertFalse(self.enabled('aac_semantic_rules_row_right'))
+
+    def test_changes_made_in_an_earlier_new_game_are_not_compared_with_the_campaign(self):
+        self.in_campaign()
+        for index in (0, 1):
+            self.engine.values.update({f'aac_rules_{kind}_{self.keys[index]}': self.settings[self.keys[index]] + '_x'
+                                       for kind in ('before', 'expected')})
+            self.engine.values[f'aac_rules_request_{self.keys[index]}'] = 'r'
+        self.engine.values['aac_rules_apply_generation'] = 'g'
+        self.prepare_row()
+        item = self.publish()
+        self.assertEqual((item.rule.result, item.rule.before, item.rule.expected, item.rule.request), ('none', '', '', ''))
+        self.assertNotIn('reabrir', item.description)
+
+    def test_the_campaign_window_offers_only_close_and_escape_works_everywhere(self):
+        self.prepare_row()
+        self.assertFalse(self.enabled('aac_semantic_rules_close_close_window'))      # editando compite con Aplicar
+        self.in_campaign()
+        for focus in ('summary', 'rows', 'close'):
+            self.engine.values['aac_rules_focus'] = focus
+            self.assertTrue(self.enabled('aac_semantic_rules_close_close_window'), focus)
+            self.assertEqual(bool(self.enabled('aac_semantic_rules_close_confirm')), focus == 'close')
+        self.engine.values['aac_visible_rules_preset'] = 'yes'
+        self.assertFalse(self.enabled('aac_semantic_rules_close_close_window'))
+        self.engine.values.pop('aac_visible_rules_preset')
+        last = len(self.keys) - 1
+        self.engine.values.update(aac_rules_focus='rows', aac_rules_cursor=str(last))
+        self.row(last)
+        self.publish()
+        self.navigate('down')
+        self.assertEqual(self.engine.values['aac_rules_focus'], 'close')
+        self.execute('aac_semantic_rules_up', 'onclick')
+        self.assertEqual((self.engine.values['aac_rules_focus'], self.engine.values['aac_rules_cursor']), ('rows', str(last)))
+        self.engine.values['aac_rules_focus'] = 'apply'
+        self.assertIsNone(self.publish_control('apply'))
+        self.assertFalse(self.enabled('aac_semantic_rules_apply_confirm'))
+
+    def test_the_summary_is_read_once_and_says_whether_rules_can_change(self):
+        for started in (False, True):
+            if started:
+                self.in_campaign()
+                self.engine.values.update(aac_generation='gggg', aac_revision='r', aac_rules_focus='', aac_rules_saved='')
+            self.engine.values['aac_rules_focus'] = 'summary'
+            text = self.publish_control('summary').description
+            self.assertEqual('no se pueden cambiar' in text, started)
+            self.assertEqual('Aplicar' in text, not started)
+            self.scan()
+            self.assertEqual(self.engine.values['aac_rules_ready'], 'yes')
+            self.assertIsNone(self.publish_control('summary'))
 
     def test_apply_same_generation_cannot_claim_reopen(self):
         self.prepare_row()

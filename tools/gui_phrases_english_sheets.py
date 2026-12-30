@@ -1290,21 +1290,22 @@ PHRASES = {
         'Up and down go through the rules. Home goes to the first; End goes to the last and Down reaches Apply. Page '
         'Up and Page Down jump twenty rules. Left and right change the focused setting. Reopen Rules after Apply to '
         'check the values. Categories and presets are not adapted yet.',
+    'Con la partida empezada las reglas no se pueden cambiar. Arriba y abajo recorren reglas. Inicio va a la primera; '
+    'Fin va a la última y Abajo llega a Cerrar. Re Pág y Av Pág saltan veinte reglas. Escape cierra.':
+        'The rules cannot be changed once the campaign has started. Up and down go through the rules. Home goes to the '
+        'first; End goes to the last and Down reaches Close. Page Up and Page Down jump twenty rules. Escape closes.',
     'Inventario de reglas no disponible. ': 'Rule inventory not available. ',
-    ' No se permite editar. Abajo enfoca Aplicar y después Cerrar.':
-        ' Editing is not allowed. Down focuses Apply and then Close.',
-    'No hay reglas visibles. Abajo enfoca Aplicar y después Cerrar.':
-        'There are no visible rules. Down focuses Apply and then Close.',
-    'Cargando reglas. Espera la lectura de la primera regla. Abajo enfoca Aplicar y después Cerrar.':
-        'Loading rules. Wait for the first rule to be read. Down focuses Apply and then Close.',
+    ' No se permite editar.': ' Editing is not allowed.',
+    'No hay reglas visibles.': 'There are no visible rules.',
+    'Cargando reglas. Espera la lectura de la primera regla.': 'Loading rules. Wait for the first rule to be read.',
+    ' Abajo enfoca Aplicar y después Cerrar.': ' Down focuses Apply and then Close.',
+    ' Abajo enfoca Cerrar.': ' Down focuses Close.',
     'Aplica los ajustes y cierra. Reabre Reglas para comprobar los valores.':
         'Applies the settings and closes. Reopen Rules to check the values.',
     'El tamaño o categoría de reglas cambió.': 'The size or category of the rules changed.',
     'Identidad de regla duplicada.': 'Duplicate rule identity.',
     'Identidad de regla desconocida o ambigua.': 'Unknown or ambiguous rule identity.',
     'Regla ': 'Rule ',
-    ' La interfaz original no permite editar reglas en este estado.':
-        ' The original interface does not allow editing rules in this state.',
     ' Valor comprobado al reabrir: coincide con el aplicado.': ' Value checked on reopening: it matches the applied one.',
     ' El valor al reabrir no coincide con el aplicado.': ' The value on reopening does not match the applied one.',
     ' El ajuste no cambió.': ' The setting did not change.',
@@ -1991,4 +1992,30 @@ PHRASES = {
     'Tus invitados y ': 'Your Guests and ',
     '. Ctrl+Intro: ': '. Ctrl+Enter: ',
     'Solo se puede reclutar a los invitados.': 'Only guests can be recruited.',
+    # 0.25.0: «Cambiar personaje» en la partida (switch_character_sheet).
+    'Ningún personaje elegido': 'No character selected',
+    'Elegido: ': 'Selected: ',
+    '. Ctrl+Intro: empezar con el personaje elegido. G: elegir en el mapa':
+        '. Ctrl+Enter: start with the selected character. G: choose on the map',
+    '. Escape: volver a la partida': '. Escape: return to the campaign',
+    '. G: elegir en el mapa': '. G: choose on the map',
+    ', pestaña': ', tab',
+    ', bastardo': ', bastard',
+    'Heredero: ': 'Heir: ',
+    'Dificultades: ': 'Difficulties: ',
+    'Campamento en ': 'Camp in ',
+    'Yurta en ': 'Yurt in ',
+    'Finca en ': 'Estate in ',
+    'Mansión en ': 'Manor in ',
+    ' en ': ' in ',
+    'Crear un mercader': 'Create a merchant',
+    'Crear un aventurero sin tierras': 'Create a landless adventurer',
+    'Crear una familia noble': 'Create a noble family',
+    'Crear una casa de una república': 'Create a republic house',
+    ', solo con el ratón': ', mouse only',
+    '. Seguidores: ': '. Followers: ',
+    '. Se leen los 300 primeros': '. The first 300 are read',
+    ', tecla Alt+R': ', Alt+R key',
+    '. Vuelve a la partida': '. Returns to the campaign',
+    'Otros botones': 'Other buttons',
 }

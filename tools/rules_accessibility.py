@@ -4,14 +4,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from gui_source import apply_edits, parse
-from rules_inventory import INDEX, KEY, MODEL, SETTING, assign, inventory, known_key, known_setting, named_rule, ready, value, variable
+from rules_inventory import (EDITABLE, INDEX, KEY, MODEL, SETTING, assign, inventory, known_key, known_setting, named_rule, ready,
+                             tables, value, variable)
 from setup_identities import IdentityFamily, rule_definitions
 from shortcut_diagnostics import get, join, set_value
 from tutorial import MODIFIERS
 from window_navigation import active
 from rules_navigation import PAGE_SIZE, fast_navigation, jump_target
-
-EDITABLE = 'And(IsHost, Not(HasGameStartedForTheFirstTime))'
 
 
 def contracts(game: Path, family: IdentityFamily) -> dict[str, dict]:
@@ -52,13 +51,14 @@ def row_controls(session: str, native: dict[str, tuple[str, ...]]) -> str:
             edge = "'(bool)no'"
             target = jump_target(delta)
         target_key = f"GetVariableSystem.Get(Concatenate('aac_rules_slot_', {target}))"
+        outside = "'summary'" if delta < 0 else f"Select_CString({EDITABLE}, 'apply', 'close')"
         move_gate = f"And({navigation_gate}, GetVariableSystem.HasValue('aac_rules_nav', '{direction}'))"
         allowed_move = "GetVariableSystem.HasValue('aac_rules_move_allowed', 'yes')"
         statements = [set_value('aac_rules_move_allowed', f"Select_CString({move_gate}, 'yes', '')")]
         for name, expression in (
                 ('aac_rules_nav', "''"), ('aac_bm_pending', "''"),
                 ('aac_rules_saved', f'Select_CString({edge}, {KEY}, {target_key})'),
-                ('aac_rules_focus', f"Select_CString({edge}, '{'summary' if delta < 0 else 'apply'}', 'rows')"),
+                ('aac_rules_focus', f"Select_CString({edge}, {outside}, 'rows')"),
                 ('aac_rules_cursor', f'Select_CString({edge}, {INDEX}, {target})'),
                 ('aac_semantic_signature', "''")):
             statements.append(set_value(name, f'Select_CString({allowed_move}, {expression}, {get(name)})'))
@@ -79,23 +79,22 @@ def row_controls(session: str, native: dict[str, tuple[str, ...]]) -> str:
             *(f'onclick = "{action}"' for action in native[operation])))
         result += button(f'row_{direction}', '_' + direction, f'And({gate}, And({EDITABLE}, {known_setting()}))', callbacks)
 
-    expected = value('expected')
+    # Con la partida empezada no hay cambios que comprobar: los de una Nueva partida anterior no hablan de esta.
+    before, expected, request = (f"Select_CString({EDITABLE}, {value(name)}, '')" for name in ('before', 'expected', 'request'))
     checking = f"And(Not(EqualTo_string({expected}, '')), Not(EqualTo_string({get('aac_rules_apply_generation')}, {get('aac_generation')})))"
     checked = f"Select_CString(EqualTo_string({SETTING}, {expected}), 'match', 'mismatch')"
-    changed = f"Select_CString(EqualTo_string({SETTING}, {value('before')}), 'unchanged', 'changed')"
-    status = f"Select_CString({checking}, {checked}, Select_CString(Not(EqualTo_string({value('request')}, '')), {changed}, 'none'))"
-    explanation = f"Select_CString({checking}, Select_CString(EqualTo_string({SETTING}, {expected}), ' Valor comprobado al reabrir: coincide con el aplicado.', ' El valor al reabrir no coincide con el aplicado.'), Select_CString(Not(EqualTo_string({value('request')}, '')), Select_CString(EqualTo_string({SETTING}, {value('before')}), ' El ajuste no cambió.', ' Ajuste modificado. Usa Aplicar para conservarlo.'), ''))"
+    changed = f"Select_CString(EqualTo_string({SETTING}, {before}), 'unchanged', 'changed')"
+    status = f"Select_CString({checking}, {checked}, Select_CString(Not(EqualTo_string({request}, '')), {changed}, 'none'))"
+    explanation = f"Select_CString({checking}, Select_CString(EqualTo_string({SETTING}, {expected}), ' Valor comprobado al reabrir: coincide con el aplicado.', ' El valor al reabrir no coincide con el aplicado.'), Select_CString(Not(EqualTo_string({request}, '')), Select_CString(EqualTo_string({SETTING}, {before}), ' El ajuste no cambió.', ' Ajuste modificado. Usa Aplicar para conservarlo.'), ''))"
     description = join(["'Regla '", 'IntToString(Add_int32(PdxGuiWidget.GetIndexInDataModel, \'(int32)1\'))',
         "' de '", f'IntToString(GetDataModelSize({MODEL}))', "'. '", 'GuiGameRule.GetSetting.GetDescription',
         "Select_CString(GuiGameRule.GetSetting.HasFlag('blocks_achievements'), Concatenate(' ', Localize('GAME_RULE_BLOCKS_ACHIEVEMENTS')), '')",
-        f"Select_CString({EDITABLE}, '', ' La interfaz original no permite editar reglas en este estado.')",
         explanation,
         f"Select_CString(And(Not(EqualTo_string({get('aac_rules_saved')}, '')), Not(GetVariableSystem.HasValue('aac_rules_restored', 'yes'))), ' La regla anterior ya no está visible. Se recupera la primera regla disponible.', '')"])
-    content = join(["Concatenate('aac_rule_', " + KEY + ')', "'|rules|adjustable|yes|'",
-        f"Select_CString({EDITABLE}, 'yes', 'no')", "'|na|na|no|'",
+    content = join(["Concatenate('aac_rule_', " + KEY + ')', "'|rules|adjustable|yes|yes|na|na|no|'",  # sin edición es texto normal, no un control apagado
         f"Select_CString({EDITABLE}, 'previous,next', '')", "'|'", 'GuiGameRule.GetRule.GetName',
         "'|AAC_VALUE|'", 'GuiGameRule.GetSetting.GetName', "'|AAC_DESCRIPTION|'", description,
-        "'|AAC_RULE|'", SETTING, "'|'", value('before'), "'|'", expected, "'|'", status, "'|'", value('request'),
+        "'|AAC_RULE|'", SETTING, "'|'", before, "'|'", expected, "'|'", status, "'|'", request,
         "'|'", get('aac_rules_apply_generation')])
     signature = join([get('aac_generation'), get('aac_rules_cursor'), content])
     dirty = f"And({focus}, And(EqualTo_string({get('aac_bm_pending')}, ''), Not(EqualTo_string({signature}, {get('aac_semantic_signature')}))))"
@@ -119,7 +118,7 @@ def row_controls(session: str, native: dict[str, tuple[str, ...]]) -> str:
     }}'''
     mismatch = f"And({active('rules')}, And({ready()}, Or(Not({known_setting()}), Not(ObjectsEqual(GuiGameRule.GetRule.Self, {named_rule()})))))"
     result += f'''state = {{ name = aac_rules_stale_row trigger_when = "[{mismatch}]" duration = 0.01
-        {set_value('aac_rules_invalid_reason', f"Select_CString({mismatch}, Concatenate('La regla ', Concatenate({KEY}, Concatenate(' cambió: ', Select_CString({known_setting()}, 'objeto diferente.', Concatenate('ajuste desconocido ', {SETTING}))))), {get('aac_rules_invalid_reason')})")}
+        {set_value('aac_rules_invalid_reason', f"Select_CString({mismatch}, Concatenate('La regla ', Concatenate({KEY}, Concatenate(' cambió: ', Select_CString({known_setting()}, 'objeto diferente.', Concatenate('ajuste desconocido ', Concatenate({SETTING}, '.')))))), {get('aac_rules_invalid_reason')})")}
         {set_value('aac_rules_valid', f"Select_CString({mismatch}, 'error', {get('aac_rules_valid')})")}
         {set_value('aac_rules_ready', f"Select_CString({mismatch}, '', {get('aac_rules_ready')})")}
     }}'''
@@ -132,7 +131,7 @@ def button(name: str, shortcut: str, gate: str, callbacks: str) -> str:
     }}'''
 
 
-def adapt(source: str, original: str, session: str, family: IdentityFamily) -> str:
+def adapt(source: str, original: str, session: str, family: IdentityFamily, rules: dict[str, dict]) -> str:
     tree = parse(source)
     root = next(b for b in tree.children if b.get('name') == 'game_rules')
     original_blocks = parse(original).descendants()
@@ -150,7 +149,7 @@ def adapt(source: str, original: str, session: str, family: IdentityFamily) -> s
             {row_controls(session, native)}
         }} }}
     }}'''
-    edits = [(root.closing, root.closing, inventory(family, session) + rows + fast_navigation())]
+    edits = [(root.closing, root.closing, inventory(family, session, tables(rules)) + rows + fast_navigation())]
     apply_button = next(b for b in tree.descendants() if b.get('name') == 'aac_semantic_rules_apply_confirm')
     first = next(p for p in apply_button.properties if p.key == 'onclick')
     capture = [set_value('aac_rules_apply_generation', get('aac_generation'), 'onclick')]

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.24.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
+Mod version: **0.25.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -217,6 +217,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 - **Tested**: the pause menu, saving (typing the name) and quitting to the menu or to the desktop.
 - **Tested**: loading a game from the pause menu, fixed in 0.18.5. Before that, the mod sometimes went silent after loading. If it happens again, quit to the main menu and load from there.
+- **Tested** (new in 0.25.0): Switch Character. Before, the view was silent and not even Escape worked. Tested: opening it, choosing another ruler in the regions (G and Alt+V) or at random, browsing the list of landless rulers, continuing the campaign as one of them or as the random ruler (Ctrl+Enter) and returning without changing (Escape). Also the rules (Alt+R), which are read-only once the campaign has started, as in the game. Not tested: observing, and continuing as a ruler chosen in the regions. Creating a ruler, opening for multiplayer and the list filter are only read.
 - **Tested**: Settings. The language, screen mode, resolution, monitor and graphics card lists are only read; so are the interface and render scales. Sliders (volumes and delays) change step by step.
 
 ## What cannot be done yet

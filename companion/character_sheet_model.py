@@ -142,7 +142,8 @@ class CharacterSheetMessage:
 
     @property
     def path(self) -> tuple[str, ...]:
-        return ('campaign', self.surface)
+        # 0.25.0: «Cambiar personaje» se lee en la superficie del vestíbulo, que no cuelga de la partida.
+        return ('lobby',) if self.surface == 'lobby' else ('campaign', self.surface)
 
     @property
     def identity(self) -> str:

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from bookmark_tooltip import conjunction
-from geography_gui import equals, lobby_active
+from geography_gui import INGAME, NATIVE_VIEWS, UNCLAIMED, equals, lobby_active, lobby_phase
 from gui_source import apply_edits, parse
 from semantic_gui import SemanticControl, publisher
 from shortcut_diagnostics import get, set_value
@@ -27,15 +27,14 @@ def context(session: str, window: str) -> str:
         if window == 'bookmarks':
             # Una selección previa sigue viva al navegar hasta Iniciar tutorial.
             owner = conjunction(owner, f"Not({equals('aac_bookmarks_focus', 'show_tutorial')})")
-        game_views: tuple[str, ...] = ()
+        phase: tuple[str, ...] = ('Not(HasGameStartedForTheFirstTime)',)
     elif window in LOBBY_WINDOWS:
         owner = conjunction(lobby_active(session), equals('aac_window', window))
-        game_views = ('Not(IsPauseMenuShown)', "Not(IsGameViewOpen('ruler_designer'))",
-                      "Not(IsGameViewOpen('barbershop'))", "Not(IsGameViewOpen('find_title'))")
+        # 0.25.0: el vestíbulo de «Cambiar personaje» se abre con la partida empezada (lobby_phase).
+        phase = (lobby_phase(), *NATIVE_VIEWS)
     else:
         raise ValueError('Superficie de inicio desconocida.')
-    return conjunction(owner, 'Not(GameIsMultiplayer)', 'Not(HasGameStartedForTheFirstTime)',
-        *game_views,
+    return conjunction(owner, 'Not(GameIsMultiplayer)', *phase,
         f"EqualTo_string({get('aac_window_pending')}, '')",
         f"EqualTo_string({get('aac_lc_request')}, '')",
         f"EqualTo_string({get('aac_geo_action')}, '')",
@@ -136,7 +135,10 @@ def adapt_types(source: str, session: str) -> tuple[str, dict[str, dict[str, obj
     if prop.value != f'[And({native_enabled}, GameIsMultiplayer)]':
         raise ValueError('Protección anterior de Empezar no reconocida.')
     scope = f'Or({context(session, "lobby")}, Or({context(session, "geography")}, {context(session, "lobby_character")}))'
-    enabled = f'Or(And(GameIsMultiplayer, {native_enabled}), And({scope}, And(Not({equals("aac_start_busy", "yes")}), {native_enabled})))'
+    # 0.25.0: en la partida, con el vestíbulo tomado, Intro es de la hoja y se empieza con Ctrl+Intro (switch_character_sheet).
+    # Si el mod no llega a tomarlo, el botón queda como en el juego: su Intro es una salida.
+    single = f'Or({UNCLAIMED}, And(Not({INGAME}), And({scope}, Not({equals("aac_start_busy", "yes")}))))'
+    enabled = f'And({native_enabled}, Or(GameIsMultiplayer, {single}))'
     return apply_edits(source, [(prop.start, prop.end, f'enabled = "[{enabled}]"')]), {}
 
 
@@ -145,7 +147,8 @@ def adapt_lobby(source: str, session: str) -> tuple[str, dict[str, dict[str, obj
     edits, contracts = [], {}
     actions = ("[CloseGameView( 'find_title' )]", '[LobbyView.Control( Character.GetPlayable )]', '[LobbyView.Ready]')
     for window in LOBBY_WINDOWS:
-        widget, entries = build(session, window, 'LobbyView.HasSelectedPlayable',
+        # 0.25.0: el observador empieza sin personaje; el botón nativo se evalúa entonces con el mismo contexto vacío.
+        widget, entries = build(session, window, 'Or(LobbyView.HasSelectedPlayable, LobbyView.IsObserver)',
             'And(Not(IsPreparationLobby), And( LobbyView.CanControl( Character.GetPlayable ), Character.IsRuler ))',
             'LobbyView.GetControlToolTip( Character.GetPlayable )', actions,
             'game/gui/multiplayer_types.gui:2111', 'LobbyView.GetSelectedPlayable.GetCharacter')

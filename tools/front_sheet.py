@@ -72,9 +72,12 @@ class FrontSheet(Sheet):
         """Un control nativo cedido (Intro de «Cargar») no actúa mientras la hoja está viva."""
         return f'Not({self.live})'
 
-    def reset(self, event: str = 'on_start') -> list[str]:
-        """Cada apertura empieza de nuevo: sin identidad, firma, avisos ni mensaje pendientes."""
+    def reset_names(self) -> list[str]:
         names = [self.v(n) for n in ('char', 'cursor', 'sig', 'notice', 'detail')] + [self.outbox]
         if self.announces:
             names += [self.v('said'), self.v('said_hold')]
-        return [set_value(name, "''", event) for name in names]
+        return names
+
+    def reset(self, event: str = 'on_start') -> list[str]:
+        """Cada apertura empieza de nuevo: sin identidad, firma, avisos ni mensaje pendientes."""
+        return [set_value(name, "''", event) for name in self.reset_names()]

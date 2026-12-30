@@ -1,14 +1,16 @@
 """Entrada nativa a Elegir otro personaje y superficie geográfica del lobby."""
 from __future__ import annotations
 
-from event_accessibility import load_reset
+from event_accessibility import load_names, load_reset
 from geography_inventory import Geography
-from geography_gui import TARGETS as GEO_TARGETS, build, equals, lobby_active, lobby_present, lobby_unobstructed
+from geography_gui import INGAME, TARGETS as GEO_TARGETS, UNCLAIMED, build, equals, lobby_active, lobby_present, lobby_unobstructed
 from lobby_options import TARGETS as OPTION_TARGETS, build as build_options
 from lobby_character import TARGETS as CHARACTER_TARGETS
+from gui_expr import ROLLOVER, any_of
 from gui_source import apply_edits, parse
 from semantic_gui import SemanticControl, publisher
 from shortcut_diagnostics import Target, callbacks, get, join, set_value, transport
+import switch_character_sheet as switch
 from tutorial import MODIFIERS
 from window_navigation import active
 
@@ -121,10 +123,60 @@ def load_marker(session: str, phase: str) -> str:
         f"Select_CString(GameIsMultiplayer, 'multi', 'single')", "'|AAC_END| " + 'x' * 8192 + "'"])
 
 
+# 0.25.0: silencio del HUD (aac_campaign_beat, cada 0,15 s) con el vestíbulo en pantalla: unos 0,6 s.
+CLAIM_TICK = '0.15'
+SILENT = 'ssss'
+CLAIM_STATE = ('aac_campaign_beat', 'aac_campaign_seen', 'aac_lobby_silence', 'aac_lobby_claim', 'aac_lobby_claiming',
+               'aac_lobby_ingame')
+
+
+def claim(session: str, cleanup: tuple[str, ...], initialization: list[tuple[str, str]]) -> str:
+    """Tomar el foco del vestíbulo que se abre con la partida empezada (0.25.0).
+
+    CK3 crea el vestíbulo al cargar y luego solo muestra y oculta su raíz: ni el puente ni sus observadores vuelven a recibir
+    `_show`, y las variables quedan como las dejó la partida. Un ciclo de estados sí se reanuda al mostrarse la raíz. Este espera
+    a que la partida haya estado en pantalla (`aac_campaign_seen`) y calle, y en dos pasos deja el vestíbulo como recién abierto:
+    primero vacío, con lo que los observadores se ocultan, y después activo, con lo que vuelven a mostrarse y anuncian la
+    superficie. No se repite hasta que la partida vuelva: tampoco mientras el vestíbulo se cierra al empezar. Solo si el anuncio
+    no llega (`aac_window` sigue vacío otros 0,6 s después) se vuelve a intentar.
+    """
+    silence = get('aac_lobby_silence')
+    quiet = equals('aac_lobby_silence', SILENT)
+    unanswered = f"And({INGAME}, EqualTo_string({get('aac_window')}, ''))"
+    ready = f"And({quiet}, Or({equals('aac_campaign_seen', 'yes')}, {unanswered}))"
+    clean, take = equals('aac_lobby_claim', 'clean'), equals('aac_lobby_claim', 'take')
+    empty = dict.fromkeys((*cleanup, 'aac_window', 'aac_campaign_seen', 'aac_campaign_focus', 'aac_pa_said', 'aac_pa_char',
+                           'aac_rules_saved', 'aac_rules_focus', *load_names(), *switch.SHEET.reset_names(), *switch.FRESH), "''")
+    empty[switch.P + 'rollover'] = ROLLOVER
+    opened = [*initialization, ('aac_lobby_live', "'yes'"), ('aac_lobby_ingame', "'yes'"), (switch.NOTE, claim_marker(session)),
+              ('aac_lobby_silence', "''")]
+    statements = [
+        set_value('aac_lobby_silence', f"Select_CString({equals('aac_campaign_beat', 'yes')}, '', Select_CString({quiet}, '{SILENT}', Concatenate({silence}, 's')))"),
+        set_value('aac_campaign_beat', "''"),
+        set_value('aac_lobby_claim', f"Select_CString({equals('aac_lobby_claiming', 'clean')}, 'take', Select_CString({ready}, 'clean', ''))"),
+        *(set_value(k, f'Select_CString({clean}, {v}, {get(k)})') for k, v in empty.items()),
+        *(set_value(k, f'Select_CString({take}, {v}, {get(k)})') for k, v in opened),
+        *(f'on_finish = "[GetVariableSystem.Clear(Select_CString({take}, \'{name}\', \'aac_lobby_unused\'))]"'
+          for name in ('aac_bookmarks_active', 'aac_active')),
+        set_value('aac_lobby_claiming', f"Select_CString({clean}, 'clean', '')")]
+    return f'''widget = {{ name = aac_lobby_claimer size = {{ 1 1 }} alwaystransparent = yes
+        state = {{ name = aac_lobby_claimer_wait trigger_on_create = yes duration = {CLAIM_TICK} next = aac_lobby_claimer_step on_finish = "[NOP]" }}
+        state = {{ name = aac_lobby_claimer_step duration = 0.01 next = aac_lobby_claimer_wait {chr(10).join(statements)} }}
+    }}'''
+
+
+def claim_marker(session: str) -> str:
+    """Una marca de diagnóstico por apertura en la partida: lo que CK3 responde en ese vestíbulo (sin relleno: lo pone el emisor)."""
+    facts = [f"Select_CString({condition}, '{name}=1 ', '{name}=0 ')" for name, condition in (
+        ('started', 'HasGameStartedForTheFirstTime'), ('pause', 'IsPauseMenuShown'), ('selected', 'LobbyView.HasSelectedPlayable'),
+        ('observer', 'LobbyView.IsObserver'), ('back', 'LobbyView.CanGoBack'), ('helper', equals(switch.HELPER, 'yes')))]
+    return join([f"'help help AAC_LOBBY1|{session}|claimed|'", *facts, "'|'", get('aac_generation'), "'|AAC_END|'"])
+
+
 def adapt_lobby(source: str, geography: Geography, session: str) -> tuple[str, dict[str, dict[str, object]]]:
     tree = parse(source)
     root = next(b for b in tree.children if b.kind == 'JominiMultiplayerLobby')
-    edits = []
+    edits = switch.edits(source)
     # Inicialización local a la superficie que realmente está presente.
     # No depender de una marca escrita antes de cargar el mapa.
     initialization = [('aac_lobby_session', f"'{session}'"),
@@ -146,8 +198,8 @@ def adapt_lobby(source: str, geography: Geography, session: str) -> tuple[str, d
                                      for k, v in initialization)
     for name in ('aac_bookmarks_active', 'aac_active'):
         initialize += f'\non_finish = "[GetVariableSystem.Clear(Select_CString({allowed}, \'{name}\', \'aac_lobby_unused\'))]"'
-    cleanup = '\n'.join(set_value(k, "''", 'on_start') for k in
-        ('aac_lobby_live', 'aac_lobby_active', 'aac_lobby_requested', 'aac_geo_open', 'aac_geo_action', 'aac_bm_pending', 'aac_window_pending', 'aac_lc_open', 'aac_lc_request', 'aac_difficulty_busy', 'aac_difficulty_notice'))
+    closed = ('aac_lobby_live', 'aac_lobby_active', 'aac_lobby_requested', 'aac_geo_open', 'aac_geo_action', 'aac_bm_pending', 'aac_window_pending', 'aac_lc_open', 'aac_lc_request', 'aac_difficulty_busy', 'aac_difficulty_notice')
+    cleanup = '\n'.join(set_value(k, "''", 'on_start') for k in (*closed, 'aac_lobby_ingame'))
     # El override original vuelve al menú principal; no sustituirlo por GoBack.
     back = next(b for b in root.children if b.kind == '"lobby_view_back_onclick"')
     if back.get('onclick') != '[ReturnToMenu]':
@@ -177,16 +229,19 @@ def adapt_lobby(source: str, geography: Geography, session: str) -> tuple[str, d
     open_button = f'''button = {{ name = aac_geo_open size = {{ 1 1 }} alpha = 0 shortcut = _g
         enabled = "[{open_gate}]" {callbacks(GEO_TARGETS[0], session)} {open_statements} }}'''
     # Transporte ya probado, con emisor propio de esta superficie efectiva.
-    wire = transport(collections=True, windows=True, extra_targets=TARGETS).replace('aac_transport', 'aac_bm_transport').replace('aac_single_emitter', 'aac_lobby_emitter')
+    wire = transport(collections=True, windows=True, extra_targets=TARGETS, padded=switch.OUTBOXES, pad=switch.WIRE_PAD).replace('aac_transport', 'aac_bm_transport').replace('aac_single_emitter', 'aac_lobby_emitter')
     for old, new in (('aac_pending', 'aac_bm_pending'), ('aac_dispatch', 'aac_bm_dispatch'),
                      ('aac_emitting', 'aac_bm_emitting'), ('aac_active', 'aac_lobby_active')):
         wire = wire.replace(old, new)
     wire = wire.replace("GetVariableSystem.Exists('aac_lobby_active')", equals('aac_lobby_active', 'yes'))
+    # 0.25.0: en la partida la superficie la lee su hoja, que también recibe Intro.
+    alone = f'And({base_gate}, Not({INGAME}))'
     guard = f'''button = {{ name = aac_lobby_confirm_guard size = {{ 1 1 }} alpha = 0
-        shortcut = confirm shortcut = confirm_2 enabled = "[{base_gate}]" onclick = "[NOP]" }}'''
+        shortcut = confirm shortcut = confirm_2 enabled = "[{alone}]" onclick = "[NOP]" }}'''
     # La instancia de un tipo recibe su contenido mediante un bloque explícito
     # de la plantilla. El ciclo de vida pertenece al widget insertado.
-    content = observers(session) + publisher(summary, session, focus_expression=base_gate) + open_button + guard + panel + options + wire
+    content = observers(session) + publisher(summary, session, focus_expression=alone) + open_button + guard + panel + options + wire
+    content += claim(session, closed, initialization) + switch.widgets(session)
     bridge = f'''blockoverride "aac_lobby_accessibility" {{
         widget = {{ name = aac_lobby_bridge size = {{ 100% 100% }} alwaystransparent = yes
             visible = "[Not(GameIsMultiplayer)]"
@@ -195,6 +250,7 @@ def adapt_lobby(source: str, geography: Geography, session: str) -> tuple[str, d
             {set_value('aac_lobby_session', "''", 'oncreate')}
             {set_value('aac_lobby_active', "''", 'oncreate')}
             {load_reset()}
+            {chr(10).join(set_value(name, "''", 'oncreate') for name in CLAIM_STATE)}
             state = {{ name = aac_lobby_initialize trigger_on_create = yes duration = 0.05
                 {initialize}
                 on_finish = "[ExecuteConsoleCommand(Select_CString({allowed}, {load_marker(session, 'initialized')}, {load_marker(session, 'initialization_skipped')}))]"
@@ -223,7 +279,12 @@ def adapt_types(source: str) -> str:
     prop = next(p for p in button.properties if p.key == 'enabled')
     blocked = f"Or({equals('aac_geo_open', 'yes')}, Or({equals('aac_visible_rules', 'yes')}, Or({equals('aac_visible_rules_preset', 'yes')}, {equals('aac_difficulty_busy', 'yes')})))"
     settled = f"Or(Not({equals('aac_lobby_active', 'yes')}), And({equals('aac_window', 'lobby')}, EqualTo_string({get('aac_window_pending')}, '')))"
-    edits.append((prop.start, prop.end, f'enabled = "[And({prop.value[1:-1]}, And(Not({blocked}), {settled}))]"'))
+    # 0.25.0: en la partida Escape no espera al anuncio del vestíbulo: solo cede ante una ventana del mod abierta encima o ante
+    # el cierre de una (aviso pendiente). Si la toma del foco o los observadores fallan, sigue habiendo salida.
+    above = any_of([equals('aac_window', window) for window in ('geography', 'lobby_character', 'rules', 'rules_preset')])
+    closing = f"And({equals('aac_window', 'lobby')}, Not(EqualTo_string({get('aac_window_pending')}, '')))"
+    settled = f'Or({settled}, And({INGAME}, Not(Or({above}, {closing}))))'
+    edits.append((prop.start, prop.end, f'enabled = "[And({prop.value[1:-1]}, Or({UNCLAIMED}, And(Not({blocked}), {settled})))]"'))
     starts = [
         b for b in tree.descendants() if any(p.key == 'onclick' and p.value in ('[LobbyView.Start]', '[LobbyView.Ready]') for p in b.properties)]
     if len(starts) != 2:

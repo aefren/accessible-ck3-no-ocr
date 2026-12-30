@@ -31,6 +31,21 @@ def lobby_active(session: str) -> str:
     return f"And({lobby_unobstructed(session)}, Not({equals('aac_difficulty_busy', 'yes')}))"
 
 
+# 0.25.0 (switch_character_sheet): el mismo vestíbulo, abierto con la partida empezada («Cambiar personaje» o una sucesión
+# sin heredero). La marca la pone lobby_accessibility.claim; el vestíbulo de una partida nueva nunca la tiene.
+INGAME = equals('aac_lobby_ingame', 'yes')
+# Abierto en la partida y aún sin tomar: Volver y Empezar quedan como en el juego, para que siempre haya salida.
+UNCLAIMED = f"And(Not({INGAME}), Or(HasGameStartedForTheFirstTime, {equals('aac_campaign_seen', 'yes')}))"
+# Vistas del juego que se abren encima del vestíbulo, con campos de texto propios.
+NATIVE_VIEWS = ("Not(IsGameViewOpen('ruler_designer'))", "Not(IsGameViewOpen('barbershop'))",
+                "Not(IsGameViewOpen('find_title'))")
+
+
+def lobby_phase() -> str:
+    """El vestíbulo manda: antes de empezar la partida, o dentro de ella una vez tomado el foco."""
+    return f'Or({INGAME}, And(Not(HasGameStartedForTheFirstTime), Not(IsPauseMenuShown)))'
+
+
 def geography_active(session: str) -> str:
     return f"And(Not({equals('aac_lc_open', 'yes')}), And({lobby_active(session)}, And({equals('aac_geo_open', 'yes')}, And({equals('aac_window', 'geography')}, EqualTo_string({get('aac_window_pending')}, '')))))"
 

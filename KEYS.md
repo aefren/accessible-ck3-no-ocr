@@ -486,13 +486,21 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 ## Pause menu (Escape)
 
 - **Up and Down**: browse the menu; blocked items say "not available" and Shift+V says why.
-- **Enter**: opens Save, Load, Quit or Settings.
-- **1, 2, 3 and 0 (game)**: Save, Load, Change character and Settings; the mod says what they do.
+- **Enter**: opens Save, Load, Switch Character, Quit or Settings.
+- **1, 2, 3 and 0 (game)**: Save, Load, Switch Character and Settings; the mod says what they do.
 - **Escape**: back to the campaign.
 
 **Save**: Enter on the name starts typing it (each letter is announced; Enter or Escape finish). Shift+V on an existing save gives its data. **Ctrl+Enter saves.**
 
 **Load**: Enter chooses a save or toggles "Show invalid saves"; **Home and End** go to the first save and the last button; Shift+V reads the save's data and warnings; **Ctrl+Enter loads**.
+
+**Switch Character** (Enter or 3). This is the "Choose another character" lobby, with the campaign already started:
+
+- **Up and Down**: date, tabs and the selected character's sheet. **Page Up and Page Down**: sheet, landless rulers (with their tab), rules and other buttons.
+- **Enter**: switches tab, chooses a landless ruler, opens the Rules, picks a random character or observes.
+- **G, Alt+V, Shift+V and Alt+R**: as in "Choose another character". X and Z do not change the difficulty, and the Rules are read-only: Close comes after the last one, and Escape closes them from any rule.
+- **Ctrl+Enter**: continues the campaign as the selected character.
+- **Escape**: closes the view and returns to the campaign with your previous character.
 
 **Quit** (also with Alt+F4): Enter checks or unchecks saving before quitting; **Ctrl+Enter** on "Exit to main menu" or "Exit to desktop"; Enter or Escape cancel.
 

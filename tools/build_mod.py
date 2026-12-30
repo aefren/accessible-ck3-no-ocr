@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.24.0-experimental'
+VERSION = '0.25.2-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -288,10 +288,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
         bt = parse(adapted)
         bookmark_root = next(b for b in bt.children if b.get('name') == 'frontend_bookmarks')
         show = next(b for b in bookmark_root.children if b.get('name') == '_show')
-        setting_keys = '\n'.join(
-            f'on_start = "[GetVariableSystem.Set(\'aac_rules_setting_{identity.removeprefix("aac_rule_")}_{setting}\', \'yes\')]"'
-            for identity, spec in rule_contracts.items() for setting in spec['settings'])
-        adapted = apply_edits(adapted, [(show.closing, show.closing, initialize_rules(families[0]) + '\n' + setting_keys)])
+        adapted = apply_edits(adapted, [(show.closing, show.closing, initialize_rules(families[0]))])
         from dlc_accessibility import adapt as adapt_dlcs, contracts as make_dlc_contracts
         adapted = adapt_dlcs(adapted, families[1], session)
         dlc_contracts = make_dlc_contracts(families[1])
@@ -304,7 +301,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
             if window == 'rules':
                 modal = adapt_modal(modal, 'game_rules_preset', 'rules_preset', session)
                 from rules_accessibility import adapt as adapt_rules
-                modal = adapt_rules(modal, original_modal, session, families[0])
+                modal = adapt_rules(modal, original_modal, session, families[0], rule_contracts)
         (output/'gui'/filename).write_text(modal, encoding='utf-8-sig')
     if character_probe:
         from character_callback_probe import adapt as adapt_character_probe
@@ -470,6 +467,11 @@ def generate(game: Path, output: Path, session: str, test: bool,
         manifest[sheet.manifest] = sheet.load().contract() if details else {'enabled': False}
         if details:
             manifest['sheets'][sheet.window] = manifest_entry(sheet, manifest[sheet.manifest])
+    # 0.25.0: «Cambiar personaje», una hoja del vestíbulo con la partida empezada (no depende del HUD).
+    import switch_character_sheet
+    manifest['switch_character'] = switch_character_sheet.contract() if details else {'enabled': False}
+    if details:
+        manifest['sheets'][switch_character_sheet.WINDOW] = switch_character_sheet.sheet_entry()
     from campaign_summary import contract as summary_contract
     manifest['campaign_summary'] = summary_contract() if details else {'enabled': False}
     # 0.8.1: Cargar y Configuración desde el menú principal (protocolos de las hojas de la pausa).

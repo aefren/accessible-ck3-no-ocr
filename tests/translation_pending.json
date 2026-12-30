@@ -114,6 +114,7 @@
  "tools/station_probe.py": 4,
  "tools/succession_sheet.py": 3,
  "tools/suggestions_panel.py": 4,
+ "tools/switch_character_sheet.py": 5,
  "tools/tax_sheet.py": 4,
  "tools/tax_slot_sheet.py": 5,
  "tools/title_child_sheet.py": 3,

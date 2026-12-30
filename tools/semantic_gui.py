@@ -7,7 +7,7 @@ from typing import Literal
 from shortcut_diagnostics import get, set_value, join
 from tutorial import MODIFIERS
 from window_navigation import active
-from rules_inventory import ready as rules_ready
+from rules_inventory import EDITABLE, ready as rules_ready
 from dlc_accessibility import ready as dlc_ready
 
 
@@ -47,6 +47,8 @@ class SemanticControl:
 
 BOOKMARKS = 'game/gui/frontend_bookmarks.gui'
 RULES = 'game/gui/game_rules.gui'
+# Con la partida empezada la ventana del juego solo ofrece Cerrar (0.25.2).
+RULES_EXITS = f"Select_CString({EDITABLE}, ' Abajo enfoca Aplicar y después Cerrar.', ' Abajo enfoca Cerrar.')"
 CONTROLS = (
     SemanticControl('bookmarks', 'rules', 'button', "Localize('GAME_RULES')", BOOKMARKS + ':895',
         actions=('activate',), callbacks=('OpenGameRules',)),
@@ -58,13 +60,14 @@ CONTROLS = (
     SemanticControl('bookmarks', 'dlc', 'button', "Localize('DLC_LIST_HEADER')", BOOKMARKS + ':4371',
         actions=('activate',), callbacks=("GetVariableSystem.Toggle('show_dlc_list')",)),
     SemanticControl('rules', 'summary', 'text', "Localize('GAME_RULES_HEADER')", RULES + ':67',
-        description="'Arriba y abajo recorren reglas. Inicio va a la primera; Fin va a la última y Abajo llega a Aplicar. Re Pág y Av Pág saltan veinte reglas. Izquierda y derecha cambian el ajuste enfocado. Reabre Reglas tras Aplicar para comprobar los valores. Categorías y preajustes todavía no están adaptados.'"),
+        description=f"Select_CString({EDITABLE}, 'Arriba y abajo recorren reglas. Inicio va a la primera; Fin va a la última y Abajo llega a Aplicar. Re Pág y Av Pág saltan veinte reglas. Izquierda y derecha cambian el ajuste enfocado. Reabre Reglas tras Aplicar para comprobar los valores. Categorías y preajustes todavía no están adaptados.', "
+                    "'Con la partida empezada las reglas no se pueden cambiar. Arriba y abajo recorren reglas. Inicio va a la primera; Fin va a la última y Abajo llega a Cerrar. Re Pág y Av Pág saltan veinte reglas. Escape cierra.')"),
     SemanticControl('rules', 'rows', 'text', "Localize('GAME_RULES_HEADER')", RULES + ':133',
-        description="Select_CString(GetVariableSystem.HasValue('aac_rules_valid', 'error'), Concatenate('Inventario de reglas no disponible. ', Concatenate(GetVariableSystem.Get('aac_rules_invalid_reason'), ' No se permite editar. Abajo enfoca Aplicar y después Cerrar.')), Select_CString(GetVariableSystem.HasValue('aac_identity_count', '0'), 'No hay reglas visibles. Abajo enfoca Aplicar y después Cerrar.', 'Cargando reglas. Espera la lectura de la primera regla. Abajo enfoca Aplicar y después Cerrar.'))",
+        description="Concatenate(Select_CString(GetVariableSystem.HasValue('aac_rules_valid', 'error'), Concatenate('Inventario de reglas no disponible. ', Concatenate(GetVariableSystem.Get('aac_rules_invalid_reason'), ' No se permite editar.')), Select_CString(GetVariableSystem.HasValue('aac_identity_count', '0'), 'No hay reglas visibles.', 'Cargando reglas. Espera la lectura de la primera regla.')), " + RULES_EXITS + ')',
         condition="Not(GetVariableSystem.HasValue('aac_rules_ready', 'yes'))"),
     SemanticControl('rules', 'apply', 'button', "Localize('APPLY')", RULES + ':206',
         description="'Aplica los ajustes y cierra. Reabre Reglas para comprobar los valores.'",
-        enabled=f"And(And(IsHost, Not(HasGameStartedForTheFirstTime)), {rules_ready()})",
+        enabled=f'And({EDITABLE}, {rules_ready()})', condition=EDITABLE,
         actions=('apply',), callbacks=('JominiGameRules.ApplySettings', 'JominiGameRules.Hide')),
     SemanticControl('rules', 'close', 'button', "Localize('CLOSE_LABEL')", RULES + ':72',
         actions=('close',), callbacks=('JominiGameRules.Hide',)),
@@ -139,8 +142,12 @@ def keyboard(window: str) -> str:
             continue  # Los saltos de las reglas están en rules_navigation.
         value = get(variable)
         for index, c in reversed(tuple(enumerate(controls))):
-            target = controls[max(0, min(len(controls) - 1, index + delta))].key
-            value = f"Select_CString(GetVariableSystem.HasValue('{variable}', '{c.key}'), '{target}', {value})"
+            def neighbour(steps: int) -> str:
+                return f"'{controls[max(0, min(len(controls) - 1, index + steps))].key}'"
+            target = neighbour(delta)
+            if target == "'apply'":
+                target = f'Select_CString({EDITABLE}, {target}, {neighbour(2 * delta)})'
+            value = f"Select_CString(GetVariableSystem.HasValue('{variable}', '{c.key}'), {target}, {value})"
         prepare = ''
         if window == 'rules':
             row_mode = f"And(GetVariableSystem.HasValue('aac_rules_focus', 'rows'), {rules_ready()})"
@@ -164,7 +171,10 @@ def keyboard(window: str) -> str:
                          set_value('aac_semantic_signature', "''", 'onclick') + '\n' + callbacks)
         # Cerrar solo responde con el foco en Cerrar: una tecla que cierre el
         # hijo no encuentra otro Cerrar enfocado en su padre restaurado.
+        # En las reglas sin edición no hay Aplicar que compita: Escape cierra desde cualquiera, como en el juego (0.25.2).
         for key in (('confirm', 'close_window') if c.key == 'close' else ('confirm',)):
+            if window == 'rules' and key == 'close_window':
+                action_gate = f'And({MODIFIERS}, Or({c.focused()}, And({active(window)}, Not({EDITABLE}))))'
             result += f'''button = {{ name = aac_semantic_{window}_{c.key}_{key} size = {{ 1 1 }} alpha = 0
                 shortcut = {key} enabled = "[{action_gate}]"
                 {set_value('aac_last_control_callback', f"'{c.identity}'", 'onclick')}

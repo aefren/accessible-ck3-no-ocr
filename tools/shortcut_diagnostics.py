@@ -215,8 +215,12 @@ def instrument(source: str, surface: str, session: str, experiment: str = 'basel
 
 
 def transport(*, collection_probe: bool = False, collections: bool = False, windows: bool = False,
-              view_probe: str = '', extra_targets: tuple[Target, ...] = ()) -> str:
-    """Un único emisor por superficie, turnos justos y buzón persistente por receptor."""
+              view_probe: str = '', extra_targets: tuple[Target, ...] = (), padded: tuple[str, ...] = (), pad: str = '') -> str:
+    """Un único emisor por superficie, turnos justos y buzón persistente por receptor.
+
+    0.25.0: «padded» son buzones de hojas del motor (sheet_engine): su mensaje llega sin el relleno que vuelca debug.log, así
+    que el emisor le añade «pad» al enviarlo, como los emisores de campaña y del menú principal.
+    """
     identities = [t.identity for t in (*TARGETS, *(COLLECTION_TARGETS if collections else ()), *extra_targets)] + list(STATES)
     def choose(field: str) -> str:
         return select_field(identities, field)
@@ -235,13 +239,14 @@ def transport(*, collection_probe: bool = False, collections: bool = False, wind
     wire = f"Select_CString(GetVariableSystem.HasValue('aac_transport_kind', 'diag'), {choose('out')}, {get('aac_pending')})"
     probe_prepare = ''
     probe_ack = ''
-    if collection_probe or collections or view_probe:
+    if collection_probe or collections or view_probe or padded:
         channels = (('aac_probe_pending', 'aac_probe_initialized_pending', 'aac_probe_entry_pending')
                     if collection_probe else ('aac_collection_pending',) if collections else ())
         # 0.18.3: comandos de tamaño creciente de la sonda de la vista (view_probe.MENU_OUTBOX).
         channels += (view_probe,) if view_probe else ()
         if windows:
             channels += ('aac_identity_pending',)
+        channels = (*padded, *channels)
         channel = "''"
         for name in reversed(channels):
             channel = f"Select_CString(Not(EqualTo_string({get(name)}, '')), '{name}', {channel})"
@@ -252,7 +257,8 @@ def transport(*, collection_probe: bool = False, collections: bool = False, wind
         probe_prepare = set_value('aac_probe_channel', channel)
         message = "''"
         for name in reversed(channels):
-            message = f"Select_CString(GetVariableSystem.HasValue('aac_probe_channel', '{name}'), {get(name)}, {message})"
+            content = f'Concatenate({get(name)}, {pad})' if name in padded else get(name)
+            message = f"Select_CString(GetVariableSystem.HasValue('aac_probe_channel', '{name}'), {content}, {message})"
         wire = f"Select_CString(GetVariableSystem.HasValue('aac_transport_kind', 'probe'), {message}, {wire})"
         probe_ack = '\n'.join(set_value(name,
             f"Select_CString(And(GetVariableSystem.HasValue('aac_transport_kind', 'probe'), GetVariableSystem.HasValue('aac_probe_channel', '{name}')), '', {get(name)})")

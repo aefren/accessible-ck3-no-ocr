@@ -357,6 +357,9 @@ class ProvinceGuiTests(unittest.TestCase):
             self.e.environment.update(IsPauseMenuShown=True)      # las hojas de pausa no cambian el foco de campaña
             self.assertFalse(native(), focus)
             self.e.environment.update(IsPauseMenuShown=False)
+            self.e.values['aac_lobby_ingame'] = 'yes'      # «Cambiar personaje» y sus regiones (sesión d7807172)
+            self.assertFalse(native(), focus)
+            self.e.values['aac_lobby_ingame'] = ''
 
     def test_view_opened_from_another_focus_is_announced_on_return(self):
         # Intro sobre una posesión de Mi señorío abre la vista con el foco «realm».

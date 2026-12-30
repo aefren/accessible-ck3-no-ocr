@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from bookmark_tooltip import conjunction
-from geography_gui import equals, lobby_active, lobby_unobstructed
+from geography_gui import NATIVE_VIEWS, equals, lobby_active, lobby_phase, lobby_unobstructed
 from gui_source import apply_edits, parse
 from semantic_gui import SemanticControl, publisher
 from shortcut_diagnostics import Target, callbacks, get, set_value
@@ -48,9 +48,7 @@ def build(source: str, session: str, window: str = 'lobby') -> tuple[str, dict[s
     # Los buscadores/diseñadores contienen campos de texto. Sus letras no son
     # ajustes. La GUI modal nativa conserva además su propia exclusión de entrada.
     context = conjunction(lobby_unobstructed(session), equals('aac_window', window),
-        'Not(HasGameStartedForTheFirstTime)', 'Not(IsPauseMenuShown)',
-        "Not(IsGameViewOpen('barbershop'))", "Not(IsGameViewOpen('ruler_designer'))",
-        "Not(IsGameViewOpen('find_title'))", f"EqualTo_string({get('aac_window_pending')}, '')")
+        lobby_phase(), *NATIVE_VIEWS, f"EqualTo_string({get('aac_window_pending')}, '')")
     idle = conjunction(context, lobby_active(session),
         f"EqualTo_string({get('aac_lc_request')}, '')", f"EqualTo_string({get('aac_geo_action')}, '')")
     alt = 'And(IsAltDown, Not(Or(IsCtrlDown, IsShiftDown)))'
@@ -67,7 +65,8 @@ def build(source: str, session: str, window: str = 'lobby') -> tuple[str, dict[s
 
     buttons = []
     for action, shortcut, delta, direction in (('up', '_x', 1, 'next'), ('down', '_z', -1, 'prev')):
-        gate = conjunction(idle, MODIFIERS, 'IsHost', known())
+        # Con la partida empezada las reglas son de solo lectura (rules_accessibility.EDITABLE): X y Z tampoco la cambian.
+        gate = conjunction(idle, MODIFIERS, 'Not(HasGameStartedForTheFirstTime)', 'IsHost', known())
         diag = next(t for t in TARGETS if t.identity == f'{window}_difficulty_{action}')
         request = updates((('aac_difficulty_target', destination(delta)),
             ('aac_difficulty_generation', get('aac_generation')), ('aac_difficulty_window', f"'{window}'"),

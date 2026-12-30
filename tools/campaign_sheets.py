@@ -746,10 +746,12 @@ def home_key_gate() -> str:
 
     0.22.0: todas las hojas y los eventos tienen Inicio y Fin, así que basta con mirar lo contrario. Solo queda para el juego sin
     foco del mod o con una ventana nativa sin lectura («native»). Las hojas del menú de pausa no cambian el foco de campaña y
-    acantonar espera en «native»: se miran aparte.
+    acantonar espera en «native»: se miran aparte. 0.25.1 (sesión d7807172): «Cambiar personaje» y sus regiones tampoco lo cambian, y
+    el botón del HUD seguía recibiendo la tecla.
     """
     free = "Or(GetVariableSystem.HasValue('aac_campaign_focus', 'native'), EqualTo_string(GetVariableSystem.Get('aac_campaign_focus'), ''))"
-    return f'Or(IsPauseMenuShown, Or({STATION_PROBE_MODE}, Not({free})))'
+    lobby = "GetVariableSystem.HasValue('aac_lobby_ingame', 'yes')"
+    return f'Or(IsPauseMenuShown, Or({STATION_PROBE_MODE}, Or({lobby}, Not({free}))))'
 
 
 # Sonda de ventanas (0.3.5, diagnóstico): escribe en debug.log qué clases de ventana

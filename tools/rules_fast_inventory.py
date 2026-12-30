@@ -13,7 +13,7 @@ SLOT = f"Concatenate('aac_rules_slot_', {INDEX})"
 KEY = f'GetVariableSystem.Get({SLOT})'
 
 
-def inventory(family: IdentityFamily, session: str) -> str:
+def inventory(family: IdentityFamily, session: str, tables: str) -> str:
     generation = get('aac_generation')
     size = f'GetDataModelSize({MODEL})'
     owner = (f"And({active('rules')}, And(EqualTo_string({generation}, {get('aac_identity_generation')}), "
@@ -90,7 +90,9 @@ def inventory(family: IdentityFamily, session: str) -> str:
     complete = updates((('aac_rules_map_generation', generation),
         ('aac_rules_ready', f"Select_CString(And(GetVariableSystem.HasValue('aac_rules_valid', 'yes'), Not(EqualTo_int32({size}, '(int32)0'))), 'yes', '')"),
         ('aac_rules_focus', f"Select_CString(EqualTo_int32({size}, '(int32)0'), 'rows', {get('aac_rules_focus')})"),
-        ('aac_identity_phase', "'row_0'"), ('aac_semantic_signature', "''")), complete_gate, 'aac_rules_complete_allowed')
+        ('aac_identity_phase', "'row_0'"),
+        # El resumen ya se ha leído al abrir: borrar su firma lo repetía (sesión 3c576bff).
+        ('aac_semantic_signature', f"Select_CString(GetVariableSystem.HasValue('aac_rules_focus', 'summary'), {get('aac_semantic_signature')}, '')")), complete_gate, 'aac_rules_complete_allowed')
     empty = f"EqualTo_string({get('aac_identity_pending')}, '')"
     current = f"Concatenate('row_', {INDEX})"
     audit_gate = f"And({owner}, And({empty}, And(GetVariableSystem.HasValue('aac_rules_valid', 'yes'), GetVariableSystem.HasValue('aac_identity_phase', {current}))))"
@@ -102,7 +104,7 @@ def inventory(family: IdentityFamily, session: str) -> str:
     error = updates((('aac_rules_invalid_reason', f"Select_CString(Not({owner}), 'El tamaño o categoría de reglas cambió.', {get('aac_rules_invalid_reason')})"), ('aac_rules_ready', "''"), ('aac_rules_valid', "'error'"),
         ('aac_identity_pending', wire('error')), ('aac_identity_phase', "'error'")), error_gate, 'aac_rules_error_allowed')
     return f'''widget = {{ name = aac_identity_rules size = {{ 1 1 }} alwaystransparent = yes
-        state = {{ name = aac_identity_begin_rules trigger_when = "[{start}]" duration = 0.01 {begin} }}
+        state = {{ name = aac_identity_begin_rules trigger_when = "[{start}]" duration = 0.01 {tables} {begin} }}
         {''.join(chunks)}
         state = {{ name = aac_rules_local_complete trigger_when = "[{complete_gate}]" duration = 0.01 {complete} }}
         state = {{ name = aac_identity_end_rules trigger_when = "[{end_gate}]" duration = 0.01 {end} }}

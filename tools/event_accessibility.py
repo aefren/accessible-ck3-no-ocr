@@ -487,6 +487,12 @@ def campaign(source: str, session: str, *, trace: bool = False, window_probe: bo
     alive = f"Or(GetVariableSystem.HasValue('{TIMELINE}', 'yes'), {HIDDEN_BY_TUTORIAL})"
     changes = set_value('aac_campaign_owner', f"Select_CString({alive}, 'yes', '')") + '\n' + changes
     changes += '\n' + f'on_finish = "[GetVariableSystem.Clear(\'{TIMELINE}\')]"'
+    # 0.25.0: el vestíbulo que se abre con la partida empezada (lobby_accessibility.claim) sabe por este latido que la partida
+    # ha estado en pantalla y que ya no lo está.
+    changes += '\n' + set_value('aac_campaign_beat', "'yes'") + '\n' + guarded_set('aac_campaign_seen', "'yes'", owner)
+    changes += '\n' + guarded_set('aac_lobby_ingame', "''", owner)
+    # 0.25.1: Volver anuncia una salida al menú principal que en la partida no ocurre; la campaña en pantalla retira esa marca.
+    changes += '\n' + f'on_finish = "[GetVariableSystem.Clear(Select_CString({owner}, \'aac_return_main\', \'aac_lobby_unused\'))]"'
     # Hijo de una raíz nativa: CK3 instancia meta_info, no raíces nuevas por nombre.
     # Sigue independiente del panel del reloj, que los eventos pueden ocultar.
     # El regreso a campaña aún exige el estado real TimelineWidget.ShouldBeVisible,
@@ -543,16 +549,20 @@ def active_outboxes(window_probe: bool, view_probe: bool = False) -> tuple[tuple
     return (*boxes, VIEW_PROBE) if view_probe else boxes
 
 
+def load_names() -> tuple[str, ...]:
+    """Emisor de la partida, aviso de carga y buzones: lo que una carga o un vestíbulo tomado dejan vacío."""
+    # El aviso «Cargando partida» aún sin pasar al buzón: el HUD lo publicaría con la partida ya cargada.
+    said = campaign_sheets.spec('pause_load').prefix + 'said'
+    return (*EMITTER_STATE, said, *(box for _, box in (*OUTBOXES, VIEW_PROBE)))
+
+
 def load_reset(event: str = 'oncreate') -> str:
     """Emisor y buzones vacíos al empezar una carga (0.18.5, sesión 8ea458bb).
 
     Cargar desde el menú de pausa no pasa por el menú principal, que es donde se limpiaban: el mensaje «Cargando
     partida» quedaba en su buzón con el emisor ya visible, y toda la partida siguiente callaba.
     """
-    boxes = [box for _, box in (*OUTBOXES, VIEW_PROBE)]
-    # El aviso «Cargando partida» aún sin pasar al buzón: el HUD lo publicaría con la partida ya cargada.
-    said = campaign_sheets.spec('pause_load').prefix + 'said'
-    return '\n'.join(set_value(name, "''", event) for name in (*EMITTER_STATE, said, *boxes))
+    return '\n'.join(set_value(name, "''", event) for name in load_names())
 
 
 def emitter_watch(emitting: str) -> str:
@@ -719,7 +729,7 @@ def frontend(source: str) -> str:
                      # 0.6.22.1: el emisor de la partida empieza la siguiente sin mensaje ni enfriamiento a medias.
                      *EMITTER_STATE,
                      *(box for _, box in OUTBOXES if box not in ('aac_clock_outbox', 'aac_province_outbox', 'aac_event_pending', 'aac_event_pending_transition')),
-                     'aac_campaign_owner', 'aac_timeline_alive',
+                     'aac_campaign_owner', 'aac_timeline_alive', 'aac_campaign_beat', 'aac_campaign_seen', 'aac_lobby_ingame',
                      'aac_province_request', 'aac_province_armed', 'aac_province_target',
                      'aac_province_open', 'aac_province_view_id', 'aac_province_outbox',
                      'aac_province_focus', 'aac_province_latched',

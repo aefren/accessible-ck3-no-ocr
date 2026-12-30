@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.24.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
+Versión del mod: **0.25.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -215,6 +215,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 - **Probado**: el menú de pausa, guardar partida (escribiendo el nombre) y salir al menú o al escritorio.
 - **Probado**: cargar partida desde el menú de pausa, corregido en 0.18.5. Antes el mod se quedaba mudo algunas veces después de cargar. Si vuelve a pasar, sal al menú principal y carga desde allí.
+- **Probado** (nuevo de 0.25.0): Cambiar personaje. Antes la vista callaba y ni Escape respondía. Probado: abrirla, elegir a otro gobernante en las regiones (G y Alt+V) o al azar, recorrer la lista de gobernantes sin tierras, seguir la partida con uno de ellos o con el elegido al azar (Ctrl+Intro) y volver sin cambiar (Escape). También las reglas (Alt+R), que con la partida empezada solo se leen, como en el juego. Sin probar: observar y seguir con alguien elegido en las regiones. Crear un gobernante, abrir para multijugador y el filtro de la lista solo se leen.
 - **Probado**: Configuración. Las listas de idioma, modo de pantalla, resolución, monitor y tarjeta gráfica solo se leen; la escala de la interfaz y de renderizado, también. Los deslizadores (volúmenes y retardos) se cambian de paso en paso.
 
 ## Lo que todavía no se puede hacer

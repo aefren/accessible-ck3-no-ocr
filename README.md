@@ -46,6 +46,18 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.25.2 experimental · Reglas con la partida empezada
+
+Alt+R en «Cambiar personaje» decía que las reglas no estaban disponibles si se había entrado con «Continuar» o cargando una partida. Ahora se leen las 86, en solo lectura como en el juego (confirmado en una partida), y Escape las cierra desde cualquiera.
+
+## 0.25.1 experimental · Cambiar personaje, corregido
+
+Primera prueba en una partida: la vista se abre, se elige a otro gobernante en las regiones o al azar, y se sigue la partida con el elegido al azar. Corregido: el aviso de Escape, que vuelve a la partida y no al menú principal; la tecla Inicio, que no decía nada; y la doble lectura al volver de las regiones.
+
+## 0.25.0 experimental · Cambiar personaje
+
+«Cambiar personaje», en el menú de pausa, ya se lee y tiene salida; antes la vista callaba y Escape no respondía. Dice la fecha, el personaje elegido con su ficha, los gobernantes sin tierras, las reglas y los demás botones. G abre las regiones para elegir a otro gobernante y Ctrl+Intro empieza. Escape vuelve a la partida sin cambiar.
+
 ## 0.24.0 experimental · La ventana de la Corte, completa
 
 En la Corte (F6) ya se recluta a un invitado con Ctrl+Intro, y su fila dice si se puede. También se oyen el título al que alguien tiene derecho, quién es plebeyo, cuántos puestos y prisioneros hay, cuánta gente hay en la corte y por qué criterio está ordenada. Falta probarlo en una partida.

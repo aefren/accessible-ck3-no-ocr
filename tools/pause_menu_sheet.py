@@ -3,7 +3,7 @@
 Alcance pedido por el jugador (23 de octubre de 2026): Arriba y Abajo recorren todo lo que
 muestra el menú, en el orden de la ventana; lo que está bloqueado se anuncia «no disponible»; las
 teclas del juego (1, 2, 3, 0 y Escape) se dicen en cada elemento y, al pulsarlas, se anuncia lo que
-hacen. Intro abre guardar, cargar, salir (0.6.2, 0.6.3) y Configuración (0.6.24).
+hacen. Intro abre guardar, cargar, salir (0.6.2, 0.6.3), Configuración (0.6.24) y Cambiar personaje (0.25.0).
 
 Todo lo que no es un botón (el estado de Ironman y de los logros, la versión) es una fila más del
 recorrido. Los textos salen de las claves de la propia ventana. El bloque de multijugador no se
@@ -50,6 +50,10 @@ def labelled(key: str, *, hotkey: str | None = None, blocked: str | None = None)
 CAN_LOAD = f'{P}.CanLoadIngame'
 LOBBY_BLOCKED = f'Or(Or(Or({P}.IsLobbyOpen, {IRONMAN}), GameIsMultiplayer), Not(CanOpenLobby))'
 LOGIN_ONLY = f'Not(Or(Or(Or({P}.IsLobbyOpen, {IRONMAN}), GameIsMultiplayer), CanOpenLobby))'
+# Los dos iconos de estado junto a «Reglas de juego»: también en la vista de cambiar personaje (switch_character_sheet).
+STATE = join([f"Select_CString({IRONMAN}, Localize('IRONMAN_ENABLED'), Localize('IRONMAN_DISBLED'))", "'. '",
+              "Select_CString(CanGetAchievements, 'Logros disponibles', 'Logros no disponibles')"])
+STATE_DETAIL = "Select_CString(CanGetAchievements, Localize('ACHIEVEMENTS_ENABLED'), Localize('ACHIEVEMENTS_DISABLED'))"
 SWITCH_SHOWN = f'Not(Or(Or({P}.IsLobbyOpen, {IRONMAN}), GameHasMultiplePlayers))'
 # Orden de la ventana: continuar, Ironman, guardar, cargar, multijugador (dos variantes según la sesión
 # de Paradox), cambiar personaje, salir; la fila de abajo (cuenta, configuración, logros, reglas) con
@@ -67,8 +71,9 @@ SEGMENTS = (
     Scalar('lobby', labelled('OPEN_LOBBY'), f'Not({LOBBY_BLOCKED})', detail='GetOpenLobbyTooltip'),
     # Sin sesión de Paradox el botón sigue habilitado y abre la ventana de inicio de sesión: no está bloqueado.
     Scalar('lobby_login', labelled('OPEN_LOBBY'), LOGIN_ONLY, detail='GetOpenLobbyTooltip'),
+    # 0.25.0: Intro abre la vista, que tiene hoja propia (switch_character_sheet) y se anuncia ella sola.
     Scalar('switch', labelled('FRONTEND_SWITCH_CHARACTER', hotkey='3'), SWITCH_SHOWN,
-           detail="Localize('INGAME_MENU_SWITCH_CHARACTER')"),
+           detail="Localize('INGAME_MENU_SWITCH_CHARACTER')", action=Act(f'{P}.SwitchCharacter', reread=False)),
     # 0.6.3: Intro abre la confirmación de salir (pause_exit_sheet); salir se hace allí con Ctrl+Intro.
     Scalar('exit', f'{P}.GetExitName', action=Act(f"{P}.ExitGame( '(bool)yes' )", reread=False)),
     Scalar('account', labelled('ACCOUNT')),
@@ -79,9 +84,7 @@ SEGMENTS = (
            detail='GetAchievementsAvailableString'),
     Scalar('rules', labelled('GAME_RULES')),
     # Los dos iconos de estado de la fila de reglas: Ironman y logros.
-    Scalar('state', join([f"Select_CString({IRONMAN}, Localize('IRONMAN_ENABLED'), Localize('IRONMAN_DISBLED'))", "'. '",
-                          "Select_CString(CanGetAchievements, 'Logros disponibles', 'Logros no disponibles')"]),
-           detail="Select_CString(CanGetAchievements, Localize('ACHIEVEMENTS_ENABLED'), Localize('ACHIEVEMENTS_DISABLED'))"),
+    Scalar('state', STATE, detail=STATE_DETAIL),
     Scalar('version', "Localize('VERSION_SHORT')"),
 )
 CATEGORIES = (Category('menu', "'Menú de pausa'", SEGMENTS, empty="'Menú de pausa vacío.'"),)
@@ -129,6 +132,6 @@ def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple
 
 def contract() -> dict[str, object]:
     return main_tab_sheet.contract(SPEC, SHEET, tab_source=None,
-                                   shortcuts={'items': 'Arriba/Abajo', 'open': 'Intro (abre guardar, cargar, salir o Configuración)',
+                                   shortcuts={'items': 'Arriba/Abajo', 'open': 'Intro (abre guardar, cargar, cambiar personaje, salir o Configuración)',
                                               'close': 'Escape (nativo)',
                                               'keys': '1 guardar, 2 cargar, 3 cambiar personaje, 0 configuración (nativas)'})
