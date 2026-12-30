@@ -11,11 +11,16 @@ La hoja sigue las etapas del juego (ActivityPlanner.IsPlanningStage), en el orde
 - lugar (location): la guía y los lugares del mapa. No hay lista en el juego: cada icono del mapa
   (ActivityPlannerMapIcon, map_icon_layer.gui) se apunta en una casilla libre aac_pn_li_N con su nombre, su tooltip
   y si está elegido; Intro escribe el lugar en aac_pn_pick y el propio icono llama a su OnClick nativo. Sin ratón;
-- opciones (options): destino y días de viaje, intención (ventana aún sin lectura), invitados (guests_sheet), cada categoría de
+- opciones (options): destino y días de viaje, intención (activity_intent_sheet), invitados (guests_sheet), cada categoría de
   opciones (Intro abre sus tarjetas) y el coste;
 - Ctrl+Intro pulsa el botón de la etapa desde cualquier fila («Confirmar» o «Empezar …»), con su motivo si no se puede.
 Los botones nativos con Intro y Alt+C se ceden mientras la hoja tiene el foco. Al cambiar de etapa el cursor salta
 a su primera fila y la lee. El multidestino de la gira queda sin lectura y se anuncia.
+
+0.23.0: la lista de lugares son las marcas del juego (max_province_icons: los cinco mejores; en la captura hay seis, y no se sabe
+por qué entra el sexto). «Falta el lugar donde está el personaje» (0.7.16) era un error: en la captura de aquella prueba, Ráth
+Bhoth es la provincia bajo el ratón, sin marca, y las seis marcas se leían. Cada lugar dice ahora si es tu capital y si estás en
+él. Las provincias sin marca solo se eligen con un clic en el mapa.
 """
 from __future__ import annotations
 
@@ -76,11 +81,16 @@ def slot_selected(n: int) -> str:
     return f'aac_pn_ls_{n}'
 
 
-SLOT_VARIABLES = tuple(f(n) for n in range(SLOTS) for f in (slot, slot_name, slot_tip, slot_selected))
+def slot_note(n: int) -> str:
+    return f'aac_pn_lx_{n}'
+
+
+SLOT_PARTS = (slot, slot_name, slot_tip, slot_selected, slot_note)
+SLOT_VARIABLES = tuple(f(n) for n in range(SLOTS) for f in SLOT_PARTS)
 
 
 def location_row(n: int) -> Scalar:
-    return Scalar(f'loc{n}', join([get(slot_name(n)), f"Select_CString(GetVariableSystem.HasValue('{slot_selected(n)}', 'yes'), "
+    return Scalar(f'loc{n}', join([get(slot_name(n)), get(slot_note(n)), f"Select_CString(GetVariableSystem.HasValue('{slot_selected(n)}', 'yes'), "
                                                       "', elegido', '')"]),
                   f"And({LOCATION}, Not(StringIsEmpty({get(slot(n))})))", detail=get(slot_tip(n)),
                   action=Act(f"GetVariableSystem.Set('{PICK}', {get(slot(n))})",
@@ -159,7 +169,8 @@ CATEGORIES = (
         Scalar('location', join([f"{TYPE}.GetLocalizedTextWithFallback('destination_selection_header', "
                                  "'ACTIVITY_DESTINATION_SELECTION_HEADER')",
                                  "'. Las ubicaciones entre las que puedes elegir se muestran en el mapa. '",
-                                 f"{TYPE}.GetLocalizedText('destination_selection')"]), LOCATION),
+                                 f"{TYPE}.GetLocalizedText('destination_selection')"]), LOCATION,
+               "'La lista tiene los lugares que el juego marca en el mapa. Los demás solo se pueden elegir con el ratón.'"),
         *(location_row(n) for n in range(SLOTS)),
         Scalar('loc_none', join(["'Todavía no se ha encontrado ningún lugar en el mapa. Diagnóstico: etapa '", get(STAGE_VAR),
                                  "', iconos vivos '", get(DBG_ALIVE), "', seleccionables '", get(DBG_SELECTABLE),
@@ -177,7 +188,10 @@ CATEGORIES = (
         Scalar('here', "Localize('ACTIVITY_DESTINATION_NO_TRAVEL_TIME')", f'And({OPTIONS}, Not({PLAN}.HasNextDestination))'),
         Scalar('intent', join(["'Intención: '", 'ActivityIntent.GetName']), f'And({OPTIONS}, Not({EDITING}))',
                detail='ActivityIntent.GetDescription', context=INTENT, lazy=True,
-               action=Act(f"ToggleGameViewData('activity_intent_selection', {P}.AccessSelf)", reread=False)),
+               # El juego solo muestra su botón con más de una intención.
+               action=Act(f"ToggleGameViewData('activity_intent_selection', {P}.AccessSelf)", reread=False,
+                          enabled=f"GreaterThan_int32(GetDataModelSize({TYPE}.GetHostIntents), '(int32)1')",
+                          reason="'Esta actividad solo tiene una intención.'")),
         Scalar('guests', join(["'Gestionar invitados ('", f'IntToString({P}.GetNumInvitedCharacters)', "')'"]),
                f'And({OPTIONS}, Not({EDITING}))',
                action=Act(f"OpenGameViewData('activity_guest_list', {P}.AccessSelf)", reread=False)),
@@ -216,15 +230,26 @@ def stage_widget() -> str:
     statements = [set_value(STAGE_VAR, f"Select_CString({location}, 'location', 'no')")]
     statements += [set_value(v, f"Select_CString({location}, {get(v)}, 'no')") for v in (DBG_ALIVE, DBG_SELECTABLE, DBG_ID)]
     for n in range(SLOTS):
-        for var in (slot(n), slot_name(n), slot_tip(n), slot_selected(n)):
+        for var in (f(n) for f in SLOT_PARTS):
             statements.append(set_value(var, f"Select_CString({location}, {get(var)}, '')"))
     return f'''widget = {{ name = aac_pn_stage_watch size = {{ 1 1 }} alwaystransparent = yes
         {tick('aac_pn_stage_watch', chr(10).join(statements), '0.1')}
     }}'''
 
 
+QUIT = 'onclick = "[ActivityPlanner.Close]"'
+# 0.23.0: el Escape de «Dejar de planificar» cede mientras los invitados o la intención están abiertos encima (lección de 0.16.1).
+CHILD_OPEN = any_of([f"GetVariableSystem.HasValue('{prefix}open', 'yes')" for prefix in ('aac_ii_', 'aac_gu_')])
+
+
+def cede_quit(source: str) -> str:
+    if source.count(QUIT) != 2:
+        raise ValueError('Cierre nativo del planificador no reconocido.')
+    return source.replace(QUIT, f'{QUIT} enabled = "[Not({CHILD_OPEN})]"')
+
+
 def adapt_window(source: str, session: str) -> str:
-    block = main_tab_sheet.root_block(source, ROOT)
+    source = cede_quit(source)
     adapted = main_tab_sheet.adapt_dialog(source, SHEET, ROOT, MARKERS, session)
     block = main_tab_sheet.root_block(adapted, ROOT)
     return apply_edits(adapted, [(block.closing, block.closing, '\n' + stage_widget() + '\n')])
@@ -257,7 +282,9 @@ def icon_widgets() -> str:
         statements += [set_value(slot_name(n), f'Select_CString({own}, Province.GetBaronyNameExplicitlyNoTooltip, {get(slot_name(n))})'),
                        set_value(slot_tip(n), f'Select_CString({own}, ActivityPlannerMapIcon.GetProvinceTooltip, {get(slot_tip(n))})'),
                        set_value(slot_selected(n), f"Select_CString({own}, Select_CString(ActivityPlannerMapIcon.IsSelectedDestination, "
-                                                   f"'yes', ''), {get(slot_selected(n))})")]
+                                                   f"'yes', ''), {get(slot_selected(n))})"),
+                       set_value(slot_note(n), f"Select_CString({own}, Concatenate(Select_CString(ActivityPlannerMapIcon.IsCapital, ', tu capital', ''), "
+                                               f"Select_CString(ActivityPlannerMapIcon.IsCurrentLocation, ', donde estás', '')), {get(slot_note(n))})")]
     picked = f"And({OPEN}, EqualTo_string({get(PICK)}, {MINE}))"
     probe = chr(10).join((set_value(DBG_ALIVE, "'sí'"),
                         set_value(DBG_SELECTABLE, f"Select_CString(ActivityPlannerMapIcon.CanSelectDestination, 'sí', {get(DBG_SELECTABLE)})"),

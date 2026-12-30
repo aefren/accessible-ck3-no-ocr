@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.22.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 30 December 2026.
+Mod version: **0.24.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -116,10 +116,10 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 ### Characters (F1)
 
 - **Tested**: any character's sheet: identity, opinion of you with its breakdown, traits, skills, faith and culture, family and key people with their portrait icons (hostage, with hooks, heir…), realm and resources, titles, rights, diplomacy, modifiers and deaths, and location (direction and number of counties from your capital).
-- **Unconfirmed**: the character's memories (with the option to copy them to the clipboard).
+- **Partly tested**: the character's memories. They are read with their dates. Not tested: reversing the order and copying them to the clipboard.
 - **Tested**: going from one sheet to another and back to the previous one.
 - **Tested**: the family's empty slots: find a spouse, find a concubine, educate a child, offer a ward or a guardian.
-- **Partly tested**: the realm neighbours menu: the rulers around your realm, with their direction. The current version, which separates them by land and by sea and says their soldiers and whether they are at war, is **unconfirmed**.
+- **Partly tested**: the realm neighbours menu: the rulers around your realm, with their direction and soldiers. Neighbours by land are tested. The list by sea and the “at war” notice are **unconfirmed**.
 - **Unconfirmed**: the detailed Diplomacy view.
 - **Partly tested** (new in 0.21.0): the inventory, yours and other characters', and the details of an artifact with its history. Not tested: equipping, unequipping and the actions on an artifact.
 - **Tested** (new in 0.21.0): the lineage, with a single character played.
@@ -135,12 +135,12 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 ### Your realm (F2) and territory
 
-- **Tested** in 1.20: the summary, domain and income of My Realm. In 1.21 development became prosperity and the domain is grouped by markets; that adaptation is **unconfirmed**.
+- **Tested** in 1.20: the summary, domain and income of My Realm. In 1.21 development became prosperity and the domain is grouped by markets; this is also **tested**, except for the expanded income breakdowns.
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
 - **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Tested** in 1.13.1 (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V.
-- **Fixed in 0.16.4, unconfirmed**: the county view gave the value that popular opinion is trending towards as if it were the current one. It now says both. Culture, rite and modifiers move to the Summary. New in the same view: how long modifiers have left, the effects of the opinion, control and prosperity levels, and the breakdowns of the baselines, of each good produced and of the loot. The tax breakdown is still not read.
+- **Partly tested** (fixed in 0.16.4): the county view gave the value that popular opinion is trending towards as if it were the current one. It now says both. Culture, rite and modifiers move to the Summary. New in the same view: how long modifiers have left, the effects of the opinion, control and prosperity levels, and the breakdowns of the baselines, of each good produced and of the loot. Both opinion values, culture, rite and modifiers are tested. The tax breakdown is still not read.
 - **Tested** (new in 1.13.1): in the county view, the holding's settlement size and market (Enter opens the market window), the county's production and the unmet market needs of your holdings, and Enter on the barony's name, which opened the county title in the capitals tested (before, Enter on the selected holding did nothing). **Unconfirmed**: which title opens for other baronies, the holding's road (the tested holding had none) and the **construction queue** (comma) with constructions in it: active and queued constructions, cancelling them with Ctrl+Enter and the reserve. Opening it with nothing queued was tested. Reordering the queue needs the mouse.
 - **Tested**: a title's view (duchy, kingdom, empire): holder, vassals, succession and claimants.
 - **Unconfirmed**: the title view's actions (create, usurp, destroy, make primary).
@@ -175,7 +175,8 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: trade (F5), from the ruler's side: your routes with their goods, editing and removing them, commission routes, your markets with their unmet needs and your holdings, and merchant clients (commissioning a route with Ctrl+Enter). As in the game, F5 does not open for a character without land, unless they are a merchant. **Unconfirmed** (new in CK3 1.21.2): turning automated routes on and off with Enter. Profit routes and incoming commissions are also implemented in profit mode. Automation may hide planning controls.
 - **Tested**: the commission window (market, trade goods by category with their balance, options, effects, answer, cost and sending with Ctrl+Enter). In the same window, the monopoly choices and the toll level are not read yet.
 - **Partly tested**. The market, tolls, goods, needs and sellers were read. The planner announced length, stops, capacity and profit. The player confirmed adding markets without a mouse and creating the Bohemia–Moravia route. The map list holds up to 12 markets. Reasons for disabled tabs, buyers, best trades, removing stops, recommended goods, confirming edits and Route Results remain **unconfirmed**.
-- **Unconfirmed**: the current reading of each courtier in three lines (identity, skills, house and traits), and sorting and filtering courtiers.
+- **Tested**: each courtier or guest in three lines: identity, skills, and house and traits.
+- **Partly tested** (new in 0.24.0): recruiting a guest with Ctrl+Enter, the title they have a claim on, how many people are at court and the number of positions. Not tested: “Lowborn” for those without a house, the number of prisoners, the sorting criterion, and sorting and filtering courtiers.
 - **Tested**: intrigue (F7): schemes, hooks and secrets.
 - **Unconfirmed** (new in 0.16.0): the agent slots of each of your schemes: who fills them and what they contribute, inviting someone, removing them and turning automatic invitations on.
 - **Tested**: factions (F8): joining, leaving, pressing demands and creating a faction.
@@ -187,7 +188,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Partly tested** (new in 0.15.0): granting a court position. The positions are read with their aptitude and salary, and Escape leaves the window. Not tested: choosing one and sending it.
 - **Unconfirmed** (new in 0.15.0): revoking a title, granting titles, blackmailing or exposing a secret, and asking for a council or court position.
 - **Tested**: arranging a marriage: candidates, sorting and filtering, and sending the proposal.
-- **Unconfirmed**: the full detail of the marriage proposal (alliances with their military strength, offspring and congenital traits).
+- **Partly tested**: the full detail of the marriage proposal. Offspring, congenital traits and the lack of an alliance are read. Not tested: alliances with their military strength.
 
 ### Succession, when your ruler dies
 
@@ -207,7 +208,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Unconfirmed**: answering an activity invitation.
 - **Tested** (fixed in 0.16.1): planning a feast and starting it. Before, CK3 could crash when the planner opened.
 - **Partly tested** (0.16.2): the events that come up during an activity (feast, hunt, tour, tournament, wedding, funeral, chariot race…). In a feast, the title, description, main characters and options are read. **Tested** in 0.16.3: choosing an option no longer crashes CK3; six feast events were answered through to the end.
-- **No reading**: the rest of an ongoing activity's window: its progress, conclusion, guests, log and changing your intent.
+- **Unconfirmed** (new in 0.23.0): an ongoing activity's window (Alt+A): state, time, phases, characters, guests, log and conclusion with its effects; choosing or changing your intent; and a hunt's success chance and rewards. Parts specific to other activities, such as tournaments, tours or pilgrimages, are not read, nor is the progress of a nomadic great hunt.
 - **Unconfirmed** (new in 0.16.0): the guests when planning an activity: including or excluding categories, choosing the honored guests and knowing who will accept and how long they take to arrive.
 - **Tested**. Current situations, phase, regions and participants are read. Catalysts, future phases and situation-specific details remain unread.
 - **Tested**: epidemics in your realm, nearby and worldwide, with the detail of each outbreak and its infection level.
@@ -224,14 +225,14 @@ These are the main limitations of this version.
 
 1. **Moving armies.** The mod cannot issue marching orders from the keyboard. You can use army automation for movement during wars. The game’s merge, split and halt shortcuts remain active when allowed. Selecting several armies and reorganising them still lack an accessible workflow.
 2. **Searching the map.** Map modes are not read. To reach a place you can search for its title (V), move from neighbour to neighbour or open it from a sheet, a tip or your realm.
-3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road, rally points and the ongoing activity (Alt+A).
+3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), legends (L), dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road and rally points.
 4. **Interactions with their own window**: granting appointments, making someone a concubine, starting a claimant faction and migrating. The common window does not read scheme details yet.
 5. **Some decisions with their own window**: creating a holy order, revoking a holy order's lease, and those that ask you to choose a kingdom, or a county or barony of a title in your realm. The list to choose from is not read and the mod does not warn you.
 6. **Succession laws and treasury**: changing the realm's succession law, provincial laws and the treasury budget.
 7. **Faith and culture**: hybridising or reforming a culture, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
 8. **Royal court and artifacts**: the Grandeur, Artifacts and Visuals tabs say "Reading pending". Artifacts cannot be placed in the court, repaired, reforged, renamed or enshrined.
 9. **Court**: the spouse's council position, which in 1.21 appears in the list of positions, is not read; that is why positions no longer say "1 of N".
-10. **Activities**: choosing multiple destinations, the guest list of an activity already under way, the intent window and the planner's travel panel. Also, the place where your character is does not appear in the list of locations.
+10. **Activities**: choosing multiple destinations and the planner's travel panel. The list of locations has the ones the game marks on the map; the others can only be chosen with the mouse.
 11. **Army**: phase changes and the end of a battle are not announced on their own; you have to browse the window.
 12. **Others**: the ruler designer, portrait customisation, multiplayer, rule categories and presets, Start and Game Rules from the Character of the Week, and theocratic titles, holy orders and mercenary companies in the title view.
 13. **Unread tabs and windows** include Message Settings (M, though Ctrl+2 reads the log), provincial armies (F3), Puppets (F7) and Trade Experience (F5).

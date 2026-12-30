@@ -5,8 +5,11 @@ OnClick e IsSelected (contratos data_types), sin invocar el evento del desplegab
 """
 from __future__ import annotations
 
+from gui_expr import tick
+from gui_source import apply_edits, parse
+from pause_save_sheet import span
 from sheet_engine import Act, NestedRows, Scalar
-from shortcut_diagnostics import get, join
+from shortcut_diagnostics import get, join, set_value
 
 
 def sorting(model: str, criterion: str | None = None) -> tuple[Scalar, ...]:
@@ -77,3 +80,30 @@ def filters(model: str, keys: tuple[str, ...], prefix: str) -> tuple[NestedRows,
             current=('CharacterListFilterOption.IsSelected', 'CharacterListFilterOption.GetName'),
         ))
     return tuple(result)
+
+
+def once(source: str, old: str, new: str) -> str:
+    if source.count(old) != 1:
+        raise ValueError(f'Texto nativo no único: {old}')
+    return source.replace(old, new)
+
+
+def sort_dropdown(lists: str, kind: str, group: str, criterion: str) -> str:
+    """Copia de «Ordenar por» (tipo «kind») que deja su criterio en «criterion»: solo su elemento activo lo sabe (CharacterListSortItem).
+
+    Conserva el nombre sort_options, por el que el juego lo llena (la ventana puede darle otro al usarla). No hay función que
+    elija un criterio. 0.18.0 en el buscador; 0.24.0 también en la Corte.
+    """
+    start, end = span(lists, 'type dropdown_sort_characterlist = dropDown {')
+    own = once(lists[start:end], 'type dropdown_sort_characterlist = dropDown {', f'type {kind} = dropDown {{')
+    if 'name = "sort_options"' not in own or own.count('text = "[CharacterListSortItem.GetName]"') != 2:
+        raise ValueError('Desplegable de orden no reconocido.')
+    active = parse(own).children[0]
+    active = next(b for b in active.children if b.kind == 'active_item').children[0]
+    mirror = tick(criterion, set_value(criterion, 'CharacterListSortItem.GetName'), '0.25')
+    own = apply_edits(own, [(active.closing, active.closing, f'''
+        widget = {{ name = {criterion} size = {{ 1 1 }} alwaystransparent = yes
+            {mirror}
+        }}
+''')])
+    return f'types {group} {{\n\t{own}\n}}\n'

@@ -135,10 +135,33 @@ def adapt_beating(source: str, sheet: Sheet, root: str, markers: tuple[str, ...]
                                 *edits])
 
 
+# 0.23.0: último HUD devuelto por insert_in_meta_info y posición del cierre de su meta_info.
+_last_hud: tuple[str, int] | None = None
+
+
+def insert_in_meta_info(source: str, widgets: str) -> str:
+    """Añade widgets al final de meta_info sin volver a analizar el HUD entero en cada hoja.
+
+    Con 104 hojas y un HUD de varios MB, analizarlo dos veces por hoja era casi todo el tiempo de la generación. Se analiza
+    lo insertado (equilibrado y sin comentario abierto al final), y el cierre de meta_info se desplaza lo que mide. Si el HUD
+    recibido no es el último devuelto (lo cambió otro módulo), se busca de nuevo.
+    """
+    global _last_hud
+    parse(widgets)
+    if '#' in widgets.rsplit('\n', 1)[-1]:
+        raise ValueError('Un comentario al final de los widgets anularía el cierre de meta_info.')
+    if _last_hud is not None and _last_hud[0] == source:
+        closing = _last_hud[1]
+    else:
+        closing = next(b for b in parse(source).children if b.get('name') == 'meta_info').closing
+    result = source[:closing] + widgets + source[closing:]
+    _last_hud = (result, closing + len(widgets))
+    return result
+
+
 def adapt_hud(source: str, sheet: Sheet, session: str, beating: bool = False, fresh: bool = False) -> str:
-    root = next(b for b in parse(source).children if b.get('name') == 'meta_info')
-    widgets = (watch(sheet, fresh) + '\n' if beating else '') + sheet.hud_widgets(session)
-    return apply_edits(source, [(root.closing, root.closing, '\n' + widgets)])
+    widgets = '\n' + (watch(sheet, fresh) + '\n' if beating else '') + sheet.hud_widgets(session)
+    return insert_in_meta_info(source, widgets)
 
 
 def build(sheet: Sheet, source: str, adapt_window, game: Path, hud: str, session: str,

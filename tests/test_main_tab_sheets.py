@@ -359,9 +359,11 @@ class CourtTests(unittest.TestCase):
         self.opened, self.actions = [], []
         owner = Obj(Custom=lambda key: {'GetCourtierPlural': 'cortesanos', 'GetCourtPositionPlural': 'puestos de la corte',
                                         'GetNoGuestsOrNot': 'No hay cortesanos'}[key])
+        owner.GetEmployedCourtPositions = []
         prisoners = [listed(person('Sven', 11), tooltip='En la mazmorra', imprisoned_time='2 años')]
         self.window = Obj(IsShowPositions=True, IsShowCourt=False, IsShowPrison=False, GetCourtOwner=owner,
-                          GetCourt=Obj(GetList=[listed(person('Ragnar', 7)), listed(person('Ylva', 8, IsHostage=True))]),
+                          GetCourt=Obj(GetList=[listed(person('Ragnar', 7)), listed(person('Ylva', 8, IsHostage=True))], IsBuildingList=False,
+                                       GetTotalNumber=2, NumberOfShownCharacters=2, IsAllDefault=True),
                           GetPrisoners=Obj(GetList=prisoners, GetTotalNumber=len(prisoners)),
                           AccessCourtPositionWindow=Obj(GetCourtOrCouncilPositionItems=[], GetDeniedCourtPositions=[], HasEmployedPositions=False),
                           GetMassPrisonerActionTooltip=lambda key: f'Tooltip {key}',
@@ -381,7 +383,7 @@ class CourtTests(unittest.TestCase):
         h = self.h
         self.window.IsShowPositions, self.window.IsShowPrison = False, True
         h.claim()
-        self.assertEqual(h.speak(), 'Pestaña Prisioneros. Acciones masivas: Alt+1 Rescate en masa, Alt+2 Liberación en masa, '
+        self.assertEqual(h.speak(), 'Pestaña Prisioneros 1. Acciones masivas: Alt+1 Rescate en masa, Alt+2 Liberación en masa, '
                                     'Alt+3 Ejecución en masa.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Tooltip ransom. Tooltip release. Tooltip execute')
         self.assertEqual(h.speak('_down'), 'Sven, En la mazmorra, 2 años.')
@@ -402,7 +404,7 @@ class CourtTests(unittest.TestCase):
         self.window.GetPrisoners.GetTotalNumber = 0
         self.window.IsShowPositions, self.window.IsShowPrison = False, True
         h.claim()
-        self.assertEqual(h.speak(), 'Pestaña Prisioneros. Tus mazmorras no contienen prisioneros importantes.')
+        self.assertEqual(h.speak(), 'Pestaña Prisioneros 0. Tus mazmorras no contienen prisioneros importantes.')
 
 
 # --- Intriga (F6) ---
@@ -981,7 +983,7 @@ class CourtPositionTests(unittest.TestCase):
 
     def setUp(self):
         self.log = log = []
-        owner = Obj(Custom=lambda key: {'GetCourtPositionPlural': 'puestos de la corte'}.get(key, key))
+        owner = Obj(Custom=lambda key: {'GetCourtPositionPlural': 'puestos de la corte'}.get(key, key), GetEmployedCourtPositions=[1])
         kind = lambda name: Logged(GetNameNoTooltip=name, GetDescription=f'Descripción de {name}', OpenAppointWindow=lambda court: log.append(('appoint', name)),
                                    ToggleAutomationCmd=('automation', name), HasAutomationNone=lambda c: True,
                                    HasAutomationShowEvent=lambda c: False, HasAutomationAssignBest=lambda c: False,
@@ -1010,7 +1012,7 @@ class CourtPositionTests(unittest.TestCase):
                              GetDeniedCourtPositions=[item('Anticuario', vacant, False, allowed=False)], CourtOwner=Obj(),
                              HasEmployedPositions=True, TotalPaidSalaries='0.3')
         self.window = Obj(IsShowPositions=True, IsShowCourt=False, IsShowPrison=False, GetCourtOwner=owner,
-                          AccessCourtPositionWindow=self.positions, GetCourt=Obj(GetList=[]),
+                          AccessCourtPositionWindow=self.positions, GetCourt=Obj(GetList=[], IsBuildingList=False, GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True),
                           GetPrisoners=Obj(GetList=[], GetTotalNumber=0))
         env = environment(('court_window',), [])
         self.recruit = Obj(IsShownForPlayer=True, GetTitleForPlayer='Reclutar un puesto en la corte', Self='recruit')
@@ -1024,7 +1026,7 @@ class CourtPositionTests(unittest.TestCase):
         h = self.h
         h.claim()
         # 0.9.0: sin «N de M»: la lista incluye el puesto de consejo del cónyuge, que la hoja aún no lee.
-        self.assertEqual(h.speak(), 'Pestaña Puestos de la corte. Médico personal: Wulfmær, aptitud Buena, salario 0.12.')
+        self.assertEqual(h.speak(), 'Pestaña Puestos de la corte 1. Médico personal: Wulfmær, aptitud Buena, salario 0.12.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Cuida de la salud')
         self.assertEqual(h.speak('_down'), 'Jefe de la caravana: vacante.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True),

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.22.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 30 December 2026.
+Mod version: **0.24.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 31 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -133,6 +133,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **F8**: factions.
 - **F9**: decisions.
 - **Shift+F9 (mod)**: activities. Pressing it again closes the window.
+- **Alt+A**: your ongoing activity, if there is one.
 - **Shift+F2**: royal court.
 - **Ctrl+Alt+R**: personal beliefs.
 - **P**: epidemics.
@@ -140,7 +141,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
 - **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
-Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals), Alt+A (ongoing activity) and L (legends).
+Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration), Alt+G (College of Cardinals) and L (legends).
 
 ## Events
 
@@ -386,7 +387,7 @@ It opens with comma (game). The game hides it while a window on the right is ope
 
 **Council (F4)**: Enter on a position expands it (sheet, appoint or replace councillor and their tasks); Enter chooses a task. In the candidate list, Enter opens the sheet and **Ctrl+Enter assigns**. Ctrl+2 shows your liege’s council and Ctrl+3 your top liege’s when available. Eight county tasks use the Alt+X focus, including Fabricate Claim and Integrate Title. Court tasks requiring the map and other unrecognised map tasks remain inaccessible.
 
-**Court (F6)**: Enter on a position expands it (appoint or replace, automation and tasks). When appointing, Enter chooses the candidate and **Ctrl+Enter appoints**. In "Your courtiers", the first rows are Invite Champions and Invite Claimants (Enter opens their detail); Page Down leads to sort and filter, and X resets the filters.
+**Court (F6)**: Enter on a position expands it (appoint or replace, automation and tasks). When appointing, Enter chooses the candidate and **Ctrl+Enter appoints**. In "Your courtiers", the first rows are Invite Champions and Invite Claimants (Enter opens their detail) and how many guests and courtiers there are. On a guest, **Ctrl+Enter opens the interaction to recruit them** and Shift+V gives the cost; in its window, Ctrl+Enter again sends it. Page Down leads to sort and filter, and X resets the filters.
 
 **Prison (Ctrl+3 in F6)**. The game’s mass actions remain active. Alt+1 requests ransom, Alt+2 releases prisoners and **Alt+3 executes prisoners**.
 
@@ -460,9 +461,13 @@ It opens with Enter on House or Dynasty in the F1 sheet.
 - **Invitations**: Ctrl+Enter on "Join" or "Decline invitation".
 - **Shift+F9 again**: closes the window.
 
-**Planner**: the first row is always "Stop planning the activity" (Enter leaves). Enter chooses the type, the location (without a mouse) and each option; Shift+V reads its description; **Ctrl+Enter presses Confirm or Start**. The list holds up to eight map locations. Choosing multiple destinations is still unread. Enter on an honored guest opens the list to choose them.
+**Planner**: the first row is always "Stop planning the activity" (Enter leaves). Enter chooses the type, the location (without a mouse) and each option; Shift+V reads its description; **Ctrl+Enter presses Confirm or Start**. The list holds the locations the game marks on the map, up to eight; each says whether it is your capital and whether you are there. Choosing multiple destinations is still unread. Enter on an honored guest opens the list to choose them.
 
 **Guests** (Enter on the planner's guests row): Enter includes or excludes a category or changes an honored guest; **Ctrl+Enter** removes an honored guest; Shift+V on a guest says why they will accept or not; Page Down, sort and filter; Escape goes back to the planner.
+
+**Intent** (Enter on its row, in the planner or in the ongoing activity): Enter chooses one; Shift+V reads what it does. If it needs a target, Enter on "Target" opens the list of characters, Ctrl+2 its filters and Enter chooses one. **Ctrl+Enter confirms**; Escape leaves without changes.
+
+**Ongoing activity** (Alt+A, or Enter on it in Shift+F9): state, time, phases, location and characters. Enter on "Your intent", "Guest list" or "Activity log" opens that window and Escape goes back; on the location, it moves the camera; on a character, it opens their sheet; in a hunt, on the success chance, it unfolds what it depends on. At the end, the conclusion is read with its effects; Escape closes it.
 
 ## Epidemics and situations
 

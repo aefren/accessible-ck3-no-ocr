@@ -319,13 +319,13 @@ class PlannerTests(unittest.TestCase):
         icons = parse(pn.icon_widgets())
         clicks = []
 
-        def icon(ident, name, selected=False):
+        def icon(ident, name, selected=False, capital=False, here=False):
             return {'Province': Obj(GetID=ident, GetBaronyNameExplicitlyNoTooltip=name),
                     'ActivityPlannerMapIcon': Obj(CanSelectDestination=True, IsSelectedDestination=selected,
                                                   GetProvinceTooltip=f'Tooltip de {name}',
-                                                  OnClick=None)}
+                                                  IsCapital=capital, IsCurrentLocation=here, OnClick=None)}
         e.values['aac_pn_stage'] = 'location'
-        found = [icon(12, 'Ailech'), icon(7, 'Derry', True), icon(12, 'Ailech')]
+        found = [icon(12, 'Ailech'), icon(7, 'Derry', True, capital=True, here=True), icon(12, 'Ailech')]
         for context in found:
             h.step(icons.children[1], context)
         self.assertEqual([e.values.get(f'aac_pn_li_{n}', '') for n in range(3)], ['12', '7', ''])
@@ -334,7 +334,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual([h.speak('_down') for _ in range(3)],
                          ['Cacería, cambiar tipo de actividad.', 'Selección del destino. Las ubicaciones entre las que puedes elegir se muestran en el mapa. destination_selection.',
                           'Ailech.'])
-        self.assertEqual(h.speak('_down'), 'Derry, elegido.')
+        self.assertEqual(h.speak('_down'), 'Derry, tu capital, donde estás, elegido.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Tooltip de Derry')
         h.press('_up')
         h.press('confirm')
@@ -351,7 +351,7 @@ class GenerationTests(unittest.TestCase):
         for prefix in ('aac_al_', 'aac_ah_open', 'aac_ai_open'):
             self.assertIn(prefix, text)
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.focus.startswith('activity')],
-                         ['activity_planner', 'activity_host', 'activity_invite', 'activity_list'])
+                         ['activity_intent', 'activity_log', 'activity_planner', 'activity_host', 'activity_invite', 'activity_ongoing', 'activity_list'])
 
 
 class OpenKeyTests(unittest.TestCase):

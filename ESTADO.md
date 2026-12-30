@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.22.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 30 de diciembre de 2026.
+Versión del mod: **0.24.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -114,10 +114,10 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 ### Personajes (F1)
 
 - **Probado**: la ficha de cualquier personaje: identidad, opinión hacia ti con su desglose, rasgos, habilidades, fe y cultura, familia y personas clave con los iconos de su retrato (rehén, con ganchos, heredero…), señorío y recursos, títulos, derechos, diplomacia, modificadores y muertes, y ubicación (rumbo y número de condados desde tu capital).
-- **Sin confirmar**: las memorias del personaje (sus recuerdos, con la opción de copiarlos al portapapeles).
+- **Probado en parte**: las memorias del personaje. Se leen con su fecha. Lo no probado: invertir el orden y copiarlas al portapapeles.
 - **Probado**: ir de una ficha a otra y volver a la anterior.
 - **Probado**: las casillas libres de la familia: buscar cónyuge, buscar concubina, educar a un vástago, ofrecer un pupilo o una tutela.
-- **Probado en parte**: el menú de vecinos del señorío: los gobernantes que rodean tu señorío, con su rumbo. Está **sin confirmar** la versión actual, que los separa por tierra y por mar y dice sus soldados y si están en guerra.
+- **Probado en parte**: el menú de vecinos del señorío: los gobernantes que rodean tu señorío, con su rumbo y sus soldados. Probados los vecinos por tierra. Está **sin confirmar** la lista por mar y el aviso de que están en guerra.
 - **Sin confirmar**: la vista detallada de Diplomacia.
 - **Probado en parte** (nuevo de 0.21.0): el inventario, propio y ajeno, y el detalle de un artefacto con su historia. Lo no probado: equipar, quitar y las acciones sobre un artefacto.
 - **Probado** (nuevo de 0.21.0): el linaje, con un solo personaje jugado.
@@ -133,12 +133,12 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 ### Tu señorío (F2) y el territorio
 
-- **Probado** en 1.20: el resumen, el dominio y los ingresos de Mi señorío. En 1.21 el desarrollo pasó a ser prosperidad y el dominio se agrupa por mercados; esa adaptación está **sin confirmar**.
+- **Probado** en 1.20: el resumen, el dominio y los ingresos de Mi señorío. En 1.21 el desarrollo pasó a ser prosperidad y el dominio se agrupa por mercados: también **probado**, salvo los ingresos desplegados.
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
 - **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Probado** en 1.13.1 (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V.
-- **Corregido en 0.16.4, sin confirmar**: la vista de condado decía como opinión popular actual el valor hacia el que tiende. Ahora dice los dos. La cultura, el rito y los modificadores pasan al Resumen. Nuevo en la misma vista: el tiempo que les queda a los modificadores, los efectos del nivel de opinión, control y prosperidad, y los desgloses del valor base, de cada bien producido y del botín. El desglose del impuesto sigue sin leerse.
+- **Probado en parte** (corregido en 0.16.4): la vista de condado decía como opinión popular actual el valor hacia el que tiende. Ahora dice los dos. La cultura, el rito y los modificadores pasan al Resumen. Nuevo en la misma vista: el tiempo que les queda a los modificadores, los efectos del nivel de opinión, control y prosperidad, y los desgloses del valor base, de cada bien producido y del botín. Probadas las dos opiniones, la cultura, el rito y los modificadores. El desglose del impuesto sigue sin leerse.
 - **Probado** (nuevo de 1.13.1): en la vista de condado, el tamaño del asentamiento y el mercado de la posesión (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones, e Intro sobre el nombre de la baronía, que en las capitales probadas abrió el título del condado (antes, Intro sobre la posesión seleccionada no hacía nada). **Sin confirmar**: el título que abre otra baronía, el camino de la posesión (la probada no tenía) y la **cola de construcción** (coma) con obras: obras activas y en cola, cancelarlas con Ctrl+Intro y la reserva. Abrirla sin obras está probado. Reordenar la cola necesita el ratón.
 - **Probado**: la vista de un título (ducado, reino, imperio): titular, vasallos, sucesión y pretendientes.
 - **Sin confirmar**: las acciones de la vista de título (crear, usurpar, destruir, hacer primario).
@@ -173,7 +173,8 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: el comercio (F5), desde el lado del gobernante: tus rutas con sus bienes, editarlas y eliminarlas, las rutas por encargo, tus mercados con sus necesidades sin cubrir y tus posesiones, y los mercaderes clientes (encargar una ruta con Ctrl+Intro). Como en el juego, F5 no se abre con un personaje sin tierras, salvo que sea mercader. **Sin confirmar** (nuevo de CK3 1.21.2): activar y desactivar las rutas automáticas con Intro. En modo de beneficio también se han implementado las rutas de beneficio y los encargos recibidos. La automatización puede ocultar los controles de planificación.
 - **Probado**: la ventana del encargo (mercado, bienes por categoría con su balance, opciones, efectos, respuesta, coste y envío con Ctrl+Intro). En la misma ventana, las opciones del monopolio y el nivel de peaje aún no se leen.
 - **Probado en parte**. Se leyeron el mercado, sus peajes, bienes, necesidades y vendedores. En el planificador se oyeron la longitud, las paradas, la capacidad y el beneficio. El jugador confirmó añadir mercados sin ratón y crear la ruta Bohemia–Moravia. La lista admite hasta 12 mercados del mapa. **Sin confirmar** los motivos de pestañas deshabilitadas, compradores, mejores comercios, quitar paradas, bienes recomendados, confirmar cambios de edición y Resultados de la ruta.
-- **Sin confirmar**: la lectura actual de cada cortesano en tres líneas (identidad, habilidades, casa y rasgos) y ordenar y filtrar cortesanos.
+- **Probado**: cada cortesano o invitado en tres líneas: identidad, habilidades, y casa y rasgos.
+- **Probado en parte** (nuevo de 0.24.0): reclutar a un invitado con Ctrl+Intro, el título al que tiene derecho, cuántos hay en la corte y el número de puestos. Lo no probado: «plebeyo» en quien no tiene casa, el número de prisioneros, el criterio de orden, y ordenar y filtrar cortesanos.
 - **Probado**: la intriga (F7): conjuras, anzuelos y secretos.
 - **Sin confirmar** (nuevo de 0.16.0): los puestos de agente de cada conjura tuya: ver quién los ocupa y qué aporta, invitar a alguien, retirarlo y activar la invitación automática.
 - **Probado**: las facciones (F8): unirse, abandonar, presentar exigencias y crear una facción.
@@ -185,7 +186,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado en parte** (nuevo de 0.15.0): conceder un puesto de la corte. Se leen los puestos con la aptitud y el salario, y Escape sale. Lo no probado: elegir uno y enviarlo.
 - **Sin confirmar** (nuevo de 0.15.0): revocar un título, conceder títulos, chantajear o exponer un secreto, y pedir un puesto en el consejo o en la corte.
 - **Probado**: concertar matrimonio: los candidatos, ordenar y filtrar, y enviar la propuesta.
-- **Sin confirmar**: el detalle completo de la propuesta de matrimonio (alianzas con su fuerza militar, descendencia y rasgos congénitos).
+- **Probado en parte**: el detalle completo de la propuesta de matrimonio. Se leen la descendencia, los rasgos congénitos y si no habrá alianza. Lo no probado: las alianzas con su fuerza militar.
 
 ### Sucesión, cuando muere tu gobernante
 
@@ -205,7 +206,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Sin confirmar**: responder a una invitación a una actividad.
 - **Probado** (corregido en 0.16.1): planear un festín y empezarlo. Antes, CK3 podía cerrarse al abrir el planificador.
 - **Probado en parte** (0.16.2): los eventos que salen durante una actividad (festín, cacería, gira, torneo, boda, funeral, carrera de carros…). En un festín se leen el título, la descripción, los protagonistas y las opciones. **Probado** en 0.16.3: elegir una opción ya no cierra CK3; se respondieron seis eventos del festín hasta el final.
-- **Sin lectura**: el resto de la ventana de una actividad en curso: su progreso, la conclusión, los invitados, el registro y el cambio de intención.
+- **Sin confirmar** (nuevo de 0.23.0): la ventana de una actividad en curso (Alt+A): estado, tiempo, fases, personajes, invitados, registro y conclusión con sus efectos; elegir o cambiar la intención; y la probabilidad de éxito y las recompensas de una cacería. No se leen las piezas propias de otras actividades, como torneos, giras o peregrinaciones, ni el progreso de una gran cacería nómada.
 - **Sin confirmar** (nuevo de 0.16.0): los invitados al planificar una actividad: incluir o excluir categorías, elegir a los invitados de honor y saber quién aceptará y cuánto tarda en llegar.
 - **Probado**. Se leen las situaciones en curso, fase actual, regiones y participantes. Faltan los catalizadores, las fases futuras y detalles propios de cada situación.
 - **Probado**: las pestes del señorío, cercanas y mundiales, con el detalle de cada brote y su nivel de infección.
@@ -222,14 +223,14 @@ Estas son las principales limitaciones de esta versión.
 
 1. **Mover ejércitos.** El mod no permite dar órdenes de marcha por teclado. Para los desplazamientos en guerra puedes usar los ejércitos automáticos. Los atajos originales para unir, dividir o detener siguen activos cuando el juego lo permite. Falta un recorrido accesible para seleccionar varios ejércitos y reorganizarlos.
 2. **Buscar en el mapa.** Los modos de mapa no se leen. Para llegar a un lugar puedes buscar su título (V), avanzar de vecino en vecino o abrirlo desde una ficha, una pista o tu señorío.
-3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda, puntos de reunión y la actividad en curso (Alt+A).
+3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), leyendas (L), árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda y puntos de reunión.
 4. **Interacciones con ventana propia**: conceder nombramientos, convertir en concubina, comenzar una facción de pretendiente y migrar. En la ventana común falta leer detalles de la conjura.
 5. **Algunas decisiones con ventana propia**: crear una orden sagrada, revocar el arriendo de una orden, y las que piden elegir un reino o un condado o una baronía de un título de tu señorío. La lista para elegir no se lee y el mod no avisa de ello.
 6. **Leyes de sucesión y tesoro**: cambiar la ley de sucesión del señorío, las leyes provinciales y el presupuesto del tesoro.
 7. **Fe y cultura**: hibridar o reformar una cultura, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
 8. **Corte real y artefactos**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente». No se puede colocar un artefacto en la corte, repararlo, reforjarlo, cambiarle el nombre ni consagrarlo.
 9. **Corte**: el puesto de consejo del cónyuge, que en 1.21 aparece en la lista de puestos, no se lee; por eso los puestos ya no dicen «1 de N».
-10. **Actividades**: la selección de varios destinos, la lista de invitados de una actividad ya empezada, la ventana de intención y el panel de viaje del planificador. Además, el lugar donde está tu personaje no aparece en la lista de lugares.
+10. **Actividades**: la selección de varios destinos y el panel de viaje del planificador. La lista de lugares tiene los que el juego marca en el mapa; los demás solo se eligen con el ratón.
 11. **Ejército**: los cambios de fase y el final de un combate no se anuncian solos; hay que recorrer la ventana.
 12. **Otros**: el diseñador de gobernantes, personalizar el retrato, multijugador, las categorías y preajustes de reglas, Empezar y Reglas de juego desde el Personaje de la semana, y los títulos eclesiásticos, órdenes sagradas y compañías de mercenarios en la vista de título.
 13. **Pestañas y ventanas sin lectura**. Configuración de mensajes (M, aunque Ctrl+2 sí lee el registro), ejércitos provinciales (F3), Títeres (F7) y Experiencia comercial (F5).

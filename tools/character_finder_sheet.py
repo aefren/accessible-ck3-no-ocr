@@ -29,7 +29,7 @@ import character_list_controls as controls
 import courtier_item
 import main_tab_sheet
 from gui_expr import num, tick
-from gui_source import apply_edits, parse
+from gui_source import apply_edits
 from pause_save_sheet import span
 from sheet_engine import Act, Category, Rows, Scalar, Sheet, Variant, sheet_options
 from shortcut_diagnostics import get, join, set_value
@@ -199,9 +199,9 @@ def relation_mirror() -> str:
 def adapt_window(source: str, session: str, filters: str, lists: str) -> str:
     adapted = main_tab_sheet.adapt_dialog(source, SHEET, ROOT, MARKERS, session)
     # Mientras se escribe, Escape solo termina la escritura.
-    adapted = once(adapted, CLOSE, f'{CLOSE}\n\t\t\t\tenabled = "[Not({EDITING})]"')
-    adapted = once(adapted, CLOSE, f'onclick = "[{LIST}.ClearPattern]"\n\t\t\t\t{CLOSE}')
-    adapted = once(adapted, 'window_character_filter = {', f'{PANEL} = {{')
+    adapted = controls.once(adapted, CLOSE, f'{CLOSE}\n\t\t\t\tenabled = "[Not({EDITING})]"')
+    adapted = controls.once(adapted, CLOSE, f'onclick = "[{LIST}.ClearPattern]"\n\t\t\t\t{CLOSE}')
+    adapted = controls.once(adapted, 'window_character_filter = {', f'{PANEL} = {{')
     block = main_tab_sheet.root_block(adapted, ROOT)
     edits = [(block.closing, block.closing, '\n' + watcher() + '\n')]
     show = next(state for state in block.children if state.kind == 'state' and state.get('name') == '_show')
@@ -209,46 +209,20 @@ def adapt_window(source: str, session: str, filters: str, lists: str) -> str:
     items = next(b for b in block.descendants() if b.kind == 'vbox_character_list')
     # Como «court_sort_options» en window_character.gui: el desplegable de orden se sustituye en su bloque.
     edits.append((items.closing, items.closing, f'\nblockoverride "sort_dropdown" {{ {SORT} = {{}} }}\n'))
-    return panel(filters) + sort_dropdown(lists) + apply_edits(adapted, edits)
-
-
-def once(source: str, old: str, new: str) -> str:
-    if source.count(old) != 1:
-        raise ValueError(f'Texto nativo no único: {old}')
-    return source.replace(old, new)
-
-
-def sort_dropdown(lists: str) -> str:
-    """Copia de «Ordenar por» que deja su criterio en una variable: solo su elemento activo lo sabe (CharacterListSortItem).
-
-    Conserva el nombre sort_options, por el que el juego lo llena. No hay función que elija un criterio.
-    """
-    start, end = span(lists, 'type dropdown_sort_characterlist = dropDown {')
-    own = once(lists[start:end], 'type dropdown_sort_characterlist = dropDown {', f'type {SORT} = dropDown {{')
-    if 'name = "sort_options"' not in own or own.count('text = "[CharacterListSortItem.GetName]"') != 2:
-        raise ValueError('Desplegable de orden no reconocido.')
-    active = parse(own).children[0]
-    active = next(b for b in active.children if b.kind == 'active_item').children[0]
-    mirror = tick('aac_fi_criterion', set_value(CRITERION, 'CharacterListSortItem.GetName'), '0.25')
-    own = apply_edits(own, [(active.closing, active.closing, f'''
-        widget = {{ name = aac_fi_criterion size = {{ 1 1 }} alwaystransparent = yes
-            {mirror}
-        }}
-''')])
-    return f'types AACFinderSort {{\n\t{own}\n}}\n'
+    return panel(filters) + controls.sort_dropdown(lists, SORT, 'AACFinderSort', CRITERION) + apply_edits(adapted, edits)
 
 
 def panel(filters: str) -> str:
     """Copia del panel de filtros común para el buscador; el archivo común no cambia."""
     start, end = span(filters, 'type window_character_filter = window {')
-    own = once(filters[start:end], 'type window_character_filter = window {', f'type {PANEL} = window {{')
-    own = once(own, 'editbox_search_field = {', f'editbox_search_field = {{\n\t\t\t\t\t\t\t\tvisible = "[{EDITING}]"')
-    own = once(own, 'oneditingfinished = "[CharacterSelectionList.FinishEdit]"',
+    own = controls.once(filters[start:end], 'type window_character_filter = window {', f'type {PANEL} = window {{')
+    own = controls.once(own, 'editbox_search_field = {', f'editbox_search_field = {{\n\t\t\t\t\t\t\t\tvisible = "[{EDITING}]"')
+    own = controls.once(own, 'oneditingfinished = "[CharacterSelectionList.FinishEdit]"',
                f'onreturnpressed = "[{END}]"\n\t\t\t\t\t\t\t\t\toneditingfinished = "[{END}]"')
     if 'focus_on_visible = yes' not in own or 'name = "text_filter"' not in own:
         raise ValueError('Campo de búsqueda no reconocido.')
     # El primero es el botón de cerrar de la cabecera del panel.
-    own = once(own, 'onclick = "[CharacterSelectionList.OnToggleFilters]"',
+    own = controls.once(own, 'onclick = "[CharacterSelectionList.OnToggleFilters]"',
                'onclick = "[CharacterSelectionList.OnToggleFilters]"\n\t\t\t\t\tenabled = no')
     return f'types AACFinder {{\n\t{own}\n}}\n'
 

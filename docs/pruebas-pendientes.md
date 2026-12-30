@@ -1,6 +1,6 @@
 # Pruebas pendientes en partida
 
-Actualizada el 30 de diciembre de 2026, para 0.22.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 31 de diciembre de 2026, para 0.24.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
 
 ## Muy fácil: Inicio y Fin (0.22.0)
 
@@ -13,13 +13,34 @@ En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe m
 - Menú principal: en «Menu», la semana y los DLC. Nueva partida: fechas, escenarios, personajes, Opciones, bienvenida del tutorial y ficha del personaje (Alt+V), también «Personajes relacionados».
 - Campo de texto (V o C): mientras se escribe, Inicio y Fin son del campo.
 
+## Muy fácil: la Corte completa (0.24.0)
+
+El recuento, reclutar a Áed y el número de puestos ya están probados. Falta, en F6:
+
+1. **Coste al reclutar**: Ctrl+2 y Mayús+V sobre un invitado. Si su línea dice «not available», Mayús+V debe decir también el motivo.
+2. **Sin casa**: la tercera línea de Ælfwald dice «Lowborn».
+3. **Orden**: Av Pág, «Sorted by» y el criterio; debajo, «Order ascending» o «descending».
+4. **Pestaña de prisioneros**: Ctrl+3 dice su número.
+
+## Fácil: un festín entero (0.23.0)
+
+Cuesta desde 25 de oro. Mayús+F9, «Feast», planificar.
+
+1. **Lugar**: si tu capital o el sitio donde estás tienen marca, dicen «your capital» o «where you are». Puede que no la tengan.
+2. **Intención**: Intro sobre «Intent». Recorrer las intenciones, Mayús+V, Escape. Volver a abrir, elegir una que diga «It needs a target», Intro sobre «Target», elegir a alguien y Ctrl+Intro.
+3. **Escape**: con la intención o los invitados abiertos, Escape vuelve al planificador y no lo cierra.
+4. **En curso**: después de empezar, Alt+A. Leer todo; abrir «Guest list» y «Activity log» y volver con Escape.
+5. **Evento**: al salir uno, se lee el evento y no la ventana. Al responderlo, se oye la ventana.
+6. **Conclusión**: debe anunciarse sola, con «Effects» y si lograste la intención. Escape la cierra.
+7. **Cacería**: igual, y además «Success Chance»: Intro despliega el desglose.
+
 ## Fácil: varios pasos, se puede cancelar o deshacer
 
 1. **Casilla vacía de otro personaje (0.21.2)**: en el inventario de Heinrich IV, Intro sobre una casilla vacía. Debe decir «Not available» y que Mayús+V lee el motivo; comprobar Mayús+V.
 2. **Convertirse, solo leer (0.21.0)**: abrir la vista de otra fe (Intro sobre la fe en la ficha de alguien de otra religión), categoría «Actions», «Convert to this faith». Leer y salir con Escape. **No pulsar Ctrl+Intro: convierte en el acto, sin confirmación y desde cualquier línea.**
 3. **Personalizar título (0.21.0)**: la ventana ya se leyó; falta escribir. En la vista de un título propio, «Customize the title». Intro sobre «Adjective», escribir e Intro. Ctrl+Intro: el juego debe pedir confirmación; Escape la cancela. Después, aceptar un cambio de verdad.
 4. **Invitados de una actividad (0.16.0)**: planear una, «Manage guests», elegir un invitado de honor. Se puede cancelar antes de empezar.
-5. **Actividad donde ya estás (0.16.1)**: elegir ese lugar y leer «Destination».
+5. **Actividad donde ya estás (0.16.1)**: elegir el lugar que dice «where you are» y leer «Destination».
 
 ## Medio: necesita preparar algo
 
@@ -35,7 +56,7 @@ En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe m
 ## Difícil: depende de la partida o tiene consecuencias
 
 14. **Añadir ley a un título (0.16.0 y 0.16.1)**: leer y Escape.
-15. **Puesto del consejo (0.15.0)**: desde las interacciones de un personaje.
+15. **Puesto del consejo (0.15.0)**: desde las interacciones de un personaje. Nombrarlo desde F4 ya está probado.
 16. **Artefacto ajeno con derecho (0.21.0)**: en el inventario, categoría de derechos, abrir uno y leer si se puede robar, declarar la guerra o retar a su dueño.
 17. **Destruir un artefacto (0.21.0)**: sin vuelta atrás. Al aceptar, el detalle debe cerrarse.
 18. **Chantaje (0.15.0)**: necesita conocer un secreto.
@@ -46,6 +67,21 @@ En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe m
 23. **Convertirse de verdad (0.21.0)**: necesita piedad y cambia la partida. Mejor en una copia guardada.
 
 ## Ya probado
+
+Sesión `f24674d8` (0.24.0), 36 minutos de partida:
+
+- **Corte (0.24.0)**: «Your Guests and courtiers: 16», «Court Positions 0», el derecho de Áed («Pressed Claim. Earldom of Breifne») y reclutarlo con Ctrl+Intro. Después, Caballeros lo da como «Your Knight».
+- **Ofrecer vasallaje**: elegir obligaciones bajas, leer el desglose de la respuesta y enviar. Áed VI de Ailech aceptó por carta y aparece como vasallo en F2 y F1.
+- **Matrimonio**: ficha de una candidata con Alt+V, filtros de alianza y de rasgos, detalle de la propuesta (linaje de los hijos, fertilidad, rasgo congénito, sin alianza) y envío. Énna se casó.
+- **Cambiar al administrador desde F4**: elegir a Áed VI, confirmar el despido del anterior y leer el cambio.
+- **Inventar un derecho sobre un condado**: el obispo recibió la tarea en Ulster, enfocado antes desde la ficha de su conde.
+- **Ruta por encargo desde Pistas**: elegir el vino, leer coste y efectos, y enviar.
+- **Mi señorío en 1.21**: dominio por mercados, prosperidad, control, opinión, posturas de los vasallos y sus contratos.
+- **Recuerdos**: los de Áed, con su fecha. Sin probar: invertir el orden y copiarlos.
+- **Vecinos por tierra**, con rumbo y soldados. Sin probar: por mar y en guerra.
+- **Barra lateral**: quitar personajes, y fijarlos desde el menú de interacciones. Fijar un condado desde su vista dice «Pinned to the sidebar».
+
+Sesiones anteriores:
 
 - **Artefactos sin código de color (0.21.2)**: el inventario de Heinrich IV dice «Reichskrone, Illustrious Headgear, equipped», sin números. También el detalle de «Pressed Narcissus» (sesión `3c199b67`).
 - **Inicio y Fin (0.21.1)**: F1 propia y ajena, inventario, linaje y detalle de artefacto (sesión `b917ea4a`).
@@ -70,8 +106,21 @@ En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe m
 - Resultado de una guerra y asedio.
 - Desbloquear una ventaja de estilo de vida desde F1, con su confirmación (sesión `aa76df20`).
 
+## Fallos vistos, sin corregir
+
+Todos de la sesión `f24674d8`, con 0.24.0. La causa sale de leer el código, sin probar aún un arreglo.
+
+1. **Pistas deja de responder** (17:31:02 UTC). Al encargar la ruta, la pista desapareció con el foco en ella y cuatro flechas no dijeron nada. Salida: Escape y Tab. El vigilante que recoloca el foco actúa tras Supr o al volver a Pistas, no si la pista desaparece después.
+2. **Condado tapado por el buscador de títulos** (17:17:16). Con V todavía abierto debajo de la ficha, Intro sobre «Location» abrió el condado, pero se siguió leyendo el buscador hasta pulsar Escape. La vista del título ya cierra el buscador en ese caso; la ficha no.
+3. **Retroceso en el menú de interacciones** (17:34:52). Cambia en silencio el personaje de la ficha que hay debajo. Al cerrar el menú apareció Áed en vez del jugador, y sus vecinos decían «None».
+4. **«Camera on…» llega tarde** (17:36:02). Ctrl+Intro sobre «Location», en una ficha abierta desde la barra lateral, mueve la cámara, pero solo lo dice al cerrar la barra: 4 segundos después en este caso.
+5. **Invitado en Caballeros**. Gospatric decía «Ctrl+Enter: Recruit to Court» sin indicar si se podía. Esa fila nunca dice «not available»; la de la Corte, sí.
+6. **Opción que no se puede elegir** (17:08:08). En «Offer Vassalage», «Religious Exemption» se lee sin «not available».
+7. **Ctrl+Mayús+Q desde una ficha** (17:35:28). No responde: la barra lateral solo se abre desde la campaña, y nada lo avisa.
+
 ## Visto y sin explicar
 
+- Tras cerrar Decisiones con F9, un Escape no dijo nada ni abrió el menú de pausa (17:32:48 UTC, 0.24.0, sesión `f24674d8`).
 - Ctrl+2 en F2: una vez tardó 7 s en hablar y otra no respondió (0.18.2, sesión `c6b42f47`).
 - Una pulsación de Ctrl+Arriba perdida y otra que avanzó dos nombres, con el buscador lento (0.18.2, sesión `c6b42f47`).
 - Dos Escape seguidos al abrir el buscador: el menú de pausa se abrió y tardó 11 s en hablar (0.18.1, sesión `2713e58b`).

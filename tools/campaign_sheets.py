@@ -461,6 +461,14 @@ SHEETS = (
     SheetSpec('character_finder', 'character_finder_sheet', 'aac_fi_', 'AACFI1', 'aac_character_finder_outbox',
               "GetVariableSystem.HasValue('aac_fi_open', 'yes')", 'maintab', 'character_finder_sheet', 'character_finder_sheet',
               'native-character-finder-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.23.0: intención y registro de una actividad. Como los invitados, se abren encima del planificador (la intención) y de la
+    # actividad en curso, que siguen abiertos debajo.
+    SheetSpec('activity_intent', 'activity_intent_sheet', 'aac_ii_', 'AACII1', 'aac_activity_intent_outbox',
+              "GetVariableSystem.HasValue('aac_ii_open', 'yes')", 'maintab', 'activity_intent_sheet', 'activity_intent_sheet',
+              'native-activity-intent-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
+    SheetSpec('activity_log', 'activity_log_sheet', 'aac_lo_', 'AACLO1', 'aac_activity_log_outbox',
+              "GetVariableSystem.HasValue('aac_lo_open', 'yes')", 'maintab', 'activity_log_sheet', 'activity_log_sheet',
+              'native-activity-log-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
     # 0.16.0: lista de invitados, encima del planificador (que cambia el modo de la interfaz y sigue abierto debajo).
     SheetSpec('guests', 'guests_sheet', 'aac_gu_', 'AACGU1', 'aac_guests_outbox',
               "GetVariableSystem.HasValue('aac_gu_open', 'yes')", 'maintab', 'guests_sheet', 'guests_sheet',
@@ -634,10 +642,6 @@ SHEETS = (
     SheetSpec('decisions', 'decisions_sheet', 'aac_dc_', 'AACO1', 'aac_decisions_outbox',
               "IsGameViewOpen('decisions')", 'maintab', 'decisions_sheet', 'decisions_sheet',
               'native-decisions-window/', yields=True, side=MAIN_TAB_SIDE),
-    # 0.7.15: Actividades (F9), pestaña principal derecha que el HUD consulta con IsGameViewOpen.
-    SheetSpec('activity_list', 'activity_list_sheet', 'aac_al_', 'AACAL1', 'aac_activity_list_outbox',
-              "IsGameViewOpen('activity_list_window')", 'maintab', 'activity_list_sheet', 'activity_list_sheet',
-              'native-activity-list-window/', yields=True, side=MAIN_TAB_SIDE),
     # 0.3.7: Facciones (F7) y Situaciones (tecla 0), vistas que el juego consulta en hud.gui.
     SheetSpec('factions', 'factions_sheet', 'aac_fa_', 'AACL1', 'aac_factions_outbox',
               "IsGameViewOpen('factions_window')", 'maintab', 'factions_sheet', 'factions_sheet',
@@ -657,6 +661,16 @@ SHEETS = (
     SheetSpec('wars', 'wars_sheet', 'aac_wl_', 'AACWL1', 'aac_wars_outbox',
               "GetVariableSystem.HasValue('aac_wl_open', 'yes')", 'maintab', 'wars_sheet', 'wars_sheet',
               'aac-wars-menu/', yields=True, side='any'),
+    # 0.23.0: actividad en curso y su conclusión (Alt+A). La abre el juego con cada evento y puede quedarse abierta: va detrás de
+    # las pestañas y vistas que el jugador abre con una tecla, y delante de Actividades, que la abre y sigue abierta debajo.
+    # Lado y clases sin comprobar con la sonda: se declaran todas, como la corte real, que es del mismo tipo.
+    SheetSpec('activity_ongoing', 'activity_ongoing_sheet', 'aac_ao_', 'AACAO1', 'aac_activity_ongoing_outbox',
+              "GetVariableSystem.HasValue('aac_ao_open', 'yes')", 'maintab', 'activity_ongoing_sheet', 'activity_ongoing_sheet',
+              'native-activity-window/', yields=True, side='any', gui_mode=True, classes=DECLARABLE),
+    # 0.7.15: Actividades (F9), pestaña principal derecha que el HUD consulta con IsGameViewOpen.
+    SheetSpec('activity_list', 'activity_list_sheet', 'aac_al_', 'AACAL1', 'aac_activity_list_outbox',
+              "IsGameViewOpen('activity_list_window')", 'maintab', 'activity_list_sheet', 'activity_list_sheet',
+              'native-activity-list-window/', yields=True, side=MAIN_TAB_SIDE),
     # 0.3.8: barra lateral (outliner). Siempre visible salvo con Q o una ventana derecha; la
     # hoja solo se abre con Ctrl+Mayús+Q (aac_ol_open) y va la última de su capa: F2…F8 la ocultan.
     SheetSpec('outliner', 'outliner_sheet', 'aac_ol_', 'AACBL1', 'aac_outliner_outbox',
@@ -716,7 +730,7 @@ FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('charac
                 ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'),
                 ('trade_planner', 'results'),
                 ('commander', 'filters'), ('designate_heir', 'filters'), ('scheme_agent', 'filters'), ('find_vassal', 'filters'),
-                ('tax_slot', 'filters'), ('guests', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'),
+                ('tax_slot', 'filters'), ('guests', 'filters'), ('activity_intent', 'filters'), ('character_finder', 'filters'), ('character_finder', 'finder'),
                 ('find_title', 'find_title'), ('inventory', 'artifacts'),
                 # 0.18.6: Inicio y Fin en Cargar partida; sin ceder, el Inicio nativo movía la cámara a la capital detrás del menú.
                 ('pause_load', 'load_window'))

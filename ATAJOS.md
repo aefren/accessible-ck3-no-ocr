@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.22.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 30 de diciembre de 2026.
+Versión del mod: **0.24.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 31 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -131,6 +131,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **F8**: facciones.
 - **F9**: decisiones.
 - **Mayús+F9 (mod)**: actividades. Pulsarla otra vez cierra la ventana.
+- **Alt+A**: tu actividad en curso, si la hay.
 - **Mayús+F2**: corte real.
 - **Ctrl+Alt+R**: creencias personales.
 - **P**: pestes.
@@ -138,7 +139,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
 - **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
-Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio), Alt+A (actividad en curso) y L (leyendas).
+Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración), Alt+G (colegio cardenalicio) y L (leyendas).
 
 ## Eventos
 
@@ -384,7 +385,7 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 
 **Consejo (F4)**: Intro sobre un puesto lo despliega (ficha, nombrar o cambiar consejero y sus tareas); Intro elige una tarea. En la lista de candidatos, Intro abre la ficha y **Ctrl+Intro asigna**. Ctrl+2 muestra el consejo de tu señor y Ctrl+3 el del señor principal cuando existe. Ocho tareas de condado usan el foco de Alt+X, entre ellas Inventar derechos e Integrar título. Las tareas de corte que requieren mapa y otras tareas de mapa no reconocidas siguen sin acceso.
 
-**Corte (F6)**: Intro sobre un puesto lo despliega (nombrar o sustituir, automatización y tareas). Al nombrar, Intro elige al candidato y **Ctrl+Intro nombra**. En «Tus cortesanos», las primeras filas son Invitar a Campeones e Invitar a pretendientes (Intro abre su detalle); Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
+**Corte (F6)**: Intro sobre un puesto lo despliega (nombrar o sustituir, automatización y tareas). Al nombrar, Intro elige al candidato y **Ctrl+Intro nombra**. En «Tus cortesanos», las primeras filas son Invitar a Campeones e Invitar a pretendientes (Intro abre su detalle) y cuántos invitados y cortesanos hay. Sobre un invitado, **Ctrl+Intro abre la interacción para reclutarlo** y Mayús+V dice el coste; en su ventana, otro Ctrl+Intro la envía. Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
 
 **Prisión (Ctrl+3 en F6)**. Las acciones colectivas del juego siguen activas. Alt+1 pide rescate, Alt+2 libera y **Alt+3 ejecuta**.
 
@@ -458,9 +459,13 @@ Se abre con Intro sobre Casa o Dinastía en la ficha F1.
 - **Invitaciones**: Ctrl+Intro sobre «Unirse» o «Rechazar invitación».
 - **Mayús+F9 otra vez**: cierra la ventana.
 
-**Planificador**: la primera fila es siempre «Dejar de planificar la actividad» (Intro sale). Intro elige el tipo, el lugar (sin ratón) y cada opción; Mayús+V lee su descripción; **Ctrl+Intro pulsa Confirmar o Empezar**. Se ofrecen hasta ocho lugares del mapa. La elección de varios destinos sigue sin lectura. Intro sobre un invitado de honor abre la lista para elegirlo.
+**Planificador**: la primera fila es siempre «Dejar de planificar la actividad» (Intro sale). Intro elige el tipo, el lugar (sin ratón) y cada opción; Mayús+V lee su descripción; **Ctrl+Intro pulsa Confirmar o Empezar**. Se ofrecen los lugares que el juego marca en el mapa, hasta ocho; cada uno dice si es tu capital y si estás allí. La elección de varios destinos sigue sin lectura. Intro sobre un invitado de honor abre la lista para elegirlo.
 
 **Invitados** (Intro sobre la fila de invitados del planificador): Intro incluye o excluye una categoría o cambia a un invitado de honor; **Ctrl+Intro** quita a un invitado de honor; Mayús+V sobre un invitado dice por qué aceptará o no; Av Pág, ordenar y filtrar; Escape vuelve al planificador.
+
+**Intención** (Intro sobre su fila, en el planificador o en la actividad en curso): Intro elige una; Mayús+V lee qué hace. Si pide un objetivo, Intro sobre «Objetivo» abre la lista de personajes, Ctrl+2 sus filtros e Intro elige a uno. **Ctrl+Intro confirma**; Escape sale sin cambiar nada.
+
+**Actividad en curso** (Alt+A, o Intro sobre ella en Mayús+F9): estado, tiempo, fases, lugar y personajes. Intro sobre «Tu intención», «Lista de invitados» o «Registro» abre esa ventana y Escape vuelve; sobre el lugar, mueve la cámara; sobre un personaje, abre su ficha; en una cacería, sobre la probabilidad de éxito, despliega de qué depende. Al terminar se lee la conclusión con sus efectos; Escape la cierra.
 
 ## Pestes y situaciones
 

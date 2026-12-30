@@ -77,7 +77,8 @@ class FinderTests(Base):
         h.e.values['aac_fi_cursor'] = 'people/0'
         self.assertEqual(self.speak(h), 'Persona 0, 28 años, Cortesano, salud buena, opinión +5.')
         self.assertEqual(self.speak(h, '_down'), 'Diplomacia 10, Marcial 8, Administración 19, Intriga 1, Saber 10, game_concept_prowess 3.')
-        self.assertEqual(self.speak(h, '_down'), 'Casa Carthaigh. Rasgos: Valiente. Reclamaciones: 1. Fe: católica. Cultura: irlandesa.')
+        self.assertEqual(self.speak(h, '_down'), 'Casa Carthaigh. Rasgos: Valiente. Reclamaciones: 1. Reclamación presionada. '
+                                           'Condado de Oriel. Fe: católica. Cultura: irlandesa.')
         self.assertTrue(self.speak(h, '_down').startswith('Persona 1, '))
         detail = self.speak(h, '_shift_v', IsShiftDown=True)
         self.assertIn('Opinión sobre ti: Amistad +10', detail)

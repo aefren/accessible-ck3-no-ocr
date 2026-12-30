@@ -21,7 +21,7 @@ import character_list
 import character_list_controls as controls
 import list_text
 from gui_expr import INDEX, ONE, YES, ZERO, num, years
-from sheet_engine import Category, NestedRows, Variant
+from sheet_engine import Act, Category, NestedRows, Variant
 from shortcut_diagnostics import get, join
 
 ITEM = 'CharacterListItem'
@@ -112,6 +112,19 @@ MORE_STATUS = (
 HEALTH = when('Not(Character.IsDeadAndValid)', text(', salud '), character_list.HEALTH_STATE)
 
 
+# 0.24.0: el botón redondo de la tarjeta (button_recruit_character), que solo se ve en los invitados. El nombre de la interacción
+# lo da el juego («Recruit to Court») y su tooltip dice el coste y lo que falta.
+RECRUIT = "'recruit_guest_interaction'"
+RECRUITABLE = f'Character.IsPlayerInteractionShown({RECRUIT})'
+RECRUIT_VALID = f'Character.IsPlayerInteractionValid({RECRUIT})'
+RECRUIT_TOOLTIP = f'Character.GetPlayerInteractionTooltip({RECRUIT})'
+RECRUIT_ACT = Act(f'Character.OpenPlayerInteraction({RECRUIT})', enabled=f'And({RECRUITABLE}, {RECRUIT_VALID})',
+                  reason=f"Select_CString({RECRUITABLE}, {RECRUIT_TOOLTIP}, 'Solo se puede reclutar a los invitados.')", reread=False)
+RECRUIT_LABEL = when(RECRUITABLE, text('. Ctrl+Intro: '), f'Character.GetPlayerInteractionName({RECRUIT})',
+                     f"Select_CString({RECRUIT_VALID}, '', ', no disponible')")
+RECRUIT_DETAIL = when(RECRUITABLE, text('. '), RECRUIT_TOOLTIP)
+
+
 def line_one(owner: str, guest: bool = False, everyone: bool = False) -> str:
     """«Sétna, 35 años, Tu invitado, opinión -10, rehén»: lo que rodea al nombre en la tarjeta.
 
@@ -128,7 +141,7 @@ def line_one(owner: str, guest: bool = False, everyone: bool = False) -> str:
     if everyone:
         return join(parts + labels(MORE_STATUS))
     parts += [when(LEAVES, text('. Quiere abandonar la corte')), when(NO_GUARDIAN, text('. '), "Localize('COURT_WINDOW_NO_GUARDIAN')")]
-    return join(parts)
+    return join(parts + ([RECRUIT_LABEL] if guest else []))
 
 
 def portrait(skip: tuple[str, ...] = ()) -> list[str]:
@@ -168,14 +181,14 @@ def portrait_detail() -> list[str]:
     return parts + status_tooltips()
 
 
-def detail_one(everyone: bool = False) -> str:
+def detail_one(everyone: bool = False, guest: bool = False) -> str:
     """Mayús+V: relación completa, opinión desglosada, tooltip de cada icono, aviso de salida y «sin tutor»."""
     parts = portrait_detail()
     if everyone:
         return join(parts + tooltips(MORE_STATUS) + [when('Not(Character.IsDeadAndValid)', text('. '), character_list.HEALTH_DETAIL)])
     parts += [when(LEAVES, text('. '), 'Character.GetCourtierLeaveDescription'),
               when(NO_GUARDIAN, text('. '), "Localize('COURT_WINDOW_NO_GUARDIAN_TOOLTIP')")]
-    return join(parts)
+    return join(parts + ([RECRUIT_DETAIL] if guest else []))
 
 
 def skill(name: str) -> str:
@@ -199,6 +212,8 @@ def detail_two() -> str:
     return join(parts)
 
 
+# 0.24.0: sin dinastía la tarjeta dibuja el escudo de los plebeyos (coa_house_lowborn_widget).
+LOWBORN = join(["Localize('LOWBORN')", text('. ')])
 HOUSE_NAME = join([text('Casa '), 'Character.GetHouse.GetBaseNameNoTooltip', text('. ')])
 # La relación entre casas (GetHouseRelationWith) no se lee aquí: Select_CString no cortocircuita y sin relación daría un nulo.
 HOUSE_DETAIL = join([
@@ -206,7 +221,9 @@ HOUSE_DETAIL = join([
     when('Character.IsHouseHead', text(', cabeza de la casa')),
     when('And(Character.GetHouse.IsPlayerMember, Character.IsLocalPlayer)', text('. Es tu casa')),
     text('. ')])
-CLAIMS = when(f'{ITEM}.HasTitleItems', text('. Reclamaciones: '), num(f'{ITEM}.GetTitleItemCount'))
+# 0.24.0: la tarjeta dibuja el escudo del título reclamado y el icono de su tipo: ListTitleItems dice las dos cosas («Pressed Claim.
+# Earldom of Breifne», sesión f50558f5). Antes solo se oían con Mayús+V.
+CLAIMS = when(f'{ITEM}.HasTitleItems', text('. Reclamaciones: '), num(f'{ITEM}.GetTitleItemCount'), text('. '), f'{ITEM}.ListTitleItems')
 CLAIMS_DETAIL = when(f'{ITEM}.HasTitleItems', text('. '), f'{ITEM}.ListTitleItems')
 FAITH_CULTURE = join([text('. Fe: '), 'Character.GetRite.GetAdjectiveNoTooltip', text('. Cultura: '),
                       'Character.GetCulture.GetNameNoTooltip'])
@@ -230,7 +247,8 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
 
     `prefix` es el del lector de rasgos (uno por hoja) y `owner` el personaje con el que se compara la relación
     (CharacterWindow.GetCourtOwner en F1, GetPlayer en la Corte: run 71ff5cda). `everyone`: la lista del buscador (line_one), con
-    Destreza, que su Mayús+V ya decía en 0.17.0.
+    Destreza, que su Mayús+V ya decía en 0.17.0. 0.24.0: con `guest`, Ctrl+Intro recluta al invitado desde cualquiera de sus tres
+    líneas (la tarjeta de F1 quita ese botón, blockoverride "action_buttons" {}).
     """
     trait_owner = join([get('aac_generation'), "'/'", CHARACTER_ID, "'/'", f'IntToString(GetDataModelSize({TRAITS}))'])
     settled = list_text.settled(prefix, trait_owner)
@@ -245,8 +263,8 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
                 join([HOUSE_NAME, traits, CLAIMS, FAITH_CULTURE]),
                 join([HOUSE_DETAIL, traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
         Variant(f'And({LINE_THREE}, And(Not(Character.HasDynasty), {settled}))',
-                join([traits, CLAIMS, FAITH_CULTURE]),
-                join([traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
+                join([LOWBORN, traits, CLAIMS, FAITH_CULTURE]),
+                join([LOWBORN, traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
     )
 
     def readers(sheet) -> str:
@@ -254,9 +272,10 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
                    f"Concatenate('{key}/', Concatenate({get(sheet.v(key + '_g'))}, '/1'))))")
         return list_text.reader(prefix, TRAITS, trait_owner, focused, TRAIT_COLUMNS, include='Trait.IsValid')
 
-    segment = NestedRows(key, model, line_one(owner, guest, everyone), LINES, detail=detail_one(everyone), context=character_list.ROW_CONTEXT,
+    segment = NestedRows(key, model, line_one(owner, guest, everyone), LINES, detail=detail_one(everyone, guest), context=character_list.ROW_CONTEXT,
                          child_context=character_list.ROW_CONTEXT, person=True, child_variants=lines, numbered=False,
-                         unfolded=readers, available=available, leaps=True)
+                         unfolded=readers, available=available, leaps=True, ctrl=(RECRUIT_ACT,) if guest else (),
+                         child_ctrl=(RECRUIT_ACT,) if guest else ())
     return segment, list_text.names(prefix, TRAIT_COLUMNS)
 
 
@@ -269,8 +288,9 @@ COURT_FILTERS = ('adult_filter', 'claim_filter', 'hostage_filter', 'religion_fil
                  'married_filter', 'gender_filter', 'health_filter', 'inspiration_filter', 'tutor_filter', 'dynasty_filter')
 
 
-def list_controls(key: str, model: str, filter_keys: tuple[str, ...], tab: str, prefix: str) -> Category:
+def list_controls(key: str, model: str, filter_keys: tuple[str, ...], tab: str, prefix: str,
+                  criterion: str | None = None) -> Category:
     """«Ordenar y filtrar»: tras la lista de cortesanos (Av Pág), para no interponerse entre la pestaña y sus personajes."""
     return Category(key, "'Ordenar y filtrar cortesanos'",
-                    (*controls.sorting(model), *controls.filters(model, filter_keys, prefix), controls.reset_filters(model)),
+                    (*controls.sorting(model, criterion), *controls.filters(model, filter_keys, prefix), controls.reset_filters(model)),
                     tab=tab, edges=True, reset=controls.reset_key(model))

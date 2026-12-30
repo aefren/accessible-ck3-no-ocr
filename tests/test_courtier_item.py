@@ -7,8 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'companion')]
 import court_sheet as ct  # noqa: E402
 import courtier_item  # noqa: E402
+from gui_source import parse  # noqa: E402
 from sheet_harness import Obj, number  # noqa: E402
-from test_main_tab_sheets import environment, harness, person, player  # noqa: E402
+from test_main_tab_sheets import GAME, environment, harness, person, player  # noqa: E402
 
 PREFIX = 'aac_ct_cr'
 SKILL_NAMES = ('Diplomacia', 'Marcial', 'Administración', 'Intriga', 'Saber')
@@ -37,6 +38,8 @@ def courtier(name, ident, **values):
                 GetCulture=Obj(GetNameNoTooltip='irlandesa', GetEthos=Obj(GetNameNoTooltip='Comunitario'),
                                GetHeritage=Obj(GetNameNoTooltip='Celta'), GetLanguage=Obj(GetNameNoTooltip='Gaélico'),
                                GetMartial=Obj(GetNameNoTooltip='Guerreros')),
+                IsPlayerInteractionShown=lambda key: False, IsPlayerInteractionValid=lambda key: False,
+                GetPlayerInteractionName=lambda key: 'Reclutar en la corte', GetPlayerInteractionTooltip=lambda key: 'Coste: 50 de oro',
                 GetImprisonedBy=Obj(GetUINameNoTooltip=''), GetPrimaryTitle=Obj(GetNameNoTooltip=''),
                 GetOpinionHeadingText=lambda other: 'Opinión sobre ti:', GetOpinionBreakdownText=lambda other: 'Amistad +10',
                 GetHostageTooltip='Rehén de otra corte', PunishmentTooltip='', HookTooltip='', GetPowerfulVassalTooltip='',
@@ -49,7 +52,7 @@ def item(character, traits=(), claims=0, skills=(10, 8, 19, 1, 10)):
     names = dict(zip(('Diplomacy', 'Martial', 'Stewardship', 'Intrigue', 'Learning'), zip(SKILL_NAMES, skills)))
     values = {f'Get{key}Skill': skill(*pair) for key, pair in names.items()}
     return Obj(GetCharacter=character, GetText=lambda key: '', GetTraits=list(traits), HasTitleItems=bool(claims),
-               GetTitleItemCount=claims, ListTitleItems='Condado de Oriel', **values)
+               GetTitleItemCount=claims, ListTitleItems='Reclamación presionada. Condado de Oriel', **values)
 
 
 class CourtierTests(unittest.TestCase):
@@ -59,17 +62,22 @@ class CourtierTests(unittest.TestCase):
                     **{f"GetDecisionWithKey('{key}')": 'Decision' for key in ('invite_knights_decision', 'invite_claimants_decision')}}
 
     def setUp(self):
-        self.opened = []
+        self.opened, self.recruited, self.affordable = [], [], True
         self.sethna = courtier('Sétna', 5, GetOpinionOf=lambda other: -10, GetRelationToString=lambda other: 'Tu invitado',
-                                IsGuest=True, GetRelationAndGuestDesc='Tu invitado, busca un puesto de caballero')
+                                IsGuest=True, GetRelationAndGuestDesc='Tu invitado, busca un puesto de caballero',
+                                IsPlayerInteractionShown=lambda key: key == 'recruit_guest_interaction',
+                                IsPlayerInteractionValid=lambda key: self.affordable,
+                                OpenPlayerInteraction=lambda key: self.recruited.append((key, 'Sétna')))
         self.ronchu = courtier('Rónchú', 6, IsHostage=True, GetRelationToString=lambda other: 'Rehén', CourtierWantsToLeaveCourt=True,
                                IsAdult=False, HasGuardian=False, HasDynasty=False)
         owner = Obj(Custom=lambda key: {'GetCourtierPlural': 'cortesanos', 'GetCourtPositionPlural': 'puestos',
-                                        'GetNoGuestsOrNot': 'No hay cortesanos'}[key])
+                                        'GetNoGuestsOrNot': 'No hay cortesanos'}[key],
+                    GetEmployedCourtPositions=[])
         self.court = [item(self.sethna, [trait('Valiente', 'Pierde menos estrés'), trait('Codicioso', 'Quiere oro')], claims=1),
                       item(self.ronchu)]
         self.window = Obj(IsShowPositions=False, IsShowCourt=True, IsShowPrison=False, GetCourtOwner=owner,
-                          GetCourt=Obj(GetList=self.court),
+                          # Sin recuento (GetTotalNumber 0) la pestaña empieza por los cortesanos: el rótulo tiene su prueba.
+                          GetCourt=Obj(GetList=self.court, IsBuildingList=False, GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True),
                           GetPrisoners=Obj(GetList=[], GetTotalNumber=0),
                           AccessCourtPositionWindow=Obj(GetCourtOrCouncilPositionItems=[], GetDeniedCourtPositions=[], HasEmployedPositions=False))
         heir = person('Otro', 99)
@@ -99,13 +107,15 @@ class CourtierTests(unittest.TestCase):
 
     def test_three_lines_per_courtier_in_the_order_of_the_window(self):
         self.h.claim()
-        self.assertEqual(self.speak(), 'Pestaña Tus cortesanos. Sétna, 28 años, Tu invitado, busca un puesto de caballero, opinión -10.')
+        self.assertEqual(self.speak(), 'Pestaña Tus cortesanos. Sétna, 28 años, Tu invitado, busca un puesto de caballero, opinión -10. '
+                                       'Ctrl+Intro: Reclutar en la corte.')
         self.assertEqual(self.speak('_down'), 'Diplomacia 10, Marcial 8, Administración 19, Intriga 1, Saber 10.')
-        self.assertEqual(self.speak('_down'), 'Casa Carthaigh. Rasgos: Valiente, Codicioso. Reclamaciones: 1. Fe: católica. Cultura: irlandesa.')
+        self.assertEqual(self.speak('_down'), 'Casa Carthaigh. Rasgos: Valiente, Codicioso. Reclamaciones: 1. '
+                                             'Reclamación presionada. Condado de Oriel. Fe: católica. Cultura: irlandesa.')
         # Rehén sin dinastía, aviso de salida y sin tutor (niño): todo en la primera línea.
         self.assertEqual(self.speak('_down'), 'Rónchú, 28 años, Rehén, opinión +5, rehén. Quiere abandonar la corte. COURT_WINDOW_NO_GUARDIAN.')
         self.assertEqual(self.speak('_down'), 'Diplomacia 10, Marcial 8, Administración 19, Intriga 1, Saber 10.')
-        self.assertEqual(self.speak('_down'), 'Rasgos: ninguno. Fe: católica. Cultura: irlandesa.')
+        self.assertEqual(self.speak('_down'), 'LOWBORN. Rasgos: ninguno. Fe: católica. Cultura: irlandesa.')
         self.assertEqual(self.speak('_up'), 'Diplomacia 10, Marcial 8, Administración 19, Intriga 1, Saber 10.')
 
     def test_control_arrows_jump_between_courtiers(self):
@@ -121,7 +131,7 @@ class CourtierTests(unittest.TestCase):
         self.h.claim()
         self.speak()
         line_one = self.speak('_shift_v', IsShiftDown=True)
-        self.assertEqual(line_one, 'Cortesano tuyo. Opinión sobre ti: Amistad +10')
+        self.assertEqual(line_one, 'Cortesano tuyo. Opinión sobre ti: Amistad +10. Coste: 50 de oro')
         self.speak('_down', IsShiftDown=False)
         line_two = self.speak('_shift_v', IsShiftDown=True)
         self.assertEqual(line_two, 'Diplomacia 10: Base de Diplomacia. Efectos: Efecto de Diplomacia. '
@@ -131,7 +141,8 @@ class CourtierTests(unittest.TestCase):
                                    'Saber 10: Base de Saber. Efectos: Efecto de Saber')
         self.speak('_down', IsShiftDown=False)
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True),
-                         'Carthaigh. Rasgos: Valiente. Pierde menos estrés. Codicioso. Quiere oro. Condado de Oriel. Rito católico. '
+                         'Carthaigh. Rasgos: Valiente. Pierde menos estrés. Codicioso. Quiere oro. '
+                         'Reclamación presionada. Condado de Oriel. Rito católico. '
                          'Rito principal de fe católica. Cabeza del rito: Papa Pío. Ritos de la Iglesia. Cultura: irlandesa. '
                          'Etos: Comunitario. Herencia: Celta. Idioma: Gaélico. Tradición marcial: Guerreros')
 
@@ -139,10 +150,11 @@ class CourtierTests(unittest.TestCase):
         self.sethna.__dict__.update(IsTraveling=True, IsImprisoned=True, GetImprisonedBy=Obj(GetUINameNoTooltip='Muirchertach'),
                                     ShouldShowDreadEffectIcon=True)
         self.h.claim()
-        self.assertEqual(self.speak(), 'Pestaña Tus cortesanos. Sétna, 28 años, Tu invitado, busca un puesto de caballero, opinión -10, viajando, encarcelado, temor.')
+        self.assertEqual(self.speak(), 'Pestaña Tus cortesanos. Sétna, 28 años, Tu invitado, busca un puesto de caballero, opinión -10, viajando, encarcelado, temor. '
+                                       'Ctrl+Intro: Reclutar en la corte.')
         detail = self.speak('_shift_v', IsShiftDown=True)
         self.assertEqual(detail, 'Cortesano tuyo. Opinión sobre ti: Amistad +10. Viajando: está de viaje. '
-                                 'Encarcelado por Muirchertach. Temor +5')
+                                 'Encarcelado por Muirchertach. Temor +5. Coste: 50 de oro')
 
     def test_intro_opens_the_sheet_from_any_line(self):
         self.h.claim()
@@ -178,7 +190,7 @@ class CourtierTests(unittest.TestCase):
         category = ct.CATEGORIES[keys.index('courtiers_sort')]
         self.assertEqual(category.tab, 'court')
         names = [s.key for s in category.segments]
-        self.assertEqual(names[:6], ['sort_reverse', 'sort_diplomacy', 'sort_martial', 'sort_stewardship', 'sort_intrigue',
+        self.assertEqual(names[:7], ['sort_by', 'sort_reverse', 'sort_diplomacy', 'sort_martial', 'sort_stewardship', 'sort_intrigue',
                                      'sort_learning'])
         self.assertEqual([n for n in names if n.startswith('filter_')], ['filter_' + k for k in courtier_item.COURT_FILTERS])
         self.assertEqual(names[-1], 'reset_filters')
@@ -209,6 +221,61 @@ class CourtierTests(unittest.TestCase):
         self.h.e.values['aac_campaign_focus'] = 'campaign'
         self.h.claim()
         self.assertTrue(self.speak().startswith('Pestaña Tus cortesanos. Sétna'))
+
+    def test_control_enter_recruits_a_guest_from_any_line(self):
+        """0.24.0: el botón redondo de la tarjeta; un cortesano no lo tiene y se dice."""
+        h = self.h
+        h.claim()
+        self.speak()
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.speak('_down', IsCtrlDown=False)
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(self.recruited, [('recruit_guest_interaction', 'Sétna')] * 2)
+        self.affordable = False
+        self.assertTrue(self.speak('_up', IsCtrlDown=False).endswith('Ctrl+Intro: Reclutar en la corte, no disponible.'))
+        h.press('_ctrl_return', IsCtrlDown=True)
+        self.assertEqual(h.announce(), 'Coste: 50 de oro.')
+        self.speak('_ctrl_down')
+        h.press('_ctrl_return')
+        self.assertEqual(h.announce(), 'Solo se puede reclutar a los invitados.')
+        self.assertEqual(len(self.recruited), 2)
+
+    def test_only_the_court_window_offers_to_recruit(self):
+        """La tarjeta de F1 quita el botón (blockoverride "action_buttons" {}) y la del buscador no lo tiene."""
+        import character_finder_sheet
+        import character_sheet
+        for sheet, key, expected in ((ct.SHEET, 'courtier_rows', 1), (character_sheet.SHEET, 'court_rows', 0),
+                                     (character_finder_sheet.SHEET, 'people', 0)):
+            rows = next(s for s in sheet.segments if s.key == key)
+            self.assertEqual((len(rows.ctrl), len(rows.child_ctrl)), (expected, expected), key)
+
+    def test_heading_counts_the_court_and_warns_about_filters(self):
+        h, court = self.h, self.window.GetCourt
+        government = 'feudal_government'
+        h.e.environment.update(IsLandlessAdventurer=lambda who: False)
+        h.e.environment['GetPlayer'].GetGovernment = Obj(IsType=lambda key: key == government)
+        court.GetTotalNumber = court.NumberOfShownCharacters = 16
+        h.claim()
+        self.assertEqual(self.speak(), 'Pestaña Tus cortesanos. Tus invitados y cortesanos: 16.')
+        court.NumberOfShownCharacters, court.IsAllDefault = 0, False
+        heading = lambda: h.evaluate(ct.HEADING.text)
+        self.assertEqual(heading(), 'Tus invitados y cortesanos: 0 de 16. CHARACTER_FINDER_FILTER_SET')
+        government = 'merchant_government'
+        self.assertTrue(heading().startswith('Tus cortesanos: 0 de 16'))
+        court.IsBuildingList = True
+        self.assertFalse(h.evaluate(ct.HEADING.available))
+
+    def test_sort_criterion_is_mirrored_in_the_window_dropdown(self):
+        source, lists = ((GAME / name).read_text(encoding='utf-8-sig') for name in (ct.SOURCE, ct.LISTS))
+        adapted = ct.adapt_window(source, 'test', lists)
+        self.assertEqual(adapted.count('name = aac_ct_criterion '), 1)
+        self.assertIn('type aac_court_sort = dropDown {', adapted)
+        used = next(b for b in parse(adapted).descendants() if b.kind == 'aac_court_sort')
+        self.assertEqual(used.get('name'), 'court_sort_options')
+        self.assertNotIn('dropdown_sort_characterlist = {', adapted)
+        self.h.e.values['aac_ct_criterion'] = 'Rehén'
+        row = next(s for s in ct.SHEET.segments if s.key == 'sort_by')
+        self.assertEqual(self.h.evaluate(row.text), 'Ordenado por: Rehén')
 
     def test_one_reader_per_sheet_with_its_own_prefix(self):
         self.assertIn(f'{PREFIX}_state', ct.VARIABLES)

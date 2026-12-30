@@ -22,6 +22,10 @@ abre su detalle, ya accesible).
 Las acciones en masa de la Prisión (Alt+1 rescate, Alt+2 liberación, Alt+3
 ejecución, heredadas de hbox_mass_prison_actions) se anuncian, no se desactivan
 (NativeKey, decisión del jugador): la primera fila de la pestaña las recuerda.
+
+0.24.0 (captura del jugador, 31 de diciembre de 2026: «El mod debe anunciar todo lo que se ve»): los números de
+las pestañas, el rótulo de la lista con su recuento, el criterio de «Ordenar por», el botón de reclutar de cada
+invitado (Ctrl+Intro), el título que reclama y si es plebeyo (docs/corte-completa-0.24.0.md).
 """
 from __future__ import annotations
 
@@ -31,7 +35,7 @@ import campaign_sheets
 import character_list_controls as controls
 import courtier_item
 import main_tab_sheet
-from gui_expr import INDEX, chain, signed
+from gui_expr import INDEX, chain, num, signed
 from sheet_engine import Act, Category, NativeKey, NestedRows, RowAction, Rows, Scalar, Sheet, Tab, sheet_options
 from shortcut_diagnostics import join
 
@@ -48,10 +52,13 @@ EMPTY_COURT = (f"Select_CString(IsLandlessAdventurer(GetPlayer), "
                + join(["'No hay invitados ni '", COURT_PEOPLE,
                        "'. Con el tiempo llegarán más. También puedes usar las decisiones para invitar a alguien.'"]) + ')')
 # COURT_WINDOW_COURT_POSITIONS y COURT_WINDOW_YOUR_COURTIERS usan CourtWindow: se arman con sus getters.
+# 0.24.0: Puestos y Prisioneros llevan su número en la pestaña (extra_info), con las mismas expresiones.
+POSITION_COUNT = num(f'GetDataModelSize({OWNER}.GetEmployedCourtPositions)')
+PRISONER_COUNT = num('CourtWindow.GetPrisoners.GetTotalNumber')
 TABS = (
-    Tab('positions', 'CourtWindow.IsShowPositions', f"{OWNER}.Custom('GetCourtPositionPlural')"),
+    Tab('positions', 'CourtWindow.IsShowPositions', join([f"{OWNER}.Custom('GetCourtPositionPlural')", "' '", POSITION_COUNT])),
     Tab('court', 'CourtWindow.IsShowCourt', join(["'Tus '", COURT_PEOPLE])),
-    Tab('prison', 'CourtWindow.IsShowPrison', "Localize('INTRIGUE_WINDOW_PRISONERS')"),
+    Tab('prison', 'CourtWindow.IsShowPrison', join(["Localize('INTRIGUE_WINDOW_PRISONERS')", "' '", PRISONER_COUNT])),
 )
 ACTIONS = (('ransom', 'sub_tab_1', 'MASS_PRISONER_ACTION_RANSOM'), ('release', 'sub_tab_2', 'MASS_PRISONER_ACTION_RELEASE'),
            ('execute', 'sub_tab_3', 'MASS_PRISONER_ACTION_EXECUTE'))
@@ -75,6 +82,19 @@ def invite(key: str) -> Scalar:
 
 
 INVITES = (invite('invite_knights_decision'), invite('invite_claimants_decision'))
+# 0.24.0: el rótulo de la lista (COUNCIL_WINDOW_GUESTS_AND_COURTIERS), el recuento de su pie (CHARACTER_FINDER_COUNT) y su aviso de
+# filtros cambiados. GetGuestsOrNot vuelve a pedir CourtWindow, como GetNoGuestsOrNot: se arma con sus tres casos. Con un filtro que
+# no deja a nadie sigue ahí («0 de 16»), para que no parezca una corte vacía.
+COURT = 'CourtWindow.GetCourt'
+NO_GUESTS = "Or(IsLandlessAdventurer(GetPlayer), GetPlayer.GetGovernment.IsType('merchant_government'))"
+SHOWN, TOTAL = f'{COURT}.NumberOfShownCharacters', f'{COURT}.GetTotalNumber'
+HEADING = Scalar(
+    'court_count', join([f"Select_CString({NO_GUESTS}, 'Tus ', 'Tus invitados y ')", COURT_PEOPLE, "': '",
+                         f"Select_CString(LessThan_int32({SHOWN}, {TOTAL}), Concatenate({num(SHOWN)}, ' de '), '')", num(TOTAL),
+                         f"Select_CString({COURT}.IsAllDefault, '', Concatenate('. ', Localize('CHARACTER_FINDER_FILTER_SET')))"]),
+    f"And(Not({COURT}.IsBuildingList), GreaterThan_int32({TOTAL}, '(int32)0'))")
+SORT, CRITERION = 'aac_court_sort', 'aac_ct_criterion'   # el desplegable «Ordenar por» y el espejo de su criterio
+LISTS = 'game/gui/shared/lists.gui'
 # Fila de prisionero: nombre, tipo de prisión y tiempo preso (textos de la fila nativa).
 PRISONER = join(['Character.GetUINameNoTooltip', "', '", "CharacterListItem.GetText('tooltip')", "', '",
                  "CharacterListItem.GetText('imprisoned_time')"])
@@ -147,8 +167,8 @@ RECRUIT = Scalar('recruit', f'{RECRUIT_DECISION}.GetTitleForPlayer', f'{RECRUIT_
                  action=Act(f"OpenGameViewData('decision_detail', {RECRUIT_DECISION}.Self)", reread=False))
 CATEGORIES = (
     Category('positions', TABS[0].label, (COURT_POSITIONS, DENIED, SALARIES, RECRUIT), empty="'Ninguno.'", tab='positions'),
-    Category('courtiers', TABS[1].label, (*INVITES, COURTIER_ROWS), empty=EMPTY_COURT, tab='court'),
-    courtier_item.list_controls('courtiers_sort', 'CourtWindow.GetCourt', courtier_item.COURT_FILTERS, 'court', SPEC.prefix),
+    Category('courtiers', TABS[1].label, (*INVITES, HEADING, COURTIER_ROWS), empty=EMPTY_COURT, tab='court'),
+    courtier_item.list_controls('courtiers_sort', 'CourtWindow.GetCourt', courtier_item.COURT_FILTERS, 'court', SPEC.prefix, CRITERION),
     Category('prisoners', TABS[2].label, (
         Scalar('mass', MASS, "GreaterThan_int32(CourtWindow.GetPrisoners.GetTotalNumber, '(int32)0')", MASS_DETAIL),
         Rows('prisoner_rows', 'CourtWindow.GetPrisoners.GetList', PRISONER, PEOPLE, 'CharacterListItem.GetCharacter', True),
@@ -158,18 +178,29 @@ SHEET = Sheet(
     **sheet_options(SPEC), root='CourtWindow', root_widget='aac_court_sheet', identity='UIntToString(GetPlayer.GetID)',
     categories=CATEGORIES, tabs=TABS, fixed_count=0, notices=NOTICES, native_keys=NATIVE_KEYS)
 VARIABLES = (SHEET.variables() + tuple(f'aac_ct_fold_{n}' for n in range(FOLDS)) + COURT_VARIABLES +
-             (controls.open_variable(SPEC.prefix),))
+             (controls.open_variable(SPEC.prefix), CRITERION))
 MARKERS = ('CourtWindow.IsShowPositions', 'CourtWindow.IsShowCourt', 'CourtWindow.IsShowPrison',
            'datacontext = "[CourtWindow.GetCourt]"', 'datacontext = "[CourtWindow.GetPrisoners]"',
            "CharacterListItem.GetText('imprisoned_time')", 'type hbox_mass_prison_actions',
            'datacontext = "[CourtWindow.AccessCourtPositionWindow]"',
            "datacontext = \"[GetDecisionWithKey('invite_knights_decision')]\"",
            "datacontext = \"[GetDecisionWithKey('invite_claimants_decision')]\"",
-           'Character.GetRelationAndGuestDesc')
+           'Character.GetRelationAndGuestDesc', 'text = "[GetDataModelSize(CourtWindow.GetCourtOwner.GetEmployedCourtPositions)]"',
+           'text = "[CourtWindow.GetPrisoners.GetTotalNumber]"', 'text = "COUNCIL_WINDOW_GUESTS_AND_COURTIERS"',
+           'widget_courtier_item = {')
+# Lo que la hoja repite de la tarjeta (shared/lists.gui, no adaptado).
+CARD_MARKERS = ('type button_recruit_character = button_round', "enabled = \"[Character.IsPlayerInteractionValid('recruit_guest_interaction')]\"",
+                "onclick = \"[Character.OpenPlayerInteraction('recruit_guest_interaction')]\"", 'button_recruit_character = {}')
 
 
-def adapt_window(source: str, session: str) -> str:
-    return main_tab_sheet.adapt_root(source, SHEET, ROOT, MARKERS, session)
+def adapt_window(source: str, session: str, lists: str) -> str:
+    """0.24.0: el desplegable de orden pasa a ser la copia que dice su criterio, con el nombre que ya le daba la ventana."""
+    for marker in CARD_MARKERS:
+        if marker not in lists:
+            raise ValueError(f'Estructura nativa de la tarjeta de cortesano no reconocida: {marker}')
+    adapted = controls.once(main_tab_sheet.adapt_root(source, SHEET, ROOT, MARKERS, session),
+                            'dropdown_sort_characterlist = {', f'{SORT} = {{')
+    return controls.sort_dropdown(lists, SORT, 'AACCourtSort', CRITERION) + adapted
 
 
 # Lo que la hoja repite de los puestos de la corte (window_court_positions.gui, no adaptado).
@@ -193,11 +224,13 @@ def check_positions(source: str) -> None:
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
     check_positions((game / POSITION_SOURCE).read_text(encoding='utf-8-sig'))
-    return main_tab_sheet.build(SHEET, SOURCE, adapt_window, game, hud, session, bindings)
+    lists = (game / LISTS).read_text(encoding='utf-8-sig')
+    return main_tab_sheet.build(SHEET, SOURCE, lambda source, ident: adapt_window(source, ident, lists), game, hud, session, bindings)
 
 
 def contract() -> dict[str, object]:
     return main_tab_sheet.contract(SPEC, SHEET, tab_source='CourtWindow.IsShow…',
                                    shortcuts={'tabs': 'Ctrl+1…3 (nativo)',
                                               'open': 'Intro (persona: ficha F1; puesto: desplegar; tarea: activar)',
+                                              'recruit': 'Ctrl+Intro sobre un invitado',
                                               'mass_actions': 'Alt+1…3 en Prisión (nativo, anunciado)'})

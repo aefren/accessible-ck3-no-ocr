@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.22.0-experimental'
+VERSION = '0.24.0-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -416,6 +416,8 @@ def generate(game: Path, output: Path, session: str, test: bool,
                      'window_manage_tax_slots.gui', 'window_appoint_tax_collector.gui', 'window_tax_slot_obligations.gui',
                      'window_activity_guest_list.gui', 'window_character_finder.gui',
                      'window_find_title.gui',
+                     # 0.23.0: registro de una actividad (su ventana y la de intención ya son salidas de eventos).
+                     'window_activity_log.gui',
                      # 0.21.0: linaje, conversión, personalizar título, inventario y detalle de artefacto.
                      'window_lineage.gui', 'window_faith_conversion.gui', 'window_title_customization.gui', 'window_inventory.gui',
                      'window_artifact_details.gui',

@@ -46,6 +46,14 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.24.0 experimental · La ventana de la Corte, completa
+
+En la Corte (F6) ya se recluta a un invitado con Ctrl+Intro, y su fila dice si se puede. También se oyen el título al que alguien tiene derecho, quién es plebeyo, cuántos puestos y prisioneros hay, cuánta gente hay en la corte y por qué criterio está ordenada. Falta probarlo en una partida.
+
+## 0.23.0 experimental · Festín y cacería completos
+
+La ventana de una actividad en curso (Alt+A) ya se lee: qué haces, cuánto falta, fases, personajes, invitados, registro y la conclusión con sus efectos. Al planear una actividad o durante ella puedes elegir tu intención y, si hace falta, su objetivo. En una cacería se oyen la probabilidad de éxito y de qué depende. El planificador dice qué lugar es tu capital y en cuál estás. Falta probarlo en una partida.
+
 ## 0.22.0 experimental · Inicio y Fin en todas las ventanas
 
 Inicio y Fin van al primer y al último elemento en todas las ventanas que lee el mod, también en el menú principal, Nueva partida, el resumen de Alt+Z y la elección de baronía para acantonar. En la vista de un condado, Inicio va a su primer elemento; para volver a la capital, ciérrala antes con Escape. Falta probarlo en una partida.

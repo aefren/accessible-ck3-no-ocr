@@ -8,7 +8,7 @@ La fila de un invitado depende del estado de la ventana, y sus funciones tambié
 elige; planificando, dice los días de viaje, si aceptará y si puede no llegar a tiempo (Mayús+V: el desglose); en una actividad
 en marcha, qué hace. Son variantes `lazy`: el planificador no existe en una actividad en marcha, ni el anfitrión al planificar.
 
-El botón «Cerrar» hereda Intro y se cede. La lista de una actividad en marcha se lee si se abre, pero ninguna hoja la abre todavía.
+El botón «Cerrar» hereda Intro y se cede. La lista de una actividad en marcha la abre su ventana (activity_ongoing_sheet, 0.23.0).
 """
 from __future__ import annotations
 
