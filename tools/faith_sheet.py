@@ -222,8 +222,7 @@ CATEGORIES = (
 )
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_faith_sheet', identity=join([f'{F}.GetNameNoTooltip', "'/'", f'{R}.GetNameNoTooltip']),
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES,
-    section_edges=True)
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES)
 VARIABLES = SHEET.variables() + tuple(f'aac_fh_fold_{n}' for n in range(FOLDS))
 MARKERS = (f'onclick = "[{W}.Close]"', f'datamodel = "[{W}.GetCoreTenetItems]"', f'datamodel = "[{W}.GetDoctrineCategoryItems]"',
            f'datamodel = "[{W}.GetSelectedRiteHolySiteItems]"', f'datamodel = "[{W}.GetHolyOrders]"', f'datamodel = "[{W}.GetSins]"',

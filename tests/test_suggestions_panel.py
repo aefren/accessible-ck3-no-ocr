@@ -348,6 +348,22 @@ class SuggestionsTests(unittest.TestCase):
         # Las pistas no se marcan leídas al recorrerlas (decisión del jugador): solo Alt+R.
         self.assertFalse(self.physician.IsRead)
 
+    def test_home_and_end_in_the_three_categories(self):
+        """0.22.0."""
+        self.open_panel()
+        self.publish()
+        for name in ('aac_sg_alert_bridge', 'aac_sg_diplo_bridge'):
+            for block, _ in self.named(name, self.topbar):
+                self.step(block)
+        self.assertEqual(self.speak('_end'), 'Puedes negociar una alianza.')
+        self.assertEqual(self.speak('_home'), 'No empleas a un Médico personal. Peligro. Nueva.')
+        self.speak('zoom_in')
+        self.assertEqual(self.speak('_end'), 'Faltan fondos.')
+        self.assertEqual(self.speak('_home'), 'Puedes reclamar un título. Peligro.')
+        self.speak('zoom_in')
+        self.assertEqual(self.speak('_end'), 'Propuesta de alianza. Remitente: Gran duque Artgal. Queda 1 día.')
+        self.assertEqual(self.speak('_home'), 'Llamada a las armas. Remitente: Jarl Ivar. Quedan 12 días.')
+
     def test_tooltip_says_keys_instead_of_clicks(self):
         self.open_panel()
         self.publish()

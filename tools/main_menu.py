@@ -206,6 +206,16 @@ def page_expression(direction: int) -> str:
     return value
 
 
+def edge_expression(last: bool) -> str:
+    """Inicio y Fin (0.22.0): primer o último elemento presente de la sección enfocada."""
+    value = get('aac_focus')
+    for group in reversed(GROUPS):
+        keys = tuple(reversed(KEYS[group])) if last else KEYS[group]
+        target = chain([(PRESENT[key], f"'{key}'") for key in keys], get('aac_focus'))
+        value = f"Select_CString({any_of([focus_is(key) for key in KEYS[group]])}, {target}, {value})"
+    return value
+
+
 def bump(guard: str | None = None) -> str:
     """Avanza la revisión (y la generación al desbordarse), como el recorrido original."""
     rollover = f"GetVariableSystem.HasValue('aac_revision', '{ROLLOVER}')"
@@ -268,6 +278,29 @@ def move_states() -> str:
         enabled = "[And({ACTIVE}, GetVariableSystem.Exists('aac_focus'))]"
         shortcut = {shortcut}
         onclick = "[PdxGuiWidget.AccessParent.TriggerAnimation('aac_page_{direction}')]"
+    }}
+'''
+    for direction in ('home', 'end'):
+        # La sección de DLC es una sola lista: el extremo es una fila («last» lo resuelve la última, como al llegar desde abajo).
+        row = "'0'" if direction == 'home' else "'last'"
+        result += f'''
+    state = {{
+        name = aac_edge_{direction}
+        duration = 0.01
+        {bump()}
+        {set_value('aac_tip', "''")}
+        {set_value('aac_nav', "''")}
+        {set_value(SAVED, "''")}
+        {set_value('aac_dlc_i', f"Select_CString({focus_is('dlc')}, {row}, {get('aac_dlc_i')})")}
+        {set_value('aac_focus', edge_expression(direction == 'end'))}
+    }}
+    button = {{
+        name = aac_key_{direction}
+        size = {{ 1 1 }}
+        alpha = 0
+        enabled = "[And({ACTIVE}, GetVariableSystem.Exists('aac_focus'))]"
+        shortcut = _{direction}
+        onclick = "[PdxGuiWidget.AccessParent.TriggerAnimation('aac_edge_{direction}')]"
     }}
 '''
     # Mayús+V: la misma fila con el texto de su tooltip (el mensaje lo arma cada publicador con aac_tip).

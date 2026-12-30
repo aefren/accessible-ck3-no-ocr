@@ -14,7 +14,8 @@ from generation_cache import generate
 from gui_source import parse
 from new_game import BOOKMARKS
 from protocol import Decoder, Focus, PREFIX, PREFIX2, END
-from tutorial import contracts
+from test_gui_diagnostics import GuiEvaluator
+from tutorial import READINGS, contracts, window_controller
 
 SESSION = 'tutorial-test'
 BINDINGS = {c['identity']: (c['window'], c['logical_id'], c['section'], c['role']) for c in contracts()}
@@ -102,6 +103,20 @@ class TutorialGuiTests(unittest.TestCase):
             clicks=[p.value for p in players[0].properties if p.key=='onclick']
             self.assertEqual(clicks[-1],'[GameSetup.OnPlayTutorial( BookmarkCharacter.Self )]')
             self.assertFalse(any((b.get('name') or '').startswith('aac_probe') for b in tree.descendants()))
+
+    def test_home_and_end_reach_the_edges_of_both_windows(self) -> None:
+        """0.22.0."""
+        for window in ('tutorial', 'bookmarks'):
+            order = [r.logical_id for r in READINGS if r.window == window]
+            blocks = {b.get('name'): b for b in parse('widget = {' + window_controller(window) + '}').descendants() if b.get('name')}
+            for key, target in (('home', order[0]), ('end', order[-1])):
+                self.assertIn('_' + key, blocks[f'aac_{window}_key_{key}'].get('shortcut'))
+                engine = GuiEvaluator()
+                engine.environment['GameSetup'].ShouldShowTutorialPrompt = window == 'tutorial'
+                engine.values.update({'aac_bookmarks_active': 'yes', 'aac_window': window, f'aac_{window}_focus': order[1],
+                                      'aac_generation': 'g', 'aac_revision': 'r'})
+                engine.run(blocks[f'aac_{window}_{key}'])
+                self.assertEqual(engine.values[f'aac_{window}_focus'], target)
 
     def test_localization_keys_exist_and_match_native_texts(self) -> None:
         g=GAME/'game/localization/spanish/gui'

@@ -119,6 +119,13 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(repeated.revision, 10)
         self.assertEqual(self.press('aac_summary_up').entry, 'speed')
 
+    def test_home_and_end(self):
+        """0.22.0."""
+        self.assertIsNone(self.press('aac_summary_end'))          # cerrado: Inicio y Fin son del mapa
+        self.press('aac_summary_toggle', alt=True)
+        self.assertEqual(self.press('aac_summary_end').speech, 'En pausa.')
+        self.assertEqual(self.press('aac_summary_home').entry, 'gold')
+
     def test_up_at_the_top_repeats_and_optional_values_appear(self):
         self.player.HasTreasury = True
         self.player.GetTreasury = 50

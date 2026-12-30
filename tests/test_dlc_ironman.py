@@ -227,6 +227,14 @@ class DlcIronmanTests(unittest.TestCase):
         self.engine.values.pop('show_dlc_list')
         self.engine.values.update(aac_window='bookmarks', aac_bookmarks_focus='options', aac_options_focus='ironman')
 
+    def test_home_and_end_in_the_options_section(self):
+        """0.22.0."""
+        self.ironman_context()
+        for key, target in (('home', 'rules'), ('end', 'dlc')):
+            block = next(b for b in self.tree.descendants() if b.get('name') == f'aac_semantic_bookmarks_{key}')
+            self.engine.run(block, 'onclick' if block.kind == 'button' else 'on_finish')
+            self.assertEqual(self.engine.values['aac_options_focus'], target)
+
     def test_ironman_native_toggle_observed_and_pending_gate(self):
         self.ironman_context()
         name = 'aac_semantic_bookmarks_ironman_confirm'

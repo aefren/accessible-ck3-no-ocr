@@ -131,7 +131,7 @@ CATEGORIES = (
 WATCH = chain([(f'{W}.IsSelectedSlot( {slot(key)} )', f"'{key}'") for key in SLOTS], "'all'")
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_inventory_sheet', identity=f'UIntToString({C}.GetID)',
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, section_edges=True, linked=True,
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, linked=True,
     jumps=((WATCH, f"Select_CString({CHOSEN}, 'slot_filter', 'all_artifacts')", "'artifacts'"),))
 VARIABLES = SHEET.variables()
 MARKERS = (f'datacontext = "[{C}.GetInventory]"', f'onclick = "[{W}.Close]"', f'datamodel = "[{SORTED}]"',

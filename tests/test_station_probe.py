@@ -48,7 +48,7 @@ class GeneratorTests(unittest.TestCase):
         origin = sp.adapt_origin(source('gui/window_select_men_at_arms_origin.gui'), SESSION)
         keys = {b.get('shortcut') for b in parse(origin).descendants() if (b.get('name') or '').startswith('aac_sp_')}
         # Run f6cb41d3: la fase 1 (Ctrl+Mayús+E, clic del escudo) cancelaba el modo y se retiró.
-        self.assertEqual(keys - {None}, {'_up', '_down', 'confirm'})
+        self.assertEqual(keys - {None}, {'_up', '_down', '_home', '_end', 'confirm'})
         # Vista definitiva: teclas sin modificadores, fuera de los eventos.
         self.assertIn(campaign_sheets.FREE_FOCUS, named(origin, 'aac_sp_click').get('enabled'))   # run 95116d0d
         self.assertIn(sp.PLAIN if hasattr(sp, 'PLAIN') else 'IsAltDown', named(origin, 'aac_sp_up').get('enabled'))
@@ -115,6 +115,12 @@ class CursorTests(unittest.TestCase):
         self.assertEqual(seen, [('2', 'b_dover', 'target'), ('3', 'b_york', 'target'), ('3', 'b_york', 'target')])
         for _ in range(3):
             e.run(up, 'onclick')
+        self.assertEqual((e.values['aac_sp_i'], e.values['aac_sp_key']), ('1', 'b_london'))
+        end, home = (next(b for b in origin.descendants() if b.get('name') == f'aac_sp_{k}') for k in ('end', 'home'))
+        e.values['aac_sp_req'] = ''
+        e.run(end, 'onclick')
+        self.assertEqual((e.values['aac_sp_i'], e.values['aac_sp_key'], e.values['aac_sp_req']), ('3', 'b_york', 'target'))
+        e.run(home, 'onclick')
         self.assertEqual((e.values['aac_sp_i'], e.values['aac_sp_key']), ('1', 'b_london'))
 
     def test_beat_and_watch(self):
@@ -268,7 +274,7 @@ class GenerationTests(unittest.TestCase):
             output = Path(directory)
             manifest = generate(GAME, output, str(uuid.uuid4()), False)
             self.assertTrue(manifest['station_probe']['enabled'])
-            self.assertEqual(manifest['version'], '0.21.2-experimental')
+            self.assertEqual(manifest['version'], '0.22.0-experimental')
             for relative in ('gui/window_select_men_at_arms_origin.gui', 'gui/window_menatarms.gui'):
                 self.assertIn('aac_sp_', (output / relative).read_text(encoding='utf-8-sig'), relative)
             # Run 08f148ef: el icono del mapa no sirve para verificar; la sonda no lo cambia. 0.7.16: solo lleva los iconos de

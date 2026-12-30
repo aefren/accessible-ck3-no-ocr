@@ -14,7 +14,7 @@ from shortcut_diagnostics import Target, callbacks, join, set_value
 from tutorial import MODIFIERS
 
 TARGETS = tuple(Target('lobby_character_' + key, 'lobby', 'aac_lc_' + key) for key in
-                ('open', 'describe', 'up', 'down', 'previous', 'next', 'repeat', 'tooltip', 'close'))
+                ('open', 'describe', 'up', 'down', 'home', 'end', 'previous', 'next', 'repeat', 'tooltip', 'close'))
 
 
 def active(session: str) -> str:
@@ -114,7 +114,7 @@ def build(geography: Geography, session: str) -> tuple[str, dict[str, dict[str, 
         if title.startswith(('k_', 'd_', 'c_')):
             contracts[f'aac_lobby_character/{title}/card_tooltip'] = dict(card_tip.contract(), dynamic_character_id=True)
     body += publisher(card_tip, session, identity_expression=character_identity('card_tooltip'), focus_expression=conjunction(card_gate, equals('aac_lc_focus', 'tooltip')))
-    keys = {'up': '_up', 'down': '_down', 'previous': 'zoom_out', 'next': 'zoom_in', 'repeat': '_alt_v', 'tooltip': '_shift_v', 'close': 'close_window'}
+    keys = {'up': '_up', 'down': '_down', 'home': '_home', 'end': '_end', 'previous': 'zoom_out', 'next': 'zoom_in', 'repeat': '_alt_v', 'tooltip': '_shift_v', 'close': 'close_window'}
     for direction, shortcut in keys.items():
         modifier = 'And(IsAltDown, Not(Or(IsCtrlDown, IsShiftDown)))' if direction == 'repeat' else 'And(IsShiftDown, Not(Or(IsCtrlDown, IsAltDown)))' if direction == 'tooltip' else MODIFIERS
         gate = conjunction(active(session) if direction == 'close' else card_gate, modifier)
@@ -136,7 +136,7 @@ def build(geography: Geography, session: str) -> tuple[str, dict[str, dict[str, 
         state = {{ name = aac_lc_close_deferred duration = 0.01
             {set_value('aac_lc_open', f"Select_CString({active(session)}, '', {get('aac_lc_open')})")}
         }}'''
-    for shortcut in ('confirm', 'confirm_2', '_left', '_right', '_g', '_home', '_end', '_backspace'):
+    for shortcut in ('confirm', 'confirm_2', '_left', '_right', '_g', '_backspace'):
         body += f'button = {{ name = aac_lc_guard_{shortcut} size = {{ 1 1 }} alpha = 0 shortcut = {shortcut} enabled = "[{active(session)}]" onclick = "[NOP]" }}'
     stale = SemanticControl('lobby_character', 'unavailable', 'text', "'Ficha del personaje'", SOURCE,
         value="'La selección o el titular ha cambiado. Escape vuelve al territorio para consultarlo de nuevo.'")

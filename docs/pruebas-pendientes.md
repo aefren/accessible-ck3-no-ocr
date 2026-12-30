@@ -1,6 +1,17 @@
 # Pruebas pendientes en partida
 
-Actualizada el 30 de diciembre de 2026, para 0.21.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 30 de diciembre de 2026, para 0.22.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: Inicio y Fin (0.22.0)
+
+En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe mover la cámara a la capital.
+
+- Hojas: F2 (con el dominio en Ctrl+1), F3, F4, F6, Tab (Pistas y Alertas), vecinos (Ctrl+Mayús+G) y Alt+Z.
+- Vista de un condado (Alt+X dos veces): Inicio va a su primer elemento. Después, Escape e Inicio: vuelve a la capital.
+- Acantonar (Ctrl+Mayús+S en un regimiento): primera y última baronía.
+- Menú de pausa y sus ventanas.
+- Menú principal: en «Menu», la semana y los DLC. Nueva partida: fechas, escenarios, personajes, Opciones, bienvenida del tutorial y ficha del personaje (Alt+V), también «Personajes relacionados».
+- Campo de texto (V o C): mientras se escribe, Inicio y Fin son del campo.
 
 ## Fácil: varios pasos, se puede cancelar o deshacer
 

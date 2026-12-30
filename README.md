@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.22.0 experimental · Inicio y Fin en todas las ventanas
+
+Inicio y Fin van al primer y al último elemento en todas las ventanas que lee el mod, también en el menú principal, Nueva partida, el resumen de Alt+Z y la elección de baronía para acantonar. En la vista de un condado, Inicio va a su primer elemento; para volver a la capital, ciérrala antes con Escape. Falta probarlo en una partida.
+
 ## 0.21.2 experimental · Artefactos sin códigos de color
 
 En el inventario se oía el código del color junto a la rareza de cada artefacto. Ya no se lee.

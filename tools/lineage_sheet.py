@@ -47,7 +47,7 @@ CATEGORIES = (Category('lineage', join(["'Linaje de '", succession_sheet.name(HE
 )),)
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_lineage_sheet', identity="'lineage'",
-    categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES, section_edges=True)
+    categories=CATEGORIES, tabs=(), fixed_count=1, notices=NOTICES)
 VARIABLES = SHEET.variables() + (main_tab_sheet.seen(SHEET),)
 MARKERS = (f'onclick = "[{W}.Close]"', f'datamodel = "[{LEGACY}]"', f'visible = "[{HEIR}.IsValid]"',
            f'datacontext = "[{CURRENT}]"', 'text = "SUCCESSION_EVENT_WINDOW_HEADING_LINEAGE"')

@@ -649,6 +649,14 @@ class DecisionDetailTests(unittest.TestCase):
                           'Aislar capital.', 'Fin del aislamiento de la capital, no disponible.',
                           'Elegir una acción, Control Intro.'])
         self.assertEqual(h.speak('_up'), 'Fin del aislamiento de la capital, no disponible.')
+        # 0.22.0: las opciones viven en otro archivo; Inicio y Fin salen de ellas.
+        self.assertEqual(h.speak('_home'), 'Aislar capital.')
+        self.assertEqual(h.speak('_end'), 'DECISIONS_VIEW_MAJOR_TOGGLE: sin marcar.')
+        self.assertEqual(h.speak('_up'), 'Elegir una acción, Control Intro.')
+        self.assertEqual(h.speak('_up'), 'Fin del aislamiento de la capital, no disponible.')
+        self.assertEqual(h.speak('_end'), 'DECISIONS_VIEW_MAJOR_TOGGLE: sin marcar.')
+        self.assertEqual(h.speak('_up'), 'Elegir una acción, Control Intro.')
+        self.assertEqual(h.speak('_up'), 'Fin del aislamiento de la capital, no disponible.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Tu capital debe encontrarse en aislamiento')
         h.press('confirm')
         self.assertEqual((self.log, h.announce()), ([], 'No disponible. Tu capital debe encontrarse en aislamiento.'))

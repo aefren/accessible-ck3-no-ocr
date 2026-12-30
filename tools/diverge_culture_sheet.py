@@ -157,7 +157,7 @@ CATEGORIES = (
 )
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_diverge_culture_sheet', identity=f'UIntToString({C}.GetID)', categories=CATEGORIES,
-    tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, section_edges=True,
+    tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES,
     # El botón primario «Divergir cultura» hereda Intro y Alt+C (shared/buttons.gui): se cede mientras la hoja tiene el foco.
     ceded=(f'[{W}.DivergeCulture]',),
     jumps=((f"Select_CString({REPLACING}, 'replace', 'main')", chain([(REPLACING, "'replace_header'")], "'name_traditions'"),

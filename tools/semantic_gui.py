@@ -132,9 +132,11 @@ def keyboard(window: str) -> str:
     if window == 'rules':
         gate = f"And({gate}, And(EqualTo_string({get('aac_rules_nav')}, ''), EqualTo_string({get('aac_rules_adjusting')}, '')))"
     result = ''
-    for direction, delta in (('up', -1), ('down', 1)):
+    for direction, delta in (('up', -1), ('down', 1), ('home', -len(controls)), ('end', len(controls))):
         if window == 'dlc':
             continue  # El recorrido de filas y acciones tiene un único receptor.
+        if window == 'rules' and direction in ('home', 'end'):
+            continue  # Los saltos de las reglas están en rules_navigation.
         value = get(variable)
         for index, c in reversed(tuple(enumerate(controls))):
             target = controls[max(0, min(len(controls) - 1, index + delta))].key

@@ -88,6 +88,8 @@ def _slot_name(spec: CollectionSpec, index: int) -> str:
 
 
 def _move_position(spec: CollectionSpec, count: int, direction: str, variable: str | None = None) -> str:
+    if direction in ('home', 'end'):
+        return "'p0'" if direction == 'home' else f"'p{count - 1}'"
     current = get(variable or _position_name(spec, count))
     delta = 1 if direction == 'down' else -1
     fallback = f"'p{max(0, min(count - 1, delta))}'"
@@ -321,7 +323,10 @@ def navigation(rows: tuple[CollectionSpec, ...], *, other: bool = False) -> str:
             onclick = "[PdxGuiWidget.AccessParent.TriggerAnimation('aac_collection_section_{direction}')]"
         }}'''
     collection_active = f"And({active('bookmarks')}, Or(GetVariableSystem.HasValue('aac_bookmarks_focus', 'groups'), Or(GetVariableSystem.HasValue('aac_bookmarks_focus', 'scenarios'), GetVariableSystem.HasValue('aac_bookmarks_focus', 'characters'))))"
-    for direction in ('up', 'down'):
+    # Diario de la compañera: letras U y D. Inicio y Fin (0.22.0) son tantos pasos como la colección más larga.
+    longest = max(spec.maximum for spec in rows)
+    journal = {'up': 'U', 'down': 'D', 'home': 'U' * longest, 'end': 'D' * longest}
+    for direction in journal:
         gate = f'And({MODIFIERS}, {collection_active})'
         # Lote ordenado: no vaciar hasta transferirlo al buzón exclusivo.
         # Las nuevas pulsaciones se acumulan mientras ese buzón esté ocupado.
@@ -329,7 +334,7 @@ def navigation(rows: tuple[CollectionSpec, ...], *, other: bool = False) -> str:
         state = {{ name = aac_collection_move_{direction} duration = 0.01
             {guarded('aac_inspect_mode', "''", gate)}
             {guarded('aac_inspect_status', "''", gate)}
-            {guarded('aac_col_journal', f"Concatenate({get('aac_col_journal')}, '{'D' if direction == 'down' else 'U'}')", gate)}
+            {guarded('aac_col_journal', f"Concatenate({get('aac_col_journal')}, '{journal[direction]}')", gate)}
             {chr(10).join(guarded(_position_name(spec, count), _move_position(spec, count, direction), selected(spec))
                            for spec in rows for count in range(1, spec.maximum + 1))}
             {chr(10).join(guarded(_projection(spec, count, start), _move_position(spec, count, direction, _projection(spec, count, start)), selected(spec))
@@ -360,7 +365,7 @@ def adapt(source: str, game: Path, session: str, *, other: bool = False) -> tupl
     edits = []
     for b in tree.descendants():
         name = b.get('name') or ''
-        if name in ('aac_bookmarks_key_up', 'aac_bookmarks_key_down', 'aac_tutorial_key_up', 'aac_tutorial_key_down'):
+        if name in {f'aac_{window}_key_{key}' for window in ('bookmarks', 'tutorial') for key in ('up', 'down', 'home', 'end')}:
             window = 'tutorial' if 'tutorial' in name else 'bookmarks'
             gate = f'And({MODIFIERS}, {active(window)})'
             if window == 'bookmarks':

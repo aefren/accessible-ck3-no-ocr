@@ -26,6 +26,10 @@ def slot(kind: str) -> str:
 
 def move(direction: str) -> str:
     gate = "And(GetVariableSystem.HasValue('aac_character_focus', 'related'), GetVariableSystem.HasValue('aac_related_state', 'ready'))"
+    if direction in ('home', 'end'):   # 0.22.0: el primero y el último de la colección ya leída
+        last = "Max_int32('(int32)0', Add_int32(GetDataModelSize(GameSetup.GetSelectedCharacter.GetRelatedCharacters), '(int32)-1'))"
+        target = "'0'" if direction == 'home' else f'IntToString({last})'
+        return f"Select_CString({gate}, {target}, {get('aac_related_cursor')})"
     target = slot('previous' if direction == 'up' else 'next')
     return f"Select_CString(And({gate}, Not(EqualTo_string({target}, ''))), {target}, {get('aac_related_cursor')})"
 

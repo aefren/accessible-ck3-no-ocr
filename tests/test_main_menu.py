@@ -96,6 +96,23 @@ class NavigationTests(unittest.TestCase):
         menu.values['aac_focus'] = 'continue'
         self.assertEqual(menu.up(), 'continue')
 
+    def test_home_and_end_stay_in_the_section(self) -> None:
+        """0.22.0."""
+        menu = Menu(dlcs=3, subscribed=False)
+        menu.values.update(aac_focus='load', aac_tip='yes')
+        revision = menu.values['aac_revision']
+        self.assertEqual(menu.press('aac_edge_end'), 'settings')      # sin suscripción, el último es Configuración
+        self.assertEqual(menu.values['aac_tip'], '')
+        self.assertNotEqual(menu.values['aac_revision'], revision)
+        self.assertEqual(menu.press('aac_edge_home'), 'continue')
+        menu.values['aac_focus'] = 'week_realm'
+        self.assertEqual(menu.press('aac_edge_end'), 'week_rules')
+        self.assertEqual(menu.press('aac_edge_home'), 'week_name')
+        # La lista de DLC es un solo elemento del menú: se mueve su fila.
+        menu.values['aac_focus'] = 'dlc'
+        self.assertEqual((menu.press('aac_edge_end'), menu.values['aac_dlc_i']), ('dlc', 'last'))
+        self.assertEqual((menu.press('aac_edge_home'), menu.values['aac_dlc_i']), ('dlc', '0'))
+
     def test_subscription_only_while_active(self) -> None:
         # CK3 1.21 solo muestra el botón con la suscripción activa (IsSteamSubscriptionActive).
         menu = Menu(subscribed=False)
@@ -163,7 +180,7 @@ class NavigationTests(unittest.TestCase):
     def test_shift_v_page_keys_and_arrows_are_bound_to_the_right_shortcuts(self) -> None:
         menu = Menu()
         self.assertEqual({name: b.get('shortcut') for name, b in menu.buttons.items() if name.startswith('aac_key')},
-                         {'aac_key_up': '_up', 'aac_key_down': '_down', 'aac_key_page_up': 'zoom_out',
+                         {'aac_key_up': '_up', 'aac_key_down': '_down', 'aac_key_home': '_home', 'aac_key_end': '_end', 'aac_key_page_up': 'zoom_out',
                           'aac_key_page_down': 'zoom_in', 'aac_key_tooltip': '_shift_v'})
         # Mayús+V solo con Mayús: la V sin modificador no es un atajo del menú.
         gate = menu.buttons['aac_key_tooltip'].get('enabled')
@@ -228,6 +245,15 @@ class ListTests(unittest.TestCase):
         for index in range(3):
             menu.row(index, 'aac_ach_resolve', handlers)
         self.assertEqual(menu.values['aac_ach_i'], '2')
+
+    def test_end_inside_the_dlc_list_lands_on_the_last_row(self) -> None:
+        """0.22.0: Fin con la lista ya enfocada."""
+        menu = Menu(dlcs=3)
+        menu.values.update(aac_focus='dlc', aac_dlc_i='0')
+        menu.press('aac_edge_end')
+        for index in range(3):
+            menu.row(index, 'aac_dlc_resolve', self.handlers('dlc'))
+        self.assertEqual((menu.focus, menu.values['aac_dlc_i']), ('dlc', '2'))
 
     def test_count_is_written_by_the_row_widgets(self) -> None:
         menu = Menu(dlcs=7)

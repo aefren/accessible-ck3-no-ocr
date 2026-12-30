@@ -1,3 +1,9 @@
+## Estado de 0.22.0 experimental · Inicio y Fin en todas las vistas
+
+30 de diciembre de 2026. Pedido del jugador, que sustituye a su decisión de 0.21.1 de no extenderlos. **Implementado**: Inicio y Fin van al primer y al último elemento de la categoría o sección en las 101 hojas (`Sheet.section_edges` activado por defecto), el resumen de Alt+Z, acantonar, el menú principal y Nueva partida (colecciones, Opciones, bienvenida del tutorial y fichas de personaje). `campaign_sheets.home_key_gate` cede el Inicio nativo en todas ellas, en eventos y en la pausa; `EDGE_SHEETS` ya no existe y `FILTER_VIEWS` solo decide la X. **Cambio**: en la vista de condado, Inicio va a su primer elemento y ya no a la capital. **Límite**: no actúan en las ventanas del juego sin lectura. Detalle en [docs/inicio-y-fin-en-todas-las-vistas-0.22.0.md](docs/inicio-y-fin-en-todas-las-vistas-0.22.0.md).
+
+**Comprobado técnicamente.** Pasan los módulos afectados, con pruebas nuevas en hojas, dominio, vecinos, Pistas, condado, resumen, acantonar, menú principal, Opciones, colecciones, tutorial y ficha de personaje. `check_engine_api`: 0 ausentes, 0 de aridad y 0 sin uso nativo. No se pasaron la suite completa ni `tests/test-dev-install.ps1`. **Instalada** sin lanzar CK3, por decisión del jugador, sesión `3e974e33`. **Pendiente**: primer arranque y prueba en partida (docs/pruebas-pendientes.md).
+
 ## Estado de 0.21.2 experimental · Color de los artefactos
 
 30 de diciembre de 2026. Fallos vistos en la sesión `b917ea4a`. **Implementado**: `character_sheet_model.FORMAT` retira `COLOR:{r,g,b,a}`, que se leía junto a la rareza, y el motivo de una casilla ajena ya no evalúa un tooltip sin contexto. Detalle en [docs/color-de-los-artefactos-0.21.2.md](docs/color-de-los-artefactos-0.21.2.md).

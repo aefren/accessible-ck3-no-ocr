@@ -102,7 +102,7 @@ CATEGORIES = (
 )
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_artifact_details_sheet', identity=f'UIntToString({A}.GetID)',
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, section_edges=True, valid=f'{A}.IsValid')
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, valid=f'{A}.IsValid')
 VARIABLES = SHEET.variables()
 MARKERS = (f'datacontext = "[{W}.GetArtifact]"', f'onclick = "[{CLOSE}]"', f'datamodel = "[{A}.GetHistory.GetEntries]"',
            f'datamodel = "[{CLAIMANTS}]"', f'onclick = "[{OWNER}.OpenPlayerInteractionWithTargetArtifact( {DESTROY} )]"',

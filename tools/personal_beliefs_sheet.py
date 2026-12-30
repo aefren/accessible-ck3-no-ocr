@@ -266,7 +266,7 @@ PICK_STATE = f"Select_CString({ADDING}, 'add', Select_CString({SWAPPING}, 'swap'
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_personal_beliefs_sheet',
     identity=join([f'{R}.GetNameNoTooltip', "'/'", f'{F}.GetNameNoTooltip']), categories=CATEGORIES, tabs=TABS, fixed_count=3,
-    notices=NOTICES, section_edges=True,
+    notices=NOTICES,
     # 0.7.2: en el modo cambio el botón de la casilla que se sustituye deja de seleccionar con Escape (close_window). Se deja
     # actuar y se anuncia (decisión del jugador).
     native_keys=(NativeKey('stop_swap', 'close_window', f'[{W}.StopPickingTenet]', text('Selección cancelada')),),

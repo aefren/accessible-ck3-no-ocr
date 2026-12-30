@@ -205,6 +205,13 @@ def next_index(step: int) -> str:
     return chain(options, "'1'")
 
 
+def edge_index(last: bool) -> str:
+    """Primera o última casilla ocupada (0.22.0): la última es la anterior al primer hueco."""
+    if not last:
+        return "'1'"
+    return chain([(eq(slot(n), q('-')), f"'{n - 1}'") for n in range(2, SLOTS + 1)], f"'{SLOTS}'")
+
+
 def key_of_index() -> str:
     return chain([(eq(g('i'), q(str(n))), slot(n)) for n in range(1, SLOTS + 1)], slot(1))
 
@@ -247,7 +254,7 @@ def origin_widgets(session: str) -> str:
         set_value(v('req'), f"Select_CString({first}, 'mode', {g('req')})"),
         set_value(v('announced'), "'yes'"),
 ))
-    move = lambda step: [set_value(v('i'), next_index(step), 'onclick'), set_value(v('key'), key_of_index(), 'onclick'),
+    go = lambda index: [set_value(v('i'), index, 'onclick'), set_value(v('key'), key_of_index(), 'onclick'),
                          set_value(v('req'), "'target'", 'onclick')]
     target_id = f"Concatenate(UIntToString({PROVINCE}.GetID), Concatenate('~', {PROVINCE}.GetBaronyNameExplicitlyNoTooltip))"
     pan = [set_value(v('aim'), target_id, 'onclick'), set_value(v('req'), "'pan'", 'onclick'),
@@ -258,8 +265,10 @@ def origin_widgets(session: str) -> str:
         datacontext = "[SelectMenAtArmsOriginView.GetRegiment]"
         visible = "[{ACTIVE}]"
         {tick(P + 'origin', beat)}
-        {button('up', '_up', LIST_KEYS, move(-1))}
-        {button('down', '_down', LIST_KEYS, move(1))}
+        {button('up', '_up', LIST_KEYS, go(next_index(-1)))}
+        {button('down', '_down', LIST_KEYS, go(next_index(1)))}
+        {button('home', '_home', LIST_KEYS, go(edge_index(False)))}
+        {button('end', '_end', LIST_KEYS, go(edge_index(True)))}
         {button('click', 'confirm', f'And({LIST_KEYS}, {VALID})', pan)}
         {button('refuse', 'confirm', f'And({LIST_KEYS}, Not({VALID}))', refuse)}
         widget = {{ name = {P}pan size = {{ 1 1 }} alwaystransparent = yes

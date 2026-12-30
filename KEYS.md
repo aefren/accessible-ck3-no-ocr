@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.21.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 30 December 2026.
+Mod version: **0.22.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 30 December 2026.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
@@ -23,7 +23,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 - **Up and Down**: previous and next element.
 - **Page Up and Page Down**: previous and next category or section. Its name is said when it changes.
-- **Home and End**, with or without Ctrl: first and last element of the category (in the F1 character sheet, inventory, artifact, lineage, faith, culture, diverge culture, create faith, convert and personal beliefs).
+- **Home and End**: first and last element of the category, in every window the mod reads. In most windows of a running game, also with Ctrl. While you type in a text field, they move the cursor of that field.
 - **Ctrl+Up and Ctrl+Down**: in lists with three lines per character (courtiers, subjects, marriage candidates and the finder), jump from name to name. From another line, Ctrl+Up first returns to that character's name.
 - **Enter**: choose, open or expand. On a person, opens their sheet.
 - **Ctrl+Enter**: final action.
@@ -36,7 +36,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 ## Main menu
 
-- **Up and Down**: browse the section.
+- **Up and Down**: browse the section. **Home and End**: its first and last element.
 - **Page Up and Page Down**: switch section: Menu, Character of the Week, Social media, DLC and Version.
 - **Enter**: activates Continue, New Game, Load and Settings. The other options are only read.
 - **Shift+V**: the element's tooltip. On Continue it says the saved game and its warnings (Ironman, missing DLC, achievements).
@@ -63,10 +63,10 @@ If you opened the welcome dialog with Enter, closing it returns you to “Start 
 ### Selection screen
 
 - **Left and Right**: move between Start Tutorial, the summary, dates, scenarios, characters, Options and Back.
-- **Up and Down**: browse the elements of each section.
+- **Up and Down**: browse the elements of each section. **Home and End**: the first and the last.
 - **Enter**: chooses the date, scenario or character. On Back, returns to the main menu.
 - **Shift+V** selects the focused featured character and reads their tooltip without opening the sheet. If you inspect several characters, select the one you want again before starting.
-- **Alt+V**: selects the focused character and opens their full sheet. Inside, Up and Down browse the data, Page Up and Page Down switch category (including "related characters") and Escape goes back.
+- **Alt+V**: selects the focused character and opens their full sheet. Inside, Up and Down browse the data, Home and End go to the ends of the category, Page Up and Page Down switch category (including "related characters") and Escape goes back.
 - **Ctrl+Enter**: starts the campaign with the chosen character. Enter never starts the campaign, so it cannot happen by accident.
 
 **Options** (section of the selection screen):
@@ -90,7 +90,7 @@ To check who you will play as, press Alt+V on their title and listen to the name
 
 ## In the campaign: general keys
 
-They work in the campaign when no mod window has the focus; the map keys also work with a county view open. When you return to the campaign you hear "Campaign".
+They work in the campaign when no mod window has the focus; the map keys, except Home, also work with a county view open. When you return to the campaign you hear "Campaign".
 
 **Time**
 
@@ -100,13 +100,13 @@ They work in the campaign when no mod window has the focus; the map keys also wo
 
 **Resources**
 
-- **Alt+Z**: says your gold and its balance and opens the summary: prestige, piety, renown, soldiers, domain limit, date, speed and other resources depending on your government. Up and Down browse it, Shift+V gives the breakdown and Alt+Z or Escape close it.
+- **Alt+Z**: says your gold and its balance and opens the summary: prestige, piety, renown, soldiers, domain limit, date, speed and other resources depending on your government. Up and Down browse it, Home and End go to the first and last entry, Shift+V gives the breakdown and Alt+Z or Escape close it.
 
 **Map**
 
 - **Alt+X** reads the focused county, its culture, faith and ruler. You start at the capital. Escape closes the view but keeps the focus. With the view closed, press X twice while holding Alt to open it.
 - **Ctrl+Shift+1 through Ctrl+Shift+0** read up to ten neighbouring positions clockwise from north. Repeat the number while holding Ctrl+Shift to open a county and centre the camera. You can cross straits. Sea zones are announced only and some slots may be empty.
-- **Home** returns the camera and focus to the capital. The previous county view may stay open. Check the target with Alt+X before assigning a council task.
+- **Home** returns the camera and focus to the capital. With a county view open, Home goes to its first element: press Escape first to close it. Check the target with Alt+X before assigning a council task.
 
 **Panels and lists**
 
@@ -339,7 +339,7 @@ It opens with comma (game). The game hides it while a window on the right is ope
 **Stationing** (in the view of a men-at-arms regiment):
 
 - **Ctrl+Shift+S**: enters stationing mode.
-- **Up and Down**: baronies of your domain with what the regiment would gain in each.
+- **Up and Down**: baronies of your domain with what the regiment would gain in each. **Home and End**: the first and the last.
 - **Enter**: stations it there. The companion makes the map click and says whether it worked.
 - **Escape**: cancels.
 

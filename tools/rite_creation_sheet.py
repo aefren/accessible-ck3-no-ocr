@@ -204,7 +204,7 @@ WATCHED = f"Select_CString({V}.Exists({VIEW}), {V}.Get({VIEW}), 'main')"
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_rite_creation_sheet',
     identity=join([f'{PLAYER_FAITH}.GetNameNoTooltip', "'/'", f'{PLAYER_RITE}.GetNameNoTooltip']), categories=CATEGORIES, tabs=(),
-    fixed_count=len(CATEGORIES), notices=NOTICES, section_edges=True,
+    fixed_count=len(CATEGORIES), notices=NOTICES,
     # Los botones primarios nativos heredan Intro y Alt+C (shared/buttons.gui): se ceden mientras la hoja tiene el foco.
     ceded=(f'[{W}.EditRite]', f'[{W}.CreateRite]'),
     jumps=((WATCHED, chain([(TENET_VIEW, "'pick_tenet_header'"), (DOCTRINE_VIEW, "'pick_doctrine_header'"), (f'{W}.HasBlockers', "'blocked'")], "'tolerance'"),

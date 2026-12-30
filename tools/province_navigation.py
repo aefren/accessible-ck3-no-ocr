@@ -592,7 +592,10 @@ def hud_widgets(session: str) -> str:
         }}'''
     # 0.7.5: Ctrl+Intro sobre la ubicación de F1 enfoca allí, cierra la ficha y pide «locate»: el anuncio espera al foco
     # Campaña para no perderse con la ficha cerrándose.
-    focus_gate = f"And({READING}, And(Not(IsPauseMenuShown), Not(Or(IsAltDown, Or(IsCtrlDown, IsShiftDown)))))"
+    # 0.22.0: solo con el foco en el mapa. En la vista de condado, en el resumen de Alt+Z y al acantonar, Inicio va al
+    # primer elemento.
+    focus_gate = (f"And({CAMPAIGN}, And(Not(Or(GetVariableSystem.HasValue('aac_summary_open', 'yes'), {campaign_sheets.STATION_PROBE_MODE})), "
+                  f"And(Not(IsPauseMenuShown), Not(Or(IsAltDown, Or(IsCtrlDown, IsShiftDown))))))")
     return f'''widget = {{ name = aac_province_navigation size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{ACTIVE}]"
         {tick('aac_province_modifiers', released)}
@@ -638,12 +641,12 @@ def view_widgets(session: str) -> str:
 def adapt_hud(source: str, session: str) -> str:
     tree = parse(source)
     root = next(b for b in tree.children if b.get('name') == 'meta_info')
-    # 0.5.3: Inicio lo recibe el mod en campaña (cámara, anuncio y foco de Alt+X); se cede el receptor nativo
-    # go_to_capital (regla de cesión de atajos: se deshabilita el competidor con enabled).
+    # 0.5.3: Inicio lo recibe el mod en campaña (cámara, anuncio y foco de Alt+X) y, desde 0.22.0, en todas sus vistas; se cede
+    # el receptor nativo go_to_capital (regla de cesión de atajos: se deshabilita el competidor con enabled).
     native = [b for b in tree.descendants() if any(p.key == 'shortcut' and p.value.strip('"') == 'go_to_capital' for p in b.properties)]
     if len(native) != 1 or native[0].get('enabled') is not None:
         raise ValueError('Receptor nativo de go_to_capital no reconocido.')
-    ceded = [(p.start, p.start, f'enabled = "[Not(Or(And({ACTIVE}, {READING}), {campaign_sheets.home_key_gate()}))]"\n\t\t\t\t')
+    ceded = [(p.start, p.start, f'enabled = "[Not(And({ACTIVE}, {campaign_sheets.home_key_gate()}))]"\n\t\t\t\t')
              for p in native[0].properties if p.key == 'shortcut']
     return apply_edits(source, ceded + [(root.closing, root.closing, '\n' + hud_widgets(session))])
 

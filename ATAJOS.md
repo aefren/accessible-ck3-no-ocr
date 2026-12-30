@@ -1,6 +1,6 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.21.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 30 de diciembre de 2026.
+Versión del mod: **0.22.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 30 de diciembre de 2026.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
@@ -21,7 +21,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 - **Arriba y Abajo**: elemento anterior y siguiente.
 - **Re Pág y Av Pág**: categoría o sección anterior y siguiente. Al cambiar se dice su nombre.
-- **Inicio y Fin**, con Ctrl o sin él: primer y último elemento de la categoría (en la ficha F1, inventario, artefacto, linaje, fe, cultura, divergir cultura, crear rito, convertirse y creencias personales).
+- **Inicio y Fin**: primer y último elemento de la categoría, en todas las ventanas que lee el mod. En la mayoría de las de la partida, también con Ctrl. Mientras escribes en un campo de texto, mueven el cursor de ese campo.
 - **Ctrl+Arriba y Ctrl+Abajo**: en las listas con tres líneas por personaje (cortesanos, súbditos, candidatos de matrimonio y buscador), saltan de nombre a nombre. Desde otra línea, Ctrl+Arriba vuelve primero al nombre de ese personaje.
 - **Intro**: elegir, abrir o desplegar. Sobre una persona, abre su ficha.
 - **Ctrl+Intro**: acción definitiva.
@@ -34,7 +34,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 ## Menú principal
 
-- **Arriba y Abajo**: recorren la sección.
+- **Arriba y Abajo**: recorren la sección. **Inicio y Fin**: su primer y último elemento.
 - **Re Pág y Av Pág**: cambian de sección: Menú, Personaje de la semana, Redes sociales, DLC y Versión.
 - **Intro**: activa Continuar, Nueva partida, Cargar y Configuración. Las demás opciones solo se leen.
 - **Mayús+V**: tooltip del elemento. En Continuar dice la partida guardada y sus avisos (Ironman, DLC que faltan, logros).
@@ -61,10 +61,10 @@ Si cierras la bienvenida que abriste con Intro, vuelves a «Iniciar tutorial». 
 ### Pantalla de elección
 
 - **Izquierda y Derecha**: pasan entre Iniciar tutorial, el resumen, las fechas, los escenarios, los personajes, Opciones y Atrás.
-- **Arriba y Abajo**: recorren los elementos de cada sección.
+- **Arriba y Abajo**: recorren los elementos de cada sección. **Inicio y Fin**: el primero y el último.
 - **Intro**: elige la fecha, el escenario o el personaje. Sobre Atrás, vuelve al menú principal.
 - **Mayús+V** selecciona al personaje destacado y lee su información sin abrir la ficha. Si consultas a varios, vuelve a seleccionar al que quieras antes de empezar.
-- **Alt+V**: selecciona el personaje enfocado y abre su ficha completa. Dentro, Arriba y Abajo recorren los datos, Re Pág y Av Pág cambian de categoría (también «Personajes relacionados») y Escape vuelve.
+- **Alt+V**: selecciona el personaje enfocado y abre su ficha completa. Dentro, Arriba y Abajo recorren los datos, Inicio y Fin van a los extremos de la categoría, Re Pág y Av Pág cambian de categoría (también «Personajes relacionados») y Escape vuelve.
 - **Ctrl+Intro**: empieza la partida con el personaje elegido. Intro nunca empieza la partida, para que no ocurra sin querer.
 
 **Opciones** (sección de la pantalla de elección):
@@ -88,7 +88,7 @@ Para comprobar con quién vas a jugar, pulsa Alt+V sobre su título y escucha el
 
 ## En la partida: teclas generales
 
-Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del mapa funcionan también con la vista de un condado abierta. Al volver a la campaña se oye «Campaña».
+Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del mapa, salvo Inicio, funcionan también con la vista de un condado abierta. Al volver a la campaña se oye «Campaña».
 
 **Tiempo**
 
@@ -98,13 +98,13 @@ Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del 
 
 **Recursos**
 
-- **Alt+Z**: dice el oro y su balance y abre el resumen: prestigio, piedad, renombre, soldados, límite de dominio, fecha, velocidad y otros recursos según tu gobierno. Arriba y Abajo lo recorren, Mayús+V da el desglose y Alt+Z o Escape lo cierran.
+- **Alt+Z**: dice el oro y su balance y abre el resumen: prestigio, piedad, renombre, soldados, límite de dominio, fecha, velocidad y otros recursos según tu gobierno. Arriba y Abajo lo recorren, Inicio y Fin van al primer y al último dato, Mayús+V da el desglose y Alt+Z o Escape lo cierran.
 
 **Mapa**
 
 - **Alt+X** lee el condado enfocado, su cultura, rito y gobernante. Empiezas en la capital. Al cerrar la vista con Escape conservas el foco. Con la vista cerrada, pulsa X dos veces sin soltar Alt para abrirla.
 - **Ctrl+Mayús+1 a Ctrl+Mayús+0** recorren hasta diez posiciones vecinas en sentido horario desde el norte. Repite el número sin soltar Ctrl+Mayús para abrir el condado y centrar la cámara. Puedes cruzar estrechos. Las zonas de mar solo se anuncian y puede haber posiciones vacías.
-- **Inicio** devuelve la cámara y el foco a la capital. La vista del condado anterior puede quedar abierta. Comprueba el destino con Alt+X antes de asignar una tarea del consejo.
+- **Inicio** devuelve la cámara y el foco a la capital. Con la vista de un condado abierta, Inicio va a su primer elemento: pulsa antes Escape para cerrarla. Comprueba el destino con Alt+X antes de asignar una tarea del consejo.
 
 **Paneles y listas**
 
@@ -337,7 +337,7 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 **Acantonar** (en la vista de un regimiento de hombres de armas):
 
 - **Ctrl+Mayús+S**: entra en el modo de acantonar.
-- **Arriba y Abajo**: baronías de tu dominio con lo que ganaría el regimiento en cada una.
+- **Arriba y Abajo**: baronías de tu dominio con lo que ganaría el regimiento en cada una. **Inicio y Fin**: la primera y la última.
 - **Intro**: acantona allí. El acompañante hace el clic de mapa y dice si funcionó.
 - **Escape**: cancela.
 

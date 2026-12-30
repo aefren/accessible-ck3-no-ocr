@@ -311,16 +311,22 @@ class ProvinceGuiTests(unittest.TestCase):
         self.assertTrue(item.speech.startswith('Cámara en Condado de Maguncia.'), item.speech)
         self.assertEqual(self.e.values['aac_province_request'], '')
 
-    def test_home_only_with_campaign_or_county_focus_and_no_modifiers(self):
+    def test_home_only_with_the_focus_on_the_map_and_no_modifiers(self):
+        """0.22.0: en la vista de condado, el resumen de Alt+Z y el modo de acantonar, Inicio va al primer elemento."""
         self.e.environment.update(IsCtrlDown=False, IsShiftDown=False)
         self.assertEqual(self.hud['aac_province_home'].get('shortcut'), '_home')
         self.assertTrue(self.enabled('aac_province_home'))
-        self.e.values['aac_campaign_focus'] = 'county'
-        self.assertTrue(self.enabled('aac_province_home'))
-        for focus in ('event', 'realm', ''):
+        for focus in ('county', 'event', 'realm', ''):
             self.e.values['aac_campaign_focus'] = focus
             self.assertFalse(self.enabled('aac_province_home'))
         self.e.values['aac_campaign_focus'] = 'campaign'
+        for variable in ('aac_summary_open', 'aac_sp_mode'):
+            self.e.values[variable] = 'yes'
+            self.assertFalse(self.enabled('aac_province_home'), variable)
+            self.e.values[variable] = ''
+        self.e.environment.update(IsPauseMenuShown=True)
+        self.assertFalse(self.enabled('aac_province_home'))
+        self.e.environment.update(IsPauseMenuShown=False)
         self.e.environment.update(IsShiftDown=True)
         self.assertFalse(self.enabled('aac_province_home'))
 
@@ -332,23 +338,25 @@ class ProvinceGuiTests(unittest.TestCase):
         self.assertIn('aac_campaign_focus', block.get('enabled'))
         self.assertEqual(adapted.count('shortcut = _home'), 1)
 
-    def test_native_go_to_capital_is_also_ceded_in_filter_views(self):
-        """0.6.10: Inicio salta al primer elemento de ordenar y filtrar, no a la capital."""
+    def test_native_go_to_capital_is_ceded_in_every_view(self):
+        """0.22.0: Inicio salta al primer elemento en todas las vistas del mod; solo queda en las ventanas sin lectura."""
         import campaign_sheets
         source = (GAME / 'game/gui/hud.gui').read_text(encoding='utf-8-sig')
         block = next(b for b in parse(provinces.adapt_hud(source, SESSION)).descendants()
                      if any(p.key == 'shortcut' and p.value.strip('"') == 'go_to_capital' for p in b.properties))
-        for focus, category in campaign_sheets.FILTER_VIEWS:
-            self.e.values.update(aac_campaign_focus=focus)
-            self.e.values[campaign_sheets.spec(focus).prefix + 'cat'] = category
-            self.assertFalse(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment), focus)
-        for focus in campaign_sheets.EDGE_SHEETS:                        # 0.21.1: en cualquier categoría
-            self.e.values.update(aac_campaign_focus=focus)
-            self.e.values[campaign_sheets.spec(focus).prefix + 'cat'] = 'otra'
-            self.assertFalse(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment), focus)
-        self.e.values['aac_campaign_focus'] = 'marriage'
-        self.e.values['aac_mg_cat'] = 'marriage'
-        self.assertTrue(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment))
+        native = lambda: bool(eval(block.get('enabled')[1:-1], {'__builtins__': {}}, self.e.environment))
+        for focus in ('campaign', 'event', *(sheet.focus for sheet in campaign_sheets.SHEETS)):
+            self.e.values['aac_campaign_focus'] = focus
+            self.assertFalse(native(), focus)
+        for focus in ('native', ''):
+            self.e.values['aac_campaign_focus'] = focus
+            self.assertTrue(native(), focus)
+            self.e.values['aac_sp_mode'] = 'yes'      # elegir provincia de origen: la ventana nativa toma el foco
+            self.assertFalse(native(), focus)
+            self.e.values['aac_sp_mode'] = ''
+            self.e.environment.update(IsPauseMenuShown=True)      # las hojas de pausa no cambian el foco de campaña
+            self.assertFalse(native(), focus)
+            self.e.environment.update(IsPauseMenuShown=False)
 
     def test_view_opened_from_another_focus_is_announced_on_return(self):
         # Intro sobre una posesión de Mi señorío abre la vista con el foco «realm».

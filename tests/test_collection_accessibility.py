@@ -412,6 +412,12 @@ class CollectionGuiTests(unittest.TestCase):
         self.run_state(up, values)
         self.assertEqual(values['aac_col_pos_scenarios_5'], 'p3')
         self.assertEqual(values['aac_col_focus_identity'], 'bm_3')
+        # 0.22.0: Inicio y Fin; el diario de la compañera lleva los mismos extremos en pasos U y D.
+        for key, position, steps in (('home', '0', 'U'), ('end', '4', 'D')):
+            values['aac_col_journal'] = ''
+            self.run_state(next(b for b in tree.descendants() if b.get('name') == f'aac_collection_move_{key}'), values)
+            self.assertEqual((values['aac_col_pos_scenarios_5'], values['aac_col_focus_identity']), ('p' + position, 'bm_' + position))
+            self.assertRegex(values['aac_col_journal'], f'^{steps}{{5,}}$')
 
 
 if __name__ == '__main__':

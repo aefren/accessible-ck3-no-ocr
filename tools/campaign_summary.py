@@ -152,6 +152,13 @@ def moved(direction: str) -> str:
     return chain(options, f"'{FIRST}'")
 
 
+def edge(direction: str) -> str:
+    """Inicio y Fin (0.22.0): el primer valor, siempre disponible, y el último que se ve."""
+    if direction == 'home':
+        return f"'{FIRST}'"
+    return chain([(e.available, f"'{e.key}'") for e in reversed(ENTRIES)], f"'{FIRST}'")
+
+
 def wire(session: str, body: str) -> str:
     request = get('aac_summary_request')
     return join([f"'help help AACS1|{session}|'", get('aac_summary_generation'), "'|'",
@@ -208,6 +215,8 @@ def topbar_widgets(session: str) -> str:
         {button('aac_summary_toggle', '_alt_z', TOGGLE, toggle)}
         {button('aac_summary_up', '_up', NAV, [('aac_summary_cursor', moved('up')), ('aac_summary_request', "'move'")])}
         {button('aac_summary_down', '_down', NAV, [('aac_summary_cursor', moved('down')), ('aac_summary_request', "'move'")])}
+        {button('aac_summary_home', '_home', NAV, [('aac_summary_cursor', edge('home')), ('aac_summary_request', "'move'")])}
+        {button('aac_summary_end', '_end', NAV, [('aac_summary_cursor', edge('end')), ('aac_summary_request', "'move'")])}
         {button('aac_summary_repeat', '_alt_v', REPEAT, [('aac_summary_request', "'move'")])}
         {button('aac_summary_detail', '_shift_v', DETAIL, [('aac_summary_request', "'detail'")])}
         {button('aac_summary_close', 'close_window', NAV, [('aac_summary_request', "'close'"), ('aac_summary_open', "''")])}
@@ -245,8 +254,10 @@ def adapt_hud(source: str, session: str) -> str:
                    'Character.GetDomainLimit', 'GetPlayerArmyComposition'):
         if getter not in source:
             raise ValueError(f'Barra superior nativa no reconocida: falta {getter}.')
-    for shortcut in ('_alt_z', '_up', '_down', '_alt_v', '_shift_v'):
-        if any(p.key == 'shortcut' and p.value.strip('"') == shortcut for b in tree.descendants() for p in b.properties):
+    for shortcut in ('_alt_z', '_up', '_down', '_home', '_end', '_alt_v', '_shift_v'):
+        # 0.22.0: el Inicio del mapa es del propio mod y se calla con el resumen abierto (province_navigation).
+        if any(p.key == 'shortcut' and p.value.strip('"') == shortcut for b in tree.descendants() for p in b.properties
+               if b.get('name') != 'aac_province_home'):
             raise ValueError(f'El HUD nativo ya usa el atajo {shortcut}.')
     return apply_edits(source, [(roots['ingame_topbar'].closing, roots['ingame_topbar'].closing, '\n' + topbar_widgets(session)),
                                 (roots['meta_info'].closing, roots['meta_info'].closing, '\n' + meta_widgets())])
@@ -256,6 +267,6 @@ def contract() -> dict[str, object]:
     return dict(enabled=True, protocol='AACS1', root='ingame_topbar', focus='campaign', moves_focus=False,
                 entries=[e.key for e in ENTRIES],
                 # 0.9.2: nombres de teclas en inglés, como KEYS.md.
-                shortcuts={'toggle': 'Alt+Z', 'items': 'Up/Down', 'repeat': 'Alt+V', 'detail': 'Shift+V',
+                shortcuts={'toggle': 'Alt+Z', 'items': 'Up/Down', 'edges': 'Home/End', 'repeat': 'Alt+V', 'detail': 'Shift+V',
                            'close': 'Alt+Z or Escape'},
                 script_effects=False, human_validation=False)

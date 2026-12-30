@@ -60,6 +60,8 @@ def destination(key: str, direction: str) -> str:
     if direction == 'repeat':
         return key
     fields = [f.key for f in FIELDS if f.category == field.category]
+    if direction in ('home', 'end'):
+        return fields[0 if direction == 'home' else -1]
     index = fields.index(key) + (-1 if direction == 'up' else 1)
     return fields[max(0, min(len(fields) - 1, index))]
 

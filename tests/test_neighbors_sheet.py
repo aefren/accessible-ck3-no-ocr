@@ -216,6 +216,15 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.press(f'{P}nav_up'), 'Duque Gospatric, norte. soldados 400. 1 vasallo, desplegado.')
         self.assertEqual(self.press(f'{P}nav_up'), self.SCOTLAND + 'desplegado.')
 
+    def test_home_and_end_stay_in_the_section(self):
+        """0.22.0."""
+        self.open()
+        self.assertEqual(self.press(f'{P}section_end_plain'), self.MORGANNWG)
+        self.assertEqual(self.press(f'{P}section_home_plain'), self.SCOTLAND + 'plegado.')
+        self.to_sea()
+        self.assertEqual(self.press(f'{P}section_end_plain'), self.IRELAND)
+        self.assertEqual(self.press(f'{P}section_home_plain'), self.FRANCE + 'plegado.')
+
     def test_sea_section_lists_the_rulers_with_vassals_before_the_loose_ones(self):
         self.open()
         self.assertEqual(self.to_sea(), self.FRANCE + 'plegado.')
@@ -422,7 +431,7 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(manifest['neighbors_map']['provinces']['13'][2], 'c_ulster')
             self.assertIn('c_ailech', manifest['neighbors_map']['links']['c_ulster'])
             self.assertNotIn('sea_irish', manifest['neighbors_map']['links']['c_ulster'])
-            self.assertEqual(manifest['version'], '0.21.2-experimental')
+            self.assertEqual(manifest['version'], '0.22.0-experimental')
 
 
 if __name__ == '__main__':

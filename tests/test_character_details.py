@@ -190,6 +190,8 @@ class CharacterDetailsTests(unittest.TestCase):
             for direction in ('up', 'down'):
                 target = next(item for item in FIELDS if item.key == destination(field.key, direction))
                 self.assertEqual(field.category, target.category)
+            keys = [item.key for item in FIELDS if item.category == field.category]
+            self.assertEqual([destination(field.key, d) for d in ('home', 'end')], [keys[0], keys[-1]])      # 0.22.0
         key = 'name'
         visited = []
         for _ in CATEGORIES:
@@ -291,6 +293,9 @@ class CharacterDetailsTests(unittest.TestCase):
         self.assertEqual(self.publish('related')[0].value, 'Harald, 26 años')
         self.engine.run(self.block('aac_character_up_key'), 'onclick')
         self.assertEqual(self.publish('related')[0].value, 'Harald, 26 años')
+        for key, name in (('end', 'Knud, 24 años'), ('home', 'Harald, 26 años')):      # 0.22.0
+            self.engine.run(self.block(f'aac_character_{key}_key'), 'onclick')
+            self.assertEqual(self.publish('related')[0].value, name)
         self.assertTrue(item.identity.endswith('k_norway/related'))
         self.character.GetLandedTitleTemplate.Self = 'k_denmark'
         self.assertIn('Cargando', self.publish('related')[0].value)

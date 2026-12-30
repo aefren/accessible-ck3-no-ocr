@@ -718,8 +718,8 @@ class Sheet:
                  confirm: tuple[Act, ...] = (), ceded: tuple[str | tuple[str, str, str], ...] = (),
                  jumps: tuple[tuple[str, ...], ...] = (), confirm_ready: tuple[str, str] | None = None,
                  menu: str | None = None, pause: bool = False, submenu: str | None = None,
-                 typing: str | None = None, section_edges: bool = False, linked: bool = False) -> None:
-        # 0.6.18: Ctrl+Inicio y Ctrl+Fin (0.21.1: también sin Ctrl) van a los extremos de la categoría actual (F1, cultura, fe…).
+                 typing: str | None = None, section_edges: bool = True, linked: bool = False) -> None:
+        # 0.6.18: Ctrl+Inicio y Ctrl+Fin (0.21.1: también sin Ctrl) van a los extremos de la categoría actual. 0.22.0: todas las hojas.
         self.section_edges = section_edges
         # 1.13.1: Arriba y Abajo desde un dato fijo leen su vecino de una cadena de variables (linked_statements) en vez
         # de encadenar la presencia de todos los segmentos siguientes por cada dato (root_moves crecía con el cuadrado de
@@ -1585,7 +1585,7 @@ class Sheet:
         """Inicio y Fin, con Ctrl o sin él: primer y último elemento de la categoría del cursor, con cualquier cursor.
 
         0.21.1: sin Ctrl no respondía nadie en la hoja, y el Inicio del juego movía la cámara a la capital sin aviso. Se cede con
-        campaign_sheets.home_key_gate. Una categoría con edges ya tiene los suyos.
+        campaign_sheets.home_key_gate. 0.22.0: en todas las hojas. Una categoría con edges ya tiene los suyos.
         """
         if not self.section_edges:
             return ''

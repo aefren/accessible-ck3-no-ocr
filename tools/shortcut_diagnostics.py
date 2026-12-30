@@ -34,7 +34,7 @@ TARGETS = (
 )
 COLLECTION_TARGETS = (
     *(Target('collection_' + direction, 'bookmarks', 'aac_collection_key_' + direction)
-      for direction in ('left', 'right', 'up', 'down')),
+      for direction in ('left', 'right', 'up', 'down', 'home', 'end')),
     *(Target('collection_activate_' + section, 'bookmarks', 'aac_collection_activate_' + section)
       for section in ('groups', 'scenarios', 'characters')),
 )

@@ -252,8 +252,7 @@ CATEGORIES = (
 )
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_culture_sheet', identity=f'UIntToString({C}.GetID)',
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES,
-    section_edges=True)
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES)
 VARIABLES = SHEET.variables() + tuple(f'aac_cu_fold_{n}' for n in range(FOLDS))
 MARKERS = (f'onclick = "[{W}.Close]"', f'datamodel = "[{W}.GetCultureTraditions]"', f'datamodel = "[{W}.GetCultureEras]"',
            'datamodel = "[GuiCultureEra.GetCultureEraGroups]"', 'datamodel = "[GuiCultureEraGroup.GetInnovations]"',

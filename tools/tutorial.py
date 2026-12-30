@@ -133,7 +133,7 @@ def window_controller(window: str) -> str:
             on_finish = "[GetVariableSystem.Set('aac_window', '{window}')]"
         }}
     }}'''
-    for direction, delta in (('up', -1), ('down', 1)):
+    for direction, delta in (('up', -1), ('down', 1), ('home', -len(order)), ('end', len(order))):
         value = f"GetVariableSystem.Get('aac_{window}_focus')"
         for index, logical in reversed(list(enumerate(order))):
             target = order[max(0, min(len(order)-1, index+delta))]

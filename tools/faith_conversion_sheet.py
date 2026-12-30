@@ -76,7 +76,7 @@ CATEGORIES = (
 )
 SHEET = Sheet(
     **sheet_options(SPEC), root=W, root_widget='aac_faith_conversion_sheet', identity=join([f'{FAITH}.GetNameNoTooltip', "'/'", f'{RITE}.GetNameNoTooltip']),
-    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES, section_edges=True,
+    categories=CATEGORIES, tabs=(), fixed_count=len(CATEGORIES), notices=NOTICES,
     confirm=(Act(CONVERT, enabled=CAN, reason=BLOCKERS, said=TARGET, reread=False),), ceded=(f'[{CONVERT}]',))
 VARIABLES = SHEET.variables() + (main_tab_sheet.seen(SHEET),)
 MARKERS = (f'datacontext = "[{W}.GetVassalConversionWindow]"', f'datacontext = "[{FAITH}]"', f'datacontext = "[{RITE}]"',

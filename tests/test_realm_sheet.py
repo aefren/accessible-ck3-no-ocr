@@ -526,6 +526,14 @@ class RealmSheetTests(unittest.TestCase):
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True),
                          'regencia. Nivel de la balanza de poder: 3. Intro abre la ventana de la diarquía.')
 
+    def test_home_and_end_cross_the_whole_domain(self):
+        """0.22.0: Fin baja hasta la última posesión del último condado del último mercado."""
+        self.claim()
+        self.publish()
+        self.speak('zoom_in')
+        self.assertEqual(self.speak('_end'), 'Bjǫrgvin, Ciudad. Tamaño 2. Oro 3,1, levas 210.')
+        self.assertEqual(self.speak('_home'), 'Mercado Trøndelag. Condados con mercado: 2, desplegados. Intro: plegar.')
+
     # 0.9.0 (CK3 1.21): el dominio se agrupa por mercados; cada condado lee prosperidad, control y opinión popular.
     def test_domain_is_linear_down_and_up_across_counties_and_markets(self):
         self.claim()

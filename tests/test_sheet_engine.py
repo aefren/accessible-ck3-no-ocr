@@ -123,9 +123,14 @@ class FilterViewTests(unittest.TestCase):
                     found.add((spec.focus, category.key))
         self.assertEqual(found, set(campaign_sheets.FILTER_VIEWS))
 
-    def test_every_sheet_with_section_edges_cedes_the_native_home(self):
-        """0.21.1: Inicio en F1 movía la cámara a la capital sin aviso."""
-        self.assertEqual({s.focus for s in campaign_sheets.SHEETS if s.load().SHEET.section_edges}, set(campaign_sheets.EDGE_SHEETS))
+    def test_every_sheet_has_home_and_end(self):
+        """0.22.0: Inicio y Fin en todas las vistas; una hoja nueva los lleva sin pedirlos."""
+        for spec in campaign_sheets.SHEETS:
+            with self.subTest(focus=spec.focus):
+                self.assertTrue(spec.load().SHEET.section_edges)
+                widgets = spec.load().SHEET.window_widgets(SESSION)
+                for key in ('_home', '_end'):
+                    self.assertRegex(widgets, rf'shortcut = "?{key}\b')
 
 
 class NestedSheetTests(unittest.TestCase):
@@ -156,6 +161,48 @@ class NestedSheetTests(unittest.TestCase):
         self.assertEqual(down, ['Título A.', 'Lanceros.', 'Caballería.', 'Título C.', 'Fin de la lista.', 'Fin de la lista.'])
         up = [h.speak('_up') for _ in range(6)]
         self.assertEqual(up, ['Título C.', 'Caballería.', 'Lanceros.', 'Título A.', 'Ejército.', 'Ejército.'])
+
+    def test_home_and_end_stop_at_visible_elements(self):
+        """0.22.0: por defecto en toda hoja; Fin entra en la última fila visible y Mayús o Alt no los disparan."""
+        h = self.h
+        h.claim()
+        h.publish()
+        self.assertEqual(h.speak('_end'), 'Fin de la lista.')
+        self.assertEqual(h.speak('_home'), 'Ejército.')
+        self.assertEqual(h.speak('_ctrl_end', IsCtrlDown=True), 'Fin de la lista.')
+        h.speak('zoom_in')
+        self.assertEqual(h.speak('_end'), 'Vasallos.')
+        self.groups[0].IsExpanded = True
+        self.assertEqual(h.speak('_home'), 'Canciller, plegado.')
+        self.assertEqual(h.speak('_end'), 'Ylva.')
+        with self.assertRaises(AssertionError):
+            h.press('_home', IsShiftDown=True)
+
+    def test_end_on_a_list_whose_last_rows_are_hidden(self):
+        self.titles.append(Obj(GetName='Título D', IsVisible=False, GetMaa=[]))
+        self.titles[2].GetMaa = [Logged(GetName='Arqueros largos', IsVisible=True, log=self.log),
+                                 Logged(GetName='Oculto', IsVisible=False, log=self.log)]
+        nested = sheet(categories=(Category('troops', "'Tropas'", (Scalar('title', "'Ejército'"), NestedRows(
+            'titles', 'View.GetTitles', 'TitleItem.GetName', 'TitleItem.GetMaa', 'Maa.GetName',
+            visible='TitleItem.IsVisible', child_visible='Maa.IsVisible', child_action='Maa.Select'))),), fixed_count=1)
+        h = SheetHarness(self, nested, SESSION, CONTEXTS, DATACONTEXTS, environment=dict(
+            View=Obj(GetTitles=self.titles), IsGameViewOpen=lambda view: view == 'military'))
+        h.claim()
+        h.publish()
+        self.assertEqual(h.speak('_end'), 'Arqueros largos.')
+        self.assertEqual(h.speak('_up'), 'Título C.')
+        self.assertEqual(h.speak('_home'), 'Ejército.')
+
+    def test_home_and_end_are_left_to_the_field_while_typing(self):
+        h = SheetHarness(self, sheet(typing="GetVariableSystem.HasValue('escribiendo', 'yes')"), SESSION, CONTEXTS, DATACONTEXTS,
+                         environment=dict(View=Obj(GetTitles=self.titles, GetGroups=self.groups), Post=self.post,
+                                          IsGameViewOpen=lambda view: view == 'military'))
+        h.claim()
+        h.publish()
+        self.assertEqual(h.speak('_end'), 'Fin de la lista.')
+        h.e.values['escribiendo'] = 'yes'
+        with self.assertRaises(AssertionError):
+            h.press('_home')
 
     def test_category_entry_and_row_numbers(self):
         h = self.h

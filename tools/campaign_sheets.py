@@ -706,8 +706,9 @@ any_opened = REGISTRY.any_opened
 parents = REGISTRY.parents
 outboxes = REGISTRY.outboxes
 
-# 0.6.10: (hoja, categoría) con Inicio, Fin y X (restablecer filtros). Con una de ellas visible se ceden los receptores nativos de
-# Inicio (go_to_capital) y de X (subir la velocidad): no deben actuar a la vez que la hoja. Una prueba comprueba la lista.
+# 0.6.10: (hoja, categoría) con Inicio, Fin y X (restablecer filtros) propios. Con una de ellas visible se cede el receptor nativo de
+# X (subir la velocidad): no debe actuar a la vez que la hoja. Una prueba comprueba la lista. El Inicio nativo se cede en todas las
+# hojas desde 0.22.0 (home_key_gate).
 # 0.10.2: la ventana de interacciones de mercado tiene Inicio y Fin (prueba del jugador), sin restablecer.
 # 1.13.1: faltaba Resultados de la ruta (0.11.1): su Inicio y el nativo (ir a la capital) actuaban a la vez.
 FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
@@ -726,13 +727,15 @@ def filter_keys_gate() -> str:
                    f"GetVariableSystem.HasValue('{spec(focus).prefix}cat', '{category}'))" for focus, category in FILTER_VIEWS])
 
 
-# 0.21.1: hojas con section_edges. Inicio y Fin valen en todas sus categorías: ceden el Inicio nativo, pero no la X.
-EDGE_SHEETS = ('character', 'culture', 'faith', 'diverge_culture', 'rite_creation', 'personal_beliefs', 'faith_conversion',
-               'artifact_details', 'inventory', 'lineage')
-
-
 def home_key_gate() -> str:
-    return any_of([filter_keys_gate(), *(f"GetVariableSystem.HasValue('aac_campaign_focus', '{focus}')" for focus in EDGE_SHEETS)])
+    """El Inicio del juego (go_to_capital) se cede siempre que el mod escuche la tecla; la X, solo en FILTER_VIEWS.
+
+    0.22.0: todas las hojas y los eventos tienen Inicio y Fin, así que basta con mirar lo contrario. Solo queda para el juego sin
+    foco del mod o con una ventana nativa sin lectura («native»). Las hojas del menú de pausa no cambian el foco de campaña y
+    acantonar espera en «native»: se miran aparte.
+    """
+    free = "Or(GetVariableSystem.HasValue('aac_campaign_focus', 'native'), EqualTo_string(GetVariableSystem.Get('aac_campaign_focus'), ''))"
+    return f'Or(IsPauseMenuShown, Or({STATION_PROBE_MODE}, Not({free})))'
 
 
 # Sonda de ventanas (0.3.5, diagnóstico): escribe en debug.log qué clases de ventana

@@ -315,6 +315,15 @@ class CountyTests(unittest.TestCase):
         self.assertEqual(h.speak(), 'Earldom de Wight, tu condado.')
         self.assertEqual(h.speak('_down'), 'Titular: Tú.')
 
+    def test_home_and_end(self):
+        """0.22.0: antes Inicio enfocaba la capital también desde la vista de condado."""
+        h = self.h
+        h.claim()
+        h.publish()
+        last = [h.speak('_down') for _ in range(14)][-1]
+        self.assertEqual(h.speak('_home'), 'Earldom de Wight, tu condado.')
+        self.assertEqual(h.speak('_end'), last)
+
     def test_every_category_reads_without_touching_missing_data(self):
         """Recorre todo con Av Pág y Abajo: una lectura a un dato ausente lanzaría AttributeError."""
         h = self.h

@@ -69,7 +69,7 @@ FIELDS = (
           "'No disponibles en el contexto de personajes destacados.'", SOURCE + ':1589'),
 )
 CATEGORIES = tuple(dict.fromkeys(field.category for field in FIELDS))
-KEYS = {'up': '_up', 'down': '_down', 'previous': 'zoom_out', 'next': 'zoom_in',
+KEYS = {'up': '_up', 'down': '_down', 'home': '_home', 'end': '_end', 'previous': 'zoom_out', 'next': 'zoom_in',
         'repeat': '_alt_v', 'tooltip': '_shift_v', 'close': 'close_window'}
 TARGETS = (Target('character_open', 'bookmarks', 'aac_character_open_key'),
            Target('bookmark_tooltip', 'bookmarks', 'aac_bookmark_tooltip_key'),
@@ -87,6 +87,8 @@ def destination(key: str, direction: str) -> str:
         category_fields = [entry.key for entry in FIELDS if entry.category == field.category]
         index = category_fields.index(key) + (-1 if direction == 'up' else 1)
         return category_fields[max(0, min(len(category_fields) - 1, index))]
+    if direction in ('home', 'end'):
+        return [entry.key for entry in FIELDS if entry.category == field.category][0 if direction == 'home' else -1]
     if direction == 'repeat':
         return key
     raise ValueError(f'Movimiento de ficha desconocido: {direction}')
@@ -125,7 +127,7 @@ def keyboard(session: str) -> str:
                 for field in reversed(FIELDS):
                     value = f"Select_CString(GetVariableSystem.HasValue('aac_character_focus', '{field.key}'), '{destination(field.key, direction)}', {value})"
                 changes += [('aac_character_focus', value)]
-                if direction in ('up', 'down'):
+                if direction in ('up', 'down', 'home', 'end'):
                     cursor = character_related.move(direction)
                     changes += [('aac_related_cursor', cursor)]
             # Capturar la autorización antes de que cambiar la ventana invalide active().
@@ -139,7 +141,7 @@ def keyboard(session: str) -> str:
     result += f'''state = {{ name = aac_character_close_deferred duration = 0.01
         {set_value('aac_character_open', f"Select_CString(And(GetVariableSystem.HasValue('aac_character_close_allowed', 'yes'), And({same_session}, {active('character')})), '', {get('aac_character_open')})")}
     }}'''
-    for shortcut in ('confirm', 'confirm_2', '_left', '_right', '_home', '_end'):
+    for shortcut in ('confirm', 'confirm_2', '_left', '_right'):
         result += f'''button = {{ name = aac_character_guard_{shortcut} size = {{ 1 1 }} alpha = 0
             shortcut = {shortcut} enabled = "[{active('character')}]" onclick = "[NOP]"
         }}'''
