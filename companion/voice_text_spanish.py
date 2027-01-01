@@ -149,6 +149,8 @@ TEXTS = {
     'dismissed': 'Descartada',
     'reset_done': 'Restablecidas',
     'no_text': 'Sin texto.',
+    'link_portrait': 'Retrato: {0}',
+    'link_arms': 'Escudo: {0}',
     # Colecciones del menú y de Nueva partida (collection_model).
     'label_groups': 'Grupos de fechas',
     'label_scenarios': 'Escenarios',
@@ -1237,4 +1239,25 @@ CHARACTERS = {
     '+': 'más', '*': 'asterisco', '=': 'igual', '!': 'exclamación', '?': 'interrogación', '@': 'arroba', '#': 'almohadilla',
     '&': 'ampersand', '%': 'por ciento', '$': 'dólar', '<': 'menor que', '>': 'mayor que',
     'backspace': 'borrar', 'delete': 'suprimir', 'left': 'izquierda', 'right': 'derecha', 'home': 'inicio', 'end': 'fin',
+}
+
+# 0.30.0: qué abre un enlace de un mensaje (voice_text.link).
+LINK_KINDS = {
+    'TITLE': 'título',
+    'PROVINCE': 'posesión en el mapa',
+    'CULTURE': 'cultura',
+    'DYNASTY': 'dinastía',
+    'DYNASTY_HOUSE': 'casa',
+    'ARTIFACT': 'artefacto',
+    'FAITH': 'fe',
+    'RITE': 'rito',
+    'TRADE_GOOD_TYPE': 'bien comercial',
+    'TRADE_MARKET': 'mercado',
+    'DECISION': 'decisión',
+    'SITUATION': 'situación',
+    'LEGEND': 'leyenda',
+    'EPIDEMIC': 'epidemia',
+    'HOLY_SITE': 'lugar sagrado',
+    'DOCTRINE': 'doctrina',
+    'TENET': 'dogma',
 }

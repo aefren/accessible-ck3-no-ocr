@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.29.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
+Versión del mod: **0.30.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -98,6 +98,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista», «Nueva alerta» y «Nuevo aviso diplomático».
 - **Sin confirmar** (nuevo de 1.13.2): diez alertas que se leían como una clave técnica, como «action_being_raided_label», dicen ahora su nombre: te saquean, nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego. El registro de Ulster muestra el aviso de incursión corregido. Queda por confirmar el conjunto con lector.
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
+- **Probado en parte** (nuevo de 0.30.0): recorrer los enlaces y los retratos de un mensaje del registro con Derecha e Izquierda, y abrirlos con Intro. Se abren personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Los enlaces a una fe, un bien comercial o un mercado se leen, pero todavía no se abren. Lo no probado: abrir una posesión, una cultura, una casa, una dinastía y un artefacto.
 - **Probado en parte** (0.27.0 a 0.27.3): la Configuración de mensajes (M). La lectura de los grupos y de cada mensaje, con su aspecto y su pausa, funciona en partida. Cambiar el aspecto con Izquierda y Derecha también, desde la 0.27.3. Falta probar la búsqueda, marcar la pausa, restablecer y aplicar.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.

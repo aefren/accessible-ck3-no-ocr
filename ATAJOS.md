@@ -490,6 +490,7 @@ Son tres pestañas de la misma ventana: Ctrl+1 Situaciones, Ctrl+2 Leyendas y Ct
 - En los pasos que piden abrir una ayuda dentro de otra, pulsa **Intro en Continuar sin ratón** para avanzar al mismo paso que con el ratón.
 - Escape devuelve el foco a la partida sin cerrar la lección. Cuando el tutorial muestre tu retrato, F1 abre tu ficha aunque las pestañas principales estén ocultas. **Ctrl+Mayús+T** vuelve a la lección.
 - **M (juego)** abre Mensajes en su configuración. Pulsa **Ctrl+2** para leer los últimos 75 avisos y **Ctrl+1** para volver. Mayús+V lee cada tooltip.
+- **Registro de mensajes**: **Derecha** e **Izquierda** recorren los enlaces del mensaje (personajes, títulos, posesiones…) y sus retratos. **Intro** abre el enlace; Escape cierra lo abierto y vuelve a él. Izquierda en el primero vuelve al mensaje.
 - **Configuración de mensajes**: cada mensaje dice su nombre, su aspecto (registro, aviso, ventana o nunca) y si pausa el juego.
   - **Intro** sobre un mensaje marca o quita la pausa; sobre un grupo, lo pliega o despliega.
   - **Ctrl+Arriba** y **Ctrl+Abajo** van de grupo en grupo.

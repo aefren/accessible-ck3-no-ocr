@@ -97,6 +97,18 @@ class Localized(Mapping):
         return len(self.table())
 
 
+LINK_KINDS = Localized('LINK_KINDS')
+
+
+def link(kind: str, label: str, icon: bool) -> str:
+    """Enlace de un mensaje (0.30.0): su nombre y qué es; un personaje se dice solo con su nombre."""
+    label = label or t('no_text').rstrip('.')
+    if icon:
+        return t('link_portrait' if kind == 'CHARACTER' else 'link_arms', label)
+    what = LINK_KINDS.get(kind)
+    return label if what is None else f'{label}, {what}'
+
+
 _rules: dict[tuple[str, str], re.Pattern[str]] = {}
 
 

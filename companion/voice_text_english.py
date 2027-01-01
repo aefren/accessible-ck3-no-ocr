@@ -149,6 +149,8 @@ TEXTS = {
     'dismissed': 'Dismissed',
     'reset_done': 'Reset',
     'no_text': 'No text.',
+    'link_portrait': 'Portrait: {0}',
+    'link_arms': 'Coat of arms: {0}',
     # Collections of the main menu and New Game (collection_model).
     'label_groups': 'Date groups',
     'label_scenarios': 'Scenarios',
@@ -1224,4 +1226,25 @@ CHARACTERS = {
     '+': 'plus', '*': 'asterisk', '=': 'equals', '!': 'exclamation mark', '?': 'question mark', '@': 'at', '#': 'hash',
     '&': 'ampersand', '%': 'percent', '$': 'dollar', '<': 'less than', '>': 'greater than',
     'backspace': 'backspace', 'delete': 'delete', 'left': 'left', 'right': 'right', 'home': 'home', 'end': 'end',
+}
+
+# 0.30.0: what a link in a message opens (voice_text.link).
+LINK_KINDS = {
+    'TITLE': 'title',
+    'PROVINCE': 'holding on the map',
+    'CULTURE': 'culture',
+    'DYNASTY': 'dynasty',
+    'DYNASTY_HOUSE': 'house',
+    'ARTIFACT': 'artifact',
+    'FAITH': 'faith',
+    'RITE': 'rite',
+    'TRADE_GOOD_TYPE': 'trade good',
+    'TRADE_MARKET': 'market',
+    'DECISION': 'decision',
+    'SITUATION': 'situation',
+    'LEGEND': 'legend',
+    'EPIDEMIC': 'epidemic',
+    'HOLY_SITE': 'holy site',
+    'DOCTRINE': 'doctrine',
+    'TENET': 'tenet',
 }

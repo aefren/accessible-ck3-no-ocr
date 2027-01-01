@@ -2059,6 +2059,11 @@ PHRASES = {
     ', tecla Alt+R': ', Alt+R key',
     '. Vuelve a la partida': '. Returns to the campaign',
     'Otros botones': 'Other buttons',
+    # 0.30.0: los enlaces de un mensaje (message_links).
+    'Este mensaje no tiene enlaces.': 'This message has no links.',
+    'Sin más enlaces.': 'No more links.',
+    'No se pueden leer los demás enlaces de este mensaje.': 'The other links of this message cannot be read.',
+    'Este enlace todavía no se puede abrir': 'This link cannot be opened yet',
     # 0.27.0: la pestaña Configuración de la ventana de mensajes (messages_sheet).
     'Escribe el nombre del mensaje. ': 'Type the name of the message. ',
     'Ahora pone: ': 'It now says: ',

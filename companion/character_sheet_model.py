@@ -99,6 +99,30 @@ def clean_sheet_text(value: str) -> str:
     return voice_text.rule('per_month').sub(voice_text.t('per_month'), _clean_description(value, {**SHEET_ICONS, **icons}))
 
 
+# 0.30.0: un enlace de un mensaje (tools/message_links.py) llega con el texto que le sigue; solo se dice su etiqueta, que acaba donde
+# se cierra el formato que abrió el enlace, y qué es cuando no es un personaje. Un retrato o un escudo trae solo su nombre.
+MESSAGE_LINK = re.compile(r'AAC_LINK ONCLICK:([A-Z_]+)(?:,[^\s\x15]*)? ?(.*)', re.DOTALL)
+MESSAGE_ICON = re.compile(r'AAC_ICON (.*?) AAC_ICON_END.*', re.DOTALL)
+
+
+def link_text(body: str) -> str | None:
+    """Etiqueta de un enlace, con lo que es; None si el texto no es de un enlace."""
+    match = MESSAGE_LINK.fullmatch(body)
+    if match is None:
+        return None
+    kind, rest = match.groups()
+    icon = MESSAGE_ICON.fullmatch(rest)
+    label = icon.group(1) if icon else rest
+    if not icon:
+        depth = 1
+        for mark in re.finditer(r'\x15(!?)', rest):
+            depth += -1 if mark.group(1) else 1
+            if not depth:
+                label = rest[:mark.start()]
+                break
+    return voice_text.link(kind, clean_sheet_text(label).strip(), bool(icon))
+
+
 # Decisión del jugador (docs/plan-pistas.md): los tooltips del panel dicen la tecla, no el clic
 # (voice_text_<idioma>.RULES 'click' y 'secondary_click', 0.9.2).
 
@@ -250,7 +274,9 @@ def parse_sheet(payload: bytes, session: str, categories: dict[str, str], surfac
         raise ValueError(f'Dato {protocol} con ordinal de fila.')
     if (surface, category) in LABELLED_ICONS:
         body = ICON.sub(' ', body)
-    category_label, tab_label, body = (clean_sheet_text(v) for v in (category_label, tab_label, body))
+    label = link_text(body)
+    category_label, tab_label, body = (clean_sheet_text(v) for v in (category_label, tab_label, body if label is None else ''))
+    body = body if label is None else label
     if not body.strip():
         body = voice_text.t('no_text')
     if any('|' in v for v in (category_label, tab_label)) or len(body) > 65536:

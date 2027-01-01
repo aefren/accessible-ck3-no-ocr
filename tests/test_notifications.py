@@ -787,7 +787,7 @@ class MessagesSheetTests(unittest.TestCase):
 
         def control(click):
             return next(b for b in native if any(p.key == 'onclick' and p.value == click for p in b.properties))
-        self.assertEqual(control('[MessageSettingsWindow.CloseWithConfirmation]').get('enabled'), f'[Not({ms.BUSY})]')
+        self.assertEqual(control('[MessageSettingsWindow.CloseWithConfirmation]').get('enabled'), f'[Not(Or({ms.BUSY}, {campaign_sheets.LINK_VIEWING}))]')
         for click in ms.CEDED:
             self.assertIn("'messages'", control(click).get('enabled'))
         self.assertIsNone(control('[MessageSettingsWindow.ResetToDefault]').get('enabled'))

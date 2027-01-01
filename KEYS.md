@@ -492,6 +492,7 @@ They are three tabs of the same window: Ctrl+1 Situations, Ctrl+2 Legends and Ct
 - When the lesson asks you to open a tooltip inside another tooltip, press **Enter on Continue without the mouse** to reach the same step.
 - Escape returns focus to the campaign and leaves the lesson open. Once your portrait appears, F1 opens your character sheet even if the main tabs are hidden. **Ctrl+Shift+T** returns to the lesson.
 - **M (game)** opens Messages on its settings. Press **Ctrl+2** for the last 75 notices and **Ctrl+1** to go back. Shift+V reads each tooltip.
+- **Message Log**: **Right** and **Left** go through the links of the message (characters, titles, holdings…) and its portraits. **Enter** opens the link; Escape closes what you opened and returns to it. Left on the first one returns to the message.
 - **Message Settings**: each message says its name, its appearance (Feed, Toast, Popup or Never) and whether it pauses the game.
   - **Enter** on a message toggles the pause; on a group, it collapses or expands it.
   - **Ctrl+Up** and **Ctrl+Down** move from group to group.

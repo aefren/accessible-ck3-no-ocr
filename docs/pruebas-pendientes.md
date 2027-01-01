@@ -1,6 +1,14 @@
 # Pruebas pendientes en partida
 
-Actualizada el 2 de enero de 2027, para 0.29.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.30.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: enlaces de los mensajes (0.30.0)
+
+La sesión `71025441` confirmó recorrer, abrir y volver con personajes, títulos y un retrato. Queda, cuando salgan en un mensaje:
+
+1. **Una posesión**: «…, holding on the map». Intro abre la vista de condado; Escape vuelve al mismo enlace.
+2. **Una cultura, una casa, una dinastía o un artefacto**: lo mismo.
+3. **M con F1 debajo**: abrir la ficha, pulsar M y abrir un título desde un mensaje. Escape vuelve al mensaje, no a la ficha.
 
 ## Muy fácil: propuesta de matrimonio recibida (0.28.1)
 

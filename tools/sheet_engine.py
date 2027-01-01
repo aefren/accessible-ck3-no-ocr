@@ -194,6 +194,8 @@ class Rows:
     lazy: bool = False
     # Alt+V abre la ficha sin ejecutar la selección de Intro; callbacks posteriores opcionales.
     inspect: tuple[str, ...] | None = None
+    # 0.30.0: widgets propios de cada fila, en su contexto: (hoja, sesión, lista, cursor de la fila, destino de _up y _down).
+    extra: Callable[..., str] | None = None
 
     def __post_init__(self) -> None:
         if any(v.ctrl or v.context for v in self.variants):
@@ -1353,6 +1355,8 @@ class Sheet:
         # Como en las listas nativas, el contexto de la persona va en un hijo de la fila.
         if rows.inspect is not None:
             body += self.inspect_widgets(f'{self.p}{rows.key}_inspect', focused, rows.inspect)
+        if rows.extra:
+            body += rows.extra(self, session, rows, row, {'_up': up, '_down': down})
         if rows.context:
             contexts = (rows.context,) if isinstance(rows.context, str) else rows.context
             bound = ' '.join(f'datacontext = "[{c}]"' for c in contexts)

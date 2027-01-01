@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.29.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
+Mod version: **0.30.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -100,6 +100,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip", "New alert" and "New diplomatic notice" are announced.
 - **Unconfirmed** (new in 1.13.2): ten alerts that were read as a technical key, such as "action_being_raided_label", now say their name: being raided, nominate a successor, nomadic authority, house ambition, republic tier, company purpose and size, escaping to another realm, and the two great project attacks, which read the game's tooltip. The Ulster log shows the corrected raid alert. Confirmation of all ten with a screen reader is pending.
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
+- **Partly tested** (new in 0.30.0): going through the links and portraits of a message in the log with Right and Left, and opening them with Enter. Characters, titles, holdings, cultures, houses, dynasties and artifacts open. Links to a faith, a trade good or a market are read but cannot be opened yet. Not tested: opening a holding, a culture, a house, a dynasty and an artifact.
 - **Partly tested** (0.27.0 to 0.27.3): Message Settings (M). Reading the groups and each message, with its appearance and its pause, works in a game. So does changing the appearance with Left and Right, since 0.27.3. Searching, toggling the pause, resetting and applying have not been tested yet.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.

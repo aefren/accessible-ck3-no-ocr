@@ -48,6 +48,8 @@ ALL_CLASSES = (*CLASSES, MAP_CLASS)
 # pantalla completa, que contaba siempre: la hoja cedería ante su propia ventana (lección de 0.4.1).
 FULL_CLASS = 'IsFullScreenWindowOpen'
 DECLARABLE = (*ALL_CLASSES, FULL_CLASS)
+# 0.30.0: una ventana abierta desde un enlace del registro de mensajes sigue abierta (message_links.viewer).
+LINK_VIEWING = "GetVariableSystem.HasValue('aac_ms_ln_view', 'yes')"
 # Foco «native»: una hoja cedió a una ventana del juego sin lectura. No anuncia «Campaña»
 # (run 8fbe4763: lo decía encima del aviso) y las hojas pueden tomarlo como de Campaña.
 FREE_FOCUS = ("Or(GetVariableSystem.HasValue('aac_campaign_focus', 'campaign'), "
@@ -85,6 +87,9 @@ class SheetSpec:
     gui_mode: bool = False
     # Permite evaluar una ficha desde el diálogo sin cerrarlo ni olvidar su cursor.
     character_inspection: str | None = None
+    # 0.30.0: condición con la que la hoja deja leer las ventanas que ha abierto, estén en la capa que estén, sin cerrarse
+    # (enlaces de un mensaje). La calcula la propia ventana: cierta solo mientras una de ellas siga abierta.
+    lends: str | None = None
     # 0.6.2: hoja de una ventana hija del menú de pausa (capa «pause»): valor de pause_submenu, la variable que
     # el propio juego fija al terminar el _show de guardar, cargar y configuración y borra al terminar su _hide.
     submenu: str | None = None
@@ -164,12 +169,15 @@ class Registry:
             return (f"And({sheet.raw}, And(Not({self.native_blocker}), Or(GetVariableSystem.HasValue('{sheet.prefix}top', 'yes'), "
                     f"Not({self.sheets_raw}))))")
         same = self.layer(sheet.layer)
-        earlier = [s.raw for s in same[:same.index(sheet)]]
+        raw = lambda s: f'And({s.raw}, Not({s.lends}))' if s.lends else s.raw
+        earlier = [raw(s) for s in same[:same.index(sheet)]]
         # Las capas superiores (salvo el panel, que decide por aac_sg_top) la tapan.
         above = [f'And({s.raw}, Not({s.character_inspection}))'
-                 if sheet.focus == 'character' and s.character_inspection else s.raw
+                 if sheet.focus == 'character' and s.character_inspection else raw(s)
                  for s in self.sheets if s.layer not in ('panel', 'pause') and LAYERS.index(s.layer) > LAYERS.index(sheet.layer)]
         rest = f'Not({self.panel_top})'
+        if sheet.lends:
+            rest = f'And(Not({sheet.lends}), {rest})'
         if sheet.character_inspection:
             rest = f'And(Not(And({sheet.character_inspection}, {self.spec("character").raw})), {rest})'
         if above:
@@ -396,7 +404,7 @@ SHEETS = (
     # que puede abrirse encima de F1 o de una pestaña; clase sin comprobar: las centrales no la bloquean.
     SheetSpec('messages', 'messages_sheet', 'aac_ms_', 'AACMS1', 'aac_messages_outbox',
               "GetVariableSystem.HasValue('aac_ms_open', 'yes')", 'dialog', 'messages_sheet', 'messages_sheet',
-              'native-messages-window/', yields=True, side='any', classes=CLASSES),
+              'native-messages-window/', yields=True, side='any', classes=CLASSES, lends=LINK_VIEWING),
     # 0.4.3: estilo de vida (Ctrl+Mayús+L o el elemento «Estilo de vida» de F1, el botón del HUD o una
     # alerta de Pistas) y enfoque de educación de un niño (la misma tecla). Latido y _show/_hide; sus
     # clases y el modo de la interfaz se declaran desde el principio (lección de 0.4.1): el estilo de

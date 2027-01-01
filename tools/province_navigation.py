@@ -403,6 +403,7 @@ def localization_outputs() -> list[str]:
 
 def write_data(game: Path, output: Path) -> ProvinceMap:
     import neighbors_sheet as neighbors
+    import message_links as links
     import station_probe as station
     data = load_map(game)
     taken = game_localization_hashes(game)
@@ -411,7 +412,7 @@ def write_data(game: Path, output: Path) -> ProvinceMap:
     # instalador); sus claves tampoco pueden repetir el hash de otra del juego o del mod.
     # 0.4.4: también la lista de baronías de la sonda de acantonamiento.
     used = taken | {murmur3(k) for k in keys.values()}
-    extra = [murmur3(k) for k in (*neighbors.TEXTS, *station.TEXTS)]
+    extra = [murmur3(k) for k in (*neighbors.TEXTS, *station.TEXTS, *links.TEXTS)]
     if len(set(extra)) != len(extra) or set(extra) & used:
         raise ValueError('Colisión de hash en las claves de la sonda de vecinos o de acantonamiento.')
     # 0.7.12: las filas del navegador geográfico del vestíbulo (geography_table), en los mismos
@@ -428,7 +429,7 @@ def write_data(game: Path, output: Path) -> ProvinceMap:
         path = output / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(localization(data, language, keys)
-                        + '\n'.join([*neighbors.localization_lines(), *station.localization_lines(),
+                        + '\n'.join([*neighbors.localization_lines(), *station.localization_lines(), *links.localization_lines(),
                                      *geography_lines]) + '\n',
                         encoding='utf-8-sig')
     return data

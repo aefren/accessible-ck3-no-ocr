@@ -1,3 +1,19 @@
+## Estado de 0.30.0 experimental · Abrir los enlaces de un mensaje (M, Ctrl+2)
+
+2 de enero de 2027. Pedido del jugador con capturas del Message Log y de Comercio: «Me gustaría agregar la opción de abrir links de la vista de mensajes. […] left y right arrow para enfocar cada link disponible.» **Implementado** (`message_links.py`): Derecha e Izquierda recorren los enlaces del mensaje y después sus retratos y escudos; Intro los abre; Escape cierra lo abierto y vuelve al mismo enlace. Se abren personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Fe, rito, bien comercial y mercado se leen y dicen que todavía no se pueden abrir. Detalle en [docs/enlaces-de-los-mensajes-0.30.0.md](docs/enlaces-de-los-mensajes-0.30.0.md).
+
+**Técnica nueva**: la GUI puede analizar un texto sola con `TrimFrontChars(texto, conjunto)`, que quita del principio los bytes del conjunto. Así se saca el número de un enlace y se abre con `DefaultOnCharacterClick(IntToUnsigned(n))`. No hace falta ratón ni ayuda de la compañera.
+
+**Regla**: un objeto que puede ser nulo no se protege solo con el `visible` de su contenedor; su ciclo arranca con `trigger_when` de `IsValid`, no con `trigger_on_create`. El arnés solo ejecuta lo visible y no ve ese fallo: comprobarlo en la estructura. **Regla**: una hoja que deja leer lo que abre (`SheetSpec.lends`) no cuenta las ventanas que ya estaban abiertas debajo.
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 17 pruebas nuevas, y `check_engine_api` da 0/0/0. **Instalada y lanzada**, sesión `71025441`: CK3 cargó toda la interfaz con `error.log` vacío y el jugador continuó su partida; los errores de la carga son de los scripts del juego. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado por el jugador** («Funciona.»), sesión `71025441`. En el registro: recorrido en los dos sentidos en cuatro mensajes, tres de ellos hasta «No more links.»; seis aperturas (dos títulos, tres personajes y un retrato, «Portrait: you»), todas de quien decía el enlace, y las seis veces Escape volvió al mismo enlace. Dos pulsaciones rápidas de Derecha no se pierden. Cada enlace se oye entre 0,1 y 0,2 s después de la tecla. Un mercado dice «This link cannot be opened yet». Sin `console.cpp:1245` ni errores de los enlaces en `error.log`. `TrimFrontChars` queda probada en partida.
+
+**Sin probar en partida**: enlaces a una posesión, cultura, casa, dinastía o artefacto, y abrir M con F1 debajo.
+
+**Visto en ese registro, sin corregir**: al abrir «Find a vassal» desde el condado, dos veces «Data error in loc string 'GRANT_TO_LOCAL_CULTURE_NOBLE_BUTTON_HOLDING_VIEW_COUNTY_TOOLTIP'». Ya se anotó en 0.17.0; conceder el título funcionó.
+
 ## Estado de 0.29.0 experimental · Prisioneros de la Corte (F6, Ctrl+3) y desglose del oro
 
 2 de enero de 2027. Pedido del jugador con una captura de la pestaña Prisoners: «Es necesario terminar la accesibilidad de esta vista. Se debe mostrar todo lo que se ve, y se debe acceder a todas las opciones disponibles.» **Implementado** (`prison_rows.py`): cada preso con su opinión y sus iconos, y una línea por botón (rescatar, liberar y ejecutar con Ctrl+Intro; las interacciones de prisión con Intro); las tres acciones masivas al pie, con su disponibilidad y su motivo. Con más de cuatro presos, lo que añade la lista larga: habilidades, casa, rasgos, la casilla que excluye de las acciones masivas, recuento, orden y 13 filtros. Cuando entra o sale un preso, el cursor vuelve al principio y se dice la pestaña; si otro ocupa la fila del cursor, vuelve a su nombre y lo lee. Además, Mayús+V sobre el oro, el tesoro y el trueque en Alt+Z lee los ingresos y los gastos del tooltip de la barra. Detalle en [docs/prisioneros-0.29.0.md](docs/prisioneros-0.29.0.md).

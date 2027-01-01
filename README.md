@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.30.0 experimental · Abrir los enlaces de un mensaje
+
+En el registro de mensajes (M y Ctrl+2), Derecha e Izquierda recorren los enlaces del mensaje enfocado e Intro los abre: personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Escape cierra lo abierto y vuelve al mismo enlace. Detrás de los enlaces del texto van los retratos y escudos del mensaje. Probado en partida con personajes, títulos y retratos. Detalle en [docs/enlaces-de-los-mensajes-0.30.0.md](docs/enlaces-de-los-mensajes-0.30.0.md).
+
 ## 0.29.0 experimental · Prisioneros
 
 La pestaña Prisioneros de la Corte (F6, Ctrl+3) lee ahora todo lo que muestra y deja hacerlo todo. Cada prisionero dice su opinión y sus iconos, y debajo tiene sus botones: rescatar, liberar y ejecutar con Ctrl+Intro, y las interacciones de prisión con Intro. Un botón apagado dice el motivo. Las acciones masivas tienen su propia línea, con su disponibilidad. Con más de cuatro prisioneros se leen también sus habilidades, casa y rasgos, y se pueden ordenar y filtrar. Además, Mayús+V sobre el oro en Alt+Z da los ingresos y los gastos del mes. Probado en partida con un prisionero. Detalle en [docs/prisioneros-0.29.0.md](docs/prisioneros-0.29.0.md).

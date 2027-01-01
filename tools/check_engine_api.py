@@ -39,7 +39,8 @@ BARE = re.compile(r'(?<![.\w])([A-Z]\w+)(?!\s*[.(\w])')
 # Funciones que el juego construye o resuelve sin texto propio en el ejecutable (comprobadas a mano).
 KNOWN: frozenset[str] = frozenset()
 
-# Funciones sin uso nativo que el mod ya usaba en 0.17.3.
+# Funciones sin uso nativo que el mod ya usaba en 0.17.3. 0.30.0: TrimFrontChars, con su código revisado en ck3.exe 1.21.2: recorre dos
+# cadenas, sin objetos del juego, igual que TrimBackChars, que sí usa el juego (docs/enlaces-de-los-mensajes-0.30.0.md).
 VETTED = frozenset('''AccessActivePage AddTradeMarketToRoute Add_float GetAllGeographicalRegions GetArmyCompositionString GetBookmarkGroup
     GetDiplomacySkill GetExtraIconText GetFirstNameBase GetInfluenceLevel GetInteractionDescription GetIntrigueSkill GetIsValidTaskDesc
     GetLearningSkill GetMAATooltip GetNextPhaseProgressDesc GetNextUpgradeCostBreakdown GetParent GetRawShortcut
@@ -48,7 +49,7 @@ VETTED = frozenset('''AccessActivePage AddTradeMarketToRoute Add_float GetAllGeo
     HasInteractionDescription HasRejectEffectDescription HasSelectedLaw HasTitle HasUnlockTrait IsAltDown IsCenterWindowOpen
     IsCountyTask IsCourtTask IsFullScreenWindowOpen IsInteractionConfirmationWindowOpen IsMapInteractionConfirmationWindowOpen
     IsRightSubwindowOpen IsRightWindowNoSidebarOpen NOP RemoveTradeMarketFromRoute RouteContainsTradeMarket Subtract_float UIntToString
-    UsesMutuallyExclusiveTitles'''.split())
+    TrimFrontChars UsesMutuallyExclusiveTitles'''.split())
 
 
 def used_names(payload: Path) -> dict[str, set[str]]:

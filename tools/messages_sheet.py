@@ -22,7 +22,8 @@ la tecla lo dice en vez de abrirla.
 
 **Registro** (0.3.10, docs/evaluacion-notificaciones-2026-10-12.md): los últimos 75 mensajes (MESSAGE_HISTORY_LOG_MAX_MESSAGES),
 «Título, fecha. Descripción»; Mayús+V: su tooltip. Run 70cfe571: el modelo va del más reciente al más antiguo y la hoja lo
-recorre en ese orden.
+recorre en ese orden. Izquierda y Derecha recorren los enlaces del mensaje, como los bienes de Comercio, e Intro los abre
+(message_links.py, 0.30.0).
 
 Apertura: latido en la raíz más la marca de sus _show/_hide, como las propuestas. El juego no consulta
 IsGameViewOpen('message_settings') en ninguna parte (run 40fddfa9: una consulta inventada coincidió con un fallo de CK3).
@@ -34,6 +35,7 @@ from pathlib import Path
 
 import campaign_sheets
 import main_tab_sheet
+import message_links
 import station_probe
 from gui_expr import INDEX, PLAIN, any_of, chain, num, q, tick
 from gui_source import apply_edits
@@ -282,7 +284,7 @@ CATEGORIES = (
     ), tab='settings'),
     Category('log', titled(TABS[1]), (
         Rows('messages', f'{M}.GetMessageLogHistoryItems', ENTRY, f'{MESSAGE}.GetTooltip',
-             context='MessageLogHistoryItem.GetMessage'),
+             context='MessageLogHistoryItem.GetMessage', extra=message_links.row_widgets),
     ), empty="'Sin mensajes.'", tab='log'),
 )
 
@@ -303,7 +305,7 @@ CEDED = (f'[{APPLY}]', '[CustomMessageWindow.Toggle]')
 SHEET = MessagesSheet(
     **sheet_options(SPEC), root=M, root_widget='aac_messages_sheet', identity="'messages'",
     categories=CATEGORIES, tabs=TABS, fixed_count=0, notices=NOTICES, typing=BUSY, ceded=CEDED, confirm=(APPLY_ACT,))
-VARIABLES = (SHEET.variables() + (main_tab_sheet.seen(SHEET), EDIT, FIN, WAIT, PICK, *PICKS) + tuple(f'aac_ms_fold_{n}' for n in range(FOLDS)))
+VARIABLES = (SHEET.variables() + message_links.VARIABLES + (main_tab_sheet.seen(SHEET), EDIT, FIN, WAIT, PICK, *PICKS) + tuple(f'aac_ms_fold_{n}' for n in range(FOLDS)))
 CLOSE = f'onclick = "[{M}.CloseWithConfirmation]"'
 FIELD, EDITED = 'editbox_search_field = {', f'ontextedited = "[{M}.OnEditTextFilter]"'
 CREATED = "on_start = \"[GetVariableSystem.Set( 'settings', 'true'  )]\""
@@ -366,12 +368,18 @@ def adapt_window(source: str, session: str) -> str:
                        *(f'on_start = "[GetVariableSystem.Clear(\'aac_ms_fold_{n}\')]"' for n in range(FOLDS))))
     adapted = once(adapted, CREATED, f'{CREATED}\n{fresh}')
     # Mientras se escribe, Escape solo termina la escritura; mientras cambia un aspecto, espera.
-    adapted = once(adapted, CLOSE, f'{CLOSE}\n\t\t\t\tenabled = "[Not({BUSY})]"')
+    # Con una ventana abierta desde un enlace, Escape y Ctrl+1 y Ctrl+2 son de ella, que es la que se lee.
+    adapted = once(adapted, CLOSE, f'{CLOSE}\n\t\t\t\tenabled = "[Not(Or({BUSY}, {campaign_sheets.LINK_VIEWING}))]"')
+    for n in (1, 2):
+        adapted = once(adapted, f'shortcut = "tab_{n}"', f'shortcut = "tab_{n}"\n\t\t\t\tenabled = "[Not({campaign_sheets.LINK_VIEWING})]"')
     adapted = once(adapted, FIELD, f'{FIELD}\n\t\t\t\t\tvisible = "[{EDITING}]"')
     adapted = once(adapted, EDITED, f'{EDITED}\n\t\t\t\t\t\tfocus_on_visible = yes\n\t\t\t\t\t\tonreturnpressed = "[{END}]"\n'
                                     f'\t\t\t\t\t\toneditingfinished = "[{END}]"')
     block = main_tab_sheet.root_block(adapted, ROOT)
-    return apply_edits(adapted, [(block.closing, block.closing, '\n' + watcher() + pick_watcher(session) + pick_cover() + '\n')])
+    # Abierta o cerrada la ventana, ya no cede nada: su observador no late mientras no se ve.
+    forget = '\n'.join(set_value(name, "''", 'on_start') for name in (message_links.GO, message_links.VIEW))
+    states = [s for s in block.children if s.kind == 'state' and s.get('name') in ('_show', '_hide')]
+    return apply_edits(adapted, [*((s.closing, s.closing, '\n' + forget + '\n') for s in states), (block.closing, block.closing, '\n' + watcher() + message_links.engine(SHEET) + pick_watcher(session) + pick_cover() + '\n')])
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
@@ -384,5 +392,6 @@ def contract() -> dict[str, object]:
         'tabs': 'Ctrl+1…2 (nativo)', 'groups': 'Ctrl+Arriba/Abajo (grupo anterior o siguiente)',
         'confirm': 'Ctrl+Intro (aplicar los cambios y cerrar; el botón nativo cede Intro)',
         'appearance': 'Izquierda/Derecha (aspecto anterior o siguiente; clic verificado de la compañera)',
+        'links': 'Derecha/Izquierda en el registro (enlace siguiente o anterior del mensaje); Intro (abrirlo); Escape en lo abierto vuelve',
         'custom_message': 'N (cedida: su ventana no se lee)',
         'close': 'Escape (nativo; con cambios, el juego pide confirmación); mientras se escribe, Escape termina'})
