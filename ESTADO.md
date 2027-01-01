@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.27.3 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
+Versión del mod: **0.28.1 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -110,6 +110,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado en parte** (corregido en 0.10.4): los eventos de una situación (el ciclo dinástico de China, la Iglesia cristiana, güelfos y gibelinos, la Gran Estepa). La descripción no se podía leer y ahora lee también el bloque de la situación tras la narración: en qué grupo estás, la era o fase con su explicación y tu movimiento. Además, cualquier evento con un enlace, formato o icono desconocido se lee en lugar de quedarse en silencio. Probado con el ciclo dinástico de China («Tension» y «Advancement»); las demás situaciones aún no se han probado.
 - **Probado**: poner nombre a un hijo recién nacido, con las sugerencias del juego.
 - **Probado**: las propuestas que te hace otro personaje (alianza, matrimonio, llamada a la guerra, unirte a una guerra…), con su carta, sus efectos y sus respuestas. **Escape ya no rechaza una propuesta por accidente.**
+- **Probado en parte** (nuevo de 0.28.0): la propuesta de matrimonio que recibes, completa. Se leen la opinión y los iconos de los tres retratos, los hijos, la relación entre casas y el prestigio de cada uno. Falta probar la cifra de consanguinidad (corregida en la 0.28.1) y una propuesta con rasgos congénitos o con alianza.
 - **Probado**: las confirmaciones del juego («¿Seguro que quieres…?»).
 
 ### Personajes (F1)
@@ -187,7 +188,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado en parte** (nuevo de 0.15.0): conceder un puesto de la corte. Se leen los puestos con la aptitud y el salario, y Escape sale. Lo no probado: elegir uno y enviarlo.
 - **Sin confirmar** (nuevo de 0.15.0): revocar un título, conceder títulos, chantajear o exponer un secreto, y pedir un puesto en el consejo o en la corte.
 - **Probado**: concertar matrimonio: los candidatos, ordenar y filtrar, y enviar la propuesta.
-- **Probado en parte**: el detalle completo de la propuesta de matrimonio. Se leen la descendencia, los rasgos congénitos y si no habrá alianza. Lo no probado: las alianzas con su fuerza militar.
+- **Probado en parte**: el detalle completo al concertar un matrimonio. Se leen la descendencia, los rasgos congénitos y si no habrá alianza. Lo no probado: las alianzas con su fuerza militar.
 
 ### Sucesión, cuando muere tu gobernante
 

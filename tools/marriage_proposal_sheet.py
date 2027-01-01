@@ -1,11 +1,10 @@
 """Propuesta de matrimonio recibida (marriage_interaction_notification_window) con el motor de hojas (0.3.9).
 
-Además de lo común (proposal_parts), la pareja que se propone y los datos del
-matrimonio, de MarriageInteractionNotificationWindow.GetMarriageInfo (MarriageInfo
-y su MatchOffer, como en concertar matrimonio de 0.3.7): matrimonio o compromiso,
-la casa de los hijos, la probabilidad de tener hijos y la consanguinidad con
-Mayús+V, y el prestigio que gana cada lado. Sin efectos ni Bloquear: la ventana
-no los muestra.
+0.28.0 (captura del jugador: «Se debe mostrar al lector de pantalla todo lo que se ve»): todo el contenido de la ventana, en
+su orden y una fila por dato. Título; carta; retrato del remitente y de la pareja, con su opinión e iconos; matrimonio o
+compromiso; hijos, consanguinidad, rasgos congénitos, alianzas y relación entre casas (interaction_parts.marriage_details,
+las mismas filas que en concertar matrimonio); prestigio de cada uno; respuestas. Sin efectos ni Bloquear: la ventana no
+los muestra.
 """
 from __future__ import annotations
 
@@ -16,32 +15,30 @@ import interaction_parts as parts
 import main_tab_sheet
 import proposal_parts as pp
 from sheet_engine import Category, Scalar, sheet_options
-from shortcut_diagnostics import join
 
 SPEC = campaign_sheets.spec('marriage_proposal')
 N = pp.N
 INFO = 'MarriageInteractionNotificationWindow.GetMarriageInfo'
 OFFER = f'{INFO}.GetBaseOffer'
-OURS = f'{OFFER}.GetSecondaryActor'
-THEIRS = f'{OFFER}.GetSecondaryRecipient'
-MATRILINEAL_DESC = f'{INFO}.GetMatrilinealDesc'
-INFO_DETAIL = join([parts.optional(f"Not(EqualTo_string({MATRILINEAL_DESC}, ''))", join([MATRILINEAL_DESC, "'. '"])),
-                    f'{OFFER}.GetChanceOfChildrenDesc',
-                    parts.optional(f'{OFFER}.HasInbreedingRisk', join(["'. '", f'{OFFER}.GetInbreedingDesc']))])
-
-
-prestige = parts.prestige
+# El actor es el remitente: el retrato izquierdo es el de su lado y el derecho, el del jugador.
+LEFT = f'{OFFER}.GetSecondaryActor'
+RIGHT = f'{OFFER}.GetSecondaryRecipient'
+COUPLE = f'And({LEFT}.IsValid, {RIGHT}.IsValid)'
 
 
 CATEGORIES = (
     Category('marriage_proposal', f'{N}.GetContextName', (
         pp.title(),
+        # Decisión del jugador (12 de octubre de 2026): la carta va primero; su retrato, después.
         pp.letter(),
-        Scalar('couple', join([f'{INFO}.GetMarriageOrBetrothal', "': '", parts.name(OURS), "' y '", parts.name(THEIRS)]),
-               f'And({OURS}.IsValid, {THEIRS}.IsValid)', detail=INFO_DETAIL),
-        Scalar('prestige', join([prestige(OURS, f'{OFFER}.GetActorPrestige'), "'. '",
-                                 prestige(THEIRS, f'{OFFER}.GetRecipientPrestige')]),
-               f'And({OURS}.IsValid, {THEIRS}.IsValid)'),
+        pp.portrait('sender', f'{N}.GetSender'),
+        pp.portrait('left', LEFT),
+        pp.portrait('right', RIGHT),
+        # El icono de los anillos: una frase del juego con los dos nombres.
+        Scalar('info', f'{INFO}.GetMarriageOrBetrothal', COUPLE, lazy=True),
+        *parts.marriage_details(INFO, COUPLE),
+        parts.marriage_prestige('prestige_left', LEFT, f'{OFFER}.GetActorPrestige', f'{OFFER}.GetActorPrestigeDesc', COUPLE),
+        parts.marriage_prestige('prestige_right', RIGHT, f'{OFFER}.GetRecipientPrestige', f'{OFFER}.GetRecipientPrestigeDesc', COUPLE),
         *pp.answers(),
     )),
 )

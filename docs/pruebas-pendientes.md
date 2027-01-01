@@ -1,6 +1,14 @@
 # Pruebas pendientes en partida
 
-Actualizada el 2 de enero de 2027, para 0.27.3. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.28.1. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: propuesta de matrimonio recibida (0.28.1)
+
+La sesión `535dc6e1` confirmó la ventana entera. Queda:
+
+1. **Consanguinidad**: con una pareja de parientes, al recibir una propuesta o al concertarla, se oye la cifra: «there is a 0.4% risk of their children being inbred».
+2. **Rasgos y alianza**: una propuesta que los tenga. Cada rasgo y cada aliado en su fila.
+3. **Escape** en una propuesta sin responder: el aviso termina en «Accept or Decline».
 
 ## Fácil: cifras con un decimal en otras ventanas (0.27.1)
 

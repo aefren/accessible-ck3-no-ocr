@@ -1096,6 +1096,11 @@ PHRASES = {
     ', desactivada': ', disabled',
     'Escape no cierra esta propuesta, para no rechazarla sin querer. Responde con Control Intro sobre ':
         'Escape does not close this proposal, so as not to decline it by mistake. Answer with Control Enter on ',
+    ' o ': ' or ',
+    'Advertencia. Están emparentados y hay una probabilidad del ': 'Warning. They are related and there is a ',
+    '% de que sus hijos sean consanguíneos': '% risk of their children being inbred',
+    ', personaje histórico': ', historical character',
+    'Personaje histórico.': 'Historical character.',
     '. No disponible': '. Not available',
     'Respuesta enviada: ': 'Answer sent: ',
     'Selecciona una de las guerras de ': 'Select one of the wars of ',

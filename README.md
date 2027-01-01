@@ -46,6 +46,14 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.28.1 experimental · La cifra de consanguinidad
+
+El aviso de consanguinidad de un matrimonio dice ahora la probabilidad («there is a 0.4% risk…»), tanto en la propuesta que recibes como al concertarlo. En la 0.28.0 se oía la frase sin la cifra.
+
+## 0.28.0 experimental · Propuesta de matrimonio completa
+
+Cuando otro personaje te propone un matrimonio o un compromiso, el mod lee ahora todo lo que muestra la ventana, en su orden: la carta; el remitente y los dos novios, con su opinión y los iconos del retrato; la dinastía de los hijos, la probabilidad de tenerlos y el riesgo de consanguinidad; los rasgos congénitos; las alianzas; la relación entre casas, y el prestigio de cada uno. Detalle en [docs/propuesta-de-matrimonio-0.28.0.md](docs/propuesta-de-matrimonio-0.28.0.md).
+
 ## 0.27.3 experimental · Corrección del cambio de aspecto de los mensajes
 
 En la 0.27.2, Izquierda y Derecha no cambiaban ningún mensaje: el juego apartaba la lista del puntero y el segundo clic la cerraba. Ahora la lista se abre debajo de su control, como la del juego, y el acompañante hace un clic en cada sitio. Confirmado en partida. Detalle en [docs/aspecto-de-los-mensajes-0.27.3.md](docs/aspecto-de-los-mensajes-0.27.3.md).

@@ -17,6 +17,7 @@ import memories_sheet as me  # noqa: E402
 import proposal_sheet as pr  # noqa: E402
 from protocol import Decoder  # noqa: E402
 from sheet_harness import Obj  # noqa: E402
+from test_courtier_item import courtier  # noqa: E402
 from test_interaction_sheets import effects  # noqa: E402
 from test_main_tab_sheets import BINDINGS, GUI, SESSION, Logged, candidate, environment, harness  # noqa: E402
 
@@ -36,6 +37,14 @@ def notification(test, sender, log, auto=False, blockable=True, **values) -> Log
                 actions={'Accept': ('accept',), 'Reject': ('reject',), 'Acknowledge': ('acknowledge',),
                          'Block': ('block',)})
     return Logged(**{**base, **values})
+
+
+def portrayed(name, ident, age, relation, opinion, **values):
+    """Un personaje con todo lo que mira su retrato (iconos de estado, opinión y personaje histórico)."""
+    return courtier(name, ident, **{**dict(
+        GetAge=age, GetRelationToString=lambda other: relation, GetOpinionOf=lambda other: opinion, GetShortUINameNoTooltip=name,
+        IsPlayer=False, IsOtherPlayer=False, HasInspiration=False, HasCompletedAnInspiration=False, UsesObedience=False,
+        GetOverlord=None, IsObedientTo=lambda other: False, MakeScope=Obj(Var=lambda key: Obj(GetValue=0))), **values})
 
 
 class ProposalTests(unittest.TestCase):
@@ -108,25 +117,89 @@ class ProposalTests(unittest.TestCase):
         h.settle()
         self.assertEqual(h.publish().speech, 'Efectos: INTERACTION_SHOW_DECLINE_EFFECTS.')
 
-    def test_marriage_proposal_reads_the_couple_and_prestige(self):
-        ours = candidate('Godwine', 3)
-        theirs = candidate('Ylva', 4)
-        offer = Obj(GetSecondaryActor=ours, GetSecondaryRecipient=theirs, GetActorPrestige=50, GetRecipientPrestige=-12.6,
-                    GetChanceOfChildrenDesc='Alta probabilidad de tener hijos', HasInbreedingRisk=False, GetInbreedingDesc='')
-        info = Obj(GetBaseOffer=offer, GetMarriageOrBetrothal='Matrimonio', GetMatrilinealDesc='')
-        ours.__dict__['GetShortUINameNoTooltip'] = 'Godwine'
-        theirs.__dict__['GetShortUINameNoTooltip'] = 'Ylva'
+    MARRIAGE = 'MarriageInteractionNotificationWindow.GetMarriageInfo'
+
+    def marriage(self, offer=None, **info):
+        """La propuesta de la captura del 2 de enero de 2027 (Murchad Briain y Sophia ua Cheinnselaig)."""
+        left = portrayed('Murchad Briain', 3, 5, 'Tu primo', 25, GetPlayerDynastyRelationFrame=3)
+        right = portrayed('Sophia ua Cheinnselaig', 4, 4, 'Tu nieta', 36)
+        self.offer = Obj(**{**dict(
+            GetSecondaryActor=left, GetSecondaryRecipient=right, GetActorPrestige=200, GetRecipientPrestige=100,
+            GetActorPrestigeDesc='Casa: +200', GetRecipientPrestigeDesc='Casa: +100', IsSameSex=False, GetChildrensHouse='',
+            GetChanceOfChildrenDesc='Probabilidad de hijos: media', GetChanceOfChildrenTooltip='Fertilidad media', HasInbreedingRisk=True,
+            GetInbreedingChance=0.00469, HasInheritableTraits=False, GetInheritableTraitItems=[]), **(offer or {})})
+        info = Obj(**{**dict(
+            GetBaseOffer=self.offer, GetMarriageOrBetrothal='Propón que Murchad y Sophia se prometan',
+            GetMatrilinealDesc='Los hijos serán de la dinastía de Murchad Briain (Dál gCais)', HasAlliances=False, GetAllianceItems=[],
+            HasHouseRelationChange=True, GetHouseRelationChange=0.1, GetSecondaryActorHouse=Obj(GetName='Briain'),
+            GetSecondaryRecipientHouse=Obj(GetName='ua Cheinnselaig'), GetNewHouseRelationLevel=Obj(GetName='Neutral')), **info})
         h = self.make(mp, 'aac_pm_', MarriageInteractionNotificationWindow=Obj(GetMarriageInfo=info),
-                      window=dict(GetContextName='Propuesta de matrimonio'))
+                      contexts={f'{self.MARRIAGE}.GetBaseOffer.GetInheritableTraitItems': 'MatchmakerTraitInfo',
+                                f'{self.MARRIAGE}.GetAllianceItems': 'AllianceInfo'},
+                      ObjectsEqual=lambda a, b: a is b, window=dict(GetContextName='Concertar compromiso', GetSender=portrayed(
+                          'Murchad', 2, 56, 'Tu tío y amigo', 94, HasLandedTitles=True, MakeScope=Obj(Var=lambda key: Obj(GetValue=1)))))
+        h.datacontexts.update({mp.LEFT: 'Character', mp.RIGHT: 'Character', f'{N}.GetSender': 'Character',
+                               'MatchmakerTraitInfo.GetTrait': 'Trait', 'MatchmakerTraitInfo.GetCharacter': 'Character',
+                               'AllianceInfo.GetCharacter': 'Character', 'AllianceInfo.GetMilitaryInfo': 'GuiMilitaryStrength'})
+        h.e.environment['GetPlayer'] = Obj(GetPlayerHeir=right)
         h.claim()
-        self.assertEqual(h.speak(), 'Propuesta de matrimonio.')
-        h.speak('_down')
-        self.assertEqual(h.speak('_down'), 'Matrimonio: Godwine y Ylva.')
-        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Alta probabilidad de tener hijos')
-        self.assertEqual(h.speak('_down'), 'Godwine consigue: +50 de prestigio. Ylva consigue: -13 de prestigio.')
-        self.assertEqual(h.speak('_down'), 'Aceptar: Ctrl+Intro.')
-        self.assertEqual(h.speak('_down'), 'Rechazar: Ctrl+Intro.')
-        self.assertEqual(h.speak('_down'), 'Rechazar: Ctrl+Intro.')
+        self.assertEqual(h.speak(), 'Concertar compromiso.')
+        return h
+
+    def rows(self, h, count):
+        return [h.speak('_down') for _ in range(count)]
+
+    def test_marriage_proposal_reads_everything_on_screen(self):
+        h = self.marriage()
+        self.assertEqual(self.rows(h, 2)[1], 'Murchad, 56 años, Tu tío y amigo, opinión +94, con tierras, personaje histórico.')
+        detail = h.speak('_shift_v', IsShiftDown=True)
+        self.assertIn('Opinión sobre ti: Amistad +10', detail)
+        self.assertIn('Personaje histórico.', detail)
+        self.assertEqual(self.rows(h, 4), [
+            'Murchad Briain, 5 años, Tu primo, opinión +25, pariente.',
+            'Sophia ua Cheinnselaig, 4 años, Tu nieta, opinión +36, heredero jugable.',
+            'Propón que Murchad y Sophia se prometan.',
+            'Los hijos serán de la dinastía de Murchad Briain (Dál gCais).'])
+        self.assertEqual(h.speak('_down'), 'Probabilidad de hijos: media.')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Fertilidad media')
+        self.assertEqual(self.rows(h, 5), [
+            'Advertencia. Están emparentados y hay una probabilidad del 0,4% de que sus hijos sean consanguíneos.',
+            'NO_INHERITABLE_TRAITS.',
+            'MATCH_OFFER_NO_ALLIANCES.',
+            'La relación de casa Briain-ua Cheinnselaig mejorará un +10% (Neutral).',
+            'Murchad Briain consigue: +200 de prestigio.'])
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Casa: +200')
+        self.assertEqual(self.rows(h, 4), ['Sophia ua Cheinnselaig consigue: +100 de prestigio.', 'Aceptar: Ctrl+Intro.',
+                                           'Rechazar: Ctrl+Intro.', 'Rechazar: Ctrl+Intro.'])
+
+    def test_marriage_proposal_with_traits_and_an_alliance(self):
+        bride = candidate('Ylva', 9)
+        strength = Obj(ShouldShow=True, GetTargetTotal=655.7, GetRatioName='similar', GetRatioDescription='Tus fuerzas son similares')
+        h = self.marriage(
+            dict(HasInheritableTraits=True, HasInbreedingRisk=False, GetChildrensHouse='Los hijos nacerán en tu casa', GetActorPrestige=-12.6,
+                 GetInheritableTraitItems=[Obj(GetTrait=Obj(GetNameNoTooltipWithDefault=lambda c: 'Fuerte'), GetCharacter=bride,
+                                               IsGuaranteed=True, CanUpgrade=False, GetInheritanceInfo='Hereda de Ylva')]),
+            GetMatrilinealDesc='', HasAlliances=True, HasHouseRelationChange=False,
+            GetAllianceItems=[Obj(GetCharacter=candidate('Svend', 8), GetMilitaryInfo=strength)])
+        self.assertEqual(self.rows(h, 13)[5:], [
+            'Los hijos nacerán en tu casa.', 'Probabilidad de hijos: media.', 'INHERITABLE_TRAITS.', 'Fuerte, garantizado.',
+            'Alianzas.', 'Svend, 655 similar.', 'Murchad Briain consigue: -12 de prestigio.',
+            'Sophia ua Cheinnselaig consigue: +100 de prestigio.'])
+        h.speak('_up'), h.speak('_up')
+        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Tus fuerzas son similares')
+
+    def test_same_sex_proposal_has_neither_children_nor_traits(self):
+        h = self.marriage(dict(IsSameSex=True, HasInbreedingRisk=False), HasHouseRelationChange=False)
+        self.assertEqual(self.rows(h, 9)[5:], ['Probabilidad de hijos: media.', 'MATCH_OFFER_NO_ALLIANCES.',
+                                               'Murchad Briain consigue: +200 de prestigio.',
+                                               'Sophia ua Cheinnselaig consigue: +100 de prestigio.'])
+
+    def test_escape_warning_is_translated_whole(self):
+        import gui_text
+        used = set()
+        gui_text.localize_phrases(pp.ESCAPE_WARNING, used)
+        self.assertIn(' o ', used)
+        self.assertEqual(gui_text.PHRASES[' o '], ' or ')
 
     def test_call_to_war_reads_both_sides(self):
         ally, enemy = candidate('Svend', 5), candidate('Guillermo', 6)

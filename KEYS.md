@@ -162,7 +162,8 @@ When an event appears it takes the focus and says its title. While it is open, t
 
 - **Ctrl+Enter on Accept, Decline, OK or Block**: answers.
 - **Ctrl+1, Ctrl+2, Ctrl+3 (game)**: change the effects shown.
-- **Shift+V on the signature**: the sender's relation with you.
+- **Shift+V on the letter**: the sender's relation with you.
+- **Marriage proposal**: Down goes through everything the window shows, one row per item. **Shift+V** on a person gives the breakdown of their opinion and their icons; on the prestige, its breakdown.
 - **Escape does not close an unanswered proposal**, because closing it would decline it. Those that only ask for "OK" do close with Escape.
 
 **Game confirmations** ("Are you sure…?"): **Ctrl+Enter** accepts and **Escape** cancels.

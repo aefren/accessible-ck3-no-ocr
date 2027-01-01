@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.27.3 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
+Mod version: **0.28.1 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -112,6 +112,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Partly tested** (fixed in 0.10.4): the events of a situation (China's dynastic cycle, the Christian Church, Guelphs and Ghibellines, the Great Steppe). Their description could not be read; it now also reads the situation block after the narration: which group you are in, the era or phase with its explanation, and your movement. Also, any event with an unknown link, format or icon is read instead of staying silent. Tested with China's dynastic cycle ("Tension" and "Advancement"); the other situations have not been tested yet.
 - **Tested**: naming a newborn child, with the game's suggestions.
 - **Tested**: proposals another character sends you (alliance, marriage, call to war, joining a war…), with their letter, effects and answers. **Escape no longer rejects a proposal by accident.**
+- **Partly tested** (new in 0.28.0): the marriage proposal you receive, in full. The opinion and the icons of the three portraits, the children, the relation between houses and each side's prestige are read. Not tested yet: the inbreeding figure (fixed in 0.28.1) and a proposal with congenital traits or an alliance.
 - **Tested**: the game's confirmations ("Are you sure you want to…?").
 
 ### Characters (F1)
@@ -189,7 +190,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Partly tested** (new in 0.15.0): granting a court position. The positions are read with their aptitude and salary, and Escape leaves the window. Not tested: choosing one and sending it.
 - **Unconfirmed** (new in 0.15.0): revoking a title, granting titles, blackmailing or exposing a secret, and asking for a council or court position.
 - **Tested**: arranging a marriage: candidates, sorting and filtering, and sending the proposal.
-- **Partly tested**: the full detail of the marriage proposal. Offspring, congenital traits and the lack of an alliance are read. Not tested: alliances with their military strength.
+- **Partly tested**: the full detail when arranging a marriage. Offspring, congenital traits and the lack of an alliance are read. Not tested: alliances with their military strength.
 
 ### Succession, when your ruler dies
 

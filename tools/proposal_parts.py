@@ -21,9 +21,10 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
+import courtier_item as card
 import interaction_parts as parts
 import main_tab_sheet
-from gui_expr import ACTIVE
+from gui_expr import ACTIVE, years
 from sheet_engine import Act, Scalar, Sheet
 from shortcut_diagnostics import join
 
@@ -73,6 +74,25 @@ def letter() -> Scalar:
     """La carta del remitente con su firma. Mayús+V: la relación del remitente contigo."""
     text = join([f'{N}.GetNotificationText', "'. '", f'{N}.GetSigned', "' '", f'{N}.GetSignature'])
     return Scalar('letter', text, detail=f'{N}.GetSender.GetRelationToStringExtended(GetPlayer)')
+
+
+# 0.28.0: el retrato marca también a los personajes históricos (portrait_opinion, historical_info_widget).
+HISTORICAL = (f"And({card.ALIVE_OTHER}, GreaterThan_CFixedPoint(Character.MakeScope.Var('show_historical_gui').GetValue, "
+              "'(CFixedPoint)0'))")
+
+
+def portrait(key: str, character: str) -> Scalar:
+    """Un retrato de la propuesta (0.28.0): «Murchad, 56 años, tu tío y amigo, opinión +94, pariente».
+
+    El retrato muestra la opinión y los iconos; los de amigo, rival o amante se oyen en la relación. Mayús+V: la relación
+    completa, el desglose de la opinión y el tooltip de cada icono. Sin Intro: abriría la ficha debajo de este diálogo.
+    """
+    relation = 'Character.GetRelationToString(GetPlayer)'
+    text = join(['Character.GetUINameNoTooltip', "', '", years('Character.GetAge'), card.dead(),
+                 card.when(f"Not(EqualTo_string({relation}, ''))", "', '", relation), *card.portrait(), *card.labels(card.MORE_STATUS),
+                 card.when(HISTORICAL, "', personaje histórico'")])
+    detail = join([*card.portrait_detail(), *card.tooltips(card.MORE_STATUS), card.when(HISTORICAL, "'. '", "'Personaje histórico.'")])
+    return Scalar(key, text, f'{character}.IsValid', detail, lazy=True, context=character)
 
 
 def effects() -> tuple:

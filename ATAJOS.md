@@ -160,7 +160,8 @@ Al aparecer un evento toma el foco y dice su título. Mientras está abierto, la
 
 - **Ctrl+Intro sobre Aceptar, Rechazar, Enterado o Bloquear**: responde.
 - **Ctrl+1, Ctrl+2, Ctrl+3 (juego)**: cambian los efectos mostrados.
-- **Mayús+V sobre la firma**: la relación del remitente contigo.
+- **Mayús+V sobre la carta**: la relación del remitente contigo.
+- **Propuesta de matrimonio**: Abajo recorre todo lo que muestra la ventana, una fila por dato. **Mayús+V** sobre una persona da el desglose de su opinión y sus iconos; sobre el prestigio, su desglose.
 - **Escape no cierra una propuesta sin responder**, porque cerrarla la rechazaría. Las que solo piden «Enterado» sí se cierran con Escape.
 
 **Confirmaciones del juego** («¿Seguro que…?»): **Ctrl+Intro** acepta y **Escape** cancela.

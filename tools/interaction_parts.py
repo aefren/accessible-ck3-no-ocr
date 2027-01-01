@@ -16,7 +16,7 @@ opciones (usar anzuelo, gran boda…) se alternan con Intro.
 from __future__ import annotations
 
 import character_list
-from gui_expr import YES, has_items, signed, tenths, whole
+from gui_expr import YES, has_items, signed, truncated, truncated_decimal, whole
 from sheet_engine import Act, NestedRows, Rows, Scalar, Variant
 from shortcut_diagnostics import join
 
@@ -36,12 +36,88 @@ def optional(condition: str, text: str) -> str:
 def prestige(character: str, value: str) -> str:
     """MARRIAGE_PRESTIGE_DESC_OUR y _THEIR («X consigue: +50 de prestigio»), montados con sus funciones.
 
-    El valor es CFixedPoint con el formato nativo |+0: entero redondeado con signo.
+    El valor es CFixedPoint con el formato nativo |+0: entero con signo, cortado como |0 (0.28.0; gui_expr.truncated).
     """
     return join([f"Select_CString({character}.IsLocalPlayer, 'Tú', {character}.GetShortUINameNoTooltip)",
                  f"Select_CString({character}.IsLocalPlayer, ' consigues: ', ' consigue: ')",
-                 f"Select_CString(GreaterThan_int32({tenths(value)}, '(int32)4'), '+', '')", whole(value),
+                 f"Select_CString(LessThan_CFixedPoint({value}, '(CFixedPoint)1'), '', '+')", truncated(value),
                  "' de prestigio'"])
+
+
+# --- matrimonio: vbox_marriage_interaction_marriage_details (0.5.11; común a concertar y a la propuesta recibida, 0.28.0) ---
+TRAIT = 'MatchmakerTraitInfo'
+STRENGTH = 'GuiMilitaryStrength'
+
+
+def marriage_prestige(key: str, character: str, value: str, description: str, shown: str) -> Scalar:
+    """«Tú consigues: +50 de prestigio»; Mayús+V: el desglose (MARRIAGE_PRESTIGE_TOOLTIP_OUR y _THEIR)."""
+    return Scalar(key, prestige(character, value), f'And({shown}, {character}.IsValid)', detail=description, lazy=True)
+
+
+def house_relation(info: str) -> str:
+    """MARRIAGE_IMPACT_ON_HOUSE_RELATION montada con sus funciones.
+
+    Con Localize falla dentro de la hoja (run del 20 de octubre: «La relación de casa - mejorará un ().» y error de
+    localización). El juego da el cambio con el formato |=+^%: se acepta tanto 0,10 como 10 (por encima de 1 se toma como
+    porcentaje ya hecho).
+    """
+    change = f'{info}.GetHouseRelationChange'
+    hundredfold = f"Multiply_CFixedPoint({change}, '(CFixedPoint)100')"
+    percent = f"Select_CString(GreaterThan_CFixedPoint({change}, '(CFixedPoint)1'), {whole(change)}, {whole(hundredfold)})"
+    return join(["'La relación de casa '", f'{info}.GetSecondaryActorHouse.GetName', "'-'",
+                 f'{info}.GetSecondaryRecipientHouse.GetName', "' mejorará un +'", percent, "'% ('",
+                 f'{info}.GetNewHouseRelationLevel.GetName', "')'"])
+
+
+def inbreeding(offer: str) -> str:
+    """MATCH_OFFER_INBREEDING_WARNING con MARRIAGE_INBREEDING_THEY, montada con su función (0.28.1).
+
+    GetInbreedingDesc pide MatchOffer a la ventana y dentro de la hoja no lo encuentra: se oía «hay un riesgo de que…» sin la
+    cifra, con un «Data error in loc string» (sesión 535dc6e1). La probabilidad es una fracción con el formato |%^1.
+    """
+    chance = truncated_decimal(f"Multiply_CFixedPoint({offer}.GetInbreedingChance, '(CFixedPoint)100')")
+    return join(["'Advertencia. Están emparentados y hay una probabilidad del '", chance, "'% de que sus hijos sean consanguíneos'"])
+
+
+def marriage_details(info: str, shown: str, person: bool = False) -> tuple:
+    """Hijos, consanguinidad, rasgos congénitos, alianzas y relación entre casas, en el orden de la ventana.
+
+    «info» es el MarriageInfo de la ventana y «shown» la condición de que haya pareja. «person»: Intro sobre un aliado
+    abre su ficha (solo en la hoja que puede ceder el foco a F1).
+    """
+    offer = f'{info}.GetBaseOffer'
+    matrilineal = f'{info}.GetMatrilinealDesc'
+    plain = f"EqualTo_string({matrilineal}, '')"
+    fertile = f'Not({offer}.IsSameSex)'
+    traits = f'{offer}.HasInheritableTraits'
+    allies = f'{info}.HasAlliances'
+
+    def child(key: str, text: str, condition: str, detail: str = "''") -> Scalar:
+        return Scalar(key, text, f'And({shown}, {condition})', detail, lazy=True)
+    return (
+        child('children_house', f'{offer}.GetChildrensHouse', f'And({plain}, {fertile})'),
+        child('matrilineal_desc', matrilineal, f'And(Not({plain}), {fertile})'),
+        child('children_chance', f'{offer}.GetChanceOfChildrenDesc', YES, f'{offer}.GetChanceOfChildrenTooltip'),
+        child('inbreeding', inbreeding(offer), f'{offer}.HasInbreedingRisk'),
+        child('traits_header', "Localize('INHERITABLE_TRAITS')", f'And({fertile}, {traits})'),
+        Rows('traits', f'{offer}.GetInheritableTraitItems',
+             join(['Trait.GetNameNoTooltipWithDefault(Character.Self)',
+                   optional(f'And({TRAIT}.IsGuaranteed, Not({TRAIT}.CanUpgrade))', "', garantizado'"),
+                   optional(f'{TRAIT}.CanUpgrade', "', puede mejorar'")]),
+             f'{TRAIT}.GetInheritanceInfo', context=(f'{TRAIT}.GetTrait', f'{TRAIT}.GetCharacter'),
+             available=f'And({shown}, And({fertile}, {traits}))'),
+        child('no_traits', "Localize('NO_INHERITABLE_TRAITS')", f'And({fertile}, Not({traits}))'),
+        child('alliances_header', "'Alianzas'", allies),
+        # strength_balance: fuerza total con |0 (cortada) y comparación; su tooltip es GetRatioDescription.
+        Rows('alliances', f'{info}.GetAllianceItems',
+             join([name('Character'), optional(f'{STRENGTH}.ShouldShow', join(
+                 ["', '", truncated(f'{STRENGTH}.GetTargetTotal'), "' '", f'{STRENGTH}.GetRatioName']))]),
+             optional(f'{STRENGTH}.ShouldShow', f'{STRENGTH}.GetRatioDescription'),
+             context=('AllianceInfo.GetCharacter', 'AllianceInfo.GetMilitaryInfo'), person=person,
+             available=f'And({shown}, {allies})'),
+        child('no_alliances', "Localize('MATCH_OFFER_NO_ALLIANCES')", f'Not({allies})'),
+        child('house_relation', house_relation(info), f'{info}.HasHouseRelationChange'),
+    )
 
 
 def heading(window: str = W) -> Scalar:

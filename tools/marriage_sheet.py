@@ -26,9 +26,9 @@ import character_list_controls as controls
 import list_text
 import interaction_parts as parts
 import main_tab_sheet
-from gui_expr import YES, decimal, num, signed, size, whole, years
+from gui_expr import num, signed, size, years
 from gui_source import apply_edits, parse
-from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, Variant, sheet_options
+from sheet_engine import Act, Category, NestedRows, Scalar, Sheet, Variant, sheet_options
 from shortcut_diagnostics import get, join
 
 SPEC = campaign_sheets.spec('marriage')
@@ -141,43 +141,17 @@ CANDIDATES = NestedRows(
     unfolded=readers, leaps=True)
 PROMPT = Scalar('prompt', 'MarriageInteractionWindow.GetPrompt',
                 f"And(Not({PICKED}), Not(EqualTo_string(MarriageInteractionWindow.GetPrompt, '')))")
-MATRILINEAL_DESC = f'{INFO}.GetMatrilinealDesc'
-NO_MATRILINEAL = f"EqualTo_string({MATRILINEAL_DESC}, '')"
-DIFFERENT_SEX = f'Not({OFFER}.IsSameSex)'
 # Remitente y receptor (retratos pequeños de las esquinas): solo si no son ya el personaje de su lado.
 SENDER = f'{W}.GetPuppetOrActor'
 RECIPIENT = f'{W}.GetRecipient'
 ACTOR = f'{M}.GetActorToMatch'
 SPOUSE = f'{M}.GetRecipientToMatch'
-TRAIT = 'MatchmakerTraitInfo'
-ALLIANCE_TEXT = join([parts.name('Character'), "', '", whole('GuiMilitaryStrength.GetTargetTotal'), "' '",
-                      'GuiMilitaryStrength.GetRatioName'])
-
-
-# MARRIAGE_IMPACT_ON_HOUSE_RELATION con Localize falla dentro de la hoja (run del 20 de octubre: «La relación de casa - mejorará
-# un ().» y error de localización). Se monta con sus funciones. El juego da el cambio con el formato |=+^%: se acepta tanto
-# 0,10 como 10 (por encima de 1 se toma como porcentaje ya hecho).
-CHANGE = f'{INFO}.GetHouseRelationChange'
-PERCENT = (f"Select_CString(GreaterThan_CFixedPoint({CHANGE}, '(CFixedPoint)1'), {whole(CHANGE)}, "
-           f"{whole(f"Multiply_CFixedPoint({CHANGE}, '(CFixedPoint)100')")})")
-HOUSE_RELATION = join(["'La relación de casa '", f'{INFO}.GetSecondaryActorHouse.GetName', "'-'",
-                       f'{INFO}.GetSecondaryRecipientHouse.GetName', "' mejorará un +'", PERCENT, "'% ('",
-                       f'{INFO}.GetNewHouseRelationLevel.GetName', "')'"])
 
 
 def corner(key: str, label: str, character: str, side_character: str) -> Scalar:
     """«Remitente: Harold» / «Receptor: Bjorn, opinión +15» (INTERACTION_SENDER, INTERACTION_RECIPIENT)."""
     return Scalar(key, join([f"'{label}: '", parts.name(character), opinion(character)]),
                   f'And({character}.IsValid, Not(ObjectsEqual({character}.Self, {side_character})))', lazy=True)
-
-
-def prestige(key: str, character: str, value: str, description: str) -> Scalar:
-    """«Tú consigues: +50 de prestigio»; Mayús+V: el desglose (MARRIAGE_PRESTIGE_TOOLTIP_OUR y _THEIR)."""
-    return Scalar(key, parts.prestige(character, value), f'And({PICKED}, {character}.IsValid)', detail=description, lazy=True)
-
-
-def child(key: str, text: str, shown: str, detail: str = "''") -> Scalar:
-    return Scalar(key, text, f'And({PICKED}, {shown})', detail, lazy=True)
 
 
 CATEGORIES = (
@@ -190,8 +164,8 @@ CATEGORIES = (
         side('theirs', 'Otro lado', f'{M}.GetRecipientToMatch', f'{M}.CanChangeRecipientCharacter',
              f'{M}.CanRevertRecipientCharacter', f'{M}.OnChangeOrRevertRecipientCharacter'),
         # Prestigio que gana cada lado (esquinas inferiores de la ilustración).
-        prestige('prestige_ours', ACTOR, f'{OFFER}.GetActorPrestige', f'{OFFER}.GetActorPrestigeDesc'),
-        prestige('prestige_theirs', SPOUSE, f'{OFFER}.GetRecipientPrestige', f'{OFFER}.GetRecipientPrestigeDesc'),
+        parts.marriage_prestige('prestige_ours', ACTOR, f'{OFFER}.GetActorPrestige', f'{OFFER}.GetActorPrestigeDesc', PICKED),
+        parts.marriage_prestige('prestige_theirs', SPOUSE, f'{OFFER}.GetRecipientPrestige', f'{OFFER}.GetRecipientPrestigeDesc', PICKED),
         toggle('matrilineal', "Localize('MARRIAGE_MATRILINEAL_TOGGLE')", f'{INFO}.IsMatrilineal', f'{INFO}.ToggleMatrilineal',
                f'Not({PICKED})', detail="Localize('MARRIAGE_MATRILINEAL_TOGGLE_TOOLTIP')"),
         # MARRIAGE_GRAND_WEDDING_TOGGLE lleva un icono con contexto: se dice su nombre.
@@ -204,24 +178,7 @@ CATEGORIES = (
         CANDIDATES,
         Scalar('candidate_count', COUNT, f'And({CHOOSING}, Not({BUILDING}))'),
         Scalar('info', f'{INFO}.GetMarriageOrBetrothal', PICKED),
-        # vbox_marriage_interaction_marriage_details, en el orden de la ventana.
-        child('children_house', f'{OFFER}.GetChildrensHouse', f'And({NO_MATRILINEAL}, {DIFFERENT_SEX})'),
-        child('matrilineal_desc', MATRILINEAL_DESC, f'And(Not({NO_MATRILINEAL}), {DIFFERENT_SEX})'),
-        child('children_chance', f'{OFFER}.GetChanceOfChildrenDesc', YES, f'{OFFER}.GetChanceOfChildrenTooltip'),
-        child('inbreeding', f'{OFFER}.GetInbreedingDesc', f'{OFFER}.HasInbreedingRisk'),
-        child('traits_header', "Localize('INHERITABLE_TRAITS')", f'And({DIFFERENT_SEX}, {OFFER}.HasInheritableTraits)'),
-        Rows('traits', f'{OFFER}.GetInheritableTraitItems',
-             join(['Trait.GetNameNoTooltipWithDefault(Character.Self)',
-                   parts.optional(f'And({TRAIT}.IsGuaranteed, Not({TRAIT}.CanUpgrade))', "', garantizado'"),
-                   parts.optional(f'{TRAIT}.CanUpgrade', "', puede mejorar'")]),
-             f'{TRAIT}.GetInheritanceInfo', context=(f'{TRAIT}.GetTrait', f'{TRAIT}.GetCharacter'),
-             available=f'And({PICKED}, And({DIFFERENT_SEX}, {OFFER}.HasInheritableTraits))'),
-        child('no_traits', "Localize('NO_INHERITABLE_TRAITS')", f'And({DIFFERENT_SEX}, Not({OFFER}.HasInheritableTraits))'),
-        child('alliances_header', "'Alianzas'", f'{INFO}.HasAlliances'),
-        Rows('alliances', f'{INFO}.GetAllianceItems', ALLIANCE_TEXT, context=('AllianceInfo.GetCharacter', 'AllianceInfo.GetMilitaryInfo'),
-             person=True, available=f'And({PICKED}, {INFO}.HasAlliances)'),
-        child('no_alliances', "Localize('MATCH_OFFER_NO_ALLIANCES')", f'Not({INFO}.HasAlliances)'),
-        Scalar('house_relation', HOUSE_RELATION, f'And({PICKED}, {INFO}.HasHouseRelationChange)', lazy=True),
+        *parts.marriage_details(INFO, PICKED, person=True),
         # Sin pestañas de efectos: la ventana muestra vbox_character_interaction_effects_contents.
         *(s for s in parts.effects(PICKED) if s.key != 'effects_tab'),
         parts.options(PICKED),

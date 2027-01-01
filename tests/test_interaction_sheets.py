@@ -467,7 +467,7 @@ class MarriageTests(unittest.TestCase):
         ylva.__dict__['GetShortUINameNoTooltip'] = 'Ylva'
         son.__dict__['GetShortUINameNoTooltip'] = 'Énna'
         self.offer = Obj(GetChanceOfChildrenDesc='Hijos probables', GetChanceOfChildrenTooltip='Fertilidad media',
-                         HasInbreedingRisk=False, GetInbreedingDesc='Riesgo de consanguinidad', IsSameSex=False,
+                         HasInbreedingRisk=False, GetInbreedingChance=0, IsSameSex=False,
                          GetChildrensHouse='Los hijos nacerán en la casa Carthaigh', GetActorPrestige=0,
                          GetRecipientPrestige=300, GetActorPrestigeDesc='Sin prestigio', GetRecipientPrestigeDesc='Dote',
                          HasInheritableTraits=True,
@@ -480,7 +480,8 @@ class MarriageTests(unittest.TestCase):
                            GetHouseRelationChange=0.1, GetSecondaryActorHouse=Obj(GetName='Carthaigh'),
                            GetSecondaryRecipientHouse=Obj(GetName='Dál Fiatach'), GetNewHouseRelationLevel=Obj(GetName='Neutral'),
                            GetAllianceItems=[Obj(GetCharacter=candidate('Svend', 9), GetMilitaryInfo=Obj(
-                               GetTargetTotal=655, GetRatioName='similar'))],
+                               GetTargetTotal=655, GetRatioName='similar', ShouldShow=True,
+                               GetRatioDescription='Fuerzas similares'))],
                            log=log, actions={'ToggleMatrilineal': ('matrilineal',)})
         marriage = Obj(GetMarriageInfo=self.info, GetPrompt='Elige pareja para Énna')
         self.h = harness(self, mg, self.CONTEXTS, self.DATACONTEXTS, **{W: self.ciw, self.M: self.matchmaker},
