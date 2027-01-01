@@ -22,6 +22,7 @@ TEXTS = {
     'paused_event': 'En pausa por evento. ',
     'paused_succ': 'En pausa por la sucesión',
     'running': 'Corriendo',
+    'flows_failed': 'no se pudo leer',
     # Tutorial (tutorial_hints.py)
     'th_continue': 'Continuar sin ratón',
     'th_open': 'Pulsa Intro para abrir la bienvenida y elegir un personaje del tutorial.',

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.28.1 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
+Mod version: **0.29.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -97,7 +97,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: checking the date, speed and pause; speed and pause changes are announced.
 - **Tested**: the resource summary: gold with its balance, prestige and fame level, piety and devotion level, renown, soldiers, domain limit and more.
 - **Tested**. Move between neighbouring counties, check culture, faith and ruler and return to the capital. Alt+X keeps the last focus after closing the view. Up to ten clockwise slots include read-only sea zones. There is no free map cursor.
-- **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip" and "New alert" are announced. The "New diplomatic notice" announcement is **unconfirmed**.
+- **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip", "New alert" and "New diplomatic notice" are announced.
 - **Unconfirmed** (new in 1.13.2): ten alerts that were read as a technical key, such as "action_being_raided_label", now say their name: being raided, nominate a successor, nomadic authority, house ambition, republic tier, company purpose and size, escaping to another realm, and the two great project attacks, which read the game's tooltip. The Ulster log shows the corrected raid alert. Confirmation of all ten with a screen reader is pending.
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
 - **Partly tested** (0.27.0 to 0.27.3): Message Settings (M). Reading the groups and each message, with its appearance and its pause, works in a game. So does changing the appearance with Left and Right, since 0.27.3. Searching, toggling the pause, resetting and applying have not been tested yet.
@@ -163,7 +163,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: the window of a selected army and of an ongoing battle, including status, attrition, supply, commander, troops, phase, advantage, terrain… In battle, Enter can go there or close the window. The game's keys to merge, split or stop armies still work; whether the mod announces them is **unconfirmed**.
 - **Raids**. The Ulster log shows Enter on the alert opening the window and navigation through time, progress, raider, defender, troops, garrison, holding, loot, fort and terrain. Escape returned to Tips. The loot breakdown, terrain effects, character sheets, holding selection, Go There, Close and your own raids remain **unconfirmed** with a screen reader.
 - **Tested**: declaring war (casus belli, targets, costs) and the list of your wars.
-- **Unconfirmed**: offering or demanding peace with terms, choosing prisoners, the attacker's allies and the declare-war notices.
+- **Partly tested**: peace from the war window. The terms of a white peace and of enforcing your demands are read, and enforcing them ended the war. Not tested: surrendering, offering a white peace, choosing hostages and the attacker's allies. When declaring war you hear why it is not available (“No Casus Belli chosen”).
 - **Tested**: calling an ally to war; the ally accepted and joined. **Unconfirmed**: intervening in someone else's war.
 - **Partly tested**: the summary of a finished battle.
 - **Tested** (new in 0.16.0), with a victory: the result of a war: who won, the losses on each side and what is gained and lost.
@@ -178,7 +178,9 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: the commission window (market, trade goods by category with their balance, options, effects, answer, cost and sending with Ctrl+Enter). In the same window, the monopoly choices and the toll level are not read yet.
 - **Partly tested**. The market, tolls, goods, needs and sellers were read. The planner announced length, stops, capacity and profit. The player confirmed adding markets without a mouse and creating the Bohemia–Moravia route. The map list holds up to 12 markets. Reasons for disabled tabs, buyers, best trades, removing stops, recommended goods, confirming edits and Route Results remain **unconfirmed**.
 - **Tested**: each courtier or guest in three lines: identity, skills, and house and traits.
-- **Partly tested** (new in 0.24.0): recruiting a guest with Ctrl+Enter, the title they have a claim on, how many people are at court and the number of positions. Not tested: “Lowborn” for those without a house, the number of prisoners, the sorting criterion, and sorting and filtering courtiers.
+- **Partly tested** (new in 0.24.0): recruiting a guest with Ctrl+Enter, the title they have a claim on, how many people are at court and the number of positions. Not tested: “Lowborn” for those without a house, the sorting criterion, and sorting and filtering courtiers.
+- **Partly tested** (new in 0.29.0): the full Prisoners tab. Each prisoner is read with their opinion, their buttons with their availability and the reason, and the mass actions. Executing or releasing a prisoner first opens a window with the effects, and releasing works. Not tested: ransom, the prison interactions, carrying out a mass action and, with more than four prisoners, their skills, house, traits, sorting and filters.
+- **Tested** (new in 0.29.0): the breakdown of gold income and expenses (Alt+Z and Shift+V). Alt+Z may be off by one; the breakdown gives the figure on screen.
 - **Tested**: intrigue (F7): schemes, hooks and secrets.
 - **Unconfirmed** (new in 0.16.0): the agent slots of each of your schemes: who fills them and what they contribute, inviting someone, removing them and turning automatic invitations on.
 - **Tested**: factions (F8): joining, leaving, pressing demands and creating a faction.

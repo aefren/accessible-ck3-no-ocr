@@ -21,7 +21,8 @@ abre su detalle, ya accesible).
 
 Las acciones en masa de la Prisión (Alt+1 rescate, Alt+2 liberación, Alt+3
 ejecución, heredadas de hbox_mass_prison_actions) se anuncian, no se desactivan
-(NativeKey, decisión del jugador): la primera fila de la pestaña las recuerda.
+(NativeKey, decisión del jugador). 0.29.0: la pestaña entera está en prison_rows,
+con una fila por acción al pie, como la ventana.
 
 0.24.0 (captura del jugador, 31 de diciembre de 2026: «El mod debe anunciar todo lo que se ve»): los números de
 las pestañas, el rótulo de la lista con su recuento, el criterio de «Ordenar por», el botón de reclutar de cada
@@ -35,7 +36,9 @@ import campaign_sheets
 import character_list_controls as controls
 import courtier_item
 import main_tab_sheet
-from gui_expr import INDEX, chain, num, signed
+import prison_rows
+from gui_expr import INDEX, chain, num
+from gui_source import apply_edits, parse
 from sheet_engine import Act, Category, NativeKey, NestedRows, RowAction, Rows, Scalar, Sheet, Tab, sheet_options
 from shortcut_diagnostics import join
 
@@ -94,17 +97,8 @@ HEADING = Scalar(
                          f"Select_CString({COURT}.IsAllDefault, '', Concatenate('. ', Localize('CHARACTER_FINDER_FILTER_SET')))"]),
     f"And(Not({COURT}.IsBuildingList), GreaterThan_int32({TOTAL}, '(int32)0'))")
 SORT, CRITERION = 'aac_court_sort', 'aac_ct_criterion'   # el desplegable «Ordenar por» y el espejo de su criterio
+PRISON_SORT, PRISON_CRITERION = 'aac_prison_sort', 'aac_ct_prison_criterion'   # los de la lista de prisioneros
 LISTS = 'game/gui/shared/lists.gui'
-# Fila de prisionero: nombre, tipo de prisión y tiempo preso (textos de la fila nativa).
-PRISONER = join(['Character.GetUINameNoTooltip', "', '", "CharacterListItem.GetText('tooltip')", "', '",
-                 "CharacterListItem.GetText('imprisoned_time')"])
-PEOPLE = 'Character.GetRelationToStringExtended(GetPlayer)'
-MASS = join(["Localize('MASS_PRISONER_ACTIONS')", "': Alt+1 '", "Localize('MASS_PRISONER_ACTION_RANSOM')",
-             "', Alt+2 '", "Localize('MASS_PRISONER_ACTION_RELEASE')", "', Alt+3 '", "Localize('MASS_PRISONER_ACTION_EXECUTE')"])
-# Mayús+V: tooltips nativos de los tres botones (disponibilidad y a quién afecta).
-MASS_DETAIL = join(["CourtWindow.GetMassPrisonerActionTooltip('ransom')", "'. '",
-                    "CourtWindow.GetMassPrisonerActionTooltip('release')", "'. '",
-                    "CourtWindow.GetMassPrisonerActionTooltip('execute')"])
 # --- Puestos de la corte (0.3.6) ---
 POSITIONS = 'CourtWindow.AccessCourtPositionWindow'
 ITEM = 'CourtPositionItem'
@@ -169,16 +163,26 @@ CATEGORIES = (
     Category('positions', TABS[0].label, (COURT_POSITIONS, DENIED, SALARIES, RECRUIT), empty="'Ninguno.'", tab='positions'),
     Category('courtiers', TABS[1].label, (*INVITES, HEADING, COURTIER_ROWS), empty=EMPTY_COURT, tab='court'),
     courtier_item.list_controls('courtiers_sort', 'CourtWindow.GetCourt', courtier_item.COURT_FILTERS, 'court', SPEC.prefix, CRITERION),
+    # 0.29.0: en el orden de la ventana, con las acciones masivas al pie (prison_rows).
     Category('prisoners', TABS[2].label, (
-        Scalar('mass', MASS, "GreaterThan_int32(CourtWindow.GetPrisoners.GetTotalNumber, '(int32)0')", MASS_DETAIL),
-        Rows('prisoner_rows', 'CourtWindow.GetPrisoners.GetList', PRISONER, PEOPLE, 'CharacterListItem.GetCharacter', True),
+        prison_rows.ROWS, prison_rows.NO_MATCH,
+        *(prison_rows.mass(key, label, n) for n, (key, _, label) in enumerate(ACTIONS, 1)), prison_rows.COUNT,
     ), empty="Localize('PRISON_EMPTY')", tab='prison'),
+    courtier_item.list_controls('prisoners_sort', prison_rows.MODEL, prison_rows.FILTERS, 'prison', SPEC.prefix, PRISON_CRITERION,
+                                label="'Ordenar y filtrar prisioneros'", tag='prison_', available=prison_rows.BIG),
 )
-SHEET = Sheet(
+
+
+class CourtSheet(Sheet):
+    jump_unless = prison_rows.jump_unless(SPEC.prefix)
+
+
+SHEET = CourtSheet(
     **sheet_options(SPEC), root='CourtWindow', root_widget='aac_court_sheet', identity='UIntToString(GetPlayer.GetID)',
-    categories=CATEGORIES, tabs=TABS, fixed_count=0, notices=NOTICES, native_keys=NATIVE_KEYS)
+    categories=CATEGORIES, tabs=TABS, fixed_count=0, notices=NOTICES, native_keys=NATIVE_KEYS,
+    jumps=(prison_rows.jump(SPEC.prefix),))
 VARIABLES = (SHEET.variables() + tuple(f'aac_ct_fold_{n}' for n in range(FOLDS)) + COURT_VARIABLES +
-             (controls.open_variable(SPEC.prefix), CRITERION))
+             prison_rows.VARIABLES + (controls.open_variable(SPEC.prefix), CRITERION, PRISON_CRITERION))
 MARKERS = ('CourtWindow.IsShowPositions', 'CourtWindow.IsShowCourt', 'CourtWindow.IsShowPrison',
            'datacontext = "[CourtWindow.GetCourt]"', 'datacontext = "[CourtWindow.GetPrisoners]"',
            "CharacterListItem.GetText('imprisoned_time')", 'type hbox_mass_prison_actions',
@@ -187,7 +191,7 @@ MARKERS = ('CourtWindow.IsShowPositions', 'CourtWindow.IsShowCourt', 'CourtWindo
            "datacontext = \"[GetDecisionWithKey('invite_claimants_decision')]\"",
            'Character.GetRelationAndGuestDesc', 'text = "[GetDataModelSize(CourtWindow.GetCourtOwner.GetEmployedCourtPositions)]"',
            'text = "[CourtWindow.GetPrisoners.GetTotalNumber]"', 'text = "COUNCIL_WINDOW_GUESTS_AND_COURTIERS"',
-           'widget_courtier_item = {')
+           'widget_courtier_item = {', *prison_rows.MARKERS)
 # Lo que la hoja repite de la tarjeta (shared/lists.gui, no adaptado).
 CARD_MARKERS = ('type button_recruit_character = button_round', "enabled = \"[Character.IsPlayerInteractionValid('recruit_guest_interaction')]\"",
                 "onclick = \"[Character.OpenPlayerInteraction('recruit_guest_interaction')]\"", 'button_recruit_character = {}')
@@ -200,7 +204,15 @@ def adapt_window(source: str, session: str, lists: str) -> str:
             raise ValueError(f'Estructura nativa de la tarjeta de cortesano no reconocida: {marker}')
     adapted = controls.once(main_tab_sheet.adapt_root(source, SHEET, ROOT, MARKERS, session),
                             'dropdown_sort_characterlist = {', f'{SORT} = {{')
-    return controls.sort_dropdown(lists, SORT, 'AACCourtSort', CRITERION) + adapted
+    # 0.29.0: la lista de prisioneros usa el desplegable por defecto, sin bloque propio.
+    bound = [b for b in parse(adapted).descendants() if b.kind == 'vbox_character_list'
+             and 'MAX_PRISONER_COUNT_GRID' in (b.get('visible') or '')]
+    if len(bound) != 1:
+        raise ValueError('Lista de prisioneros no reconocida.')
+    adapted = apply_edits(adapted, [(bound[0].closing, bound[0].closing,
+                                     f'\nblockoverride "sort_dropdown" {{ {PRISON_SORT} = {{}} }}\n')])
+    return (controls.sort_dropdown(lists, SORT, 'AACCourtSort', CRITERION) +
+            controls.sort_dropdown(lists, PRISON_SORT, 'AACPrisonSort', PRISON_CRITERION) + adapted)
 
 
 # Lo que la hoja repite de los puestos de la corte (window_court_positions.gui, no adaptado).

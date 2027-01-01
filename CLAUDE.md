@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Leer primero `AGENTS.md`**: contiene las reglas obligatorias del proyecto (sin OCR ni ratón, fidelidad al juego original, contrato de accesibilidad, cesión de atajos mediante `enabled`) y el estado vivo por versión, con las sesiones que acreditan cada resultado. Las secciones de estado van al principio, de la más nueva a la más antigua; las reglas fijas, al final (desde «Objetivo y autoridad»). Cada entrega añade una sección al principio de `AGENTS.md` y otra al principio de `README.md`, y crea `docs/<tema>-<versión>.md`.
 
-La versión del mod está en `build_mod.VERSION` y en las cuatro pruebas de versión (0.28.1-experimental el 2 de enero de 2027; la serie 0.x se retomó en 0.14.0). Tras 0.11.1 el jugador decidió saltar a 1.13.0 para la tercera release pública; los arreglos siguientes son 1.13.x.
+La versión del mod está en `build_mod.VERSION` y en las cuatro pruebas de versión (0.29.0-experimental el 2 de enero de 2027; la serie 0.x se retomó en 0.14.0). Tras 0.11.1 el jugador decidió saltar a 1.13.0 para la tercera release pública; los arreglos siguientes son 1.13.x.
 
 La [integración del tutorial](docs/tutorial-1.13.8.md) está instalada en el perfil habitual, sesión `c89ff93d`. Desde el resumen de Nueva partida, Arriba e Intro vuelven a abrir la bienvenida del tutorial. El jugador pidió dejar CK3 cerrado. Las pruebas de arranque fueron simuladas. El jugador confirmó el tutorial de China con lector, sin confirmar el recorrido completo.
 

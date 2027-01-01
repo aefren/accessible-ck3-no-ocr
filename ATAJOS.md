@@ -98,7 +98,7 @@ Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del 
 
 **Recursos**
 
-- **Alt+Z**: dice el oro y su balance y abre el resumen: prestigio, piedad, renombre, soldados, límite de dominio, fecha, velocidad y otros recursos según tu gobierno. Arriba y Abajo lo recorren, Inicio y Fin van al primer y al último dato, Mayús+V da el desglose y Alt+Z o Escape lo cierran.
+- **Alt+Z**: dice el oro y su balance y abre el resumen: prestigio, piedad, renombre, soldados, límite de dominio, fecha, velocidad y otros recursos según tu gobierno. Arriba y Abajo lo recorren, Inicio y Fin van al primer y al último dato, Mayús+V da el desglose (en el oro, los ingresos y los gastos de cada mes) y Alt+Z o Escape lo cierran.
 
 **Mapa**
 
@@ -389,7 +389,11 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 
 **Corte (F6)**: Intro sobre un puesto lo despliega (nombrar o sustituir, automatización y tareas). Al nombrar, Intro elige al candidato y **Ctrl+Intro nombra**. En «Tus cortesanos», las primeras filas son Invitar a Campeones e Invitar a pretendientes (Intro abre su detalle) y cuántos invitados y cortesanos hay. Sobre un invitado, **Ctrl+Intro abre la interacción para reclutarlo** y Mayús+V dice el coste; en su ventana, otro Ctrl+Intro la envía. Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
 
-**Prisión (Ctrl+3 en F6)**. Las acciones colectivas del juego siguen activas. Alt+1 pide rescate, Alt+2 libera y **Alt+3 ejecuta**.
+**Prisión (Ctrl+3 en F6)**. Cada prisionero ocupa varias líneas. La primera dice su nombre, su prisión, el tiempo que lleva preso, su opinión y sus iconos; Intro abre su ficha. Siguen rescatar, liberar y ejecutar, cada una en su línea: **Ctrl+Intro la hace** y Mayús+V dice el motivo si no está disponible. En la última, Intro abre el menú con todas las interacciones de prisión. Ctrl+Arriba y Ctrl+Abajo saltan de prisionero a prisionero.
+
+Al final están las acciones masivas: Ctrl+Intro en su línea, o las teclas del juego desde cualquier línea. Alt+1 pide rescate, Alt+2 libera y **Alt+3 ejecuta**. Mayús+V dice a quién afectan.
+
+Con más de cuatro prisioneros se leen también la edad, las habilidades, la casa, los rasgos, la fe y la cultura, e Intro en «Dentro de las acciones masivas» deja fuera a ese prisionero o lo vuelve a incluir. Av Pág lleva a ordenar y filtrar, y X restablece los filtros.
 
 **Comercio (F5)**. Ctrl+1 abre Rutas comerciales y Ctrl+3 Mercaderes clientes. Ctrl+2 corresponde a Experiencia comercial para mercaderes y sigue sin lectura. Av Pág cambia entre rutas, encargos y mercados según tu personaje. En modo de beneficio se leen las rutas de beneficio y, cuando corresponde, los encargos recibidos.
 

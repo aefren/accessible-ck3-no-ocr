@@ -27,6 +27,7 @@ TEXTS = {
     'paused_event': 'Paused by an event. ',
     'paused_succ': 'Paused for the succession',
     'running': 'Running',
+    'flows_failed': 'could not be read',
     # Tutorial (tutorial_hints.py)
     'th_continue': 'Continue without the mouse',
     'th_open': 'Press Enter to open the welcome dialog and choose a tutorial character.',

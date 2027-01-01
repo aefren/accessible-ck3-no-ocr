@@ -30,7 +30,7 @@ MODULES = (mv, cn, ct, ig, dc, dd, pc, ap)
 # Localización mínima para leer las pruebas; una clave ausente se lee tal cual.
 LOC = {
     'COUNCIL_WINDOW_PLAYER_COUNCIL': 'Tu consejo', 'INTRIGUE_WINDOW_PRISONERS': 'Prisioneros',
-    'MASS_PRISONER_ACTIONS': 'Acciones masivas', 'MASS_PRISONER_ACTION_RANSOM': 'Rescate en masa',
+    'MASS_PRISONER_ACTION_RANSOM': 'Rescate en masa',
     'MASS_PRISONER_ACTION_RELEASE': 'Liberación en masa', 'MASS_PRISONER_ACTION_EXECUTE': 'Ejecución en masa',
     'PRISON_EMPTY': 'Tus mazmorras no contienen prisioneros importantes', 'OPEN_SCHEMES_TAB': 'Conjuras',
     'OPEN_HOOKS_AND_SECRETS_TAB': 'Anzuelos y secretos', 'SCHEME_WINDOW_KNOWN_SCHEMES_TITLE': 'Conjuras secretas descubiertas',
@@ -59,7 +59,7 @@ def player(**values) -> Obj:
 def environment(views: tuple[str, ...], opened: list, **values) -> dict:
     hidden = Obj(IsShownForPlayer=False, GetTitleForPlayer='', Self=None)
     base = dict(IsGameViewOpen=lambda view: view in views, DefaultOnCharacterClick=opened.append,
-                GetDecisionWithKey=lambda key: hidden,
+                GetDecisionWithKey=lambda key: hidden, GetDefine=lambda group, key: 4,
                 Localize=lambda key: LOC.get(key, key), GetPlayer=player(), EqualTo_int32=lambda a, b: number(a) == number(b),
                 LessThan_int32=lambda a, b: number(a) < number(b))
     return {**base, **values}
@@ -360,11 +360,10 @@ class CourtTests(unittest.TestCase):
         owner = Obj(Custom=lambda key: {'GetCourtierPlural': 'cortesanos', 'GetCourtPositionPlural': 'puestos de la corte',
                                         'GetNoGuestsOrNot': 'No hay cortesanos'}[key])
         owner.GetEmployedCourtPositions = []
-        prisoners = [listed(person('Sven', 11), tooltip='En la mazmorra', imprisoned_time='2 años')]
         self.window = Obj(IsShowPositions=True, IsShowCourt=False, IsShowPrison=False, GetCourtOwner=owner,
                           GetCourt=Obj(GetList=[listed(person('Ragnar', 7)), listed(person('Ylva', 8, IsHostage=True))], IsBuildingList=False,
                                        GetTotalNumber=2, NumberOfShownCharacters=2, IsAllDefault=True),
-                          GetPrisoners=Obj(GetList=prisoners, GetTotalNumber=len(prisoners)),
+                          GetPrisoners=Obj(GetList=[], GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True, IsBuildingList=False),
                           AccessCourtPositionWindow=Obj(GetCourtOrCouncilPositionItems=[], GetDeniedCourtPositions=[], HasEmployedPositions=False),
                           GetMassPrisonerActionTooltip=lambda key: f'Tooltip {key}',
                           MassPrisonerAction=self.actions.append)
@@ -379,32 +378,7 @@ class CourtTests(unittest.TestCase):
         self.assertEqual(self.h.evaluate(empty, IsLandlessAdventurer=lambda _: True),
                          'En este momento no hay seguidores.')
 
-    def test_prison_reminds_mass_actions_and_announces_them(self):
-        h = self.h
-        self.window.IsShowPositions, self.window.IsShowPrison = False, True
-        h.claim()
-        self.assertEqual(h.speak(), 'Pestaña Prisioneros 1. Acciones masivas: Alt+1 Rescate en masa, Alt+2 Liberación en masa, '
-                                    'Alt+3 Ejecución en masa.')
-        self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Tooltip ransom. Tooltip release. Tooltip execute')
-        self.assertEqual(h.speak('_down'), 'Sven, En la mazmorra, 2 años.')
-        source = ct.SHEET.announce_native((GAME / ct.SOURCE).read_text(encoding='utf-8-sig'), GUI, BINDINGS)
-        execute = next(b for b in parse(source).descendants()
-                       if any(p.key == 'onclick' and p.value == "[CourtWindow.MassPrisonerAction('execute')]" for p in b.properties))
-        self.assertIn("aac_campaign_focus', 'character'", execute.get('enabled'))
-        h.execute(execute, 'onclick')
-        self.assertEqual(self.actions, ['execute'])
-        announcer = next(b for b in h.hud.children if b.get('name') == 'aac_ct_announcer')
-        h.step(announcer)
-        item = h.decode(h.e.values[ct.SPEC.outbox])
-        self.assertEqual((item.notice, item.speech), ('nativekey', 'Ejecución en masa.'))
-
-    def test_empty_prison_uses_native_text(self):
-        h = self.h
-        self.window.GetPrisoners.GetList.clear()
-        self.window.GetPrisoners.GetTotalNumber = 0
-        self.window.IsShowPositions, self.window.IsShowPrison = False, True
-        h.claim()
-        self.assertEqual(h.speak(), 'Pestaña Prisioneros 0. Tus mazmorras no contienen prisioneros importantes.')
+    # La pestaña Prisioneros (Ctrl+3) tiene sus pruebas en test_prison_rows.
 
 
 # --- Intriga (F6) ---
@@ -1013,7 +987,7 @@ class CourtPositionTests(unittest.TestCase):
                              HasEmployedPositions=True, TotalPaidSalaries='0.3')
         self.window = Obj(IsShowPositions=True, IsShowCourt=False, IsShowPrison=False, GetCourtOwner=owner,
                           AccessCourtPositionWindow=self.positions, GetCourt=Obj(GetList=[], IsBuildingList=False, GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True),
-                          GetPrisoners=Obj(GetList=[], GetTotalNumber=0))
+                          GetPrisoners=Obj(GetList=[], GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True, IsBuildingList=False))
         env = environment(('court_window',), [])
         self.recruit = Obj(IsShownForPlayer=True, GetTitleForPlayer='Reclutar un puesto en la corte', Self='recruit')
         env.update(GetDecisionWithKey=lambda key: self.recruit if key == 'recruit_court_position_decision' else Obj(IsShownForPlayer=False),

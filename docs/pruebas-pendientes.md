@@ -1,6 +1,6 @@
 # Pruebas pendientes en partida
 
-Actualizada el 2 de enero de 2027, para 0.28.1. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.29.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
 
 ## Muy fácil: propuesta de matrimonio recibida (0.28.1)
 
@@ -9,6 +9,15 @@ La sesión `535dc6e1` confirmó la ventana entera. Queda:
 1. **Consanguinidad**: con una pareja de parientes, al recibir una propuesta o al concertarla, se oye la cifra: «there is a 0.4% risk of their children being inbred».
 2. **Rasgos y alianza**: una propuesta que los tenga. Cada rasgo y cada aliado en su fila.
 3. **Escape** en una propuesta sin responder: el aviso termina en «Accept or Decline».
+
+## Fácil: prisioneros (0.29.0)
+
+La sesión `f17b15f5` confirmó la lectura con un prisionero, el motivo de «Ransom», que «Execute» abre una ventana antes de actuar y liberar de principio a fin. Queda, en F6 y Ctrl+3:
+
+1. **Interacciones de prisión**: Intro abre el menú; Escape vuelve a la misma línea.
+2. **Rescatar**, cuando esté disponible. Debería abrir su ventana, como «Release».
+3. **Una acción masiva** con Ctrl+Intro en su línea.
+4. **Con más de cuatro prisioneros**: habilidades, casa y rasgos, «Included in Mass Actions» con Intro, y Av Pág para ordenar y filtrar.
 
 ## Fácil: cifras con un decimal en otras ventanas (0.27.1)
 
@@ -77,8 +86,8 @@ Con la partida empezada ya están probadas. Cambió por dentro cómo se preparan
 
 En cada sitio, Fin dice el último elemento e Inicio, el primero. Ninguno debe mover la cámara a la capital.
 
-- Hojas: F2 (con el dominio en Ctrl+1), F3, F4, F6, Tab (Pistas y Alertas), vecinos (Ctrl+Mayús+G) y Alt+Z.
-- Vista de un condado (Alt+X dos veces): Inicio va a su primer elemento. Después, Escape e Inicio: vuelve a la capital.
+- Hojas: F2 (con el dominio en Ctrl+1), F3, F4, F6, vecinos (Ctrl+Mayús+G) y Alt+Z. En Tab (Pistas y Alertas) solo falta Inicio.
+- Vista de un condado (Alt+X dos veces): Inicio va a su primer elemento. Ya probado: tras cerrarla con Escape, Inicio vuelve a la capital.
 - Acantonar (Ctrl+Mayús+S en un regimiento): primera y última baronía.
 - Menú de pausa y sus ventanas.
 - Menú principal: en «Menu», la semana y los DLC. Nueva partida: fechas, escenarios, personajes, Opciones, bienvenida del tutorial y ficha del personaje (Alt+V), también «Personajes relacionados».
@@ -91,7 +100,6 @@ El recuento, reclutar a Áed y el número de puestos ya están probados. Falta, 
 1. **Coste al reclutar**: Ctrl+2 y Mayús+V sobre un invitado. Si su línea dice «not available», Mayús+V debe decir también el motivo.
 2. **Sin casa**: la tercera línea de Ælfwald dice «Lowborn».
 3. **Orden**: Av Pág, «Sorted by» y el criterio; debajo, «Order ascending» o «descending».
-4. **Pestaña de prisioneros**: Ctrl+3 dice su número.
 
 ## Fácil: un festín entero (0.23.0)
 
@@ -126,6 +134,7 @@ Cuesta desde 25 de oro. Mayús+F9, «Feast», planificar.
 
 ## Difícil: depende de la partida o tiene consecuencias
 
+- **Paz con condiciones**: desde Ver guerra (Alt+W), ofrecer la paz blanca, rendirse o elegir un rehén en «Offer» o «Demand». Exigir las demandas ya está probado.
 14. **Añadir ley a un título (0.16.0 y 0.16.1)**: leer y Escape.
 15. **Puesto del consejo (0.15.0)**: desde las interacciones de un personaje. Nombrarlo desde F4 ya está probado.
 16. **Artefacto ajeno con derecho (0.21.0)**: en el inventario, categoría de derechos, abrir uno y leer si se puede robar, declarar la guerra o retar a su dueño.
@@ -138,6 +147,20 @@ Cuesta desde 25 de oro. Mayús+F9, «Feast», planificar.
 23. **Convertirse de verdad (0.21.0)**: necesita piedad y cambia la partida. Mejor en una copia guardada.
 
 ## Ya probado
+
+Sesión `f17b15f5` (0.29.0), 31 minutos de partida, sin errores del mod ni `console.cpp:1245`:
+
+- **Prisioneros (0.29.0)**: la línea del prisionero, sus botones, el motivo de «Ransom», «Execute» abre una ventana y Escape vuelve a la misma línea. Liberar: «Negotiate Release», efectos, opciones, envío y «Prisoners 0».
+- **Número de prisioneros en la pestaña (0.24.0)**: «Tab Prisoners 1».
+- **Desglose del oro (0.29.0)**: dos veces, en guerra y en paz, con cifras distintas.
+- **Paz con condiciones**: Ctrl+2 y Ctrl+3 en Ver guerra leen sus condiciones, los rehenes y los efectos. «Enforce Demands» terminó la guerra: «Victory» y +125 de oro.
+- **«New diplomatic notice»**: cuatro avisos, con la oferta o la batalla en Diplomacy.
+- **Alianza recibida**: Negotiate Alliance de Énna, abierta desde Diplomacy, leída y aceptada.
+- **Declarar guerra desde Pistas**: casus belli, objetivo, efectos y coste. Antes de elegir, «Not available: No Casus Belli chosen».
+- **Fin en Pistas y en Diplomacy (0.22.0)**, e Inicio a la capital tras cerrar un condado.
+- **Concertar matrimonio**: Ctrl+flecha de nombre a nombre (más de veinte saltos, ninguno perdido dentro de la lista) y el filtro «Inheritable», con «17 of 432 people».
+- **Lecciones**: abrir un consejo desde Alerts y saltarlo con Ctrl+Intro.
+- **Registro de mensajes (M, Ctrl+2)**: los dos primeros de diez, con su fecha.
 
 Sesión `f24674d8` (0.24.0), 36 minutos de partida:
 
@@ -179,7 +202,7 @@ Sesiones anteriores:
 
 ## Fallos vistos, sin corregir
 
-Todos de la sesión `f24674d8`, con 0.24.0. La causa sale de leer el código, sin probar aún un arreglo.
+Los siete primeros, de la sesión `f24674d8`, con 0.24.0. La causa sale de leer el código, sin probar aún un arreglo.
 
 1. **Pistas deja de responder** (17:31:02 UTC). Al encargar la ruta, la pista desapareció con el foco en ella y cuatro flechas no dijeron nada. Salida: Escape y Tab. El vigilante que recoloca el foco actúa tras Supr o al volver a Pistas, no si la pista desaparece después.
 2. **Condado tapado por el buscador de títulos** (17:17:16). Con V todavía abierto debajo de la ficha, Intro sobre «Location» abrió el condado, pero se siguió leyendo el buscador hasta pulsar Escape. La vista del título ya cierra el buscador en ese caso; la ficha no.
@@ -187,10 +210,13 @@ Todos de la sesión `f24674d8`, con 0.24.0. La causa sale de leer el código, si
 4. **«Camera on…» llega tarde** (17:36:02). Ctrl+Intro sobre «Location», en una ficha abierta desde la barra lateral, mueve la cámara, pero solo lo dice al cerrar la barra: 4 segundos después en este caso.
 5. **Invitado en Caballeros**. Gospatric decía «Ctrl+Enter: Recruit to Court» sin indicar si se podía. Esa fila nunca dice «not available»; la de la Corte, sí.
 6. **Opción que no se puede elegir** (17:08:08). En «Offer Vassalage», «Religious Exemption» se lee sin «not available».
-7. **Ctrl+Mayús+Q desde una ficha** (17:35:28). No responde: la barra lateral solo se abre desde la campaña, y nada lo avisa.
+7. **Ctrl+Mayús+Q desde una ficha** (17:35:28). No responde: la barra lateral solo se abre desde la campaña, y nada lo avisa. Visto también desde la lista de guerras (21:15:14 y 21:16:53 UTC, 0.29.0, sesión `f17b15f5`): en la segunda, tras Escape y repetir la tecla, se abrió.
+8. **Alt+Z puede decir una unidad de más** (20:58:36 UTC, 0.29.0, sesión `f17b15f5`): «Gold: -27» y el juego «-26». El mod redondea y la barra corta.
 
 ## Visto y sin explicar
 
+- **Ingresos de los vasallos distintos en dos ventanas** (0.29.0, sesión `f17b15f5`), con la partida en pausa. En Alt+Z, Mayús+V, 21:11:59 UTC: «Vassal Taxes: +0.6», total +3.6. En My Realm, 21:12:32: «Vassals 4.7», total 7.5. Puede que el juego no calcule los dos a la vez. Comprobar con una captura de cada sitio.
+- **Una pista leída dos veces** (0.29.0, 21:16:28 UTC, misma sesión): al declarar la guerra desde Pistas, la línea de Báetán sonó antes y después de «War Declared».
 - Tras cerrar Decisiones con F9, un Escape no dijo nada ni abrió el menú de pausa (17:32:48 UTC, 0.24.0, sesión `f24674d8`).
 - Ctrl+2 en F2: una vez tardó 7 s en hablar y otra no respondió (0.18.2, sesión `c6b42f47`).
 - Una pulsación de Ctrl+Arriba perdida y otra que avanzó dos nombres, con el buscador lento (0.18.2, sesión `c6b42f47`).

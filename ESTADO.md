@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.28.1 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
+Versión del mod: **0.29.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -95,7 +95,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: consultar la fecha, la velocidad y la pausa; los cambios de velocidad y de pausa se anuncian.
 - **Probado**: el resumen de recursos: oro con su balance, prestigio y nivel de fama, piedad y nivel de devoción, renombre, soldados, límite de dominio y demás.
 - **Probado**. El mapa permite avanzar de condado en condado, consultar cultura, rito y gobernante y volver a la capital. Alt+X conserva el último foco tras cerrar la vista. Hay hasta diez posiciones vecinas en sentido horario, incluidas zonas de mar de solo lectura. No hay cursor libre.
-- **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista» y «Nueva alerta». El aviso «Nuevo aviso diplomático» está **sin confirmar**.
+- **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista», «Nueva alerta» y «Nuevo aviso diplomático».
 - **Sin confirmar** (nuevo de 1.13.2): diez alertas que se leían como una clave técnica, como «action_being_raided_label», dicen ahora su nombre: te saquean, nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego. El registro de Ulster muestra el aviso de incursión corregido. Queda por confirmar el conjunto con lector.
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
 - **Probado en parte** (0.27.0 a 0.27.3): la Configuración de mensajes (M). La lectura de los grupos y de cada mensaje, con su aspecto y su pausa, funciona en partida. Cambiar el aspecto con Izquierda y Derecha también, desde la 0.27.3. Falta probar la búsqueda, marcar la pausa, restablecer y aplicar.
@@ -161,7 +161,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: la ventana de un ejército seleccionado y la de un combate en curso, con lectura de datos: estado, desgaste, suministros, comandante, tropas, fase, ventaja, terreno… En combate, Intro permite ir allí o cerrar. Las teclas del juego para unir, dividir o detener ejércitos siguen funcionando; que el mod las anuncie está **sin confirmar**.
 - **Incursiones**. El registro de Ulster muestra que Intro sobre la alerta abrió la ventana y que se recorrieron tiempo, progreso, incursor, defensor, tropas, guarnición, posesión, botín, fuerte y terreno. Escape volvió a Pistas. **Sin confirmar** con lector el desglose del botín, los efectos del terreno, las fichas, la selección de la posesión, Ir allí, Cerrar y las incursiones propias.
 - **Probado**: declarar guerra (casus belli, objetivos, costes) y la lista de tus guerras.
-- **Sin confirmar**: ofrecer o exigir la paz con condiciones, elegir cautivos, los aliados del atacante y los avisos de declarar guerra.
+- **Probado en parte**: la paz desde Ver guerra. Se leen las condiciones de la paz blanca y de exigir tus demandas, y exigirlas terminó la guerra. Lo no probado: rendirse, ofrecer la paz blanca, elegir rehenes y los aliados del atacante. Al declarar guerra se oye por qué no está disponible («No Casus Belli chosen»).
 - **Probado**: llamar a la guerra a un aliado, que aceptó y se unió. **Sin confirmar**: intervenir en una guerra ajena.
 - **Probado en parte**: el resumen de una batalla terminada.
 - **Probado** (nuevo de 0.16.0), con una victoria: el resultado de una guerra: quién ganó, las bajas de cada bando y lo que se gana y se pierde.
@@ -176,7 +176,9 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: la ventana del encargo (mercado, bienes por categoría con su balance, opciones, efectos, respuesta, coste y envío con Ctrl+Intro). En la misma ventana, las opciones del monopolio y el nivel de peaje aún no se leen.
 - **Probado en parte**. Se leyeron el mercado, sus peajes, bienes, necesidades y vendedores. En el planificador se oyeron la longitud, las paradas, la capacidad y el beneficio. El jugador confirmó añadir mercados sin ratón y crear la ruta Bohemia–Moravia. La lista admite hasta 12 mercados del mapa. **Sin confirmar** los motivos de pestañas deshabilitadas, compradores, mejores comercios, quitar paradas, bienes recomendados, confirmar cambios de edición y Resultados de la ruta.
 - **Probado**: cada cortesano o invitado en tres líneas: identidad, habilidades, y casa y rasgos.
-- **Probado en parte** (nuevo de 0.24.0): reclutar a un invitado con Ctrl+Intro, el título al que tiene derecho, cuántos hay en la corte y el número de puestos. Lo no probado: «plebeyo» en quien no tiene casa, el número de prisioneros, el criterio de orden, y ordenar y filtrar cortesanos.
+- **Probado en parte** (nuevo de 0.24.0): reclutar a un invitado con Ctrl+Intro, el título al que tiene derecho, cuántos hay en la corte y el número de puestos. Lo no probado: «plebeyo» en quien no tiene casa, el criterio de orden, y ordenar y filtrar cortesanos.
+- **Probado en parte** (nuevo de 0.29.0): la pestaña Prisioneros completa. Se leen cada prisionero con su opinión, sus botones con su disponibilidad y su motivo, y las acciones masivas. Ejecutar o liberar a un prisionero abre antes una ventana con los efectos, y liberar funciona. Lo no probado: rescatar, las interacciones de prisión, hacer una acción masiva y, con más de cuatro prisioneros, sus habilidades, casa, rasgos, orden y filtros.
+- **Probado** (nuevo de 0.29.0): el desglose de los ingresos y los gastos del oro (Alt+Z y Mayús+V). Alt+Z puede decir una unidad de más; el desglose da la cifra de la pantalla.
 - **Probado**: la intriga (F7): conjuras, anzuelos y secretos.
 - **Sin confirmar** (nuevo de 0.16.0): los puestos de agente de cada conjura tuya: ver quién los ocupa y qué aporta, invitar a alguien, retirarlo y activar la invitación automática.
 - **Probado**: las facciones (F8): unirse, abandonar, presentar exigencias y crear una facción.

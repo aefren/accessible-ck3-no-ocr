@@ -30,10 +30,20 @@ def number(value):
     return value
 
 
+def breakdown(name, value, rows):
+    """ValueBreakdown de la barra: el total y su primer nivel."""
+    lines = [SimpleNamespace(GetName=n, GetValue=v, ShouldShowValue=bool(v)) for n, v in rows]
+    return SimpleNamespace(GetName=name, GetValue=value, ShouldShowValue=True, GetSubValues=lines)
+
+
 def item(value, balance, level='', progress='', maximum='', bar=''):
     return SimpleNamespace(GetBalance=balance, GetCurrentLevelName=level, HasNextLevel=bool(progress),
                            GetProgressTowardNextLevelLabel=progress, GetProgressTooltip=bar,
                            HasNonStandardLevel=lambda c: bool(maximum), GetMaxLevel=lambda c: maximum)
+
+
+FLOWS = ('Oro: 378\nIngresos: +11,2. Ingresos mensuales: Dominio: +2.6, Peajes: +0.0, Impuestos de vasallos: +0.6. VALUE_BREAKDOWN_TOTAL +3.5. '
+         'Gastos mensuales: Ejércitos reclutados: -5.4. VALUE_BREAKDOWN_TOTAL -6.0')
 
 
 class SummaryTests(unittest.TestCase):
@@ -51,7 +61,16 @@ class SummaryTests(unittest.TestCase):
         self.e.environment.update(
             HasGameStartedForTheFirstTime=True, GameHasMultiplePlayers=False, IsPauseMenuShown=False,
             IsAltDown=True, IsCtrlDown=False, IsShiftDown=False, GetPlayer=self.player,
-            InGameTopbar=SimpleNamespace(GetGoldBalance=9.7, GetTreasuryBalance=0, GetBarterGoodsBalance=0,
+            GetDataModelSize=len,
+            InGameTopbar=SimpleNamespace(ResetLastUpdateFrame=None,
+                                         GetGoldIncomeBreakdown=breakdown('Ingresos mensuales', '+3.5', [
+                                             ('Dominio', '+2.6'), ('Peajes', '+0.0'), ('Impuestos de vasallos', '+0.6')]),
+                                         GetGoldExpensesBreakdown=breakdown('Gastos mensuales', '-6.0', [('Ejércitos reclutados', '-5.4')]),
+                                         GetTreasuryIncomeBreakdown=breakdown('Ingresos del tesoro', '0', []),
+                                         GetTreasuryExpensesBreakdown=breakdown('Gastos del tesoro', '0', []),
+                                         GetBarterGoodsIncomeBreakdown=breakdown('Ingresos de trueque', '0', []),
+                                         GetBarterGoodsExpensesBreakdown=breakdown('Gastos de trueque', '0', []),
+                                         GetGoldBalance=9.7, GetTreasuryBalance=0, GetBarterGoodsBalance=0,
                                          GetCurrentTroopsCount=3140,
                                          GetPrestigeItem=item(1200, 4.7, 'Distinguido', 'Progreso a: Ilustre',
                                                               bar='Progreso: 600/1000 para el siguiente nivel de fama'),
@@ -85,6 +104,7 @@ class SummaryTests(unittest.TestCase):
     def publish(self):
         if self.e.values.get('aac_summary_request', '') == '':
             return None
+        self.read_flows()
         # Solo trabaja el productor visible: el del valor enfocado (o el de cierre).
         visible = [b for name, b in self.top.items() if name.startswith('aac_summary_publish_')
                    and eval(b.get('visible')[1:-1], {'__builtins__': {}}, self.e.environment)]
@@ -93,6 +113,28 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(self.e.commands, [])
         self.assertEqual(self.e.values['aac_summary_request'], '')
         return self.decoder.feed(('Running console command: ' + self.e.values[summary.OUTBOX]).encode())[0]
+
+    def read_flows(self):
+        """Los lectores de ingresos y gastos, solo con su contenedor visible: reinicio, una fila por ciclo y cierre."""
+        env = self.e.environment
+
+        def true(expression):
+            return eval(expression[1:-1], {'__builtins__': {}}, env)
+        for entry in (e for e in summary.ENTRIES if e.flows and true(self.top[f'aac_summary_{e.key}_flows'].get('visible'))):
+            for prefix, source in entry.breakdowns():
+                block = self.top[prefix + '_reader']
+                states = {b.get('name'): b for b in block.descendants() if b.kind == 'state'}
+                rows = eval(source, {'__builtins__': {}}, env).GetSubValues
+                self.assertEqual(self.top[prefix + '_rows'].get('datamodel'), f'[{source}.GetSubValues]')
+                self.step(states[prefix + '_reset'])
+                for index, row in enumerate(rows):
+                    env.update(ValueBreakdown=row, PdxGuiWidget=SimpleNamespace(GetIndexInDataModel=index))
+                    self.step(states[prefix + '_row'])
+                self.step(states[prefix + '_complete'])
+
+    def step(self, state):
+        if eval(state.get('trigger_when')[1:-1], {'__builtins__': {}}, self.e.environment):
+            self.e.run(state)
 
     def test_alt_z_opens_on_gold_and_reads_the_native_values(self):
         state = self.press('aac_summary_toggle', alt=True)
@@ -162,8 +204,10 @@ class SummaryTests(unittest.TestCase):
     def test_shift_v_reads_the_native_tooltip_of_the_focused_value(self):
         self.press('aac_summary_toggle', alt=True)
         detail = self.press_shift('aac_summary_detail')
-        self.assertEqual((detail.kind, detail.entry, detail.speech), ('detail', 'gold', 'Oro: 378\nIngresos: +11,2'))
-        self.assertEqual(self.press_shift('aac_summary_detail').revision, 3)
+        self.assertEqual((detail.kind, detail.entry, detail.speech), ('detail', 'gold', FLOWS))
+        # Otra vez: las listas se releen, sin acumular las filas anteriores.
+        again = self.press_shift('aac_summary_detail')
+        self.assertEqual((again.revision, again.speech), (3, FLOWS))
         self.assertEqual(self.press('aac_summary_down').speech, 'Prestigio: 1200, +4,7 al mes. Nivel de fama: Distinguido.')
         # 0.7.9: el nivel siguiente y la cifra de la barra de progreso (su tooltip).
         self.assertEqual(self.press_shift('aac_summary_detail').speech,
@@ -179,6 +223,35 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(self.press_shift('aac_summary_detail').speech, 'Sin información adicional.')
         self.press('aac_summary_down')
         self.assertEqual(self.press_shift('aac_summary_detail').speech, 'Sin información adicional.')
+
+    def test_flow_breakdowns_without_rows_and_with_a_reader_that_fails(self):
+        """0.29.0: sin ingresos se dice como en el tooltip y sin total; un lector parado no calla el mensaje."""
+        bar = self.e.environment['InGameTopbar']
+        bar.GetGoldIncomeBreakdown = breakdown('Ingresos mensuales', '0', [])
+        self.press('aac_summary_toggle', alt=True)
+        self.assertEqual(self.press_shift('aac_summary_detail').speech,
+                         'Oro: 378\nIngresos: +11,2. Ingresos mensuales: VALUE_BREAKDOWN_NO_VALUES. '
+                         'Gastos mensuales: Ejércitos reclutados: -5.4. VALUE_BREAKDOWN_TOTAL -6.0')
+        self.e.environment['GetDataModelSize'] = lambda model: 99      # nunca termina
+        self.e.environment['IsShiftDown'] = True
+        self.e.run(self.top['aac_summary_detail'], 'onclick')
+        self.read_flows()
+        publisher = self.top['aac_summary_publish_detail_gold'].get('visible')[1:-1]
+        self.assertFalse(eval(publisher, {'__builtins__': {}}, self.e.environment))
+        for flow in ('income', 'expenses'):
+            self.e.values[f'aac_summary_gold_{flow}_state'] = 'error'  # el reloj del lector (list_text.TIMEOUT_TICKS)
+        self.assertTrue(eval(publisher, {'__builtins__': {}}, self.e.environment))
+        self.e.run(next(b for b in self.top['aac_summary_publish_detail_gold'].children if b.get('name') == '_show'))
+        self.assertIn('Ingresos mensuales: no se pudo leer', self.e.values[summary.OUTBOX])
+
+    def test_flow_readers_start_from_a_container_already_visible(self):
+        """trigger_when salta al pasar a cierto: el contenedor no puede depender de la petición que los arranca."""
+        self.press('aac_summary_toggle', alt=True)
+        self.assertEqual(self.e.values['aac_summary_request'], '')
+        box = self.top['aac_summary_gold_flows'].get('visible')[1:-1]
+        self.assertTrue(eval(box, {'__builtins__': {}}, self.e.environment))
+        self.press('aac_summary_down')
+        self.assertFalse(eval(box, {'__builtins__': {}}, self.e.environment))
 
     def test_alt_v_repeats_and_detail_needs_the_summary_open(self):
         self.assertIsNone(self.press_shift('aac_summary_detail'))

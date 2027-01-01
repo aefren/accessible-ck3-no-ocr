@@ -78,6 +78,18 @@ PHRASES = {
     'Filtros restablecidos.': 'Filters reset.',
     '. Restablecer filtros. Intro. También X': '. Reset filters. Enter. Also X',
     'Ordenar y filtrar cortesanos': 'Sort and filter courtiers',
+    # Prisioneros (prison_rows, 0.29.0)
+    'Ordenar y filtrar prisioneros': 'Sort and filter prisoners',
+    'Fuera de las acciones masivas': 'Excluded from Mass Actions',
+    'Dentro de las acciones masivas': 'Included in Mass Actions',
+    '. Ctrl+Intro o Alt+1': '. Ctrl+Enter or Alt+1',
+    '. Ctrl+Intro o Alt+2': '. Ctrl+Enter or Alt+2',
+    '. Ctrl+Intro o Alt+3': '. Ctrl+Enter or Alt+3',
+    ', fuera de casa': ', away from home',
+    'Está fuera de casa.': 'Away from home.',
+    ', tu señor': ', your liege',
+    'Es tu señor.': 'Your liege.',
+    ', tu hijo favorito': ', your favorite child',
 
     # --- F1: hoja del personaje (character_sheet) ---
     'Identidad': 'Identity',

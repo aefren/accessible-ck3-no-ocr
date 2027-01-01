@@ -1,3 +1,21 @@
+## Estado de 0.29.0 experimental · Prisioneros de la Corte (F6, Ctrl+3) y desglose del oro
+
+2 de enero de 2027. Pedido del jugador con una captura de la pestaña Prisoners: «Es necesario terminar la accesibilidad de esta vista. Se debe mostrar todo lo que se ve, y se debe acceder a todas las opciones disponibles.» **Implementado** (`prison_rows.py`): cada preso con su opinión y sus iconos, y una línea por botón (rescatar, liberar y ejecutar con Ctrl+Intro; las interacciones de prisión con Intro); las tres acciones masivas al pie, con su disponibilidad y su motivo. Con más de cuatro presos, lo que añade la lista larga: habilidades, casa, rasgos, la casilla que excluye de las acciones masivas, recuento, orden y 13 filtros. Cuando entra o sale un preso, el cursor vuelve al principio y se dice la pestaña; si otro ocupa la fila del cursor, vuelve a su nombre y lo lee. Además, Mayús+V sobre el oro, el tesoro y el trueque en Alt+Z lee los ingresos y los gastos del tooltip de la barra. Detalle en [docs/prisioneros-0.29.0.md](docs/prisioneros-0.29.0.md).
+
+**Regla**: la identidad de un lector de lista (`list_text`) no puede salir del sello del mensaje, porque el productor lo cambia antes de montar el texto. Copiarla al pulsar la tecla. **Regla**: el cursor de una lista es una posición; una acción sin vuelta atrás tiene que comprobar que la fila sigue siendo de la misma persona, y decir su nombre.
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 16 pruebas nuevas, y `check_engine_api` da 0/0/0. Comparado con el paquete de 0.28.1, solo cambian la ventana de la Corte, el HUD, la limpieza de variables del menú y los textos: las demás listas de personajes salen idénticas. **Instalada y lanzada**, sesión `f17b15f5`: llega al menú principal con `error.log` vacío. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado por el jugador** («Lo probé, funciona.»), sesión `f17b15f5`, con el mismo preso de la captura. En el registro: la línea del preso con su opinión −25, sus cuatro botones, las tres acciones masivas, el motivo de «Ransom» y el desglose del oro, con las mismas cifras que la captura (+3.5 y −6.0). **«Execute» no actúa al momento**: Ctrl+Intro abre la ventana de la interacción («Execute, to Paltoi»), con sus efectos, y Escape vuelve a la misma línea. Sin errores del mod ni `console.cpp:1245`.
+
+**Liberar, confirmado en el registro** de la misma sesión (31 minutos de partida, 21:11 UTC): «Release» abre «Negotiate Release, to Paltoi» con sus efectos y sus opciones. Al enviarla, «Prisoner Released» y «Prisoners 0. Your Dungeons contain no important Prisoners.», con las flechas vivas.
+
+**Sin probar en partida**: rescatar (estuvo apagado toda la partida), las interacciones de prisión, hacer una acción masiva y la lista de más de cuatro.
+
+**Confirmado de entregas anteriores** en esa sesión: el aviso «New diplomatic notice», exigir la paz con condiciones desde Ver guerra (hasta la victoria), el número de la pestaña Prisoners (0.24.0) y parte de Inicio y Fin (0.22.0). Lo demás de [docs/pruebas-pendientes.md](docs/pruebas-pendientes.md) no salió en la partida.
+
+**Fallo encontrado en ese registro, sin corregir**: Alt+Z puede decir una unidad de más: «Gold: -27» y el juego «-26». `campaign_summary.resource` redondea (`whole`) y la barra corta (`GetPlayer.GetGold|0`).
+
 ## Estado de 0.28.1 experimental · Propuesta de matrimonio recibida, completa
 
 2 de enero de 2027. Pedido del jugador con una captura de «Arrange Betrothal»: «Se debe mostrar al lector de pantalla todo lo que se ve.» **Implementado en 0.28.0** (`marriage_proposal_sheet`, AACPM1), una fila por dato y en el orden de la ventana: carta; remitente y los dos novios, con su opinión y los iconos del retrato (`proposal_parts.portrait`); matrimonio o compromiso; hijos, consanguinidad, rasgos congénitos, alianzas y relación entre casas, con las mismas filas que Concertar matrimonio (`interaction_parts.marriage_details`); prestigio de cada uno. El prestigio y la fuerza militar se cortan en vez de redondearse, también en Concertar matrimonio. Corregido de paso: «Accept o Decline» en el aviso de Escape en inglés. Detalle en [docs/propuesta-de-matrimonio-0.28.0.md](docs/propuesta-de-matrimonio-0.28.0.md).

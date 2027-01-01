@@ -16,7 +16,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from gui_expr import ACTIVE, ALT_ONLY, PLAIN, SHIFT_ONLY, balance, chain, tenths, tick, whole
+import breakdown_parts
+import list_text
+from gui_expr import ACTIVE, ALT_ONLY, PLAIN, SHIFT_ONLY, balance, chain, has_items, tenths, tick, whole
 from gui_text import t
 from gui_source import apply_edits, parse
 from shortcut_diagnostics import get, join, set_value
@@ -36,6 +38,12 @@ KINDS = ('open', 'move', 'detail', 'close')
 VARIABLES = ('aac_summary_open', 'aac_summary_cursor', 'aac_summary_request', 'aac_summary_generation',
              'aac_summary_revision', 'aac_summary_alive', 'aac_summary_missing', OUTBOX,
              'aac_level_prestige', 'aac_level_piety')
+# 0.29.0: ingresos y gastos del tooltip de la barra (widget_gold_breakdown_tooltip), que Get…TooltipWithBalance no trae. Cada lista
+# es el primer nivel de un ValueBreakdown (breakdown_parts) y la junta un lector que solo trabaja mientras se pide el desglose.
+FLOWS = ('Income', 'Expenses')
+FLOW_COLUMNS = (list_text.Column('rows', breakdown_parts.TEXT),)
+VARIABLES += ('aac_summary_flow',) + tuple(name for key in ('gold', 'treasury', 'barter') for flow in FLOWS
+                   for name in list_text.names(f'aac_summary_{key}_{flow.lower()}', FLOW_COLUMNS))
 
 
 def concept(key: str) -> str:
@@ -57,6 +65,12 @@ class Entry:
     text: str
     available: str = "'(bool)yes'"
     detail: str = NO_DETAIL       # Mayús+V: tooltip nativo de la casilla
+    flows: str = ''               # «Gold»: el tooltip es InGameTopbar.GetGoldIncomeBreakdown y GetGoldExpensesBreakdown
+
+    def breakdowns(self) -> tuple[tuple[str, str], ...]:
+        """(prefijo del lector, ValueBreakdown) de los ingresos y los gastos."""
+        return tuple((f'aac_summary_{self.key}_{flow.lower()}', f'InGameTopbar.Get{self.flows}{flow}Breakdown')
+                     for flow in FLOWS) if self.flows else ()
 
 
 def levels(item: str) -> str:
@@ -95,13 +109,12 @@ PAUSE = (f"Select_CString(IsPausedBySuccession, {t('paused_succ')}, "
          f"Select_CString(IsPausedByEvent, Concatenate({t('paused_event')}, GetPausedByEventReason), "
          f"Select_CString(IsManuallyPaused, {t('paused')}, {t('running')})))")
 ENTRIES = (
-    # Oro, tesoro y trueque usan en la barra un desglose de ingresos y gastos
-    # (widget_gold_breakdown_tooltip); su texto equivalente es el tooltip de la ficha.
-    Entry('gold', resource('gold', f'{P}.GetGold', 'InGameTopbar.GetGoldBalance'), detail=f'{P}.GetGoldTooltipWithBalance'),
+    # Oro, tesoro y trueque: el tooltip de la ficha (valor y balance) y, desde 0.29.0, los ingresos y gastos de la barra.
+    Entry('gold', resource('gold', f'{P}.GetGold', 'InGameTopbar.GetGoldBalance'), detail=f'{P}.GetGoldTooltipWithBalance', flows='Gold'),
     Entry('treasury', resource('treasury', f'{P}.GetTreasury', 'InGameTopbar.GetTreasuryBalance'), f'{P}.HasTreasury',
-          f'{P}.GetTreasuryTooltipWithBalance'),
+          f'{P}.GetTreasuryTooltipWithBalance', 'Treasury'),
     Entry('barter', resource('barter_goods', f"{P}.GetCurrency('barter_goods')", 'InGameTopbar.GetBarterGoodsBalance'),
-          f'{P}.HasBarterGoods', f'{P}.GetBarterGoodsTooltipWithBalance'),
+          f'{P}.HasBarterGoods', f'{P}.GetBarterGoodsTooltipWithBalance', 'BarterGoods'),
     Entry('prestige', resource('prestige', f'{P}.GetPrestige', 'InGameTopbar.GetPrestigeItem.GetBalance',
                                ('prestige_level', 'InGameTopbar.GetPrestigeItem.GetCurrentLevelName')),
           detail=value_tooltip(f'{P}.GetPrestigeTooltipWithBalance', 'InGameTopbar.GetPrestigeItem')),
@@ -174,11 +187,52 @@ def _stamp() -> str:
         set_value('aac_summary_revision', f"Select_CString({rollover}, 'r', Concatenate({rev}, 'r'))")))
 
 
-def button(name: str, shortcut: str, enabled: str, statements: list[tuple[str, str]]) -> str:
-    actions = '\n'.join(set_value(variable, value, 'onclick') for variable, value in statements)
+# La barra calcula sus desgloses al pasar el ratón por encima (_mouse_enter del oro, el tesoro y el trueque).
+REFRESH = 'InGameTopbar.ResetLastUpdateFrame'
+
+
+def button(name: str, shortcut: str, enabled: str, statements: list[tuple[str, str]], first: str = '') -> str:
+    actions = (f'onclick = "[{first}]"\n' if first else '') + '\n'.join(set_value(variable, value, 'onclick') for variable, value in statements)
     return f'''button = {{ name = {name} size = {{ 1 1 }} alpha = 0
             shortcut = {shortcut} enabled = "[{enabled}]"
             {actions}
+        }}'''
+
+
+def flow_owner() -> str:
+    """Identidad de la petición, copiada al pulsar Mayús+V (FLOW_STAMP): así cada petición relee las listas.
+
+    No vale leer el sello directamente: el productor lo cambia antes de montar el texto.
+    """
+    return get('aac_summary_flow')
+
+
+FLOW_STAMP = join([get('aac_summary_generation'), "'/'", get('aac_summary_revision')])
+
+
+def flow_text(prefix: str, source: str) -> str:
+    """«Monthly Income: Domain: +2.6, Vassal Taxes: +0.6. Total: +3.5», como el tooltip; el total, solo si hay algo que sumar."""
+    rows = list_text.value(prefix, flow_owner(), 'rows', "Localize('VALUE_BREAKDOWN_NO_VALUES')", t('flows_failed'))
+    total = join(["'. '", "Localize('VALUE_BREAKDOWN_TOTAL')", "' '", f'{source}.GetValue'])
+    return join(["'. '", f'{source}.GetName', "': '", rows,
+                 f"Select_CString(And({source}.ShouldShowValue, {has_items(source + '.GetSubValues')}), {total}, '')"])
+
+
+def flow_detail(entry: Entry, condition: str, publisher) -> str:
+    """Mayús+V sobre oro, tesoro o trueque: los dos lectores y, cuando terminan, el mensaje.
+
+    Cuelga de un contenedor visible con el resumen abierto sobre ese valor, no solo durante la petición: los lectores arrancan con
+    trigger_when, que salta al pasar a cierto y necesita que su widget ya se vea.
+    """
+    readers = ''.join(f'''widget = {{ name = {prefix}_reader size = {{ 1 1 }} alwaystransparent = yes
+                {list_text.reader(prefix, f'{source}.GetSubValues', flow_owner(), f'And({ACTIVE}, {condition})', FLOW_COLUMNS)}
+            }}''' for prefix, source in entry.breakdowns())
+    settled = [list_text.settled(prefix, flow_owner()) for prefix, _ in entry.breakdowns()]
+    body = join([entry.detail, *(flow_text(*flow) for flow in entry.breakdowns())])
+    return f'''widget = {{ name = aac_summary_{entry.key}_flows size = {{ 1 1 }} alwaystransparent = yes
+            visible = "[And({ACTIVE}, And({OPEN}, {cursor_is(entry.key)}))]"
+            {readers}
+            {publisher(f'aac_summary_publish_detail_{entry.key}', f'And({condition}, And({settled[0]}, {settled[1]}))', body)}
         }}'''
 
 
@@ -205,7 +259,8 @@ def topbar_widgets(session: str) -> str:
     # El tooltip se evalúa solo al pedirlo: algunos desgloses son largos.
     producers += ''.join(producer(f'aac_summary_publish_detail_{e.key}', f'And({detail}, {cursor_is(e.key)})',
                                   f"Select_CString(EqualTo_string({e.detail}, ''), {NO_DETAIL}, {e.detail})")
-                         for e in ENTRIES)
+                         for e in ENTRIES if not e.flows)
+    producers += ''.join(flow_detail(e, f'And({detail}, {cursor_is(e.key)})', producer) for e in ENTRIES if e.flows)
     producers += producer('aac_summary_publish_close', f"EqualTo_string({request}, 'close')", "''")
     return f'''widget = {{ name = aac_campaign_summary size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{ACTIVE}]"
@@ -218,7 +273,7 @@ def topbar_widgets(session: str) -> str:
         {button('aac_summary_home', '_home', NAV, [('aac_summary_cursor', edge('home')), ('aac_summary_request', "'move'")])}
         {button('aac_summary_end', '_end', NAV, [('aac_summary_cursor', edge('end')), ('aac_summary_request', "'move'")])}
         {button('aac_summary_repeat', '_alt_v', REPEAT, [('aac_summary_request', "'move'")])}
-        {button('aac_summary_detail', '_shift_v', DETAIL, [('aac_summary_request', "'detail'")])}
+        {button('aac_summary_detail', '_shift_v', DETAIL, [('aac_summary_flow', FLOW_STAMP), ('aac_summary_request', "'detail'")], REFRESH)}
         {button('aac_summary_close', 'close_window', NAV, [('aac_summary_request', "'close'"), ('aac_summary_open', "''")])}
         {producers}
     }}
@@ -250,7 +305,7 @@ def adapt_hud(source: str, session: str) -> str:
     roots = {b.get('name'): b for b in tree.children if b.get('name') in ('meta_info', 'ingame_topbar')}
     if set(roots) != {'meta_info', 'ingame_topbar'}:
         raise ValueError('Raíces nativas meta_info/ingame_topbar no reconocidas.')
-    for getter in ('InGameTopbar.GetGoldBalance', 'InGameTopbar.GetCurrentTroopsCount', 'InGameTopbar.GetPrestigeItem',
+    for getter in (REFRESH, *(source for e in ENTRIES for _, source in e.breakdowns()), 'InGameTopbar.GetGoldBalance', 'InGameTopbar.GetCurrentTroopsCount', 'InGameTopbar.GetPrestigeItem',
                    'Character.GetDomainLimit', 'GetPlayerArmyComposition'):
         if getter not in source:
             raise ValueError(f'Barra superior nativa no reconocida: falta {getter}.')

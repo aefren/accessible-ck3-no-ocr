@@ -15,6 +15,7 @@ línea. Los rasgos son una lista: `list_text.py` la recorre solo para el persona
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 
 import character_list
@@ -241,6 +242,36 @@ CULTURE_DETAIL = join([
     'Character.GetCulture.GetMartial.GetNameNoTooltip'])
 
 
+@dataclass(frozen=True)
+class HouseLine:
+    """La línea de casa, rasgos, reclamaciones, rito y cultura, con y sin dinastía, y su lector de rasgos."""
+    prefix: str
+    owner: str
+    settled: str
+    text: str
+    detail: str
+    lowborn: str
+    lowborn_detail: str
+
+    def reader(self, focused: str) -> str:
+        return list_text.reader(self.prefix, TRAITS, self.owner, focused, TRAIT_COLUMNS, include='Trait.IsValid')
+
+    @property
+    def variables(self) -> tuple[str, ...]:
+        return list_text.names(self.prefix, TRAIT_COLUMNS)
+
+
+def house_line(prefix: str) -> HouseLine:
+    owner = join([get('aac_generation'), "'/'", CHARACTER_ID, "'/'", f'IntToString(GetDataModelSize({TRAITS}))'])
+    traits = join([text('Rasgos: '), list_text.value(prefix, owner, 'names', "'ninguno'", "'no se pudieron leer'")])
+    traits_detail = join([text('Rasgos: '),
+                          list_text.value(prefix, owner, 'details', "'Sin rasgos.'", "'No se pudieron leer los rasgos.'")])
+    rest = [traits, CLAIMS, FAITH_CULTURE]
+    rest_detail = [traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]
+    return HouseLine(prefix, owner, list_text.settled(prefix, owner), join([HOUSE_NAME, *rest]), join([HOUSE_DETAIL, *rest_detail]),
+                     join([LOWBORN, *rest]), join([LOWBORN, *rest_detail]))
+
+
 def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False, everyone: bool = False,
               available: str = YES) -> tuple[NestedRows, tuple[str, ...]]:
     """La lista de cortesanos de una hoja: el segmento y las variables de su lector de rasgos.
@@ -250,33 +281,24 @@ def courtiers(key: str, model: str, prefix: str, owner: str, guest: bool = False
     Destreza, que su Mayús+V ya decía en 0.17.0. 0.24.0: con `guest`, Ctrl+Intro recluta al invitado desde cualquiera de sus tres
     líneas (la tarjeta de F1 quita ese botón, blockoverride "action_buttons" {}).
     """
-    trait_owner = join([get('aac_generation'), "'/'", CHARACTER_ID, "'/'", f'IntToString(GetDataModelSize({TRAITS}))'])
-    settled = list_text.settled(prefix, trait_owner)
-    names = list_text.value(prefix, trait_owner, 'names', "'ninguno'", "'no se pudieron leer'")
-    details = list_text.value(prefix, trait_owner, 'details', "'Sin rasgos.'", "'No se pudieron leer los rasgos.'")
-    traits = join([text('Rasgos: '), names])
-    traits_detail = join([text('Rasgos: '), details])
+    house = house_line(prefix)
     prowess = [text(', '), PROWESS] if everyone else []
     lines = (
         Variant(LINE_TWO, join([line_two(), *prowess]), join([detail_two(), *([text('. '), PROWESS] if everyone else [])]), person=True),
-        Variant(f'And({LINE_THREE}, And(Character.HasDynasty, {settled}))',
-                join([HOUSE_NAME, traits, CLAIMS, FAITH_CULTURE]),
-                join([HOUSE_DETAIL, traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
-        Variant(f'And({LINE_THREE}, And(Not(Character.HasDynasty), {settled}))',
-                join([LOWBORN, traits, CLAIMS, FAITH_CULTURE]),
-                join([LOWBORN, traits_detail, CLAIMS_DETAIL, RITE_DETAIL, CULTURE_DETAIL]), person=True),
+        Variant(f'And({LINE_THREE}, And(Character.HasDynasty, {house.settled}))', house.text, house.detail, person=True),
+        Variant(f'And({LINE_THREE}, And(Not(Character.HasDynasty), {house.settled}))', house.lowborn, house.lowborn_detail, person=True),
     )
 
     def readers(sheet) -> str:
         focused = (f"And({sheet.live}, EqualTo_string({sheet.g('cursor')}, "
                    f"Concatenate('{key}/', Concatenate({get(sheet.v(key + '_g'))}, '/1'))))")
-        return list_text.reader(prefix, TRAITS, trait_owner, focused, TRAIT_COLUMNS, include='Trait.IsValid')
+        return house.reader(focused)
 
     segment = NestedRows(key, model, line_one(owner, guest, everyone), LINES, detail=detail_one(everyone, guest), context=character_list.ROW_CONTEXT,
                          child_context=character_list.ROW_CONTEXT, person=True, child_variants=lines, numbered=False,
                          unfolded=readers, available=available, leaps=True, ctrl=(RECRUIT_ACT,) if guest else (),
                          child_ctrl=(RECRUIT_ACT,) if guest else ())
-    return segment, list_text.names(prefix, TRAIT_COLUMNS)
+    return segment, house.variables
 
 
 # 0.6.5: la barra de la lista (filtros, orden y cinco botones de habilidad) y los filtros de su ventana, según cada ventana nativa
@@ -289,8 +311,10 @@ COURT_FILTERS = ('adult_filter', 'claim_filter', 'hostage_filter', 'religion_fil
 
 
 def list_controls(key: str, model: str, filter_keys: tuple[str, ...], tab: str, prefix: str,
-                  criterion: str | None = None) -> Category:
+                  criterion: str | None = None, label: str = "'Ordenar y filtrar cortesanos'", tag: str = '',
+                  available: str = YES) -> Category:
     """«Ordenar y filtrar»: tras la lista de cortesanos (Av Pág), para no interponerse entre la pestaña y sus personajes."""
-    return Category(key, "'Ordenar y filtrar cortesanos'",
-                    (*controls.sorting(model, criterion), *controls.filters(model, filter_keys, prefix), controls.reset_filters(model)),
-                    tab=tab, edges=True, reset=controls.reset_key(model))
+    return Category(key, label,
+                    (*controls.sorting(model, criterion, tag), *controls.filters(model, filter_keys, prefix, tag),
+                     controls.reset_filters(model, tag)),
+                    tab=tab, edges=True, reset=controls.reset_key(model), available=available)

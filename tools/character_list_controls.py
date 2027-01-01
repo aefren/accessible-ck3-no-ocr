@@ -12,20 +12,21 @@ from sheet_engine import Act, NestedRows, Scalar
 from shortcut_diagnostics import get, join, set_value
 
 
-def sorting(model: str, criterion: str | None = None) -> tuple[Scalar, ...]:
+def sorting(model: str, criterion: str | None = None, tag: str = '') -> tuple[Scalar, ...]:
     """Orden de la lista. Con «criterion» (0.18.0, el buscador), la variable donde un espejo deja el criterio de «Ordenar por», y
-    el sentido del orden, que la ventana dice en el tooltip de su botón (CHARACTER_SORT_BY)."""
+    el sentido del orden, que la ventana dice en el tooltip de su botón (CHARACTER_SORT_BY). 0.29.0: «tag» distingue las claves
+    cuando una hoja tiene dos listas con filtros (cortesanos y prisioneros)."""
     if criterion:
         way = "Select_CString(CharacterSelectionList.GetSortOrder, 'ascendente', 'descendente')"
         other = "Select_CString(CharacterSelectionList.GetSortOrder, 'descendente', 'ascendente')"
-        rows = [Scalar('sort_by', join(["'Ordenado por: '", get(criterion)]), f"Not(EqualTo_string({get(criterion)}, ''))",
+        rows = [Scalar(tag + 'sort_by', join(["'Ordenado por: '", get(criterion)]), f"Not(EqualTo_string({get(criterion)}, ''))",
                        "'Este criterio solo se cambia con el ratón. Con el teclado puedes ordenar por una habilidad'"),
-                Scalar('sort_reverse', join(["'Orden '", way, "'. Intro: invertir'"]), context=model,
+                Scalar(tag + 'sort_reverse', join(["'Orden '", way, "'. Intro: invertir'"]), context=model,
                        action=Act('CharacterSelectionList.RevertSortOrder', said=join(["'Orden '", other])))]
     else:
-        rows = [Scalar('sort_reverse', "'Invertir orden. Intro'", context=model, action=Act('CharacterSelectionList.RevertSortOrder'))]
+        rows = [Scalar(tag + 'sort_reverse', "'Invertir orden. Intro'", context=model, action=Act('CharacterSelectionList.RevertSortOrder'))]
     for i, key in enumerate(('diplomacy', 'martial', 'stewardship', 'intrigue', 'learning')):
-        rows.append(Scalar('sort_' + key,
+        rows.append(Scalar(tag + 'sort_' + key,
                            join(["'Ordenar por '", f"Localize('game_concept_{key}')",
                                  f"Select_CString(CharacterSelectionList.IsSortingBySkill('(int32){i}'), ', activo', '')"]),
                            context=model, action=Act(f"CharacterSelectionList.SortBySkill('(int32){i}')")))
@@ -35,8 +36,8 @@ def sorting(model: str, criterion: str | None = None) -> tuple[Scalar, ...]:
 RESET = Act('CharacterSelectionList.OnResetFilters', said="'Filtros restablecidos.'")
 
 
-def reset_filters(model: str) -> Scalar:
-    return Scalar('reset_filters',
+def reset_filters(model: str, tag: str = '') -> Scalar:
+    return Scalar(tag + 'reset_filters',
                   join(["Localize('CHARACTER_RESET_FILTERS')", "'. Restablecer filtros. Intro. También X'"]),
                   context=model, action=RESET)
 
@@ -50,7 +51,7 @@ def open_variable(prefix: str) -> str:
     return f'{prefix}filter_open'
 
 
-def filters(model: str, keys: tuple[str, ...], prefix: str) -> tuple[NestedRows, ...]:
+def filters(model: str, keys: tuple[str, ...], prefix: str, tag: str = '') -> tuple[NestedRows, ...]:
     """Una fila por filtro con su valor («Cultura: francesa»); Intro despliega sus opciones (0.6.10).
 
     Solo hay un filtro desplegado a la vez (variable <prefix>filter_open). Al elegir una opción se pliega,
@@ -60,14 +61,14 @@ def filters(model: str, keys: tuple[str, ...], prefix: str) -> tuple[NestedRows,
     opened = open_variable(prefix)
     result = []
     for key in keys:
-        row = f'filter_{key}/0'
-        marked = f"GetVariableSystem.HasValue('{opened}', '{key}')"
+        row = f'{tag}filter_{key}/0'
+        marked = f"GetVariableSystem.HasValue('{opened}', '{tag}{key}')"
         said = join(['CharacterListFilter.GetName', "': '", 'CharacterListFilterOption.GetName'])
         signature = join([get('aac_generation'), "'/'", f"'{row}'", "'/'", get(prefix + 'detail')])
         back = (f"GetVariableSystem.Set('{opened}', '')", f"GetVariableSystem.Set('{prefix}cursor', '{row}')",
                 f"GetVariableSystem.Set('{prefix}sig', {signature})")
         result.append(NestedRows(
-            'filter_' + key, "GetNullCharacterDataModel('(int32)1')",
+            f'{tag}filter_{key}', "GetNullCharacterDataModel('(int32)1')",
             'CharacterListFilter.GetName', 'CharacterListFilter.GetOptions',
             join(['CharacterListFilterOption.GetName',
                   "Select_CString(CharacterListFilterOption.IsSelected, ', seleccionado', '')"]),
@@ -76,7 +77,7 @@ def filters(model: str, keys: tuple[str, ...], prefix: str) -> tuple[NestedRows,
             child_action=Act('CharacterListFilterOption.OnClick', enabled='Not(CharacterListFilterOption.IsSelected)',
                              reason="'Ya está seleccionado.'", said=said, then=back),
             numbered=False, expanded=marked,
-            toggle=f"GetVariableSystem.Set('{opened}', Select_CString({marked}, '', '{key}'))",
+            toggle=f"GetVariableSystem.Set('{opened}', Select_CString({marked}, '', '{tag}{key}'))",
             current=('CharacterListFilterOption.IsSelected', 'CharacterListFilterOption.GetName'),
         ))
     return tuple(result)

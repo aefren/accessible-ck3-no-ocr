@@ -95,6 +95,8 @@ class RowAction:
     # su texto, su detalle y sus acciones usan el nombre del tipo, porque una acción sobre el resultado temporal de una
     # función cerró el juego (Scalar.context). La visibilidad se sigue evaluando en el contexto del padre.
     context: str | None = None
+    # 0.29.0: condición para publicar la línea, aparte de «visible» (que la salta): espera al lector de una lista (los rasgos).
+    ready: str = YES
 
 
 @dataclass(frozen=True)
@@ -487,7 +489,10 @@ class NestedRows(Custom):
             down = (marked(here, n + 1, 'f') if n + 1 < len(self.actions) else
                     f"Select_CString({has_children}, Concatenate({here}, '/0/f'), Concatenate({here}, '/next'))")
             up = marked(here, n - 1, 'b') if n else here
-            publication = s.publisher(session, f'{s.p}{key}_a{n}_publish', f'And({afocused}, {row.visible})',
+            published = f'And({afocused}, {row.visible})'
+            if row.ready != YES:
+                published = f'And({published}, {row.ready})'
+            publication = s.publisher(session, f'{s.p}{key}_a{n}_publish', published,
                                       'scalar', row.text, row.detail)
             if row.lazy and row.visible != YES:
                 publication = f'''widget = {{ name = {s.p}{key}_a{n}_lazy size = {{ 1 1 }} alwaystransparent = yes
@@ -507,6 +512,12 @@ class NestedRows(Custom):
                     (cursor, f'Select_CString({row.visible}, {mark}, {down})')]) +
                 resolver(s, f'{s.p}{key}_a{n}_back', f"Concatenate({mark}, '/b')", [
                     (cursor, f'Select_CString({row.visible}, {mark}, {up})')]) + own)
+            if self.leaps:
+                # 0.29.0: Ctrl+Arriba y Ctrl+Abajo también desde una acción fija (los botones de un prisionero).
+                fixed += (s.button(f'{s.p}{key}_a{n}_leap_up', '_ctrl_up', f'And({afocused}, {CTRL_SHORTCUT})',
+                                   [(origin, mark), (cursor, here), *quiet]) +
+                          s.button(f'{s.p}{key}_a{n}_leap_down', '_ctrl_down', f'And({afocused}, {CTRL_SHORTCUT})',
+                                   [(origin, mark), (cursor, f"Concatenate({here}, '/next')"), *quiet]))
             if row.visible != YES:
                 # Run 7cfbfa4b (0.3.7): tras despedir al médico, «Despedir a» siguió enfocado sin
                 # titular y se leyó «Despedir a.». Una acción que deja de verse pasa a la siguiente.

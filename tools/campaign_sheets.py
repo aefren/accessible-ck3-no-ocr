@@ -731,6 +731,7 @@ outboxes = REGISTRY.outboxes
 # 0.10.2: la ventana de interacciones de mercado tiene Inicio y Fin (prueba del jugador), sin restablecer.
 # 1.13.1: faltaba Resultados de la ruta (0.11.1): su Inicio y el nativo (ir a la capital) actuaban a la vez.
 FILTER_VIEWS = (('marriage', 'filters'), ('title_election', 'filters'), ('character', 'court_sort'), ('court', 'courtiers_sort'),
+                ('court', 'prisoners_sort'),
                 ('trade_interaction', 'trade_interaction'), ('trade_market', 'market'), ('trade_market', 'goods'),
                 ('trade_planner', 'route'), ('trade_planner', 'map'), ('trade_planner', 'trades'), ('trade_planner', 'goods'),
                 ('trade_planner', 'results'),

@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.29.0 experimental · Prisioneros
+
+La pestaña Prisioneros de la Corte (F6, Ctrl+3) lee ahora todo lo que muestra y deja hacerlo todo. Cada prisionero dice su opinión y sus iconos, y debajo tiene sus botones: rescatar, liberar y ejecutar con Ctrl+Intro, y las interacciones de prisión con Intro. Un botón apagado dice el motivo. Las acciones masivas tienen su propia línea, con su disponibilidad. Con más de cuatro prisioneros se leen también sus habilidades, casa y rasgos, y se pueden ordenar y filtrar. Además, Mayús+V sobre el oro en Alt+Z da los ingresos y los gastos del mes. Probado en partida con un prisionero. Detalle en [docs/prisioneros-0.29.0.md](docs/prisioneros-0.29.0.md).
+
 ## 0.28.1 experimental · La cifra de consanguinidad
 
 El aviso de consanguinidad de un matrimonio dice ahora la probabilidad («there is a 0.4% risk…»), tanto en la propuesta que recibes como al concertarlo. En la 0.28.0 se oía la frase sin la cifra.

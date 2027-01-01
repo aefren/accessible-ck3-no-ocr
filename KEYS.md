@@ -100,7 +100,7 @@ They work in the campaign when no mod window has the focus; the map keys, except
 
 **Resources**
 
-- **Alt+Z**: says your gold and its balance and opens the summary: prestige, piety, renown, soldiers, domain limit, date, speed and other resources depending on your government. Up and Down browse it, Home and End go to the first and last entry, Shift+V gives the breakdown and Alt+Z or Escape close it.
+- **Alt+Z**: says your gold and its balance and opens the summary: prestige, piety, renown, soldiers, domain limit, date, speed and other resources depending on your government. Up and Down browse it, Home and End go to the first and last entry, Shift+V gives the breakdown (for gold, each month's income and expenses) and Alt+Z or Escape close it.
 
 **Map**
 
@@ -391,7 +391,11 @@ It opens with comma (game). The game hides it while a window on the right is ope
 
 **Court (F6)**: Enter on a position expands it (appoint or replace, automation and tasks). When appointing, Enter chooses the candidate and **Ctrl+Enter appoints**. In "Your courtiers", the first rows are Invite Champions and Invite Claimants (Enter opens their detail) and how many guests and courtiers there are. On a guest, **Ctrl+Enter opens the interaction to recruit them** and Shift+V gives the cost; in its window, Ctrl+Enter again sends it. Page Down leads to sort and filter, and X resets the filters.
 
-**Prison (Ctrl+3 in F6)**. The game’s mass actions remain active. Alt+1 requests ransom, Alt+2 releases prisoners and **Alt+3 executes prisoners**.
+**Prison (Ctrl+3 in F6)**. Each prisoner takes several lines. The first one gives their name, prison, time imprisoned, opinion and icons; Enter opens their sheet. Ransom, release and execute follow, one line each: **Ctrl+Enter does it** and Shift+V gives the reason when it is not available. On the last line, Enter opens the menu with all prison interactions. Ctrl+Up and Ctrl+Down jump from prisoner to prisoner.
+
+The mass actions come at the end: Ctrl+Enter on their line, or the game's keys from any line. Alt+1 requests ransom, Alt+2 releases prisoners and **Alt+3 executes prisoners**. Shift+V says who they affect.
+
+With more than four prisoners you also get age, skills, house, traits, faith and culture, and Enter on “Included in Mass Actions” leaves that prisoner out or includes them again. Page Down leads to sort and filter, and X resets the filters.
 
 **Trade (F5)**. Ctrl+1 opens Trade Routes and Ctrl+3 Client Merchants. Ctrl+2 is Trade Experience for merchants and is still unread. Page Down moves between routes, commissions and markets as available for your character. Profit mode includes profit routes and, where applicable, incoming commissions.
 

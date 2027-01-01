@@ -75,10 +75,10 @@ class CourtierTests(unittest.TestCase):
                     GetEmployedCourtPositions=[])
         self.court = [item(self.sethna, [trait('Valiente', 'Pierde menos estrés'), trait('Codicioso', 'Quiere oro')], claims=1),
                       item(self.ronchu)]
-        self.window = Obj(IsShowPositions=False, IsShowCourt=True, IsShowPrison=False, GetCourtOwner=owner,
+        self.window = Obj(CanDoMassPrisonerAction=lambda key: False, IsShowPositions=False, IsShowCourt=True, IsShowPrison=False, GetCourtOwner=owner,
                           # Sin recuento (GetTotalNumber 0) la pestaña empieza por los cortesanos: el rótulo tiene su prueba.
                           GetCourt=Obj(GetList=self.court, IsBuildingList=False, GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True),
-                          GetPrisoners=Obj(GetList=[], GetTotalNumber=0),
+                          GetPrisoners=Obj(GetList=[], GetTotalNumber=0, NumberOfShownCharacters=0, IsAllDefault=True, IsBuildingList=False),
                           AccessCourtPositionWindow=Obj(GetCourtOrCouncilPositionItems=[], GetDeniedCourtPositions=[], HasEmployedPositions=False))
         heir = person('Otro', 99)
         self.h = harness(self, ct, self.CONTEXTS, self.DATACONTEXTS, CourtWindow=self.window, IsDataModelEmpty=lambda model: not model,
