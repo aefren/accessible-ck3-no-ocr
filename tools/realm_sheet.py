@@ -111,7 +111,6 @@ HOLDINGS = 'CountyGroup.GetHoldings'
 VACANT = 'CountyGroup.GetEmptyHoldings'
 HOLDING = 'HoldingItem.GetHolding'
 EXPANDED = 'CountyGroup.IsExpanded'
-SUBVALUES = 'ValueBreakdown.GetSubValues'
 
 
 def holding_text() -> str:
@@ -195,10 +194,9 @@ def lit(text: str) -> str:
 class DomainTree(Custom):
     """Ducado, condado, desarrollo y control (con sus desgloses), posesiones y vacías.
 
-    Cursor: «domain_tree/d», «…/d/c», «…/d/c/dv» y «…/d/c/ct» (desarrollo y control), «…/d/c/dv/i» y «…/d/c/dv/i/j»
-    (desglose desplegado: aac_mr_bd guarda la fila desplegada, aac_mr_bi el elemento cuyos hijos se recorren y
-    aac_mr_bn su número), «…/d/c/h/i», «…/d/c/v» y «…/d/c/e/i». Las filas del condado enfocado (aac_mr_c) cuelgan
-    de su widget, así cada una conoce a sus padres sin leerlos.
+    Cursor: «domain_tree/d», «…/d/c», «…/d/c/dv» y «…/d/c/ct» (desarrollo y control), «…/d/c/dv/i»
+    (desglose desplegado: aac_mr_bd guarda la fila desplegada), «…/d/c/h/i», «…/d/c/v» y «…/d/c/e/i». Las filas del
+    condado enfocado (aac_mr_c) cuelgan de su widget, así cada una conoce a sus padres sin leerlos.
     """
     key = TREE
 
@@ -214,7 +212,7 @@ class DomainTree(Custom):
     def widgets(self, s: Sheet, session: str) -> str:
         live = s.live
         d, c, origin = s.g('d'), s.g('c'), s.v('from')
-        bd, bi, bn = s.g('bd'), s.g('bi'), s.g('bn')
+        bd = s.g('bd')
         nav = lambda focused: f'And({focused}, {PLAIN})'
         quiet = s.quiet()
 
@@ -258,7 +256,7 @@ class DomainTree(Custom):
         def last_of(k: str, at: str = base) -> str:
             """Última fila visible de prosperidad, control u opinión: la fila o el final de su desglose."""
             n = minus(size(BREAKDOWNS[k] + '.GetSubValues'))
-            return f"Select_CString({opened(k, at)}, {join([row(k, at), lit('/'), n, lit('/last')])}, {row(k, at)})"
+            return f"Select_CString({opened(k, at)}, {join([row(k, at), lit('/'), n])}, {row(k, at)})"
 
         after_ct = (f"Select_CString({has_items(HOLDINGS)}, Concatenate({base}, '/h/0'), "
                     f"Select_CString({has_items(VACANT)}, Concatenate({base}, '/v'), Concatenate({base}, '/next')))")
@@ -283,7 +281,8 @@ class DomainTree(Custom):
             mark(f'{s.p}tree_county_last', f"Concatenate({county}, '/last')", [here, (s.v('cursor'), last_row)]) +
             mark(f'{s.p}tree_county_next', f"Concatenate({county}, '/next')", [(s.v('cursor'), after_county)]))
 
-        # Prosperidad, control y opinión popular del condado enfocado, con su desglose (dos niveles de ValueBreakdown).
+        # Prosperidad, control y opinión popular del condado enfocado, con el primer nivel de su desglose (0.26.1:
+        # los subvalores de un subvalor se liberan al recalcularse y leerlos cierra CK3; breakdown_parts).
         stats = ''
         for i, k in enumerate(STATS):
             source = BREAKDOWNS[k] + '.GetSubValues'
@@ -302,39 +301,17 @@ class DomainTree(Custom):
             # Elemento i del desglose (contexto ValueBreakdown; INDEX es i).
             entry = join([row(k), lit('/'), f'IntToString({INDEX})'])
             focused = f'And({live}, {s.cursor_is(entry)})'
-            onward = f"Select_CString({more(source)}, {join([row(k), lit('/'), plus(INDEX)])}, {after[k]})"
-            down = f"Select_CString({has_items(SUBVALUES)}, Concatenate({entry}, '/0'), {onward})"
-            up = f"Select_CString(GreaterThan_int32({INDEX}, {ZERO}), {join([row(k), lit('/'), minus(INDEX), lit('/last')])}, {row(k)})"
-            enter = [(s.v('bi'), f'IntToString({INDEX})'), (s.v('bn'), f'IntToString({size(SUBVALUES)})')]
+            down = f"Select_CString({more(source)}, {join([row(k), lit('/'), plus(INDEX)])}, {after[k]})"
+            up = f"Select_CString(GreaterThan_int32({INDEX}, {ZERO}), {join([row(k), lit('/'), minus(INDEX)])}, {row(k)})"
             items = (
                 s.button(f'{s.p}tree_{k}_item_up', '_up', nav(focused), [(s.v('cursor'), up), *quiet]) +
-                s.button(f'{s.p}tree_{k}_item_down', '_down', nav(focused), [*enter, (origin, entry), (s.v('cursor'), down), *quiet]) +
-                s.publisher(session, f'{s.p}tree_{k}_item_publish', focused, 'scalar', BREAKDOWN_TEXT, "''") +
-                mark(f'{s.p}tree_{k}_item_last', f"Concatenate({entry}, '/last')", [
-                    *enter, (s.v('cursor'), f"Select_CString({has_items(SUBVALUES)}, {join([entry, lit('/'), minus(size(SUBVALUES))])}, {entry})")]) +
-                mark(f'{s.p}tree_{k}_item_next', f"Concatenate({entry}, '/next')", [(s.v('cursor'), onward)]))
-            # Hijo j del elemento aac_mr_bi (contexto ValueBreakdown del hijo; aac_mr_bn es el número de hermanos).
-            parent = join([row(k), lit('/'), bi])
-            child = join([parent, lit('/'), f'IntToString({INDEX})'])
-            focused = f'And({live}, {s.cursor_is(child)})'
-            down = f"Select_CString(EqualTo_string({plus(INDEX)}, {bn}), Concatenate({parent}, '/next'), {join([parent, lit('/'), plus(INDEX)])})"
-            up = f"Select_CString(GreaterThan_int32({INDEX}, {ZERO}), {join([parent, lit('/'), minus(INDEX)])}, {parent})"
-            children = (
-                s.button(f'{s.p}tree_{k}_child_up', '_up', nav(focused), [(s.v('cursor'), up), *quiet]) +
-                s.button(f'{s.p}tree_{k}_child_down', '_down', nav(focused), [(origin, child), (s.v('cursor'), down), *quiet]) +
-                s.publisher(session, f'{s.p}tree_{k}_child_publish', focused, 'scalar', BREAKDOWN_TEXT, "''"))
+                s.button(f'{s.p}tree_{k}_item_down', '_down', nav(focused), [(origin, entry), (s.v('cursor'), down), *quiet]) +
+                s.publisher(session, f'{s.p}tree_{k}_item_publish', focused, 'scalar', BREAKDOWN_TEXT, "''"))
             stats += f'''widget = {{ name = {s.p}tree_{k}_breakdown size = {{ 1 1 }} alwaystransparent = yes
                 visible = "[{expanded}]"
                 datamodel = "[{source}]"
                 item = {{ widget = {{ name = {s.p}tree_{k}_item size = {{ 1 1 }} alwaystransparent = yes
                     {items}
-                    widget = {{ name = {s.p}tree_{k}_children size = {{ 1 1 }} alwaystransparent = yes
-                        visible = "[EqualTo_string({bi}, IntToString({INDEX}))]"
-                        datamodel = "[{SUBVALUES}]"
-                        item = {{ widget = {{ name = {s.p}tree_{k}_child size = {{ 1 1 }} alwaystransparent = yes
-                            {children}
-                        }} }}
-                    }}
                 }} }}
             }}'''
 
@@ -546,8 +523,8 @@ class RealmSheet(Sheet):
 SHEET = RealmSheet(
     **sheet_options(SPEC), root=P, root_widget='aac_realm_sheet', identity=f'UIntToString({P}.GetID)',
     categories=CATEGORIES, tabs=TABS, fixed_count=1, notices=NOTICES)
-VARIABLES = SHEET.variables() + ('aac_mr_d', 'aac_mr_c', 'aac_mr_from', 'aac_mr_toggled', 'aac_mr_bd', 'aac_mr_bi',
-                                   'aac_mr_bn') + FLAGS.variables + realm_laws.VARIABLES + realm_succession.VARIABLES + realm_subjects.VARIABLES
+VARIABLES = SHEET.variables() + ('aac_mr_d', 'aac_mr_c', 'aac_mr_from', 'aac_mr_toggled', 'aac_mr_bd') + (
+    FLAGS.variables + realm_laws.VARIABLES + realm_succession.VARIABLES + realm_subjects.VARIABLES)
 
 
 def window_widgets(session: str) -> str:

@@ -193,6 +193,14 @@ class NestedSheetTests(unittest.TestCase):
         self.assertEqual(h.speak('_up'), 'Título C.')
         self.assertEqual(h.speak('_home'), 'Ejército.')
 
+    def test_children_of_a_value_breakdown_row_are_rejected(self):
+        """0.26.1 (volcado ck3_20261231_101304): su memoria se libera al recalcular el desglose; leerlos cierra CK3."""
+        with self.assertRaises(ValueError):
+            NestedRows('cost', 'View.GetCost.GetSubValues', 'ValueBreakdown.GetName', 'ValueBreakdown.GetSubValues', 'ValueBreakdown.GetName')
+        # El primer nivel, y el desglose propio de una fila que no es un subvalor, siguen valiendo.
+        NestedRows('cost', 'View.GetCost.GetSubValues', 'ValueBreakdown.GetName', None)
+        NestedRows('goods', 'View.GetItems', 'Item.GetName', 'Item.GetBreakdown.GetSubValues', 'ValueBreakdown.GetName')
+
     def test_home_and_end_are_left_to_the_field_while_typing(self):
         h = SheetHarness(self, sheet(typing="GetVariableSystem.HasValue('escribiendo', 'yes')"), SESSION, CONTEXTS, DATACONTEXTS,
                          environment=dict(View=Obj(GetTitles=self.titles, GetGroups=self.groups), Post=self.post,

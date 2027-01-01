@@ -140,7 +140,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **0**: situations.
 - **L**: legends.
 - **Comma**: construction queue (the Constructions button of the top panel). The game hides it while a window on the right (F2 to F8) is open; the mod reads it when it is shown.
-- **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key they should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
+- **Alt+R**: faith. **Alt+T**: culture. **Alt+S**: your capital's view. **Alt+D**: domicile. These four windows have been tested by opening them from inside the mod (faith and culture from F1, the county view from My Realm or the neighbours, the domicile from House). With the game key, Alt+S is tested; the other three should be read the same way, but this is **unconfirmed**. The domicile also changed in 1.21 and has not been reviewed. Note: inside the F1 sheet, Alt+D does something else (see F1).
 
 Game keys whose windows **are not read yet**: F10 (encyclopedia), Shift+F1 (ledger), Alt+F1 (administration) and Alt+G (College of Cardinals).
 
@@ -299,7 +299,7 @@ It opens with Enter on a holding in My Realm, from a tip, with a neighbour (Ctrl
 - **Statistics**: after prosperity, the county's production (Enter on a good expands where it comes from) and its possible production, and the unmet needs of your holdings in the county's market; the hidden ones come after "And N more".
 - **Selected holding**: Enter on the name opens the title linked to the coat of arms. In the capitals tested, this was the county title. After the terrain you hear the road, if present, with its level and whether it is improving or deteriorating; Shift+V reads its effects, its rules and when it will change. Before the tax come the settlement size with its monthly trend (Enter expands the breakdown; Shift+V reads the level's effects, the progress towards the next level and the size baseline) and the holding's market with its priority: **Enter opens the market window**, and Shift+V explains the priority.
 - **Empty barony**. Enter opens the holding types. Shift+V reads details and Ctrl+Enter starts construction if available.
-- **Districts**: Enter opens a district or chooses a new one in an empty slot; Ctrl+Enter cancels a construction.
+- **Districts**: Enter opens a district or chooses a new one in an empty slot; Ctrl+Enter cancels a construction. After the name you hear its additional buildings, not counting the main one, and its free slots; if there are none, nothing is said.
 - **Inside construction**: Page Up and Page Down move between the district, the chosen building and the lists of what can be built; Enter chooses; **Ctrl+Enter builds, upgrades or queues the construction**; Enter on "Close construction" goes back to the view. Since CK3 1.21.2 the district says its type after its name, slots and buildings say "can be built once affordable" or "can be upgraded once affordable", and when something other than money prevents building you hear "There are obstacles: Shift+V": Shift+V reads them.
 
 ## Construction queue (comma)

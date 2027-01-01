@@ -28,8 +28,11 @@ class Loose(Obj):
         raise AttributeError(f'Atributo no simulado: {name}')
 
 
-def district(state: str, name: str = '', **flags) -> Obj:
-    """Casilla de distrito (GUIDistrictItem). Una casilla vacía no tiene distrito: leerlo falla, como el juego."""
+def district(state: str, name: str = '', buildings: int = 1, free: int = 0, **flags) -> Obj:
+    """Casilla de distrito (GUIDistrictItem). Una casilla vacía no tiene distrito: leerlo falla, como el juego.
+
+    `buildings` cuenta el edificio principal, como GetNumberOfBuildings. Los dos contadores solo existen con distrito
+    (HasDistrict): en cola y en obras, solo si la prueba lo pide."""
     values = dict(IsEmptySlot=state.startswith('empty'), IsDistrictButtonEnabled=state != 'empty_closed',
                   CanConstructDistrict=state == 'empty', IsInQueue=state == 'queued', IsConstructing=state == 'building',
                   IsDistrictRuined=state == 'ruined', IsRebuilding=False, IsDistrictInactive=False, IsDistrictDisabled=False,
@@ -37,8 +40,11 @@ def district(state: str, name: str = '', **flags) -> Obj:
                   HasImmediatelyConstructableBuilding=False, CanConstructAnyDistrictOnceAffordable=False, IsRecommendedConstruction=False, CanShowCancel=state in ('queued', 'building'),
                   CanCancel=True, GetCancelTooltip='Cancelar', GetCannotHaveDistrictReason='Hace falta más prosperidad',
                   GetRemainingConstructionTime='3 meses', GetDistrictTypeText='Distrito agrícola', GetDistrictRuinedDesc='Ruinas',
-                  GetDistrictDisabledDesc='', OnClick=None, CancelConstruction=None, name=name)
+                  GetDistrictDisabledDesc='', OnClick=None, CancelConstruction=None, name=name,
+                  HasDistrict=state in ('built', 'ruined'))
     values.update(flags)
+    if values['HasDistrict']:
+        values.update(GetNumberOfBuildings=buildings, GetNumberOfFreeBuildingSlots=free)
     if not state.startswith('empty'):
         values['GetCurrentOrConstrucingDistrict'] = Obj(CalcTriggeredNameNoTooltip=lambda province: name)
     return Obj(**values)
@@ -418,6 +424,40 @@ class CountyTests(unittest.TestCase):
         h.press('confirm')
         self.assertEqual(h.announce(), 'Hace falta más prosperidad.')
 
+    def read_districts(self, *items):
+        """Lo que se oye al recorrer las casillas dadas, tras el distrito de la posesión y el gran edificio."""
+        self.w.districts[0][1:] = items
+        self.w.view.HasGreatDistrictSlot = False
+        self.goto('holding_built', 'districts')
+        first = self.h.speak()
+        return [first, *(self.h.speak('_down') for _ in items)]
+
+    def test_districts_say_their_additional_buildings_and_free_slots(self):
+        """0.26.2 (pedido del jugador: «lo que se lee debe ser fiel a lo que se ve»): los cuadritos bajo cada casilla."""
+        self.w.districts[0][0] = district('built', 'Castillo', buildings=2, free=1)
+        spoken = self.read_districts(
+            district('built', 'Granjas'), district('built', 'Ovejas', buildings=2), district('built', 'Aldeas', free=1),
+            district('built', 'Mercado', buildings=3, free=2, IsRecommendedConstruction=True),
+            district('building', 'Cantera', HasDistrict=True, free=1), district('queued', 'Puerto', HasDistrict=True, buildings=2),
+            district('ruined', 'Molino', buildings=3))
+        self.assertEqual(spoken, [
+            'Distrito de la posesión: Castillo, 1 edificio adicional, 1 casilla libre. Intro: abrir.',
+            'Distrito 1: Granjas. Intro: abrir.',
+            'Distrito 2: Ovejas, 1 edificio adicional. Intro: abrir.',
+            'Distrito 3: Aldeas, 1 casilla libre. Intro: abrir.',
+            'Distrito 4: Mercado, 2 edificios adicionales, 2 casillas libres, recomendado. Intro: abrir.',
+            'Distrito 5: Cantera, 1 casilla libre, en construcción, queda 3 meses. Ctrl+Intro: cancelar.',
+            'Distrito 6: Puerto, 1 edificio adicional, en cola: 3 meses. Ctrl+Intro: cancelar.',
+            'Distrito 7: Molino, 2 edificios adicionales, en ruinas. Intro: abrir.'])
+
+    def test_only_the_holding_district_hides_its_slots_while_building(self):
+        """La ventana cambia los cuadritos del castillo por la barra de la obra; los demás distritos los conservan."""
+        self.w.districts[0][0] = district('built', 'Castillo', buildings=2, free=1, IsConstructingBuilding=True)
+        spoken = self.read_districts(district('built', 'Granjas', buildings=2, free=1, IsConstructingBuilding=True))
+        self.assertEqual(spoken, [
+            'Distrito de la posesión: Castillo, construyendo un edificio. Intro: abrir.',
+            'Distrito 1: Granjas, 1 edificio adicional, 1 casilla libre, construyendo un edificio. Intro: abrir.'])
+
     def test_breakdowns_unfold_with_enter_and_list_their_values(self):
         h = self.h
         h.claim()
@@ -436,7 +476,8 @@ class CountyTests(unittest.TestCase):
         h.press('confirm')
         self.assertEqual(h.announce(), 'Desglose plegado.')
 
-    def test_nested_breakdown_values_follow_their_parent(self):
+    def test_breakdown_reads_only_its_first_level(self):
+        """0.26.1 (volcado ck3_20261231_101304): los subvalores de un subvalor se liberan al recalcularse; leerlos cierra CK3."""
         h = self.h
         h.claim()
         h.e.values['aac_campaign_focus'] = 'county'
@@ -444,13 +485,11 @@ class CountyTests(unittest.TestCase):
         h.e.values['aac_co_cat'] = 'stats'
         h.e.values['aac_co_cursor'] = 'prosperity'
         h.e.values['aac_co_sig'] = ''
+        # «Edificios» tiene dentro «Mercado: +1», que no se recorre.
         self.assertEqual(h.speak('_down'), 'Edificios: +1.')
-        self.assertEqual(h.speak('_down'), 'Mercado: +1.')
         # 0.9.0: en CK3 1.21 la prosperidad es el último de los tres datos; le sigue la cultura.
-        # 0.16.4: la cultura pasó al Resumen; sin nada detrás, el cursor sigue en el último hijo.
-        self.assertEqual(h.speak('_down'), 'Mercado: +1.')
-        # Hacia atrás: del dato siguiente al último hijo y después al padre y al dato.
-        self.assertEqual(h.speak('_up'), 'Edificios: +1.')
+        # 0.16.4: la cultura pasó al Resumen; sin nada detrás, el cursor sigue en la última fila.
+        self.assertEqual(h.speak('_down'), 'Edificios: +1.')
         self.assertEqual(h.speak('_up'), 'Prosperidad: 8. 3/10. Intro: plegar el desglose.')
 
     def test_stats_follow_the_window_order_opinion_control_prosperity(self):
@@ -714,6 +753,26 @@ class CountyTests(unittest.TestCase):
         for suffix, condition, text, detail in co.district_states('GUIDistrictItem', "'x'"):
             if suffix.startswith('empty'):
                 self.assertNotIn('GetCurrentOrConstrucingDistrict', text + detail)
+
+    def test_slot_counters_are_read_only_where_a_district_exists(self):
+        """0.26.2: el juego solo pide los dos contadores con HasDistrict; Select_CString no cortocircuita."""
+        reads = lambda text: 'GetNumberOfBuildings' in text or 'GetNumberOfFreeBuildingSlots' in text
+        for holding in (False, True):
+            for suffix, condition, text, detail in co.district_states('GUIDistrictItem', "'x'", holding):
+                self.assertEqual(reads(text), suffix == 'built' or suffix.endswith('_slots'), suffix)
+                self.assertFalse(reads(condition + detail), suffix)
+                if suffix.endswith('_slots'):
+                    self.assertTrue(condition.endswith(', GUIDistrictItem.HasDistrict)'), suffix)
+        # Cada productor cuelga de un contenedor visible solo con su estado: sin él correría una vez al crearse la casilla.
+        segments = [s for c in co.CATEGORIES if c.key == 'districts' for s in c.segments]
+        self.assertTrue(segments)
+        self.assertTrue(all(s.lazy for s in segments))
+        widgets = co.SHEET.window_widgets('x')
+        rows = next(s for s in segments if s.key == 'district_rows')
+        for n, variant in enumerate(rows.variants):
+            self.assertRegex(widgets, re.escape(f'name = aac_co_district_rows_v{n}_lazy size = {{ 1 1 }} alwaystransparent = yes') +
+                             r'\s+' + re.escape(f'visible = "[{variant.condition}]"') +
+                             rf'\s+widget = \{{ name = aac_co_district_rows_v{n}_publish ')
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.26.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 31 de diciembre de 2026.
+Versión del mod: **0.26.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -137,7 +137,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
-- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Probado** en 1.13.1 (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V.
+- **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Probado** en 1.13.1 (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V. **Probado** en 0.26.2: los edificios adicionales y las casillas libres de cada distrito en la lista. **Fallo conocido**: la primera vez que se llega a un edificio o distrito posible puede faltar «no puedes pagarlo»; Mayús+V sí dice el oro que falta.
 - **Probado en parte** (corregido en 0.16.4): la vista de condado decía como opinión popular actual el valor hacia el que tiende. Ahora dice los dos. La cultura, el rito y los modificadores pasan al Resumen. Nuevo en la misma vista: el tiempo que les queda a los modificadores, los efectos del nivel de opinión, control y prosperidad, y los desgloses del valor base, de cada bien producido y del botín. Probadas las dos opiniones, la cultura, el rito y los modificadores. El desglose del impuesto sigue sin leerse.
 - **Probado** (nuevo de 1.13.1): en la vista de condado, el tamaño del asentamiento y el mercado de la posesión (Intro abre la ventana del mercado), la producción del condado y las necesidades del mercado sin cubrir de tus posesiones, e Intro sobre el nombre de la baronía, que en las capitales probadas abrió el título del condado (antes, Intro sobre la posesión seleccionada no hacía nada). **Sin confirmar**: el título que abre otra baronía, el camino de la posesión (la probada no tenía) y la **cola de construcción** (coma) con obras: obras activas y en cola, cancelarlas con Ctrl+Intro y la reserva. Abrirla sin obras está probado. Reordenar la cola necesita el ratón.
 - **Probado**: la vista de un título (ducado, reino, imperio): titular, vasallos, sucesión y pretendientes.
@@ -250,6 +250,7 @@ Fallos registrados en el diario de desarrollo que siguen sin corregir:
 - **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
 - **Concertar matrimonio**: la fila de fe y alianza posible tarda unos 3 segundos en leerse (el retraso viene del juego).
 - **Configuración**: si mantienes pulsada Izquierda o Derecha en un deslizador, suena muchas veces, pero el valor solo avanza un paso cada pocos segundos. Pulsa una vez por paso.
+- **Desgloses**: al desplegar uno se leen sus filas principales, pero no las que hay dentro de cada una. Leerlas podía cerrar el juego, así que se quitaron en 0.26.1.
 - **Traducción del juego**: en el desglose de la opinión, la relación de casa se oye sin su nivel. Es un fallo de la traducción española de CK3, que también se ve en pantalla.
 
 ## Si algo falla

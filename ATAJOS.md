@@ -138,7 +138,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **0**: situaciones.
 - **L**: leyendas.
 - **Coma**: cola de construcción (el botón Construcciones del panel superior). El juego la oculta mientras hay abierta una ventana a la derecha (F2 a F8); el mod la lee cuando se ve.
-- **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
+- **Alt+R**: fe. **Alt+T**: cultura. **Alt+S**: vista de tu capital. **Alt+D**: residencia. Estas cuatro ventanas se han probado abriéndolas desde dentro del mod (la fe y la cultura desde F1, la vista de condado desde Mi señorío o los vecinos, la residencia desde Casa). Con la tecla del juego, Alt+S está probado; las otras tres deberían leerse igual, pero está **sin confirmar**. La residencia, además, cambió en 1.21 y no se ha revisado. Ojo: dentro de la ficha F1, Alt+D hace otra cosa (ver F1).
 
 Teclas del juego cuyas ventanas **todavía no se leen**: F10 (enciclopedia), Mayús+F1 (libro de cuentas), Alt+F1 (administración) y Alt+G (colegio cardenalicio).
 
@@ -297,7 +297,7 @@ Se abre con Intro sobre una posesión en Mi señorío, desde una pista, con un v
 - **Estadísticas**: tras la prosperidad, la producción del condado (Intro sobre un bien despliega de dónde sale) y su producción posible, y las necesidades sin cubrir de tus posesiones en el mercado del condado; las ocultas van tras «Y N más».
 - **Posesión seleccionada**: Intro sobre el nombre abre el título del escudo. En las capitales probadas abrió el del condado. Tras el terreno se oye el camino, si lo hay, con su nivel y si mejora o se deteriora; Mayús+V lee sus efectos, sus reglas y cuándo cambiará. Antes del impuesto van el tamaño del asentamiento con su tendencia mensual (Intro despliega el desglose; Mayús+V lee los efectos del nivel, el progreso hacia el siguiente y el tamaño base) y el mercado de la posesión con su prioridad: **Intro abre la ventana del mercado**, y Mayús+V explica la prioridad.
 - **Baronía sin posesión**. Intro abre los tipos de posesión. Mayús+V lee el detalle y Ctrl+Intro inicia la construcción si está disponible.
-- **Distritos**: Intro abre un distrito o elige uno nuevo en una casilla vacía; Ctrl+Intro cancela una obra.
+- **Distritos**: Intro abre un distrito o elige uno nuevo en una casilla vacía; Ctrl+Intro cancela una obra. Tras el nombre se oyen los edificios adicionales, sin contar el principal, y las casillas libres; si no hay, no se dice nada.
 - **Dentro de la construcción**: Re Pág y Av Pág pasan entre el distrito, el edificio elegido y las listas de lo que se puede construir; Intro elige; **Ctrl+Intro construye, mejora o pone la obra en cola**; Intro sobre «Cerrar la construcción» vuelve a la vista. Desde CK3 1.21.2 el distrito dice su tipo tras el nombre, las casillas y los edificios dicen «se podrá construir cuando puedas pagarlo» o «se podrá mejorar cuando puedas pagarlo», y si algo que no es el dinero impide construir se oye «Hay impedimentos: Mayús+V»: Mayús+V los lee.
 
 ## Cola de construcción (coma)

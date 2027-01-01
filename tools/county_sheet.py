@@ -540,10 +540,23 @@ def cancel_district(item: str) -> Act:
                said=f"Select_CString({item}.IsInQueue, 'Obra quitada de la cola', 'Construcción cancelada')")
 
 
-def district_states(item: str, label: str) -> list[tuple[str, str, str, str]]:
+def small_slots(item: str) -> str:
+    """Los cuadritos que la casilla lleva debajo (widget_small_building_slots, 0.26.2): los edificios del distrito sin contar el
+    principal y las casillas libres. Como en pantalla, lo que vale cero no se dice."""
+    def counted(value: str, one: str, several: str) -> str:
+        return (f"Select_CString(GreaterThan_int32({value}, {ZERO}), "
+                + join(["', '", num(value), f"Select_CString(EqualTo_int32({value}, {ONE}), '{one}', '{several}')"]) + ", '')")
+    return join([counted(f'Subtract_int32({item}.GetNumberOfBuildings, {ONE})', ' edificio adicional', ' edificios adicionales'),
+                 counted(f'{item}.GetNumberOfFreeBuildingSlots', ' casilla libre', ' casillas libres')])
+
+
+def district_states(item: str, label: str, holding: bool = False) -> list[tuple[str, str, str, str]]:
     """(sufijo, condición, texto, detalle) de una casilla de distrito según su estado (district_item_tooltip).
 
     Ninguna rama de una casilla vacía lee el distrito (GetCurrentOrConstrucingDistrict): cada estado tiene su productor.
+    0.26.2: los cuadritos (small_slots) solo se piden donde el juego los pide, con HasDistrict. En cola, en obras o en ruinas no
+    se sabe si lo hay (un distrito que se reemplaza): cada uno de esos estados se parte en dos y solo uno los lee.
+    El distrito de la posesión (`holding`) los oculta mientras construye un edificio y solo se leen con él construido.
     """
     empty = f'{item}.IsEmptySlot'
     name = f'{item}.GetCurrentOrConstrucingDistrict.CalcTriggeredNameNoTooltip({W}.GetProvince)'
@@ -563,6 +576,16 @@ def district_states(item: str, label: str) -> list[tuple[str, str, str, str]]:
         f"Select_CString({item}.HasImmediatelyConstructableBuilding, ', se puede construir o mejorar un edificio', '')",
         f"Select_CString({item}.HasConstructableBuildingOnceAffordable, ', se podrá construir o mejorar un edificio cuando puedas pagarlo', '')",
         f"Select_CString({item}.IsRecommendedConstruction, ', recomendado', '')"])
+    slots = small_slots(item)
+    built_slots = f"Select_CString({item}.IsConstructingBuilding, '', {slots})" if holding else slots
+
+    def with_slots(suffix: str, condition: str, text, detail: str) -> list[tuple[str, str, str, str]]:
+        """El estado con los cuadritos cuando hay distrito y sin ellos cuando no; `text` recibe lo que sigue al nombre."""
+        if holding:
+            return [(suffix, condition, text("''"), detail)]
+        return [(suffix, f'And({condition}, Not({item}.HasDistrict))', text("''"), detail),
+                (f'{suffix}_slots', f'And({condition}, {item}.HasDistrict)', text(slots), detail)]
+
     disabled_desc = join([f"Select_CString({item}.IsDistrictInactive, Localize('DISTRICT_INACTIVE_DESC'), '')",
                           f"Select_CString({item}.IsDistrictDisabled, {item}.GetDistrictDisabledDesc, '')"])
     return [
@@ -574,13 +597,15 @@ def district_states(item: str, label: str) -> list[tuple[str, str, str, str]]:
          "Localize('DISTRICT_TT_EMPTY_EXPLANATION')"),
         ('empty_closed', f'And({empty}, Not({item}.IsDistrictButtonEnabled))',
          join([label, "'casilla vacía, no disponible'"]), f'{item}.GetCannotHaveDistrictReason'),
-        ('queued', queued, join([label, name, "', en cola: '",
-                                 f'{item}.GetRemainingConstructionTime', cancel]), f'{item}.GetDistrictTypeText'),
-        ('building', building, join([label, name, "', en construcción, queda '", f'{item}.GetRemainingConstructionTime',
-                                     cancel]), f'{item}.GetDistrictTypeText'),
-        ('ruined', ruined, join([label, name, f"Select_CString({item}.IsRebuilding, ', reconstruyéndose', ', en ruinas')",
-                                 "'. Intro: abrir'"]), f'{item}.GetDistrictRuinedDesc'),
-        ('built', built, join([label, name, flags, "'. Intro: abrir'"]),
+        *with_slots('queued', queued, lambda squares: join([label, name, squares, "', en cola: '", f'{item}.GetRemainingConstructionTime',
+                                                          cancel]), f'{item}.GetDistrictTypeText'),
+        *with_slots('building', building, lambda squares: join([label, name, squares, "', en construcción, queda '",
+                                                              f'{item}.GetRemainingConstructionTime', cancel]),
+                    f'{item}.GetDistrictTypeText'),
+        *with_slots('ruined', ruined, lambda squares: join([label, name, squares,
+                                                          f"Select_CString({item}.IsRebuilding, ', reconstruyéndose', ', en ruinas')",
+                                                          "'. Intro: abrir'"]), f'{item}.GetDistrictRuinedDesc'),
+        ('built', built, join([label, name, built_slots, flags, "'. Intro: abrir'"]),
          join([f'{item}.GetDistrictTypeText', "'. '", disabled_desc])),
     ]
 
@@ -589,12 +614,12 @@ def district_actions(item: str) -> dict:
     return dict(action=open_district(item), ctrl=(cancel_district(item),))
 
 
-def fixed_district(key: str, item: str, label: str, shown: str) -> tuple[Scalar, ...]:
+def fixed_district(key: str, item: str, label: str, shown: str, holding: bool = False) -> tuple[Scalar, ...]:
     """Casillas fijas (distrito de la posesión, recursos, puesto comercial…): el texto y la acción dentro del datacontext
     del GUIDistrictItem (Scalar.context). Intro sobre el edificio principal cerró el juego cuando se llamaba a OnClick
     sobre el resultado temporal de HoldingView.GetGUI… (0.5.2); por eso nada se llama en cadena."""
-    chained = district_states(item, f"'{label}: '")
-    named = district_states('GUIDistrictItem', f"'{label}: '")
+    chained = district_states(item, f"'{label}: '", holding)
+    named = district_states('GUIDistrictItem', f"'{label}: '", holding)
     return tuple(Scalar(f'{key}_{suffix}', text, f'And({shown}, {condition})', detail, lazy=True, context=item,
                         **district_actions('GUIDistrictItem'))
                  for (suffix, condition, _, _), (_, _, text, detail) in zip(chained, named))
@@ -607,7 +632,7 @@ TRADE_POST_SHOWN = (f'And({W}.HasTradePostDistrictSlot, Or(GetPlayer.CanOwnTrade
 DISTRICT_LABEL = join(["'Distrito '", plus(), "': '"])
 DISTRICTS = (
     # holding_district_button: el distrito de la posesión (castillo, ciudad, templo…), en la cabecera de la ventana.
-    *fixed_district('holding', f'{W}.GetGUIHoldingDistrict', 'Distrito de la posesión', HAS_HOLDING),
+    *fixed_district('holding', f'{W}.GetGUIHoldingDistrict', 'Distrito de la posesión', HAS_HOLDING, holding=True),
     *fixed_district('special_only', f'{W}.GetGUISpecialDistrict', 'Edificio especial',
                     f'And({HAS_HOLDING}, And({W}.HasSpecialDistrictSlot, {NO_BUILDINGS}))'),
     *fixed_district('resource', f'{W}.GetGUIResourceDistrict', 'Distrito de recursos',
@@ -621,7 +646,9 @@ DISTRICTS = (
     *fixed_district('great', f'{W}.GetGUIGreatDistrict', 'Gran edificio', f'And({WITH_DISTRICTS}, {W}.HasGreatDistrictSlot)'),
     *fixed_district('entrepot', f'{W}.GetGUIEntrepotDistrict', 'Distrito de entrepot',
                     f'And({WITH_DISTRICTS}, {W}.HasEntrepotDistrictSlot)'),
-    Rows('district_rows', DISTRICTS_MODEL, "''", available=WITH_DISTRICTS,
+    # lazy (0.26.2): sin él, el productor de cada estado corre una vez al crearse la fila, también el de «construido» en una
+    # casilla vacía, y pediría los cuadritos de un distrito que no existe.
+    Rows('district_rows', DISTRICTS_MODEL, "''", available=WITH_DISTRICTS, lazy=True,
          variants=tuple(Variant(condition, text, detail, open_district('GUIDistrictItem'))
                         for _, condition, text, detail in district_states('GUIDistrictItem', DISTRICT_LABEL)),
          ctrl=(cancel_district('GUIDistrictItem'),)),

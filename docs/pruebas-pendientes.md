@@ -1,6 +1,18 @@
 # Pruebas pendientes en partida
 
-Actualizada el 31 de diciembre de 2026, para 0.26.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.26.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Muy fácil: casillas de cada distrito (0.26.2)
+
+La sesión `79f0457d` confirmó los edificios adicionales y las casillas libres. Queda:
+
+1. **El distrito de la posesión con una obra en marcha**: en «Districts», dice «constructing a building» y no dice casillas.
+
+## Muy fácil: desgloses sin cierre (0.26.1)
+
+Las sesiones `09bd106b` y `79f0457d` confirmaron «Control» en la vista de condado, también al cambiar de condado con él desplegado, y «Popular Opinion». Queda, sin que CK3 se cierre:
+
+1. **My Realm, Domain**: «Control», «Prosperity» y «Popular Opinion» de un condado.
 
 ## Muy fácil: Situaciones, Leyendas y Pestes (0.26.0)
 

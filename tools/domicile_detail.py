@@ -34,9 +34,7 @@ def costs(mode: str) -> tuple:
             result.append(BD.rows(key, value, shown) if mode == 'preview' else
                           # Claves distintas, aunque se comparte el estado de desplegado del recurso.
                           NestedRows(f'next_{key}_parts', f'{value}.GetSubValues',
-                                     "Concatenate(ValueBreakdown.GetName, Concatenate(': ', ValueBreakdown.GetValue))",
-                                     'ValueBreakdown.GetSubValues',
-                                     "Concatenate(ValueBreakdown.GetName, Concatenate(': ', ValueBreakdown.GetValue))",
+                                     "Concatenate(ValueBreakdown.GetName, Concatenate(': ', ValueBreakdown.GetValue))", None,
                                      available=f'And({shown}, {BD.open(key)})', numbered=False))
     return tuple(result)
 

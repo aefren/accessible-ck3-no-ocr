@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.26.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 31 December 2026.
+Mod version: **0.26.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -139,7 +139,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
-- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Tested** in 1.13.1 (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V.
+- **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Tested** in 1.13.1 (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V. **Tested** in 0.26.2: the additional buildings and free slots of each district in the list. **Known issue**: the first time you reach a possible building or district, "you cannot afford it" may be missing; Shift+V does say how much gold you lack.
 - **Partly tested** (fixed in 0.16.4): the county view gave the value that popular opinion is trending towards as if it were the current one. It now says both. Culture, rite and modifiers move to the Summary. New in the same view: how long modifiers have left, the effects of the opinion, control and prosperity levels, and the breakdowns of the baselines, of each good produced and of the loot. Both opinion values, culture, rite and modifiers are tested. The tax breakdown is still not read.
 - **Tested** (new in 1.13.1): in the county view, the holding's settlement size and market (Enter opens the market window), the county's production and the unmet market needs of your holdings, and Enter on the barony's name, which opened the county title in the capitals tested (before, Enter on the selected holding did nothing). **Unconfirmed**: which title opens for other baronies, the holding's road (the tested holding had none) and the **construction queue** (comma) with constructions in it: active and queued constructions, cancelling them with Ctrl+Enter and the reserve. Opening it with nothing queued was tested. Reordering the queue needs the mouse.
 - **Tested**: a title's view (duchy, kingdom, empire): holder, vassals, succession and claimants.
@@ -252,6 +252,7 @@ Bugs recorded in the development log that are still not fixed:
 - **Construction**: "Queued construction" may be announced even though the construction was not queued. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
 - **Arranging a marriage**: the faith and possible alliance row takes about 3 seconds to be read (the delay comes from the game).
 - **Settings**: if you hold Left or Right on a slider it sounds many times, but the value only moves one step every few seconds. Press once per step.
+- **Breakdowns**: expanding one reads its main rows, but not the rows inside each of them. Reading those could close the game, so they were removed in 0.26.1.
 - **Game translation**: in the opinion breakdown, the house relation is heard without its level. It is a bug in CK3's Spanish translation, also visible on screen.
 
 ## If something goes wrong

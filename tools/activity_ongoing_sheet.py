@@ -63,11 +63,11 @@ class HuntBreakdown(NestedRows):
 
     Como EditingCards del planificador, la presencia en la raíz es solo la condición. El modelo va completo, sin datacontext: cada
     fila es otro ValueBreakdown, y desde ella «ValueBreakdown.GetSubValues» serían sus hijos y no la lista (se saltaba filas).
+    Solo el primer nivel (0.26.1, breakdown_parts).
     """
 
     def __init__(self) -> None:
-        super().__init__('hunt_breakdown', f'{HUNT_VALUE}.GetSubValues', breakdown_parts.TEXT, 'ValueBreakdown.GetSubValues',
-                         breakdown_parts.TEXT, numbered=False)
+        super().__init__('hunt_breakdown', f'{HUNT_VALUE}.GetSubValues', breakdown_parts.TEXT, None, numbered=False)
 
     def present(self, sheet: Sheet) -> str:
         return f"And({HUNT}, {BD.open('hunt')})"

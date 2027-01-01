@@ -599,11 +599,12 @@ class RealmSheetTests(unittest.TestCase):
         self.assertEqual(self.e.values['aac_mr_said'], 'Desglose desplegado')
         self.assertIsNone(self.publish())
         self.assertEqual(self.speak('_alt_v', IsAltDown=True), 'Prosperidad: 7. Intro: plegar el desglose.')
-        down = [self.speak('_down') for _ in range(6)]
-        self.assertEqual(down, ['Crecimiento base: +0,10.', 'Cultura: +0,05.', 'Edificios: +0,02.',
+        # 0.26.1: «Cultura: +0,05», dentro de «Crecimiento base», no se recorre (breakdown_parts).
+        down = [self.speak('_down') for _ in range(5)]
+        self.assertEqual(down, ['Crecimiento base: +0,10.', 'Edificios: +0,02.',
                                 'Control: absoluto. Intro: desplegar el desglose.',
                                 'Opinión popular: 12. Intro: desplegar el desglose.', 'Niðaróss, Castillo, capital. Tamaño 2. Oro 2,7, levas 399. Se puede construir edificio.'])
-        up = [self.speak('_up') for _ in range(6)]
+        up = [self.speak('_up') for _ in range(5)]
         self.assertEqual(up, list(reversed(down[:-1])) + ['Prosperidad: 7. Intro: plegar el desglose.'])
         self.press('confirm')
         self.assertEqual(self.e.values['aac_mr_said'], 'Desglose plegado')
@@ -626,11 +627,11 @@ class RealmSheetTests(unittest.TestCase):
         self.assertEqual(self.speak('_down'), 'Control: absoluto. Intro: desplegar el desglose.')
         self.assertEqual(self.speak('_down'), 'Opinión popular: 12. Intro: desplegar el desglose.')
         self.press('confirm')
+        # 0.26.1: «Rasgo: +0,5», dentro de «Gobernante», no se recorre.
         self.assertEqual(self.speak('_down'), 'Gobernante: +1.')
-        self.assertEqual(self.speak('_down'), 'Rasgo: +0,5.')
         # Sin posesiones, tras el desglose sigue el mercado siguiente.
         self.assertEqual(self.speak('_down'), 'Mercado Bjǫrgvin. Condados con mercado: 1, desplegados. Intro: plegar.')
-        self.assertEqual(self.speak('_up'), 'Rasgo: +0,5.')
+        self.assertEqual(self.speak('_up'), 'Gobernante: +1.')
 
     def test_vacant_holdings_unfold_with_intro_and_holdings_open_natively(self):
         self.claim()

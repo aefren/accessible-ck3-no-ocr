@@ -46,6 +46,14 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.26.2 experimental · Edificios y casillas libres de cada distrito
+
+En la vista de condado, la lista de distritos dice cuántos edificios adicionales tiene cada uno y cuántas casillas libres le quedan, como los cuadritos que la pantalla dibuja debajo. Ya no hace falta entrar en cada distrito para saberlo. Detalle en [docs/casillas-de-distrito-0.26.2.md](docs/casillas-de-distrito-0.26.2.md).
+
+## 0.26.1 experimental · Corrige un cierre del juego
+
+CK3 podía cerrarse al recorrer un desglose desplegado, por ejemplo el de «Control» en la vista de condado, al entrar en las filas que hay dentro de otra. El mod lee ahora solo las filas principales de cada desglose. Se deja de oír de qué se compone cada una. Detalle en [docs/cierre-desglose-0.26.1.md](docs/cierre-desglose-0.26.1.md).
+
 ## 0.26.0 experimental · Situaciones, Leyendas y Pestes, como en pantalla
 
 **Pestes** (P) lee al final al médico personal, con su salario, su aptitud y sus tareas, e Intro sobre el lugar del brote abre su baronía. **Situaciones** (0) separa las tuyas de las demás. **Leyendas** (L) se lee por primera vez: la que impulsas, las semillas, las del señorío, las lejanas, la biblioteca y el cronista de la corte. Las tres dicen su nombre al abrirse. Faltan la crónica y la creación de una leyenda. Detalle en [docs/ventana-situaciones-0.26.0.md](docs/ventana-situaciones-0.26.0.md).

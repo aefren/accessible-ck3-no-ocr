@@ -49,6 +49,21 @@ class ExpressionBudgetTests(unittest.TestCase):
                     too_long.append(f'{path.name}:{line} ({len(match.group(1))} caracteres)')
         self.assertEqual(too_long, [])
 
+    def test_no_list_hangs_from_a_value_breakdown_row(self):
+        """0.26.1 (volcado ck3_20261231_101304): esos subvalores se liberan al recalcular el desglose y leerlos cierra CK3.
+
+        Solo pueden recorrerlos los tooltips del juego, así que cada archivo tiene los mismos que el original.
+        """
+        model = re.compile(r'ValueBreakdown\.GetSubValues\b')
+        added = {}
+        for path in sorted((self.output / 'gui').rglob('*.gui')):
+            native = GAME / 'game/gui' / path.relative_to(self.output / 'gui')
+            expected = len(model.findall(native.read_text(encoding='utf-8-sig'))) if native.is_file() else 0
+            found = len(model.findall(path.read_text(encoding='utf-8-sig')))
+            if found != expected:
+                added[path.name] = found - expected
+        self.assertEqual(added, {})
+
     def test_any_opened_reads_each_sheet_pulse(self):
         # Antes repetía la apertura completa de cada hoja (1,1 MB); ahora una lectura de open_now por hoja.
         expression = campaign_sheets.any_opened()

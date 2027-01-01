@@ -257,6 +257,10 @@ class NestedRows(Custom):
                  leaps: bool = False) -> None:
         if '/' in key or ':' in key:
             raise ValueError('Clave de lista con separadores.')
+        # 0.26.1 (volcado ck3_20261231_101304): los subvalores de una fila que ya es un subvalor se liberan cada vez que se
+        # recalcula el desglose, y leerlos cierra CK3 (breakdown_parts).
+        if children and children.startswith('ValueBreakdown.'):
+            raise ValueError('Los subvalores de otro ValueBreakdown no se pueden recorrer.')
         if sum(map(bool, (toggle, action, person))) > 1 or (child_action and child_person):
             raise ValueError('Intro tendría dos acciones sobre la misma fila.')
         if any(a.intro and a.person for a in actions) or len({a.key for a in actions}) != len(actions):
