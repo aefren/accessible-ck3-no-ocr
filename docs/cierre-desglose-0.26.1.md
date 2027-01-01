@@ -45,4 +45,5 @@ Se revisaron las demás listas del mismo tipo (bienes de una posesión, tramos d
 
 - Los simuladores de las pruebas no reproducen memoria liberada: que pasen no demuestra el arreglo. Lo que se comprueba es que la lectura peligrosa ya no existe: `test_expression_budget.test_no_list_hangs_from_a_value_breakdown_row` recorre toda la interfaz generada y exige que `ValueBreakdown.GetSubValues` aparezca solo donde lo pone el juego.
 - **En partida**, sesión `09bd106b`, a las 10:42 del mismo día: en el mismo condado, el jugador desplegó «Control», pasó varias veces por «Dubhlinn (County): +0.83» y llegó a «Prosperity». Se oyó además la fila siguiente, «Dubhlinn (County): -75%». A las 10:47 lo repitió con el tiempo en marcha, del 1 de junio al 1 de julio. Sin cierre ni errores del mod.
+- **My Realm**, sesión `79f0457d` (0.26.2, 2 de enero de 2027): «Control», «Prosperity» y «Popular Opinion» desplegados y recorridos en Dubhlinn y en Leinster, en pausa, sin cierre ni errores. Las filas de la opinión suman el valor al que tiende, no el actual.
 - Falta lo demás: docs/pruebas-pendientes.md.

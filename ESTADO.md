@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.26.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
+Versión del mod: **0.27.3 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -13,7 +13,7 @@ Tiene dos partes:
 - **El mod**: adapta las ventanas del juego para que se puedan recorrer con el teclado. Lee los textos, los tooltips y los botones reales del juego, y pulsa los mismos botones que pulsaría el ratón. No simplifica el juego ni decide por ti: conserva requisitos, costes, confirmaciones y probabilidades.
 - **El programa acompañante**: se ejecuta junto al juego y envía al lector de pantalla lo que el mod le indica.
 
-No usa OCR, ni reconocimiento de imágenes, ni inteligencia artificial durante la partida, ni conexión a internet. Tampoco usa el ratón, con una sola excepción, explicada más abajo.
+No usa OCR, ni reconocimiento de imágenes, ni inteligencia artificial durante la partida, ni conexión a internet. Tampoco usa el ratón, con dos excepciones, explicadas más abajo.
 
 Más de 70 ventanas y paneles de la partida tienen lectura propia, además del menú principal, Nueva partida y el menú de pausa. El proyecto empezó el 23 de septiembre de 2026.
 
@@ -28,7 +28,7 @@ Más de 70 ventanas y paneles de la partida tienen lectura propia, además del m
   El jugador ha probado en inglés, entre otras funciones, el menú, Nueva partida, el tutorial de China, eventos del ciclo dinástico, F1 y la vista de condado. La mayoría de las pruebas se hicieron en español.
 - **Ironman, logros y otros mods**: no se han comprobado y no se promete nada. El mod sustituye muchas ventanas del juego, así que es probable que choque con otros mods de interfaz.
 - **Memoria**: en las mediciones del desarrollador, CK3 ocupa en partida unos 9 GB con el mod, frente a unos 8 GB sin él.
-- **La excepción del ratón**: el juego solo permite acantonar hombres de armas con un clic en el mapa. En ese caso, a petición tuya con el teclado, el acompañante hace ese clic en el punto que fija el propio juego, comprueba el resultado y te lo dice, también si falla. Después devuelve el puntero a su sitio.
+- **Las dos excepciones del ratón**: el juego solo permite acantonar hombres de armas con un clic en el mapa, y cambiar el aspecto de un mensaje con un clic en su lista. En esos casos, a petición tuya con el teclado, el acompañante hace ese clic sobre lo que has elegido, comprueba el resultado y te lo dice, también si falla. Después devuelve el puntero a su sitio.
 - **Es experimental**: puede haber fallos y algún cierre del juego. Más abajo se explica qué registros ayudan a encontrarlos.
 
 ## Instalar, jugar y desinstalar
@@ -98,6 +98,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista» y «Nueva alerta». El aviso «Nuevo aviso diplomático» está **sin confirmar**.
 - **Sin confirmar** (nuevo de 1.13.2): diez alertas que se leían como una clave técnica, como «action_being_raided_label», dicen ahora su nombre: te saquean, nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego. El registro de Ulster muestra el aviso de incursión corregido. Queda por confirmar el conjunto con lector.
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
+- **Probado en parte** (0.27.0 a 0.27.3): la Configuración de mensajes (M). La lectura de los grupos y de cada mensaje, con su aspecto y su pausa, funciona en partida. Cambiar el aspecto con Izquierda y Derecha también, desde la 0.27.3. Falta probar la búsqueda, marcar la pausa, restablecer y aplicar.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
 - **Probado en parte.** El mod lee las lecciones y los consejos. En CK3 1.21.2, 282 de los 538 pasos tienen una indicación de teclado o un aviso sobre una limitación. «Continuar sin ratón» aparece en los tres pasos de ayudas anidadas. El jugador confirmó la lectura en el tutorial de China. Queda por comprobar el recorrido completo de las tres modalidades. [Teclas del tutorial](ATAJOS.md#iniciar-el-tutorial).
@@ -133,7 +134,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 ### Tu señorío (F2) y el territorio
 
-- **Probado** en 1.20: el resumen, el dominio y los ingresos de Mi señorío. En 1.21 el desarrollo pasó a ser prosperidad y el dominio se agrupa por mercados: también **probado**, salvo los ingresos desplegados.
+- **Probado** en 1.20: el resumen, el dominio y los ingresos de Mi señorío. En 1.21 el desarrollo pasó a ser prosperidad y el dominio se agrupa por mercados: también **probado**, con los desgloses de prosperidad, control y opinión popular, salvo los ingresos desplegados. **Probado** (0.27.1): cada mercado dice tu peaje, si es tuyo, y los bienes que le faltan.
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
@@ -237,7 +238,8 @@ Estas son las principales limitaciones de esta versión.
 10. **Actividades**: la selección de varios destinos y el panel de viaje del planificador. La lista de lugares tiene los que el juego marca en el mapa; los demás solo se eligen con el ratón.
 11. **Ejército**: los cambios de fase y el final de un combate no se anuncian solos; hay que recorrer la ventana.
 12. **Otros**: el diseñador de gobernantes, personalizar el retrato, multijugador, las categorías y preajustes de reglas, Empezar y Reglas de juego desde el Personaje de la semana, y los títulos eclesiásticos, órdenes sagradas y compañías de mercenarios en la vista de título.
-13. **Pestañas y ventanas sin lectura**. Configuración de mensajes (M, aunque Ctrl+2 sí lee el registro), ejércitos provinciales (F3), Títeres (F7) y Experiencia comercial (F5).
+13. **Mensajes (M)**: escribirse un mensaje personalizado (N) no tiene lectura.
+14. **Pestañas y ventanas sin lectura**. Ejércitos provinciales (F3), Títeres (F7) y Experiencia comercial (F5).
 
 ## Fallos conocidos
 
@@ -250,6 +252,7 @@ Fallos registrados en el diario de desarrollo que siguen sin corregir:
 - **Construcción**: «Obra en cola» puede anunciarse aunque la obra no se haya puesto en cola. La primera vez que se abre la construcción a veces falta una lectura, y la primera pasada por los distritos posibles puede no decir «no puedes pagarlo».
 - **Concertar matrimonio**: la fila de fe y alianza posible tarda unos 3 segundos en leerse (el retraso viene del juego).
 - **Configuración**: si mantienes pulsada Izquierda o Derecha en un deslizador, suena muchas veces, pero el valor solo avanza un paso cada pocos segundos. Pulsa una vez por paso.
+- **Cifras**: desde 0.27.1, las que tienen un decimal se cortan como en la pantalla. Confirmado en Mi señorío; en las demás ventanas, sin comparar todavía. En Comercio y en algunos números enteros aún puede haber una diferencia mínima.
 - **Desgloses**: al desplegar uno se leen sus filas principales, pero no las que hay dentro de cada una. Leerlas podía cerrar el juego, así que se quitaron en 0.26.1.
 - **Traducción del juego**: en el desglose de la opinión, la relación de casa se oye sin su nivel. Es un fallo de la traducción española de CK3, que también se ve en pantalla.
 

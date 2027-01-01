@@ -23,7 +23,7 @@ from pathlib import Path
 import army_automation_sheet as automation
 import campaign_sheets
 import main_tab_sheet
-from gui_expr import any_of, decimal, has_items, listing, num
+from gui_expr import any_of, has_items, listing, num, truncated_decimal
 from sheet_engine import Act, Category, Rows, Scalar, Sheet, Tab, pending, sheet_options
 from shortcut_diagnostics import join
 
@@ -54,7 +54,7 @@ RESOURCES = (('de oro', 'Gold'), ('del tesoro', 'Treasury'), ('de prestigio', 'P
 
 
 def amount(breakdown: str, label: str) -> str:
-    return f"Concatenate({decimal(breakdown + '.GetFixedPointValue')}, ' {label}')"
+    return f"Concatenate({truncated_decimal(breakdown + '.GetFixedPointValue')}, ' {label}')"
 
 
 EXPENSES = [(f"NotZero_CFixedPoint({M}.Get{key}MilitaryExpenses.GetFixedPointValue)", amount(f'{M}.Get{key}MilitaryExpenses', label))
@@ -68,9 +68,9 @@ MAINTENANCE = join([
     "Localize('MONTHLY_MAINTENANCE_LABEL')", "' '",
     f"Select_CString({NOTHING}, Localize('COST_RESULT_NOTHING'), {listing(EXPENSES)})",
     f"Select_CString({M}.HasAnyRaisedMilitaryExpenses, {MAXIMUM_TEXT}, '')"])
-LEVY_COST = (f"Select_CString({M}.UsesTreasuryForLevies, Concatenate({decimal(f'{M}.GetLevyTreasuryExpense')}, ' del tesoro'), "
-             f"Select_CString({M}.UsesBarterGoodsForLevies, Concatenate({decimal(f'{M}.GetLevyBarterGoodsExpense')}, ' de bienes de trueque'), "
-             f"Concatenate({decimal(f'{M}.GetLevyGoldExpense')}, ' de oro')))")
+LEVY_COST = (f"Select_CString({M}.UsesTreasuryForLevies, Concatenate({truncated_decimal(f'{M}.GetLevyTreasuryExpense')}, ' del tesoro'), "
+             f"Select_CString({M}.UsesBarterGoodsForLevies, Concatenate({truncated_decimal(f'{M}.GetLevyBarterGoodsExpense')}, ' de bienes de trueque'), "
+             f"Concatenate({truncated_decimal(f'{M}.GetLevyGoldExpense')}, ' de oro')))")
 UNRAISED_TEXT = join(["'. '", "Localize('MV_UNRAISED_SOLDIERS')", "': '", num(f'{C}.GetUnraisedNumberOfSoldiers')])
 UNRAISED = (f"Select_CString(And({C}.HasRaisedSoldiers, GreaterThan_int32({C}.GetUnraisedNumberOfSoldiers, '(int32)0')), "
             f"{UNRAISED_TEXT}, '')")

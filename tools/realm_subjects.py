@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import character_list
 import courtier_item as card
-from gui_expr import YES, ZERO, decimal, has_items, num, plus, size, whole
+from gui_expr import YES, ZERO, has_items, num, plus, size, truncated_decimal, whole
 from sheet_engine import Act, Category, NestedRows, Scalar, Variant
 from shortcut_diagnostics import join
 
@@ -111,11 +111,11 @@ def detail_one(vassal: bool) -> str:
 # --- línea 2: señorío y lo que te paga ---
 BARON = "EqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2')"
 RATIO = f"GreaterThan_CFixedPoint({ITEM}.GetContract.{{}}, {NONE_FIXED})"
-PAYMENTS = (('Oro', f'Or({FEUDAL}, {RATIO.format("GetTaxRatioForLiege")})', decimal(f'{ITEM}.GetCachedTax')),
+PAYMENTS = (('Oro', f'Or({FEUDAL}, {RATIO.format("GetTaxRatioForLiege")})', truncated_decimal(f'{ITEM}.GetCachedTax')),
             ('Levas', RATIO.format('GetLevyRatioForLiege'), f'{ITEM}.GetCachedLeviesFormatted'),
-            ('Piedad', RATIO.format('GetPietyRatioForLiege'), decimal(f'{ITEM}.GetCachedPiety')),
-            ('Rebaño', RATIO.format('GetHerdRatioForLiege'), decimal(f'{ITEM}.GetCachedHerd')),
-            ('Trueque', RATIO.format('GetBarterGoodsRatioForLiege'), decimal(f'{ITEM}.GetCachedBarterGoods')))
+            ('Piedad', RATIO.format('GetPietyRatioForLiege'), truncated_decimal(f'{ITEM}.GetCachedPiety')),
+            ('Rebaño', RATIO.format('GetHerdRatioForLiege'), truncated_decimal(f'{ITEM}.GetCachedHerd')),
+            ('Trueque', RATIO.format('GetBarterGoodsRatioForLiege'), truncated_decimal(f'{ITEM}.GetCachedBarterGoods')))
 NOT_RIGHTFUL = f'And({OWN_VASSAL}, Not({CONTRACT}.IsRightfulLiege))'
 NOT_RIGHTFUL_TEXT = 'Se reducen las levas y los impuestos porque no eres su señor de iure'
 RELEASE_HINT = when(f'And({TRIBUTARY}, {valid(RELEASE)})', text('. Ctrl+Intro: liberar tributario'))

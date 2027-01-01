@@ -14,6 +14,10 @@ que fija el juego y con el resultado comprobado, nunca por imagen (AGENTS.md).
   Decisión del jugador: comprobar después del clic. Un solo clic en el centro, solo en
   baronías válidas (la interfaz rechaza las demás), y el resultado se lee del acantonamiento
   del regimiento (mensaje «maa» de su vista).
+
+Ampliación autorizada por el jugador el 2 de enero de 2027 (0.27.2): el clic izquierdo que cambia el aspecto
+de un mensaje en la configuración de mensajes (ListClick; tools/messages_sheet.py). Comparte el protocolo,
+el ratón y el descarte de repeticiones.
 """
 from __future__ import annotations
 
@@ -133,6 +137,14 @@ class Mouse:
         self.user.ClientToScreen(hwnd, ctypes.byref(point))
         return point.x, point.y
 
+    def above(self, hwnd: int) -> tuple[int, int]:
+        """En la vertical del centro, cerca del borde superior del área cliente."""
+        rect = wintypes.RECT()
+        self.user.GetClientRect(hwnd, ctypes.byref(rect))
+        point = wintypes.POINT(rect.right // 2, rect.bottom // 10)
+        self.user.ClientToScreen(hwnd, ctypes.byref(point))
+        return point.x, point.y
+
     def cursor(self) -> tuple[int, int]:
         point = wintypes.POINT()
         self.user.GetCursorPos(ctypes.byref(point))
@@ -158,13 +170,104 @@ class Mouse:
 Out = list[tuple[dict[str, object], str]]
 
 
+class ListClick:
+    """Clic izquierdo sobre la opción de una lista desplegable que la hoja ha puesto bajo el puntero (0.27.2).
+
+    La hoja de mensajes coloca en el centro de la ventana una lista invisible con una sola opción, la pedida, y manda:
+    «aim», para llevar allí el puntero; «press», cuando el juego confirma que está sobre la lista; y «done», con el
+    resultado leído del juego. La compañera no hace clic sin «press», y los dos puntos en los que lo hace están dentro
+    de esa tapa: el control llega hasta el centro de la ventana y la lista se abre desde el centro hacia abajo.
+
+    Son los dos clics de quien usa el ratón: el primero, sobre el centro, abre la lista; el segundo, debajo, elige. En
+    0.27.2 los dos caían en el mismo sitio, pero CK3 aparta la lista que pisa a su control, y el segundo la cerraba
+    (sesión aca15dcf). «done» cancela lo que quede. Antes de cada pulsación, CK3 tiene que seguir en primer plano y la
+    ventana de mensajes, encima. No habla: el resultado lo dice la hoja.
+    """
+
+    REACH = 60               # píxeles del centro a cada clic; el control y la opción miden 200 unidades (140 píxeles al 70 %)
+    SETTLE = 0.1             # entre mover el puntero y lo siguiente, para que el juego vea qué hay debajo
+    HOLD = 0.15              # entre pulsar y soltar
+    GAP = 0.55               # para que la lista se coloque; más que un doble clic de Windows, que la cerraría
+    LIMIT = 6.0              # sin «done», el cursor vuelve a su sitio
+
+    def __init__(self, mouse, top) -> None:
+        self.mouse, self.top = mouse, top
+        self.surface = ''                     # hoja que pidió el clic; vacía, sin petición en curso
+        self.saved: tuple[int, int] | None = None
+        self.steps: list[tuple[str, float]] = []   # (paso, espera desde el anterior)
+        self.due = self.expires = 0.0
+        self.down = False
+
+    def accept(self, kind: str, fields: tuple[str, ...], now: float) -> Out:
+        record: dict[str, object] = {'event': 'list_click', 'kind': kind, 'fields': list(fields)}
+        if kind == 'aim':
+            out = self.finish('replaced') if self.surface else []
+            self.surface = fields[0] if fields else ''
+            self.expires = now + self.LIMIT
+            hwnd = self.mouse.window()
+            reason = self.blocked(hwnd)
+            if reason:
+                self.surface = ''
+                return out + [({**record, 'aborted': reason}, '')]
+            self.saved = self.mouse.cursor()
+            # El juego solo avisa al entrar en la lista: el puntero llega desde fuera, aunque ya descansara en el centro.
+            self.mouse.move_cursor(*self.mouse.above(hwnd))
+            self.plan([('open', self.SETTLE)], now)
+            return out + [({**record, 'saved': list(self.saved)}, '')]
+        if kind == 'press':
+            if not self.surface:
+                return [({**record, 'aborted': 'no_aim'}, '')]
+            self.expires = now + self.LIMIT
+            self.plan([('open', 0.0), ('down', self.SETTLE), ('up', self.HOLD),
+                       ('choose', self.GAP), ('down', self.SETTLE), ('up', self.HOLD)], now)
+            return [(record, '')]
+        return [(record, '')] + (self.finish('done') if self.surface else [])
+
+    def plan(self, steps: list[tuple[str, float]], now: float) -> None:
+        self.steps, self.due = steps, now + steps[0][1]
+
+    def blocked(self, hwnd: int | None) -> str:
+        if hwnd is None:
+            return 'background'
+        return '' if self.top() == self.surface else 'window'
+
+    def finish(self, reason: str) -> Out:
+        """Suelta el botón si está pulsado, olvida los clics pendientes y devuelve el cursor."""
+        released = self.mouse.button(False) if self.down else None
+        moved = self.mouse.move_cursor(*self.saved) if self.saved is not None else None
+        self.surface, self.saved, self.steps, self.down = '', None, [], False
+        return [({'event': 'list_click_end', 'reason': reason, 'released': released, 'restored': moved}, '')]
+
+    def poll(self, now: float) -> Out:
+        if not self.surface:
+            return []
+        hwnd = self.mouse.window()
+        reason = self.blocked(hwnd)
+        if reason:
+            return self.finish(reason)
+        if now >= self.expires:
+            return self.finish('timeout')
+        if not self.steps or now < self.due:
+            return []
+        step = self.steps.pop(0)[0]
+        if self.steps:
+            self.due = now + self.steps[0][1]
+        if step in ('open', 'choose'):
+            x, y = self.mouse.center(hwnd)
+            moved = self.mouse.move_cursor(x, y + (self.REACH if step == 'choose' else -self.REACH))
+            return [({'event': 'list_click_step', 'step': step, 'sent': moved}, '')]
+        self.down = step == 'down'
+        return [({'event': 'list_click_step', 'step': step, 'sent': self.mouse.button(self.down)}, '')]
+
+
 class StationProbe:
     """Estado de la sonda: lo que se dice, el puntero aparcado, el clic y su comprobación."""
 
-    def __init__(self, session: str, mouse) -> None:
+    def __init__(self, session: str, mouse, top=lambda: '') -> None:
         self.session = session
         self.mouse = mouse
-        self.tokens: set[str] = set()
+        self.list_click = ListClick(mouse, top)   # «top»: la ventana de encima, según la pila de la compañera
+        self.last = ('', '')                      # tipo y testigo del último mensaje atendido
         self.hover = ''               # diagnóstico: «id~HSIC» de la baronía elegida
         self.saved: tuple[int, int] | None = None   # cursor del jugador antes del modo
         self.click: dict[str, object] | None = None
@@ -178,13 +281,17 @@ class StationProbe:
         messages, rest = parse(self.pending + chunk, self.session)
         self.pending = rest[-65536:]
         for message in messages:
-            if message.token in self.tokens:
+            # El emisor solo repite el último mensaje de la consola. 0.27.2: el testigo vuelve a empezar al pasar por el menú
+            # principal, así que se compara con el anterior y no con todos los de la sesión.
+            if (message.kind, message.token) == self.last:
                 continue
-            self.tokens.add(message.token)
+            self.last = (message.kind, message.token)
             out += self.accept(message, now)
         return out
 
     def accept(self, m: StationMessage, now: float) -> Out:
+        if m.kind in ('aim', 'press', 'done'):
+            return self.list_click.accept(m.kind, m.fields, now)
         record: dict[str, object] = {'event': 'station_probe', 'kind': m.kind, 'token': len(m.token), 'fields': list(m.fields)}
         f = m.fields
         if m.kind == 'maa' and len(f) >= 4:
@@ -261,6 +368,9 @@ class StationProbe:
                  t('stationing_in', name))]
 
     def poll(self, now: float) -> Out:
+        return self.list_click.poll(now) + self.poll_station(now)
+
+    def poll_station(self, now: float) -> Out:
         c = self.click
         if not c or now < c['deadline']:
             return []

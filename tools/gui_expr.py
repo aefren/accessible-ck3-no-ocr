@@ -101,16 +101,34 @@ def truncated(value: str) -> str:
                  f"IntToString(Divide_int32(Abs_int32({thousandths}), '(int32)1000'))"])
 
 
+def truncated_decimal(value: str) -> str:
+    """Un decimal truncado hacia cero, como los formatos nativos |1 y |=1 y ValueBreakdown.GetValue, sin «-0,0».
+
+    0.27.1, captura de Mi señorío: la pantalla ponía 0.6 y 3.3 donde `decimal` decía 0.7 y 3.4. El mismo corte que el |0
+    de la batalla (`truncated`, 0.7.13).
+    """
+    thousandths = f"FixedPointToInt(Multiply_CFixedPoint({value}, '(CFixedPoint)1000'))"
+    tens = f"Divide_int32(Abs_int32({thousandths}), '(int32)100')"
+    return join([f"Select_CString(LessThan_int32({thousandths}, '(int32)-99'), '-', '')",
+                 f"IntToString(Divide_int32({tens}, '(int32)10'))", t('decimal'),
+                 f"IntToString(Modulo_int32({tens}, '(int32)10'))"])
+
+
 def balance(value: str) -> str:
-    """Balance mensual con signo y un decimal, como el formato nativo |=1 («+9,7»; «+9.7» en inglés, 0.9.2)."""
-    tens = tenths(value)
-    return join([f"Select_CString(LessThan_int32({tens}, '(int32)0'), '-', '+')",
-                 f"IntToString(Divide_int32(Abs_int32({tens}), '(int32)10'))", t('decimal'),
-                 f"IntToString(Modulo_int32(Abs_int32({tens}), '(int32)10'))"])
+    """Balance mensual con signo y un decimal truncado, como el formato nativo |=1 («+9,7»; «+9.7» en inglés, 0.9.2)."""
+    thousandths = f"FixedPointToInt(Multiply_CFixedPoint({value}, '(CFixedPoint)1000'))"
+    tens = f"Divide_int32(Abs_int32({thousandths}), '(int32)100')"
+    return join([f"Select_CString(LessThan_int32({thousandths}, '(int32)-99'), '-', '+')",
+                 f"IntToString(Divide_int32({tens}, '(int32)10'))", t('decimal'),
+                 f"IntToString(Modulo_int32({tens}, '(int32)10'))"])
 
 
 def decimal(value: str) -> str:
-    """Un decimal redondeado, como el formato nativo |1 («2,7»; «2.7» en inglés, 0.9.2), sin «-0,0»."""
+    """Un decimal redondeado («2,7»; «2.7» en inglés, 0.9.2), sin «-0,0».
+
+    El |1 nativo trunca: para imitarlo, `truncated_decimal` (0.27.1). Quedan aquí las cifras nativas con |1^ (Comercio), cuyo
+    redondeo no se conoce, y las que el juego muestra con otro número de decimales.
+    """
     hundredths = f"FixedPointToInt(Multiply_CFixedPoint({value}, '(CFixedPoint)100'))"
     tens = f"Divide_int32(Add_int32(Abs_int32({hundredths}), '(int32)5'), '(int32)10')"
     return join([f"Select_CString(LessThan_int32({hundredths}, '(int32)-4'), '-', '')",

@@ -1,6 +1,33 @@
 # Pruebas pendientes en partida
 
-Actualizada el 2 de enero de 2027, para 0.26.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.27.3. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Fácil: cifras con un decimal en otras ventanas (0.27.1)
+
+La sesión `9f770fe2` confirmó My Realm con una captura. Para las demás también hace falta una captura, con la ventana abierta y leída en pausa:
+
+1. **Ejército (F3)**: el mantenimiento mensual.
+2. **Asedio, incursión y cacería**, cuando salgan: el progreso diario y la probabilidad de éxito.
+
+## Fácil: cambiar el aspecto de un mensaje (0.27.3)
+
+La sesión `e4d625f1` confirmó Izquierda, Derecha y el extremo «Never». Queda:
+
+1. **En una búsqueda**: buscar «stress» y cambiar un resultado.
+2. **Guardar**: Derecha sobre «New Heir» y Ctrl+Intro. Al reabrir con M, el aspecto nuevo sigue. Devolverlo a «Toast» y aplicar.
+
+## Muy fácil: configuración de mensajes (0.27.0)
+
+Con la partida en pausa, pulsar M. No cambia nada hasta aplicar.
+
+La sesión `aca15dcf` confirmó la lectura al abrir, los grupos y los mensajes. Queda:
+
+1. **Plegar**: Intro sobre «Character (10)» lo pliega y lo vuelve a desplegar.
+2. **Pausa**: Intro sobre «New Heir» dice «Pause: yes»; otra vez, «Pause: no».
+3. **Búsqueda**: Inicio, Intro, escribir «stress», Intro. Dice «2 messages», y Abajo los recorre. Borrarla con Intro, Retroceso e Intro devuelve los grupos.
+4. **Escape con cambios**: marcar una pausa y pulsar Escape. Tiene que leerse la confirmación del juego; Escape vuelve a la ventana.
+5. **Restablecer**: Fin, Arriba e Intro sobre «Reset to Default». Después Escape: se lee la misma confirmación.
+6. **Aplicar**: marcar una pausa y pulsar Ctrl+Intro. Dice «Settings saved». Al reabrir con M, la pausa sigue marcada.
 
 ## Muy fácil: casillas de cada distrito (0.26.2)
 
@@ -10,9 +37,9 @@ La sesión `79f0457d` confirmó los edificios adicionales y las casillas libres.
 
 ## Muy fácil: desgloses sin cierre (0.26.1)
 
-Las sesiones `09bd106b` y `79f0457d` confirmaron «Control» en la vista de condado, también al cambiar de condado con él desplegado, y «Popular Opinion». Queda, sin que CK3 se cierre:
+Las sesiones `09bd106b` y `79f0457d` confirmaron «Control» en la vista de condado, también al cambiar de condado con él desplegado, y «Popular Opinion». La `79f0457d` confirmó además los tres desgloses de My Realm. Queda, sin que CK3 se cierre:
 
-1. **My Realm, Domain**: «Control», «Prosperity» y «Popular Opinion» de un condado.
+1. **Un desglose de las demás ventanas**: construcción, domicilio, diarquía, contrato, incursión, asedio y cacería, cuando salgan.
 
 ## Muy fácil: Situaciones, Leyendas y Pestes (0.26.0)
 
@@ -163,3 +190,4 @@ Todos de la sesión `f24674d8`, con 0.24.0. La causa sale de leer el código, si
 - Menú de pausa, 17:46:19 UTC de la sesión `aa76df20`: el primer Intro sobre Configuración no hizo nada; el segundo, 18 segundos después, la abrió. Una sola vez.
 - Deslizadores de sonido: «Sin cambio: límite del deslizador» sin estar en el límite al pulsar deprisa. Ya conocido ([configuracion-0.6.24.md](configuracion-0.6.24.md)).
 - «Ventana del juego sin lectura» falso al cerrar con Escape la vista de un título abierta desde Pistas (18:14:02 UTC, sesión `03e0f19d`). Conocido desde 0.7.1, con causa probable y arreglo propuesto en [escape-propuestas-0.7.1.md](escape-propuestas-0.7.1.md).
+- **Una tecla sin respuesta en My Realm (0.27.1)**, sesión `9f770fe2`, 17:14:58 UTC: Flecha arriba desde «Earldom of Leinster» no movió el cursor; 7 segundos después, la misma tecla sí. Una vez; el mismo paso funcionó las demás veces.

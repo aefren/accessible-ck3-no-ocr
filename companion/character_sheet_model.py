@@ -61,6 +61,9 @@ ICON = re.compile(r'[\x16@]([A-Za-z0-9_]+)(?::[A-Za-z0-9_:]*)?!')
 SILENT_ICONS = re.compile(r'(?:dynasty_prestige_icon|army_quality_icon|piety_level|prestige_level)_\d+\w*|aptitude'
                           r'|\w+_court_position_icon|court_physician_icon|hostage|child_icon|county_icon|cs_knight_icon'
                           r'|trade_category_\w+')
+# 0.27.0: categorías cuyas filas abren con un icono que solo repite o adorna su nombre («[estrés] Stress», «[alerta] Toast»,
+# «[visto] Feed»): ahí no se dice ningún icono.
+LABELLED_ICONS = frozenset({('messages_sheet', 'filters')})
 # Iconos sin significado conocido; se omiten (suelen acompañar a su etiqueta) y se registran.
 unknown_icons: set[str] = set()
 
@@ -245,6 +248,8 @@ def parse_sheet(payload: bytes, session: str, categories: dict[str, str], surfac
         raise ValueError(f'Fila {protocol} fuera del modelo.')
     if kind != 'row' and (ordinal, size) != (-1, 0):
         raise ValueError(f'Dato {protocol} con ordinal de fila.')
+    if (surface, category) in LABELLED_ICONS:
+        body = ICON.sub(' ', body)
     category_label, tab_label, body = (clean_sheet_text(v) for v in (category_label, tab_label, body))
     if not body.strip():
         body = voice_text.t('no_text')

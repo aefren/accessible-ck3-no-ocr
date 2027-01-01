@@ -31,12 +31,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import campaign_sheets
-from gui_expr import ONE, ZERO, decimal, has_items, minus, more, plus, size, whole
+import list_text
+from gui_expr import ONE, ZERO, has_items, minus, more, plus, size, truncated_decimal, whole
 from gui_source import apply_edits, parse
 from breakdown_parts import TEXT as BREAKDOWN_TEXT, Breakdowns
 import realm_laws
 import realm_subjects
 import realm_succession
+import trade_sheet
 from sheet_engine import (INDEX, PLAIN, Act, Category, Custom, Rows, Scalar, Sheet, Tab, num, resolver,
                           sheet_options, window_output)
 from shortcut_diagnostics import get, join, set_value
@@ -120,8 +122,8 @@ def holding_text() -> str:
         "Select_CString(HoldingItem.IsRealmCapital, ', capital', '')",
         # 0.9.0: CK3 1.21 añade el tamaño del asentamiento (MY_REALM_WINDOW_HOLDING_PROVINCE_SIZE) antes del oro.
         "'. Tamaño '", num(f'{HOLDING}.GetProvince.GetProvinceSizeLevel'),
-        "'. Oro '", decimal(f'{HOLDING}.GetIncome'),
-        f"Select_CString({HOLDING}.GetHolder.HasBarterGoods, Concatenate(', trueque ', {decimal(f'{HOLDING}.GetBarterGoodsIncome')}), '')",
+        "'. Oro '", truncated_decimal(f'{HOLDING}.GetIncome'),
+        f"Select_CString({HOLDING}.GetHolder.HasBarterGoods, Concatenate(', trueque ', {truncated_decimal(f'{HOLDING}.GetBarterGoodsIncome')}), '')",
         "', levas '", num(f'{HOLDING}.GetMaxLevySize'),
         f"Select_CString({HOLDING}.IsHoldingConstructionInProgress, Concatenate('. ', HoldingItem.GetStatusText), '')",
         f"Select_CString({HOLDING}.CanConstructAnyDistrict(GetPlayer), '. Se puede construir edificio', '')"])
@@ -138,7 +140,25 @@ COUNTY = 'CountyGroup.GetCapitalProvince.GetCounty'
 COUNTY_TITLE = 'CountyGroup.GetCounty'
 MARKET = 'TradeMarketGroup.GetTradeMarket'
 # button_trade_market_group_header y MY_REALM_WINDOW_MARKET_COUNTIES («Condados con mercado», con su flecha de plegar).
-DUCHY_TEXT = join(["'Mercado '", f'{MARKET}.GetNameNoTooltip', "'. Condados con mercado: '", num(size(COUNTIES)),
+# 0.27.1: la cabecera lleva además el icono de tus peajes (solo si el mercado es tuyo) y «Unmet Needs:» con un icono por
+# bien o categoría, los de Comercio (F5). Se dicen sus nombres, acumulados con list_text para el mercado enfocado; la
+# ventana dibuja cinco y «+», cuyo tooltip los lista todos: aquí se dicen todos. Sin necesidades, el juego no pone nada.
+NEEDS = f'{MARKET}.GetRealmNeeds'
+NEED = trade_sheet.NEED
+NEEDS_READER = 'aac_mr_mn'
+NEEDS_FOCUS = f'{NEEDS_READER}_focus'
+NEED_COLUMNS = (list_text.Column('names', "''"),)
+NEED_KINDS = (list_text.Kind(f'Not({NEED}.IsCategory)', f'{NEED}.GetTradeGoodType', ('TradeGoodType.GetName',)),
+              list_text.Kind(f'{NEED}.IsCategory', f'{NEED}.GetCategory', ('TradeGoodCategory.GetName',)))
+NEEDS_OWNER = join([get('aac_generation'), "'/'", f'{MARKET}.GetNameNoTooltip', "'/'", num(size(NEEDS))])
+NEED_NAMES = list_text.value(NEEDS_READER, NEEDS_OWNER, 'names', num(size(NEEDS)), num(size(NEEDS)))
+# La fila espera a que el lector termine; sin necesidades no hay nada que leer.
+NEEDS_KNOWN = f'Or(Not({has_items(NEEDS)}), {list_text.settled(NEEDS_READER, NEEDS_OWNER)})'
+DUCHY_TEXT = join(["'Mercado '", f'{MARKET}.GetNameNoTooltip',
+                   f"Select_CString({MARKET}.GetOwner.IsLocalPlayer, "
+                   f"Concatenate('. Peaje: ', {MARKET}.GetTollLevelForCharacter(GetPlayer).GetName), '')",
+                   f"Select_CString({has_items(NEEDS)}, Concatenate('. Necesidades sin cubrir: ', {NEED_NAMES}), '')",
+                   "'. Condados con mercado: '", num(size(COUNTIES)),
                    f"Select_CString({MARKET_EXPANDED}, ', desplegados. Intro: plegar', ', plegados. Intro: desplegar')"])
 DUCHY_DETAIL = join(["'Mercado '", f'{MARKET}.GetNameNoTooltip', "', en '", f'{MARKET}.GetLocationTitle.GetNameNoTooltip'])
 # Intro pliega o despliega, como la flecha nativa (TradeMarketGroup.ToggleExpanded); la fila se relee con el nuevo estado.
@@ -167,7 +187,7 @@ ROW_DETAIL = {
     'op': join(["'Opinión popular: '", f'GetPopularOpinionLevelNameNoTooltip({COUNTY}.GetOpinionLevel)', "' ('",
                 num(f'{COUNTY}.GetCurrentOpinion'), "'). Base: '",
                 f'GetPopularOpinionLevelNameNoTooltip({COUNTY}.GetBaseOpinionLevel)', "' ('", num(f'{COUNTY}.GetBaseOpinion'),
-                "'). Cambio mensual: '", decimal(f'{COUNTY}.GetMonthlyOpinionChange')])}
+                "'). Cambio mensual: '", truncated_decimal(f'{COUNTY}.GetMonthlyOpinionChange')])}
 # Al plegar o desplegar con Intro solo se anuncia el nuevo estado (petición del jugador).
 TOGGLED = "GetVariableSystem.HasValue('aac_mr_toggled', 'yes')"
 VACANT_SUMMARY = (f"Select_CString({TOGGLED}, Select_CString({EXPANDED}, 'Desplegadas', 'Plegadas'), "
@@ -235,7 +255,11 @@ class DomainTree(Custom):
             s.button(f'{s.p}tree_duchy_down', '_down', nav(focused),
                      [(s.v('d'), f'IntToString({INDEX})'), (s.v('c'), "'0'"), (s.v('cursor'), down), *quiet]) +
             s.act_buttons(f'{s.p}tree_duchy_open', focused, (OPEN_DUCHY,)) +
-            s.publisher(session, f'{s.p}tree_duchy_publish', focused, 'row', DUCHY_TEXT, DUCHY_DETAIL,
+            f'''widget = {{ name = {s.p}tree_duchy_needs size = {{ 1 1 }} alwaystransparent = yes
+                visible = "[And({focused}, {has_items(NEEDS)})]"
+                {list_text.focused_reader(NEEDS_READER, NEEDS_FOCUS, NEEDS, NEEDS_OWNER, live, focused, NEED_COLUMNS, NEED_KINDS)}
+            }}''' +
+            s.publisher(session, f'{s.p}tree_duchy_publish', f'And({focused}, {NEEDS_KNOWN})', 'row', DUCHY_TEXT, DUCHY_DETAIL,
                         INDEX, size(DUCHIES)) +
             mark(f'{s.p}tree_duchy_last', f"Concatenate({duchy}, '/last')", [
                 (s.v('d'), f'IntToString({INDEX})'),
@@ -411,7 +435,7 @@ DOMAIN = Category('domain', "Localize('MY_REALM_WINDOW_HEADER')", (
 # («0.0»); además el jugador tenía que sumar. Se lee el total y después cada
 # origen distinto de cero, con el formato propio (coma; levas enteras).
 def amount(value: str, integer: bool) -> str:
-    return whole(value) if integer else decimal(value)
+    return whole(value) if integer else truncated_decimal(value)
 
 
 def cells(resource: str, getters: tuple[str, str, str], integer: bool = False) -> str:
@@ -524,6 +548,7 @@ SHEET = RealmSheet(
     **sheet_options(SPEC), root=P, root_widget='aac_realm_sheet', identity=f'UIntToString({P}.GetID)',
     categories=CATEGORIES, tabs=TABS, fixed_count=1, notices=NOTICES)
 VARIABLES = SHEET.variables() + ('aac_mr_d', 'aac_mr_c', 'aac_mr_from', 'aac_mr_toggled', 'aac_mr_bd') + (
+    list_text.names(NEEDS_READER, NEED_COLUMNS) + (NEEDS_FOCUS,) +
     FLAGS.variables + realm_laws.VARIABLES + realm_succession.VARIABLES + realm_subjects.VARIABLES)
 
 
@@ -544,7 +569,8 @@ def adapt_window(source: str, session: str) -> str:
     for marker in ("MyRealmWindow.SetActiveTab( 'bookmark_domain' )", "visible = \"[Or(GetVariableSystem.HasValue( 'bookmark', 'domain' ), Not(GetVariableSystem.Exists( 'bookmark' )))]\"",
                    f'datamodel = "[{DUCHIES}]"', f'datamodel = "[{COUNTIES}]"', f'datamodel = "[{HOLDINGS}]"',
                    f'datamodel = "[{VACANT}]"', 'onclick = "[HoldingItem.OnClick]"', 'onclick = "[CountyGroup.ToggleExpanded]"',
-                   'datacontext = "[MyRealmWindow.GetVassalsIncome]"'):
+                   'datacontext = "[MyRealmWindow.GetVassalsIncome]"', 'button_trade_market_group_header = {',
+                   'datacontext = "[TradeMarketGroup.GetTradeMarket]"'):
         if marker not in source:
             raise ValueError(f'Estructura nativa de Mi señorío no reconocida: {marker}')
     SHEET.check_shortcuts(tree)
@@ -559,6 +585,7 @@ def adapt_hud(source: str, session: str) -> str:
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:
     """Generación de la hoja para build_mod: HUD y ventana adaptada y auditada."""
+    trade_sheet.check_needs((game / trade_sheet.NEEDS_SOURCE).read_text(encoding='utf-8-sig'))  # cabecera del mercado
     return adapt_hud(hud, session), window_output(SHEET, game, SOURCE, adapt_window, session, bindings)
 
 

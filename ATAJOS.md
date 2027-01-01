@@ -109,7 +109,7 @@ Funcionan en la campaña, cuando ninguna ventana del mod tiene el foco; las del 
 **Paneles y listas**
 
 - **Tab (juego)**: Pistas y alertas.
-- **M (juego)** abre Mensajes. La pestaña Configuración sigue sin lectura. Pulsa **Ctrl+2** para leer el registro.
+- **M (juego)** abre Mensajes: **Ctrl+1**, su configuración; **Ctrl+2**, el registro. [Ver las teclas](#lecciones-del-tutorial-y-mensajes).
 - **Ctrl+Mayús+Q**: barra lateral (la muestra si estaba oculta).
 - **Ctrl+Mayús+W**: lista de tus guerras.
 - **Alt+W (juego)**: Ver guerra.
@@ -484,7 +484,13 @@ Son tres pestañas de la misma ventana: Ctrl+1 Situaciones, Ctrl+2 Leyendas y Ct
 - Se conserva la instrucción original de CK3, incluso cuando pide hacer clic o pasar el cursor. La fila **Con el mod** explica cómo usar el teclado o indica qué acciones siguen requiriendo ratón. Si Siguiente está deshabilitado, Intro repite la instrucción y la pista cuando la hay.
 - En los pasos que piden abrir una ayuda dentro de otra, pulsa **Intro en Continuar sin ratón** para avanzar al mismo paso que con el ratón.
 - Escape devuelve el foco a la partida sin cerrar la lección. Cuando el tutorial muestre tu retrato, F1 abre tu ficha aunque las pestañas principales estén ocultas. **Ctrl+Mayús+T** vuelve a la lección.
-- **M (juego)** abre Mensajes. Pulsa **Ctrl+2** para leer los últimos 75 avisos y Mayús+V para consultar cada tooltip. La pestaña de configuración sigue sin lectura.
+- **M (juego)** abre Mensajes en su configuración. Pulsa **Ctrl+2** para leer los últimos 75 avisos y **Ctrl+1** para volver. Mayús+V lee cada tooltip.
+- **Configuración de mensajes**: cada mensaje dice su nombre, su aspecto (registro, aviso, ventana o nunca) y si pausa el juego.
+  - **Intro** sobre un mensaje marca o quita la pausa; sobre un grupo, lo pliega o despliega.
+  - **Ctrl+Arriba** y **Ctrl+Abajo** van de grupo en grupo.
+  - **Intro** en la búsqueda, la primera fila, permite escribir; Intro o Escape terminan.
+  - **Ctrl+Intro** aplica los cambios y cierra, desde cualquier fila. Con **Escape** el juego pregunta antes de descartarlos.
+  - **Izquierda** y **Derecha** sobre un mensaje cambian su aspecto. El valor nuevo se dice uno o dos segundos después.
 
 ## Menú de pausa (Escape)
 

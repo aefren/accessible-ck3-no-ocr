@@ -21,7 +21,7 @@ from pathlib import Path
 import campaign_sheets
 import main_tab_sheet
 from breakdown_parts import Breakdowns, TEXT as BREAKDOWN_TEXT
-from gui_expr import ONE, PLAIN, INDEX, YES, any_of, balance, has_items, more, num, plus, tick, whole, decimal
+from gui_expr import ONE, PLAIN, INDEX, YES, any_of, balance, has_items, more, num, plus, tick, truncated_decimal, whole
 from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, Variant, sheet_options
 from shortcut_diagnostics import get, join, set_value
 from gui_text import t
@@ -172,7 +172,7 @@ SUMMARY = (
                  whole(f'{P}.GetRaid.GetProvince.GetLoot')])),
     Scalar('occupied', join(["'Ocupado por '", f'{C}.GetCountyOccupant.GetUINameNoTooltip']), f'{C}.IsFullyOccupied',
            OCCUPIED_DETAIL),
-    Scalar('fertility', join(["'Fertilidad: '", decimal(f'{C}.GetCountyFertility'), hint('fertility')]), FERTILE,
+    Scalar('fertility', join(["'Fertilidad: '", truncated_decimal(f'{C}.GetCountyFertility'), hint('fertility')]), FERTILE,
            join(["'Equilibrio de fertilidad: '", f'{C}.CalcProjectedFertilityEquilibrium']), action=expander('fertility')),
     breakdown_rows('fertility', FERTILITY_CHANGE, FERTILE),
     Scalar('herd', join(["'Rebaño mensual: '", balance(f'{C}.GetHerdFromCounty')]), FERTILE,

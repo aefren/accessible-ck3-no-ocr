@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.26.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
+Mod version: **0.27.3 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -15,7 +15,7 @@ It has two parts:
 - **The mod**: adapts the game's windows so they can be browsed with the keyboard. It reads the game's real texts, tooltips and buttons, and presses the same buttons a mouse click would. It does not simplify the game or decide for you: requirements, costs, confirmations and chances are kept.
 - **The companion program**: runs alongside the game and sends to your screen reader what the mod tells it.
 
-It uses no OCR, no image recognition, no artificial intelligence during play and no internet connection. It does not use the mouse either, with a single exception explained below.
+It uses no OCR, no image recognition, no artificial intelligence during play and no internet connection. It does not use the mouse either, with two exceptions explained below.
 
 More than 70 in-game windows and panels have their own reading, plus the main menu, New Game and the pause menu. The project started on 23 September 2026.
 
@@ -30,7 +30,7 @@ More than 70 in-game windows and panels have their own reading, plus the main me
   The player has tested the main menu, New Game, the China tutorial, Dynastic Cycle events, F1 and the county view in English, among other features. Most testing was in Spanish.
 - **Ironman, achievements and other mods**: not checked, and nothing is promised. The mod replaces many game windows, so it is likely to clash with other interface mods.
 - **Memory**: in the developer's measurements, CK3 uses about 9 GB in a campaign with the mod, against about 8 GB without it.
-- **The mouse exception**: the game only lets you station men-at-arms with a click on the map. In that case, when you ask for it with the keyboard, the companion makes that click at the point the game itself sets, checks the result and tells you, including if it fails. Then it puts the pointer back.
+- **The two mouse exceptions**: the game only lets you station men-at-arms with a click on the map, and change the appearance of a message with a click on its list. In those cases, when you ask for it with the keyboard, the companion makes that click on what you chose, checks the result and tells you, including if it fails. Then it puts the pointer back.
 - **It is experimental**: there may be bugs and the occasional game crash. Further down you will find which logs help to track them down.
 
 ## Install, play and uninstall
@@ -100,6 +100,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip" and "New alert" are announced. The "New diplomatic notice" announcement is **unconfirmed**.
 - **Unconfirmed** (new in 1.13.2): ten alerts that were read as a technical key, such as "action_being_raided_label", now say their name: being raided, nominate a successor, nomadic authority, house ambition, republic tier, company purpose and size, escaping to another realm, and the two great project attacks, which read the game's tooltip. The Ulster log shows the corrected raid alert. Confirmation of all ten with a screen reader is pending.
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
+- **Partly tested** (0.27.0 to 0.27.3): Message Settings (M). Reading the groups and each message, with its appearance and its pause, works in a game. So does changing the appearance with Left and Right, since 0.27.3. Searching, toggling the pause, resetting and applying have not been tested yet.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
 - **Partly tested.** The mod reads lessons and tips. In CK3 1.21.2, 282 of 538 steps have an extra keyboard hint or a note about a limitation. “Continue without the mouse” is available in the three nested tooltip steps. The player confirmed that the China tutorial worked with a screen reader. Full walkthroughs of all three tutorials remain unverified. [Tutorial controls](KEYS.md#starting-the-tutorial).
@@ -135,7 +136,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 ### Your realm (F2) and territory
 
-- **Tested** in 1.20: the summary, domain and income of My Realm. In 1.21 development became prosperity and the domain is grouped by markets; this is also **tested**, except for the expanded income breakdowns.
+- **Tested** in 1.20: the summary, domain and income of My Realm. In 1.21 development became prosperity and the domain is grouped by markets; this is also **tested**, including the prosperity, control and popular opinion breakdowns, except for the expanded income breakdowns. **Tested** (0.27.1): each market says your toll, if it is yours, and the goods it is missing.
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
@@ -239,7 +240,8 @@ These are the main limitations of this version.
 10. **Activities**: choosing multiple destinations and the planner's travel panel. The list of locations has the ones the game marks on the map; the others can only be chosen with the mouse.
 11. **Army**: phase changes and the end of a battle are not announced on their own; you have to browse the window.
 12. **Others**: the ruler designer, portrait customisation, multiplayer, rule categories and presets, Start and Game Rules from the Character of the Week, and theocratic titles, holy orders and mercenary companies in the title view.
-13. **Unread tabs and windows** include Message Settings (M, though Ctrl+2 reads the log), provincial armies (F3), Puppets (F7) and Trade Experience (F5).
+13. **Messages (M)**: writing yourself a custom message (N) has no reading.
+14. **Unread tabs and windows** include provincial armies (F3), Puppets (F7) and Trade Experience (F5).
 
 ## Known bugs
 
@@ -252,6 +254,7 @@ Bugs recorded in the development log that are still not fixed:
 - **Construction**: "Queued construction" may be announced even though the construction was not queued. The first time construction is opened a reading is sometimes missing, and the first pass over the possible districts may not say "you cannot afford it".
 - **Arranging a marriage**: the faith and possible alliance row takes about 3 seconds to be read (the delay comes from the game).
 - **Settings**: if you hold Left or Right on a slider it sounds many times, but the value only moves one step every few seconds. Press once per step.
+- **Figures**: since 0.27.1, those with one decimal are cut as on the screen. Confirmed in My Realm; not compared yet in the other windows. In Trade and in some whole numbers there may still be a tiny difference.
 - **Breakdowns**: expanding one reads its main rows, but not the rows inside each of them. Reading those could close the game, so they were removed in 0.26.1.
 - **Game translation**: in the opinion breakdown, the house relation is heard without its level. It is a bug in CK3's Spanish translation, also visible on screen.
 

@@ -81,6 +81,7 @@
  "tools/main_tab_sheet.py": 1,
  "tools/marriage_sheet.py": 5,
  "tools/memories_sheet.py": 2,
+ "tools/messages_sheet.py": 5,
  "tools/military_sheet.py": 8,
  "tools/neighbors_sheet.py": 7,
  "tools/new_game.py": 1,

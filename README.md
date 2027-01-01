@@ -46,6 +46,22 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.27.3 experimental · Corrección del cambio de aspecto de los mensajes
+
+En la 0.27.2, Izquierda y Derecha no cambiaban ningún mensaje: el juego apartaba la lista del puntero y el segundo clic la cerraba. Ahora la lista se abre debajo de su control, como la del juego, y el acompañante hace un clic en cada sitio. Confirmado en partida. Detalle en [docs/aspecto-de-los-mensajes-0.27.3.md](docs/aspecto-de-los-mensajes-0.27.3.md).
+
+## 0.27.2 experimental · Cambiar el aspecto de un mensaje
+
+En la configuración de Mensajes (M), Izquierda y Derecha cambian cómo avisa el juego de cada mensaje (registro, aviso, ventana o nunca) y el mod dice el valor nuevo. El juego solo lo acepta con un clic, así que lo hace el acompañante, autorizado por el jugador: comprueba antes que el puntero está sobre la opción y lo devuelve a su sitio. Detalle en [docs/aspecto-de-los-mensajes-0.27.2.md](docs/aspecto-de-los-mensajes-0.27.2.md).
+
+## 0.27.1 experimental · Cifras como en pantalla y cabecera de los mercados
+
+Las cifras con un decimal ya no salen una décima más altas que en la pantalla: el juego corta los decimales y el mod los redondeaba. En Mi señorío, cada mercado dice además tu nivel de peaje, si es tuyo, y qué bienes le faltan. Detalle en [docs/cifras-y-mercados-0.27.1.md](docs/cifras-y-mercados-0.27.1.md).
+
+## 0.27.0 experimental · Configuración de mensajes
+
+La pestaña Configuración de Mensajes (M) ya se lee, en el orden de la pantalla: la búsqueda, los grupos plegables y cada mensaje con su aspecto y su casilla de pausa. Intro marca la pausa y Ctrl+Intro aplica los cambios. Cambiar el aspecto (registro, aviso, ventana o nunca) llegó en la 0.27.2 y se corrigió en la 0.27.3. Detalle en [docs/configuracion-de-mensajes-0.27.0.md](docs/configuracion-de-mensajes-0.27.0.md).
+
 ## 0.26.2 experimental · Edificios y casillas libres de cada distrito
 
 En la vista de condado, la lista de distritos dice cuántos edificios adicionales tiene cada uno y cuántas casillas libres le quedan, como los cuadritos que la pantalla dibuja debajo. Ya no hace falta entrar en cada distrito para saberlo. Detalle en [docs/casillas-de-distrito-0.26.2.md](docs/casillas-de-distrito-0.26.2.md).

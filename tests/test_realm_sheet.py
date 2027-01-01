@@ -11,6 +11,7 @@ import realm_sheet as rs
 from sheet_engine import Category, Scalar, Sheet, Tab
 from character_sheet_model import CharacterSheetMessage
 from event_accessibility import OUTBOXES, campaign_emitter, frontend
+from gui_expr import balance, truncated_decimal
 from gui_source import parse
 from protocol import Decoder
 from test_gui_diagnostics import GuiEvaluator
@@ -19,7 +20,7 @@ from test_courtier_item import courtier, skill
 
 SESSION = 'realm-test'
 CATEGORIES = rs.contract()['categories']
-CONTEXTS = {'MyRealmWindow.GetTradeMarketDomainItems': 'TradeMarketGroup', 'TradeMarketGroup.GetCounties': 'CountyGroup',
+CONTEXTS = {'MyRealmWindow.GetTradeMarketDomainItems': 'TradeMarketGroup', 'TradeMarketGroup.GetTradeMarket.GetRealmNeeds': 'TradeMarketRealmNeed', 'TradeMarketGroup.GetCounties': 'CountyGroup',
             'CountyGroup.GetHoldings': 'HoldingItem', 'CountyGroup.GetEmptyHoldings': 'HoldingItem',
             'MyRealmWindow.GetRealmLaws': 'GuiLawGroup', 'GuiLawGroup.GetLaws': 'GuiLaw',
             'MyRealmWindow.GetTitlesCanVote': 'TitleItem', 'MyRealmWindow.GetLineOfSuccession': 'LineOfSuccessionItem',
@@ -30,7 +31,8 @@ CONTEXTS = {'MyRealmWindow.GetTradeMarketDomainItems': 'TradeMarketGroup', 'Trad
             'MyRealmWindow.GetPowerfulVassals.GetList': 'CharacterListItem', 'MyRealmWindow.GetTributaries.GetList': 'CharacterListItem',
             'MyRealmWindow.GetRegularVassals.GetList': 'CharacterListItem', "GetNullCharacterDataModel('(int32)2')": 'Character'}
 # datacontext de los datos fijos (contrato con el señor y con el soberano) y de las leyes.
-DATACONTEXTS = {'MyRealmWindow.GetCharacter.GetLiege': 'Character', 'MyRealmWindow.GetCharacter.GetSuzerain': 'Character',
+DATACONTEXTS = {'TradeMarketRealmNeed.GetTradeGoodType': 'TradeGoodType', 'TradeMarketRealmNeed.GetCategory': 'TradeGoodCategory',
+                'MyRealmWindow.GetCharacter.GetLiege': 'Character', 'MyRealmWindow.GetCharacter.GetSuzerain': 'Character',
                 'GuiLawGroup.GetLawGroup': 'LawGroup', 'GuiLaw.GetLaw': 'Law', 'TitleItem.GetTitle': 'Title',
                 'MyRealmWindow.GetKurultaiSuccession': 'KurultaiSuccession', 'MyRealmWindow.GetCharacter.GetPlayerHeir': 'Character',
                 'TitleSuccessionItem.GetHeir': 'Character', 'LineOfSuccessionItem.GetCharacter': 'Character',
@@ -109,7 +111,9 @@ def holding(clicks, name, kind='Castillo', income=2.7, levies=399, capital=False
 class Market(Obj):
     """0.9.0 (CK3 1.21): el dominio se agrupa por mercados (TradeMarketGroup), desplegados al abrir."""
     def __init__(self, name, counties, location, expanded=True):
-        super().__init__(GetTradeMarket=Obj(GetNameNoTooltip=name, GetLocationTitle=Obj(GetNameNoTooltip=location)),
+        super().__init__(GetTradeMarket=Obj(GetNameNoTooltip=name, GetLocationTitle=Obj(GetNameNoTooltip=location),
+                                            GetOwner=Obj(IsLocalPlayer=False), GetRealmNeeds=[],
+                                            GetTollLevelForCharacter=lambda who: Obj(GetName='Peaje normal')),
                          GetCounties=counties, IsExpanded=expanded)
 
     @property
@@ -725,7 +729,7 @@ class RealmSheetTests(unittest.TestCase):
         self.speak('zoom_in')
         for _ in range(2):
             self.speak('_down')
-        self.assertEqual(self.speak('_down'), 'Al señor feudal, Sveinn: oro 1,3, levas 300. Intro: desplegar el desglose.')
+        self.assertEqual(self.speak('_down'), 'Al señor feudal, Sveinn: oro 1,2, levas 300. Intro: desplegar el desglose.')
         self.assertEqual(self.speak('_down'), 'Modificar tu contrato administrativo. Intro: abrir.')
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True),
                          'Tooltip de admin_vassal_modify_vassal_contract_interaction')
@@ -1221,6 +1225,53 @@ class RealmSheetTests(unittest.TestCase):
             Sheet(prefix='x_', root='R', focus='f', window='w', protocol='P', outbox='o', root_widget='r', identity="''",
                   opened='yes', categories=(Category('a', "'A'", (Scalar('s', "''"),)),),
                   tabs=(Tab('t', 'yes', "'T'"),), fixed_count=1, notices=())
+
+    # --- 0.27.1: cifras cortadas como en la pantalla y cabecera completa del mercado ---
+    def test_tenths_are_cut_like_the_screen(self):
+        cases = {0.66: ('0,6', '+0,6'), 3.36: ('3,3', '+3,3'), 2.7: ('2,7', '+2,7'), 0.65: ('0,6', '+0,6'), 9.99: ('9,9', '+9,9'),
+                 -0.66: ('-0,6', '-0,6'), -0.04: ('0,0', '+0,0'), -0.1: ('-0,1', '-0,1'), 0: ('0,0', '+0,0'), 12: ('12,0', '+12,0')}
+        for amount, (plain, signed) in cases.items():
+            self.e.environment['Amount'] = amount
+            self.assertEqual(self.evaluate(f"[{truncated_decimal('Amount')}]"), plain, amount)
+            self.assertEqual(self.evaluate(f"[{balance('Amount')}]"), signed, amount)
+
+    def read_market_needs(self):
+        """Un pase del lector de necesidades del mercado enfocado. Devuelve si su marca se disparó."""
+        marked = False
+        for stage in ('_mark', '_reset', '_row', '_complete'):
+            for block, context in self.live():
+                for state in block.children:
+                    if state.kind == 'state' and state.get('name') == rs.NEEDS_READER + stage \
+                            and self.evaluate(state.get('trigger_when'), **context):
+                        marked = marked or stage == '_mark'
+                        self.execute(state, **context)
+        return marked
+
+    def test_market_header_reads_toll_and_unmet_needs(self):
+        good = lambda name: Obj(IsCategory=False, GetTradeGoodType=Obj(GetName=name))      # GetCategory sería un error
+        category = lambda name: Obj(IsCategory=True, GetCategory=Obj(GetName=name))
+        first, second = (d.GetTradeMarket for d in self.duchies)
+        first.GetOwner.IsLocalPlayer = True
+        first.GetRealmNeeds = [good('Sal'), category('Comodidades'), good('Hierro')]
+        second.GetRealmNeeds = [category('Telas')]
+        text = ('Mercado Trøndelag. Peaje: Peaje normal. Necesidades sin cubrir: Sal, Comodidades, Hierro. '
+                'Condados con mercado: 2, {}.')
+        self.claim()
+        self.publish()
+        self.assertIsNone(self.speak('zoom_in'))     # la fila espera al lector
+        self.assertTrue(self.read_market_needs())
+        self.assertEqual(self.speak(), 'Dominio. ' + text.format('desplegados. Intro: plegar') + ' 1 de 2.')
+        self.assertFalse(self.read_market_needs())   # ya marcada: la condición pasa a falso
+        # Plegar no vuelve a leer la lista; la fila se repite con el estado nuevo.
+        self.assertEqual(self.speak('confirm'), text.format('plegados. Intro: desplegar'))
+        # Otro mercado, sin peaje propio; al volver, el lector vuelve a leer el primero.
+        self.assertIsNone(self.speak('_down'))
+        self.assertTrue(self.read_market_needs())
+        self.assertEqual(self.speak(), 'Mercado Bjǫrgvin. Necesidades sin cubrir: Telas. Condados con mercado: 1, desplegados. '
+                                       'Intro: plegar.')
+        self.assertIsNone(self.speak('_up'))
+        self.assertTrue(self.read_market_needs())
+        self.assertEqual(self.speak(), text.format('plegados. Intro: desplegar'))
 
 
 if __name__ == '__main__':

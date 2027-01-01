@@ -31,8 +31,10 @@ from station_model import Mouse, StationProbe
 import voice_text
 
 
-# Hojas con un campo de texto del juego: guardar, buscadores (V, 0.20.0), el nombre de un galardón (0.19.0) y el de un título (0.21.0).
-TYPING_WINDOWS = ('pause_save_sheet', *TypedSearch.SURFACES, 'create_accolade_sheet', 'accolade_sheet', 'title_customization_sheet')
+# Hojas con un campo de texto del juego: guardar, buscadores (V, 0.20.0), el nombre de un galardón (0.19.0), el de un título (0.21.0)
+# y la búsqueda de Configuración de mensajes (M, 0.27.0).
+TYPING_WINDOWS = ('pause_save_sheet', *TypedSearch.SURFACES, 'create_accolade_sheet', 'accolade_sheet', 'title_customization_sheet',
+                  'messages_sheet')
 
 
 def is_typing(item: Item) -> bool:
@@ -306,7 +308,9 @@ def run(log: Path, manifest_file: Path, pid: int, diagnostic: bool, audit: Path)
     notifications: dict[str, NotificationMessage] = {}
     sheet_watch = SheetOpenWatch()
     # 0.4.4: sonda de acantonamiento (AACSP1): voz del estado y clic de mapa verificado.
-    station = StationProbe(manifest['session'], Mouse(pid)) if manifest.get('station_probe', {}).get('enabled') else None
+    # 0.27.2: y el clic del aspecto de un mensaje, que exige que su ventana siga encima de la pila.
+    station = (StationProbe(manifest['session'], Mouse(pid), lambda: stack.path[-1] if stack.path else '')
+               if manifest.get('station_probe', {}).get('enabled') else None)
     dialog_surfaces = {surface for surface, entry in manifest.get('sheets', {}).items() if entry.get('layer') == 'dialog'}
     reported_icons: set[str] = set()
     reported_markup: set[str] = set()

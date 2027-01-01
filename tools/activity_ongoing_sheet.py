@@ -24,7 +24,7 @@ from pathlib import Path
 import breakdown_parts
 import campaign_sheets
 import main_tab_sheet
-from gui_expr import any_of, decimal, num, signed, tick
+from gui_expr import any_of, num, signed, tick, truncated_decimal
 from sheet_engine import Act, Category, NestedRows, Rows, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import join, set_value
 
@@ -110,7 +110,7 @@ CATEGORIES = (
                f'And({COMPLETE}, And({PARTICIPANT}, IsDataModelEmpty( {ACHIEVED} )))', 'ActivityIntent.GetDescription', context=INTENT, lazy=True),
         # --- cacería ---
         Scalar('hunt', f"Select_CString({NERGE}, 'Gran cacería nómada: su progreso especial no tiene lectura todavía', "
-                       + join(["'Probabilidad de éxito: '", decimal(f"{A}.MakeScope.Var( 'hunt_success_chance' ).GetValue"), "' %'", BD.hint('hunt')]) + ')',
+                       + join(["'Probabilidad de éxito: '", truncated_decimal(f"{A}.MakeScope.Var( 'hunt_success_chance' ).GetValue"), "' %'", BD.hint('hunt')]) + ')',
                HUNT, lazy=True, action=BD.act('hunt')),
         HuntBreakdown(),
         # --- intención, fases y marcha ---

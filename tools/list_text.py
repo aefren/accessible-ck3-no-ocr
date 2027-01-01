@@ -73,6 +73,21 @@ class Kind:
     texts: tuple[str, ...]
 
 
+def focused_reader(prefix: str, focus: str, model: str, owner: str, live: str, focused: str, columns: tuple[Column, ...],
+                   kinds: tuple[Kind, ...] = ()) -> str:
+    """El lector de una lista que cuelga de la fila enfocada de otra lista.
+
+    `focused` usa el índice de la fila, que dentro de cada elemento es el del elemento: una marca copia la identidad de la
+    fila enfocada (`owner`) en la variable `focus` y el lector se abre con ella. La condición incluye «aún no marcada»:
+    trigger_when solo se dispara en un cambio a cierto y «fila enfocada» es siempre cierto mientras su contenedor se ve
+    (sesión 11e8fbdf, docs/comercio-0.10.3.md).
+    """
+    pending = f"And({focused}, Not(EqualTo_string({get(focus)}, {owner})))"
+    mark = set_value(focus, f"Select_CString({pending}, {owner}, {get(focus)})")
+    return (f'state = {{ name = {prefix}_mark trigger_on_create = yes trigger_when = "[{pending}]" duration = 0.01 {mark} }}' + chr(10) +
+            reader(prefix, model, owner, f"And({live}, EqualTo_string({get(focus)}, {owner}))", columns, kinds=kinds))
+
+
 def reader(prefix: str, model: str, owner: str, gate: str, columns: tuple[Column, ...], include: str = YES,
            item_context: str | None = None, kinds: tuple[Kind, ...] = ()) -> str:
     """Widgets del lector: reinicio, un productor por elemento, cierre y reloj de tiempo máximo.

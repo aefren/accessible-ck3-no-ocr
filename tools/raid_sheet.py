@@ -26,7 +26,7 @@ from pathlib import Path
 import campaign_sheets
 from breakdown_parts import Breakdowns
 import main_tab_sheet
-from gui_expr import decimal, num, whole
+from gui_expr import num, truncated_decimal, whole
 from sheet_engine import Act, Category, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import join
 
@@ -55,7 +55,7 @@ TITLE = join([NAME, "Select_CString(Raid.IsBlocked, Concatenate('. ', Localize('
 ETA = join(["'Final estimado: '", 'Raid.GetEta.GetString'])
 # RAID_PROGRESS_TOOLTIP: «Raid Progress: X/Y» y el desglose nativo.
 PROGRESS = join(["'Progreso: '", whole('Raid.GetProgress'), "' de '", whole('Raid.GetProgressNeeded'),
-                 "'. Progreso diario: '", decimal("Multiply_CFixedPoint(Raid.GetDailyProgressPercent, '(CFixedPoint)100')"),
+                 "'. Progreso diario: '", truncated_decimal("Multiply_CFixedPoint(Raid.GetDailyProgressPercent, '(CFixedPoint)100')"),
                  "'%'"])
 # RAID_TROOPS_TOOLTIP: soldados del ejército incursor y de la guarnición.
 MEN = join(["'Soldados incursores: '", num('Raid.GetAttackerMen'), "'. Guarnición: '", num('Raid.GetDefenderMen')])

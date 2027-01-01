@@ -902,7 +902,7 @@ class MilitaryTests(unittest.TestCase):
         self.assertEqual(h.speak(), 'Soldados totales: 1.250.')
         self.assertEqual([h.speak('_down') for _ in range(8)], [
             'Levas: 900. Mantenimiento: 1,5 de oro.', 'Caballeros: 3 de 6.', 'Hombres de armas: 2/4.',
-            'Mantenimiento mensual: 4,3 de oro, 0,5 de piedad. Máximo: 9,0 de oro.',
+            'Mantenimiento mensual: 4,2 de oro, 0,5 de piedad. Máximo: 9,0 de oro.',
             'Refuerzo mensual: activado.', 'ARMY_AUTOMATION_FEATURE_NAME: desactivados.',
             'AOV_HEADING. Intro: abrir.', 'Reclutar ejércitos: no disponible ahora.'])
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'No estás en guerra')

@@ -19,7 +19,7 @@ from pathlib import Path
 import campaign_sheets
 from breakdown_parts import Breakdowns
 import main_tab_sheet
-from gui_expr import decimal, num, whole
+from gui_expr import num, truncated_decimal, whole
 from sheet_engine import Act, Category, NativeKey, Scalar, Sheet, sheet_options
 from shortcut_diagnostics import join, set_value
 
@@ -56,12 +56,12 @@ CATEGORIES = (
         Scalar('progress', join(["'Progreso: '", f'{W}.GetSiegeProgressTooltip'])),
         Scalar('assaulting', join([f"Select_CString({ATTACKING}, Localize('SW_ASSAULTING_TEXT_ATTACKER'), Localize('SW_ASSAULTING_TEXT_DEFENDER'))",
                                    "' Bajas cada día: '", num(f'{S}.CalculateAssaultCasualties'), "'. Progreso añadido: '",
-                                   decimal(f'{S}.CalculateAssaultProgress')]), ASSAULTING, lazy=True),
+                                   truncated_decimal(f'{S}.CalculateAssaultProgress')]), ASSAULTING, lazy=True),
         Scalar('besieger', side('Sitiador'), f'{S}.HasSiegingRealm', person=BESIEGER, lazy=True, context=BESIEGER),
         Scalar('defender', side('Defensor'), f'{DEFENDER}.IsValid', person=DEFENDER, lazy=True, context=DEFENDER),
         Scalar('men', join(["'Soldados sitiadores: '", num(f'{S}.GetAttackerMen'), "'. Guarnición: '", num(f'{S}.GetDefenderMen')]),
                detail=f'{W}.GetNumberOfTroopsTooltip'),
-        Scalar('daily', join(["'Progreso diario: '", decimal(f'{W}.GetDailyProgress')]), detail=f'{W}.GetDailyProgressTooltip'),
+        Scalar('daily', join(["'Progreso diario: '", truncated_decimal(f'{W}.GetDailyProgress')]), detail=f'{W}.GetDailyProgressTooltip'),
         Scalar('machines', join(["Localize('SW_SIEGE_WEAPON')", "': '", num(f'{W}.GetSiegeMachinesCount')]), MACHINES,
                f'{W}.GetSiegeWeaponDescription', lazy=True),
         Scalar('no_machines', "'Sin armas de asedio'", f'Not({MACHINES})'),

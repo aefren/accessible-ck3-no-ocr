@@ -111,7 +111,7 @@ They work in the campaign when no mod window has the focus; the map keys, except
 **Panels and lists**
 
 - **Tab (game)**: Tips and Alerts.
-- **M (game)** opens Messages. The Settings tab is unread. Press **Ctrl+2** to read the log.
+- **M (game)** opens Messages: **Ctrl+1**, its settings; **Ctrl+2**, the log. [See the keys](#tutorial-lessons-and-messages).
 - **Ctrl+Shift+Q**: the outliner (it shows it if it was hidden).
 - **Ctrl+Shift+W**: list of your wars.
 - **Alt+W (game)**: war overview.
@@ -486,7 +486,13 @@ They are three tabs of the same window: Ctrl+1 Situations, Ctrl+2 Legends and Ct
 - You still hear the game’s original instructions, including references to clicking or hovering. The **With the mod** row explains the keyboard controls or tells you which actions still require a mouse. When Next is disabled, Enter repeats the instructions and any keyboard hint.
 - When the lesson asks you to open a tooltip inside another tooltip, press **Enter on Continue without the mouse** to reach the same step.
 - Escape returns focus to the campaign and leaves the lesson open. Once your portrait appears, F1 opens your character sheet even if the main tabs are hidden. **Ctrl+Shift+T** returns to the lesson.
-- **M (game)** opens Messages. Press **Ctrl+2** for the last 75 notices. Shift+V reads each tooltip. The settings tab is unread.
+- **M (game)** opens Messages on its settings. Press **Ctrl+2** for the last 75 notices and **Ctrl+1** to go back. Shift+V reads each tooltip.
+- **Message Settings**: each message says its name, its appearance (Feed, Toast, Popup or Never) and whether it pauses the game.
+  - **Enter** on a message toggles the pause; on a group, it collapses or expands it.
+  - **Ctrl+Up** and **Ctrl+Down** move from group to group.
+  - **Enter** on the search, the first row, lets you type; Enter or Escape finish.
+  - **Ctrl+Enter** applies the changes and closes, from any row. With **Escape** the game asks before discarding them.
+  - **Left** and **Right** on a message change its appearance. The new value is announced a second or two later.
 
 ## Pause menu (Escape)
 

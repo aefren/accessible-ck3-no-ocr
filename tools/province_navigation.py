@@ -648,6 +648,12 @@ def adapt_hud(source: str, session: str) -> str:
         raise ValueError('Receptor nativo de go_to_capital no reconocido.')
     ceded = [(p.start, p.start, f'enabled = "[Not(And({ACTIVE}, {campaign_sheets.home_key_gate()}))]"\n\t\t\t\t')
              for p in native[0].properties if p.key == 'shortcut']
+    # 0.27.2: la M, mientras la compañera cambia el aspecto de un mensaje. Va aquí para no volver a analizar el HUD entero.
+    messages = [b for b in tree.descendants() if any(p.key == 'shortcut' and p.value.strip('"') == 'message_settings' for p in b.properties)]
+    if len(messages) != 2 or any(b.get('enabled') is not None for b in messages):
+        raise ValueError('Receptores nativos de message_settings no reconocidos.')
+    ceded += [(p.start, p.start, f'enabled = "[Not({campaign_sheets.messages_key_gate()})]"\n\t\t\t\t')
+              for b in messages for p in b.properties if p.key == 'shortcut']
     return apply_edits(source, ceded + [(root.closing, root.closing, '\n' + hud_widgets(session))])
 
 

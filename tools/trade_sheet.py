@@ -187,21 +187,9 @@ NEEDS_FOCUS = f'{NEEDS_READER}_focus'
 
 
 def holding_readers(sheet: Sheet, focused: str) -> str:
-    """El lector de necesidades, dentro de la posesión enfocada.
-
-    `focused` usa el índice de la posesión, que dentro de cada necesidad es el de la necesidad (list_text no admite el
-    índice del padre): una marca copia la identidad de la posesión enfocada y el lector se abre con ella.
-
-    Sesión 11e8fbdf: la marca se disparaba con «posesión enfocada», que siempre es cierto mientras su contenedor se ve
-    (el contenedor se oculta al irse el foco antes de que la condición cambie). trigger_when solo se dispara en un cambio
-    a cierto: al volver a una posesión ya leída, o al reabrir F5, no se disparaba y la posesión callaba. Ahora la
-    condición incluye «aún no marcada», que pasa a falso en cuanto la marca se escribe.
-    """
-    pending = f"And({focused}, Not(EqualTo_string({get(NEEDS_FOCUS)}, {HOLDING_OWNER})))"
-    mark = set_value(NEEDS_FOCUS, f"Select_CString({pending}, {HOLDING_OWNER}, {get(NEEDS_FOCUS)})")
-    gate = f"And({sheet.live}, EqualTo_string({get(NEEDS_FOCUS)}, {HOLDING_OWNER}))"
-    return (f'state = {{ name = {NEEDS_READER}_mark trigger_on_create = yes trigger_when = "[{pending}]" duration = 0.01 {mark} }}' + chr(10) +
-            list_text.reader(NEEDS_READER, HOLDING_NEEDS, HOLDING_OWNER, gate, NEED_COLUMNS, kinds=NEED_KINDS))
+    """El lector de necesidades, dentro de la posesión enfocada (list_text.focused_reader)."""
+    return list_text.focused_reader(NEEDS_READER, NEEDS_FOCUS, HOLDING_NEEDS, HOLDING_OWNER, sheet.live, focused, NEED_COLUMNS,
+                                    NEED_KINDS)
 
 
 HOLDING_GROUPS = NestedRows('market_holdings', f'{W}.GetRelevantTradeMarkets',

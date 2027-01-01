@@ -8,7 +8,7 @@ título (vbox_maa_active_regiment_stats_numbers).
 """
 from __future__ import annotations
 
-from gui_expr import decimal, whole
+from gui_expr import truncated_decimal, whole
 from shortcut_diagnostics import join
 
 LABELS = (('damage', 'Daño'), ('toughness', 'Dureza'), ('pursuit', 'Persecución'), ('screen', 'Pantalla'))
@@ -21,7 +21,7 @@ def stats(maa: str, province: str, title: str) -> str:
     for index, (key, label) in enumerate(LABELS):
         parts += [f"'{label} '" if index == 0 else f"', {label} '", whole(stat(key))]
     siege = stat('siege_value')
-    parts += [f"Select_CString(GreaterThan_CFixedPoint({siege}, '(CFixedPoint)0'), Concatenate(', Asedio ', {decimal(siege)}), '')",
+    parts += [f"Select_CString(GreaterThan_CFixedPoint({siege}, '(CFixedPoint)0'), Concatenate(', Asedio ', {truncated_decimal(siege)}), '')",
               "'. Contrarresta: '", f'{maa}.GetCountersString',
               # Run 88c65d4c: las dos cadenas del juego traen su nombre («Tamaño regimiento: 100»,
               # «Mantenimiento sin reclutar: …»); con el nuestro delante se oía repetido.

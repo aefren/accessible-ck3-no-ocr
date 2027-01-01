@@ -759,6 +759,16 @@ def home_key_gate() -> str:
     return f'Or(IsPauseMenuShown, Or({STATION_PROBE_MODE}, Or({lobby}, Not({free}))))'
 
 
+# Cambio del aspecto de un mensaje (0.27.2, messages_sheet): la compañera va a hacer clic sobre una lista de esa ventana.
+APPEARANCE_PICK = 'aac_ms_pick'
+APPEARANCE_PICKING = f"Not(EqualTo_string(GetVariableSystem.Get('{APPEARANCE_PICK}'), ''))"
+
+
+def messages_key_gate() -> str:
+    """La M, que cerraría la ventana con el clic en camino, se cede mientras dura el cambio y solo con la ventana abierta."""
+    return f"And({spec('messages').raw}, {APPEARANCE_PICKING})"
+
+
 # Sonda de ventanas (0.3.5, diagnóstico): escribe en debug.log qué clases de ventana
 # declara el juego (centro, derecha, izquierda…) y qué hojas están abiertas cuando algo
 # cambia. La compañera no la decodifica; se lee en debug.log (AACZ1).

@@ -159,6 +159,9 @@ class FakeMouse:
     def center(self, hwnd):
         return 960, 540
 
+    def above(self, hwnd):
+        return 960, 108
+
     def cursor(self):
         return self.position
 
@@ -268,13 +271,93 @@ class CompanionTests(unittest.TestCase):
                                            'persecución +0,0, pantalla +0,0, asedio +0,0. 1 de 3.'))
 
 
+class ListClickTests(unittest.TestCase):
+    """0.27.2: el clic del aspecto de un mensaje (messages_sheet), ampliación autorizada de la regla del ratón."""
+
+    AIM = ('messages_sheet', 'groups/0/0', '1', '2')
+
+    def setUp(self):
+        self.mouse, self.top = FakeMouse(), 'messages_sheet'
+        self.probe = cp.StationProbe(SESSION, self.mouse, lambda: self.top)
+
+    def buttons(self):
+        return [entry[1] for entry in self.mouse.log if entry[0] == 'button']
+
+    def advance(self, start, end):
+        out, now = [], start
+        while now < end:
+            out += self.probe.poll(now)
+            now += 0.025
+        return out
+
+    def test_one_click_opens_another_below_chooses_and_the_cursor_returns(self):
+        self.mouse.position = (30, 40)
+        self.probe.feed(wire('aim', 'a', *self.AIM), 0.0)
+        self.advance(0.0, 0.3)
+        # Llega desde fuera de la lista: el juego avisa al entrar, aunque el puntero del jugador ya descansara en el centro.
+        self.assertEqual(self.mouse.log, [('cursor', 960, 108), ('cursor', 960, 480)])
+        self.assertEqual(self.buttons(), [])                                                # sin «press» no hay clic
+        self.probe.feed(wire('press', 'aa', 'groups/0/0', '2'), 0.3)
+        steps = [r['step'] for r, text in self.advance(0.3, 2.0) if r['event'] == 'list_click_step' and r['sent']]
+        self.assertEqual(steps, ['open', 'down', 'up', 'choose', 'down', 'up'])
+        presses = [n for n, entry in enumerate(self.mouse.log) if entry == ('button', True)]
+        self.assertEqual([self.mouse.log[n - 1] for n in presses], [('cursor', 960, 480), ('cursor', 960, 600)])
+        self.assertGreater(self.probe.list_click.GAP, 0.5)                                  # dos clics, no un doble clic
+        self.assertEqual(self.mouse.log[presses[0] + 1], ('button', False))
+        self.probe.feed(wire('done', 'aaa', 'groups/0/0', 'ok', '2', '2', 'yes', ''), 2.0)
+        self.assertEqual(self.mouse.position, (30, 40))
+
+    def test_done_cancels_the_second_click_and_releases_the_button(self):
+        self.probe.feed(wire('aim', 'a', *self.AIM), 0.0)
+        self.probe.feed(wire('press', 'aa', 'groups/0/0', '2'), 0.2)
+        self.advance(0.2, 0.35)
+        self.assertEqual(self.buttons(), [True])
+        self.probe.feed(wire('done', 'aaa', 'groups/0/0', 'late', '1', '2', '', ''), 0.36)
+        self.assertEqual(self.buttons(), [True, False])
+        self.advance(0.36, 3.0)
+        self.assertEqual(self.buttons(), [True, False])
+
+    def test_late_messages_in_one_block_do_not_click(self):
+        # La compañera se retrasó y lee a la vez la petición y su final: la lista ya no está bajo el puntero.
+        self.probe.feed(wire('aim', 'a', *self.AIM) + wire('press', 'aa', 'groups/0/0', '2') +
+                        wire('done', 'aaa', 'groups/0/0', 'late', '1', '2', '', ''), 0.0)
+        self.advance(0.0, 2.0)
+        self.assertEqual(self.buttons(), [])
+
+    def test_background_another_window_and_silence_stop_it(self):
+        for change, reason in ((lambda: setattr(self.mouse, 'foreground', False), 'background'),
+                               (lambda: setattr(self, 'top', 'event'), 'window'), (lambda: None, 'timeout')):
+            with self.subTest(reason):
+                self.setUp()
+                self.mouse.position = (30, 40)
+                self.probe.feed(wire('aim', 'a', *self.AIM), 0.0)
+                self.probe.feed(wire('press', 'aa', 'groups/0/0', '2'), 0.2)
+                self.advance(0.2, 0.6)
+                change()
+                out = self.advance(0.6, 9.0)
+                self.assertEqual([r['reason'] for r, _ in out if r['event'] == 'list_click_end'], [reason])
+                self.assertEqual(self.buttons(), [True, False] * (2 if reason == 'timeout' else 1))
+                self.assertEqual(self.mouse.position, (30, 40))
+        self.setUp()
+        self.assertEqual(self.probe.feed(wire('press', 'a', 'groups/0/0', '2'), 0.0)[0][0]['aborted'], 'no_aim')
+        self.advance(0.0, 2.0)
+        self.assertEqual(self.mouse.log, [])
+
+    def test_the_counter_restarts_after_the_main_menu(self):
+        # El testigo se borra con las demás variables al volver al menú: los mensajes de la partida siguiente no son repeticiones.
+        for now in (0.0, 10.0):
+            self.probe.feed(wire('aim', 'a', *self.AIM), now)
+            self.probe.feed(wire('done', 'aa', 'groups/0/0', 'late', '1', '2', '', ''), now + 1)
+        self.assertEqual(len([e for e in self.mouse.log if e == ('cursor', 960, 108)]), 2)
+
+
 class GenerationTests(unittest.TestCase):
     def test_payload_contains_the_probe(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             manifest = generate(GAME, output, str(uuid.uuid4()), False)
             self.assertTrue(manifest['station_probe']['enabled'])
-            self.assertEqual(manifest['version'], '0.26.2-experimental')
+            self.assertEqual(manifest['version'], '0.27.3-experimental')
             for relative in ('gui/window_select_men_at_arms_origin.gui', 'gui/window_menatarms.gui'):
                 self.assertIn('aac_sp_', (output / relative).read_text(encoding='utf-8-sig'), relative)
             # Run 08f148ef: el icono del mapa no sirve para verificar; la sonda no lo cambia. 0.7.16: solo lleva los iconos de
