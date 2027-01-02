@@ -1563,6 +1563,14 @@ class Sheet:
         return (chain([(shown, f"'{c.key}'") for shown, c in firsts], f"'{default.key}'"),
                 chain([(shown, self.category_first(c)) for shown, c in firsts], self.category_first(default)), "'tab'")
 
+    # 0.31.1: la apertura se registra en un widget que solo se ve hasta registrarla. Para ventanas que liberan sus objetos al
+    # empezar a cerrarse (law_change_sheet): durante el fundido los ciclos siguen corriendo y no deben leer la ventana.
+    claims_once = False
+
+    def claim_extra(self) -> list[tuple[str, str]]:
+        """Variables que el observador fija además al registrar la apertura."""
+        return []
+
     def window_widgets(self, session: str) -> str:
         category, first, notice = self.opening()
         # Run 9394d473: tras soltar el foco el observador aún latía una vez, veía la
@@ -1581,8 +1589,15 @@ class Sheet:
             set_value(self.v('changed'), f"Select_CString({changed}, 'yes', '')"),
             self.guarded([('aac_generation', f"Concatenate({get('aac_generation')}, 'g')"), ('aac_revision', "'r'"),
                           (self.v('char'), self.identity), (self.v('tab'), self.current_tab()), (self.v('tab_label'), self.tab_label()),
-                          *self.move(category, first, notice=notice),
+                          *self.move(category, first, notice=notice), *self.claim_extra(),
                           *((self.v(f'jump{n}'), "''") for n in range(len(self.jumps)))], self.v('changed'))))
+        observer = ''
+        if self.claims_once:
+            observer = f'''widget = {{ name = {self.p}observer size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[And({self.live}, Not(EqualTo_string({self.g('char')}, {self.identity})))]"
+        {tick(self.p + 'observe', observe)}
+    }}'''
+            observe = set_value(self.v('alive'), "'yes'")
         work = '\n'.join((
             self.precompute(),
             # Run 2f0b0095: tras tomar el foco, este ciclo veía la pestaña guardada de la
@@ -1622,9 +1637,9 @@ class Sheet:
             self.extra_keys())
         if self.yields and self.NATIVE_IN_WINDOW:
             worker += self.native_widgets()
-        return worker + f'''widget = {{ name = {self.root_widget} size = {{ 1 1 }} alwaystransparent = yes
+        return worker + observer + f'''widget = {{ name = {self.root_widget} size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{self.live}]"
-        {tick(self.p + 'observe', observe)}
+        {tick(self.p + ('alive' if self.claims_once else 'observe'), observe)}
         {keys}
         {self.segment_widgets(session)}
     }}'''

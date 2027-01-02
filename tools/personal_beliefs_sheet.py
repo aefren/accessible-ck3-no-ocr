@@ -23,9 +23,10 @@ from pathlib import Path
 
 import campaign_sheets
 import main_tab_sheet
-from gui_expr import YES, decimal, num, size, whole
+from gui_expr import YES, decimal, num, size, tick, whole
+from gui_source import apply_edits
 from sheet_engine import Act, Category, NativeKey, NestedRows, RowAction, Scalar, Sheet, Tab, Variant, sheet_options
-from shortcut_diagnostics import join
+from shortcut_diagnostics import get, join, set_value
 
 SPEC = campaign_sheets.spec('personal_beliefs')
 SOURCE = 'game/gui/window_personal_beliefs.gui'
@@ -262,8 +263,28 @@ CATEGORIES = (
     Category('tenets', TABS[0].label, TENETS, tab='tenets', empty=text('Sin dogmas.')),
     Category('doctrines', TABS[1].label, DOCTRINES, tab='doctrines', empty=text('Sin doctrinas.')),
 )
+ASKED = {'tenets': 'tab_tenets', 'doctrines': 'tab_doctrines'}
+
+
+def asked(key: str) -> str:
+    return f"{V}.HasValue('{campaign_sheets.LINK_TAB}', '{ASKED[key]}')"
+
+
+class BeliefsSheet(Sheet):
+    """0.30.1: abierta desde el enlace de un dogma o de una doctrina, empieza en la pestaña pedida y la dice, como al cambiar de pestaña."""
+
+    def opening(self) -> tuple[str, str, str]:
+        category, first, notice = super().opening()
+        for key in ASKED:
+            wanted = next(c for c in self.tab_categories if c.tab == key)
+            category = f"Select_CString({asked(key)}, '{wanted.key}', {category})"
+            first = f'Select_CString({asked(key)}, {self.category_first(wanted)}, {first})'
+            notice = f"Select_CString({asked(key)}, 'tab', {notice})"
+        return category, first, notice
+
+
 PICK_STATE = f"Select_CString({ADDING}, 'add', Select_CString({SWAPPING}, 'swap', 'none'))"
-SHEET = Sheet(
+SHEET = BeliefsSheet(
     **sheet_options(SPEC), root=W, root_widget='aac_personal_beliefs_sheet',
     identity=join([f'{R}.GetNameNoTooltip', "'/'", f'{F}.GetNameNoTooltip']), categories=CATEGORIES, tabs=TABS, fixed_count=3,
     notices=NOTICES,
@@ -286,9 +307,27 @@ MARKERS = (f'onclick = "[{W}.Close]"', f'datamodel = "[{W}.GetPersonalTenets]"',
            'hbox_sort_tenets = {', "shortcut = \"tab_1\"", "shortcut = \"tab_2\"")
 
 
+def requested_tab() -> str:
+    """Pone la pestaña que pide un enlace del registro de mensajes (campaign_sheets.LINK_TAB) y borra la petición con la hoja ya abierta.
+
+    La ventana recuerda la última pestaña y, al crearse, pone la de dogmas (su estado default_tab), a veces después de esto: se repite
+    hasta que la hoja registra su apertura. Arranca con trigger_when: con trigger_on_create correría una vez sin petición.
+    """
+    done = f"And({SHEET.focus}, Not(EqualTo_string({SHEET.g('char')}, '')))"
+    return ''.join(f'''widget = {{ name = aac_pb_asked_{key} size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[{asked(key)}]"
+        {tick(f'aac_pb_asked_{key}', chr(10).join((
+            f"""on_finish = "[{W}.SetActiveTab('{tab}')]\"""",
+            set_value(campaign_sheets.LINK_TAB, f"Select_CString({done}, '', {get(campaign_sheets.LINK_TAB)})")))).replace(
+                'trigger_on_create = yes', f'trigger_when = "[{asked(key)}]"')}
+    }}''' for key, tab in ASKED.items())
+
+
 def adapt_window(source: str, session: str) -> str:
     """Apertura por los _show/_hide de la raíz y hoja al final de ella."""
-    return main_tab_sheet.adapt_dialog(source, SHEET, ROOT, MARKERS, session)
+    adapted = main_tab_sheet.adapt_dialog(source, SHEET, ROOT, MARKERS, session)
+    block = main_tab_sheet.root_block(adapted, ROOT)
+    return apply_edits(adapted, [(block.closing, block.closing, '\n' + requested_tab())])
 
 
 def build(game: Path, hud: str, session: str, bindings: dict[str, str]) -> tuple[str, dict[str, str]]:

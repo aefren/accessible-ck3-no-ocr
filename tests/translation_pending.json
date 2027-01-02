@@ -69,6 +69,7 @@
  "tools/inventory_sheet.py": 2,
  "tools/kill_list_sheet.py": 2,
  "tools/knights_sheet.py": 2,
+ "tools/law_change_sheet.py": 4,
  "tools/legacy_sheet.py": 3,
  "tools/legends_sheet.py": 5,
  "tools/lesson_sheet.py": 3,

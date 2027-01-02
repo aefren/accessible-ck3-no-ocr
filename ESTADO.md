@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): qué se puede hacer hoy y qué falta
 
-Versión del mod: **0.30.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
+Versión del mod: **0.31.2 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Estado revisado el 2 de enero de 2027.
 
 Este documento quiere ser sincero: dice lo que el mod ya permite hacer con lector de pantalla, lo que todavía no se puede hacer y los fallos que se conocen. Las teclas de cada ventana están en [ATAJOS.md](ATAJOS.md). Versión en inglés: `STATUS.md`.
 
@@ -98,7 +98,8 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado**: Pistas y alertas, con una tercera categoría para las ofertas diplomáticas y los resultados de batallas. Se anuncian «Nueva pista», «Nueva alerta» y «Nuevo aviso diplomático».
 - **Sin confirmar** (nuevo de 1.13.2): diez alertas que se leían como una clave técnica, como «action_being_raided_label», dicen ahora su nombre: te saquean, nombrar sucesor, autoridad nómada, ambición de la casa, rango de la república, propósito y tamaño de la compañía, huir a otro reino y los dos ataques de grandes proyectos, que leen el tooltip del juego. El registro de Ulster muestra el aviso de incursión corregido. Queda por confirmar el conjunto con lector.
 - **Probado**: los avisos del juego que aparecen y desaparecen solos (los del centro de la pantalla y los del registro de mensajes) se leen al aparecer, y el Registro de mensajes guarda los últimos 75 para releerlos.
-- **Probado en parte** (nuevo de 0.30.0): recorrer los enlaces y los retratos de un mensaje del registro con Derecha e Izquierda, y abrirlos con Intro. Se abren personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Los enlaces a una fe, un bien comercial o un mercado se leen, pero todavía no se abren. Lo no probado: abrir una posesión, una cultura, una casa, una dinastía y un artefacto.
+- **Probado en parte** (nuevo de 0.30.0): recorrer los enlaces y los retratos de un mensaje del registro con Derecha e Izquierda, y abrirlos con Intro. Se abren personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Lo no probado: abrir una posesión, una cultura, una dinastía y un artefacto.
+- **Probado en parte** (nuevo de 0.30.1): abrir los enlaces de un mensaje a un mercado, una fe, un rito, una peste y una leyenda. El mercado se abre y se lee. Sin probar: volver de él con Escape y los demás. Una doctrina o un dogma abren tus Creencias personales en su pestaña, como en el juego. Un rito se abre si es el del mensaje, el tuyo o el principal de tu fe. Los enlaces a un bien comercial, una decisión, un lugar sagrado, una región o una situación se leen, pero no se abren; no se ha encontrado ningún mensaje que los use.
 - **Probado en parte** (0.27.0 a 0.27.3): la Configuración de mensajes (M). La lectura de los grupos y de cada mensaje, con su aspecto y su pausa, funciona en partida. Cambiar el aspecto con Izquierda y Derecha también, desde la 0.27.3. Falta probar la búsqueda, marcar la pausa, restablecer y aplicar.
 - **Probado**: la barra lateral: personajes fijados, ejércitos, posesiones, residencia y títulos.
 - **Probado**: el menú de interacciones de cualquier persona, con sus categorías, su dificultad y el motivo de las no disponibles.
@@ -138,6 +139,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 
 - **Probado** en 1.20: el resumen, el dominio y los ingresos de Mi señorío. En 1.21 el desarrollo pasó a ser prosperidad y el dominio se agrupa por mercados: también **probado**, con los desgloses de prosperidad, control y opinión popular, salvo los ingresos desplegados. **Probado** (0.27.1): cada mercado dice tu peaje, si es tuyo, y los bienes que le faltan.
 - **Probado**: las leyes: leer cada grupo y promulgar una ley nueva, con su confirmación.
+- **Sin confirmar** (nuevo de 0.31.0; en 0.31.2 están confirmados abrir la ventana, leerla, volver con Escape y abrir la ficha de un vasallo, pero no cambiar una ley): cambiar la ley de sucesión, la de género, la de guerras fronterizas y las provinciales en la ventana «Change law»: las leyes que se pueden elegir con sus efectos y su coste, y qué vasallos poderosos aprueban o se oponen. En las repúblicas, también la asamblea y sus votaciones.
 - **Probado en parte**: la sucesión y los súbditos (vasallos con sus contratos y su opinión). Lo no probado: las acciones sobre cada súbdito (dar directiva, liberar tributario, modificar contrato) y el kurultái.
 - **Probado en parte**: la diarquía. Lo no probado: mover la balanza y terminar o afianzar la regencia.
 - **Probado**: la vista de condado: datos, baronías, modificadores, posesión seleccionada y, en 1.21, distritos y construcción (elegir edificio, construir, mejorar, cancelar y poner en cola). **Probado** en 1.13.1 (nuevo de CK3 1.21.2): el tipo de distrito, «se podrá construir cuando puedas pagarlo» y lo que impide construir, con Mayús+V. **Probado** en 0.26.2: los edificios adicionales y las casillas libres de cada distrito en la lista. **Fallo conocido**: la primera vez que se llega a un edificio o distrito posible puede faltar «no puedes pagarlo»; Mayús+V sí dice el oro que falta.
@@ -148,7 +150,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Probado en parte** (nuevo de 0.21.0): personalizar un título. La ventana se lee. Lo no probado: cambiar el nombre y el adjetivo. El escudo y el color del mapa no se pueden cambiar.
 - **Probado en parte** (nuevo de 0.16.0): nombrar heredero desde Sucesión de Mi señorío. Se oye que no está disponible y el motivo. Lo no probado: la ventana para elegirlo.
 - **Probado en parte** (nuevo de 0.16.0): la historia de un título. Se leen los cambios de titular. Escape vuelve a la vista del título (corregido en 0.16.1). Lo no probado: abrir la ficha de un titular con Intro.
-- **Sin confirmar** (nuevo de 0.16.0): buscar un vasallo a quien concederlo (o crear un noble y dárselo) y añadirle una ley de sucesión. Cambiar la ley de sucesión de todo el señorío sigue sin lectura.
+- **Sin confirmar** (nuevo de 0.16.0): buscar un vasallo a quien concederlo (o crear un noble y dárselo) y añadirle una ley de sucesión.
 - **Sin confirmar** (nuevo de 0.16.0): las jurisdicciones tributarias de los gobiernos de clan: nombrar, sustituir y despedir recaudadores, cambiar el decreto fiscal y repartir los contribuyentes.
 - **Probado en parte**. Ocho tareas de condado, como Inventar derechos o Integrar título, usan el condado enfocado. Compruébalo con Alt+X antes de asignarlas. Las tareas de corte que requieren mapa y otras tareas de mapa no reconocidas siguen sin acceso.
 - **Probado en parte**: transferir un vasallo, las elecciones de un título y el pacto de vasallaje, abiertos desde Pistas. Se leen, pero no se ha probado cada envío.
@@ -235,7 +237,7 @@ Estas son las principales limitaciones de esta versión.
 3. **Ventanas grandes sin lectura**: libro de cuentas (Mayús+F1), administración del gobierno (Alt+F1), enciclopedia (F10), crónica y creación de una leyenda, árbol dinástico, colegio cardenalicio (Alt+G), gran guerra santa, grandes proyectos, viajes, la ventana propia de una lucha, confederaciones, Ruta de la Seda y puntos de reunión.
 4. **Interacciones con ventana propia**: conceder nombramientos, convertir en concubina, comenzar una facción de pretendiente y migrar. En la ventana común falta leer detalles de la conjura.
 5. **Algunas decisiones con ventana propia**: crear una orden sagrada, revocar el arriendo de una orden, y las que piden elegir un reino o un condado o una baronía de un título de tu señorío. La lista para elegir no se lee y el mod no avisa de ello.
-6. **Leyes de sucesión y tesoro**: cambiar la ley de sucesión del señorío, las leyes provinciales y el presupuesto del tesoro.
+6. **Tesoro**: cambiar el presupuesto del tesoro.
 7. **Fe y cultura**: hibridar o reformar una cultura, comparar fes, los santos, y elegir el nombre, el icono o el color de un rito o una cultura nuevos.
 8. **Corte real y artefactos**: las pestañas Grandeza, Artefactos y Elementos visuales dicen «Lectura pendiente». No se puede colocar un artefacto en la corte, repararlo, reforjarlo, cambiarle el nombre ni consagrarlo.
 9. **Corte**: el puesto de consejo del cónyuge, que en 1.21 aparece en la lista de puestos, no se lee; por eso los puestos ya no dicen «1 de N».

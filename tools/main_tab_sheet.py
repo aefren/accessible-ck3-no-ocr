@@ -119,7 +119,7 @@ def watch(sheet: Sheet, fresh: bool = False) -> str:
 
 
 def adapt_beating(source: str, sheet: Sheet, root: str, markers: tuple[str, ...], session: str,
-                  extra: list[tuple[int, int, str]] | None = None, states: bool = True) -> str:
+                  extra: list[tuple[int, int, str]] | None = None, states: bool = True, condition: str | None = None) -> str:
     """Ventana creada para cada uso: latido y hoja al final de la raíz, más la marca de _show/_hide.
 
     0.16.0: con «states=False» la apertura es solo el latido, para las raíces que no tienen su par propio de _show/_hide
@@ -131,7 +131,7 @@ def adapt_beating(source: str, sheet: Sheet, root: str, markers: tuple[str, ...]
             raise ValueError(f'Estructura nativa de {root} no reconocida: {marker}')
     sheet.check_shortcuts(parse(source))
     edits = [*(lifecycle(source, root, sheet.v('open')) if states else ()), *(extra or [])]
-    return apply_edits(source, [(block.closing, block.closing, '\n' + beat(sheet) + '\n' + sheet.window_widgets(session)),
+    return apply_edits(source, [(block.closing, block.closing, '\n' + beat(sheet, condition) + '\n' + sheet.window_widgets(session)),
                                 *edits])
 
 

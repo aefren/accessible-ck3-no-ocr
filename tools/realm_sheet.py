@@ -568,7 +568,7 @@ def adapt_window(source: str, session: str) -> str:
         raise ValueError('Ventana nativa my_realm_window no reconocida.')
     for marker in ("MyRealmWindow.SetActiveTab( 'bookmark_domain' )", "visible = \"[Or(GetVariableSystem.HasValue( 'bookmark', 'domain' ), Not(GetVariableSystem.Exists( 'bookmark' )))]\"",
                    f'datamodel = "[{DUCHIES}]"', f'datamodel = "[{COUNTIES}]"', f'datamodel = "[{HOLDINGS}]"',
-                   f'datamodel = "[{VACANT}]"', 'onclick = "[HoldingItem.OnClick]"', 'onclick = "[CountyGroup.ToggleExpanded]"',
+                   f'datamodel = "[{VACANT}]"', 'onclick = "[HoldingItem.OnClick]"', 'onclick = "[OpenGameViewData( \'law_change\', GuiLawGroup.Self )]"', 'onclick = "[CountyGroup.ToggleExpanded]"',
                    'datacontext = "[MyRealmWindow.GetVassalsIncome]"', 'button_trade_market_group_header = {',
                    'datacontext = "[TradeMarketGroup.GetTradeMarket]"'):
         if marker not in source:

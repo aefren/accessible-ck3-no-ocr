@@ -12,7 +12,7 @@ from new_game import BOOKMARKS, BOOKMARKS_HASH, CONFIRM_ACTIONS, confirm_receive
 import main_menu
 from shortcut_diagnostics import TARGETS, COLLECTION_TARGETS, STATES, EXPERIMENTS, instrument, transport
 
-VERSION = '0.30.0-experimental'
+VERSION = '0.31.2-experimental'
 COLLECTION_PROBE_VERSION = '0.1.6-collections-probe.4'
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -416,7 +416,7 @@ def generate(game: Path, output: Path, session: str, test: bool,
                      # 0.23.0: registro de una actividad (su ventana y la de intención ya son salidas de eventos).
                      'window_activity_log.gui',
                      # 0.21.0: linaje, conversión, personalizar título, inventario y detalle de artefacto.
-                     'window_lineage.gui', 'window_faith_conversion.gui', 'window_title_customization.gui', 'window_inventory.gui',
+                     'window_change_law.gui', 'window_lineage.gui', 'window_faith_conversion.gui', 'window_title_customization.gui', 'window_inventory.gui',
                      'window_artifact_details.gui',
                      # 0.19.0: galardones (crear uno ya es salida de eventos).
                      'window_accolade.gui', 'window_accolade_attribute_selection.gui'):

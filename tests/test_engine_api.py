@@ -18,5 +18,16 @@ class NeverUsedTests(unittest.TestCase):
             self.assertEqual(api.never_used(Path(folder), GAME), ['GetProwessSkill'])
 
 
+class ViewTests(unittest.TestCase):
+    def test_a_view_the_game_renamed_is_reported(self):
+        """0.31.0: CK3 1.21 cambió «succession_law_change» por «law_change» y la fila de Leyes no abría nada."""
+        exe = (GAME / 'binaries/ck3.exe').read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, 'a.gui').write_text(
+                "onclick = \"[OpenGameViewData( 'law_change', GuiLawGroup.Self )]\" visible = \"[IsGameViewOpen('my_realm')]\" "
+                "onclick = \"[OpenGameViewData('succession_law_change', GuiLawGroup.Self)]\"", encoding='utf-8')
+            self.assertEqual(api.missing_views(Path(folder), exe), {'succession_law_change': ['a.gui']})
+
+
 if __name__ == '__main__':
     unittest.main()

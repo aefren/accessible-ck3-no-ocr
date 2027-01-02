@@ -50,6 +50,8 @@ FULL_CLASS = 'IsFullScreenWindowOpen'
 DECLARABLE = (*ALL_CLASSES, FULL_CLASS)
 # 0.30.0: una ventana abierta desde un enlace del registro de mensajes sigue abierta (message_links.viewer).
 LINK_VIEWING = "GetVariableSystem.HasValue('aac_ms_ln_view', 'yes')"
+# 0.30.1: pestaña de Creencias personales que pide el enlace de un dogma o de una doctrina (personal_beliefs_sheet.requested_tab).
+LINK_TAB = 'aac_ms_ln_tab'
 # Foco «native»: una hoja cedió a una ventana del juego sin lectura. No anuncia «Campaña»
 # (run 8fbe4763: lo decía encima del aviso) y las hojas pueden tomarlo como de Campaña.
 FREE_FOCUS = ("Or(GetVariableSystem.HasValue('aac_campaign_focus', 'campaign'), "
@@ -341,6 +343,11 @@ SHEETS = (
     SheetSpec('title_child', 'title_child_sheet', 'aac_th_', 'AACTH1', 'aac_title_child_outbox',
               "GetVariableSystem.HasValue('aac_th_open', 'yes')", 'dialog', 'title_child_sheet', 'title_child_sheet',
               'native-title-child-window/', yields=True, side='any', classes=ALL_CLASSES),
+    # 0.31.0: cambiar una ley (Intro sobre una ley de Mi señorío, que sigue debajo). Ventana derecha, a la izquierda de F2: clases y
+    # modo declarados sin sonda. Latido: sus _show/_hide vienen de una plantilla.
+    SheetSpec('law_change', 'law_change_sheet', 'aac_cg_', 'AACCG1', 'aac_law_change_outbox',
+              "GetVariableSystem.HasValue('aac_cg_open', 'yes')", 'dialog', 'law_change_sheet', 'law_change_sheet',
+              'native-law-change-window/', yields=True, side='any', classes=DECLARABLE, gui_mode=True),
     # 0.21.0: personalizar un título (se abre desde su vista y desde la de condado, que siguen debajo). La confirmación del juego al
     # terminar es game_dialog, que gana por ir la primera. Ventana de pantalla completa: clases y modo declarados sin sonda.
     SheetSpec('title_customization', 'title_customization_sheet', 'aac_tz_', 'AACTZ1', 'aac_title_customization_outbox',

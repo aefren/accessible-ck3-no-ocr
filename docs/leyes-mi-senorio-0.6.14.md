@@ -1,5 +1,7 @@
 # Mi señorío (F2): pestaña Leyes — 0.6.14
 
+> 0.31.0: la ventana de cambio de ley tiene hoja, y la vista se llama `law_change` desde CK3 1.21. Ver [leyes-0.31.0.md](leyes-0.31.0.md).
+
 Pedido del jugador (24 de octubre de 2026): continuar el rediseño de F2 con la **fase B** del plan
 ([plan-mi-senorio-f2-pestanas.md](plan-mi-senorio-f2-pestanas.md)). Ctrl+3 deja de decir «Lectura pendiente». Súbditos (Ctrl+2) y
 Sucesión (Ctrl+4) siguen pendientes (fases D y C).

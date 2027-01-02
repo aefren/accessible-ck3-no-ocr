@@ -130,7 +130,11 @@ class SheetHarness:
             for state in block.children:
                 if state.kind == 'state' and (state.get('name') or '').endswith('_mir'):
                     self.execute(state, **context)
-        for name in (self.sheet.root_widget, p + 'work', p + 'native', p + 'mine'):
+        # 0.31.1: los widgets de condición (law_change_sheet.FACTS) ponen al día sus variables, que es lo que lee el ciclo de trabajo.
+        for block, context in self.live():
+            if (block.get('name') or '').startswith(p + 'is_'):
+                self.step(block, context)
+        for name in (p + 'observer', self.sheet.root_widget, p + 'work', p + 'native', p + 'mine'):
             for block, context in self.named(name):
                 self.step(block, context)
         for _ in range(40):

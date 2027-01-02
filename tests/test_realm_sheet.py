@@ -131,7 +131,8 @@ def law(name, index, *, enacted=False, can=False, cost='', why='', effects='', e
 
 def law_group(name, flags, levels, current, *, available=True, can_change=True, why=''):
     levels = list(levels)
-    group = Obj(GetLawGroup=Obj(HasFlag=lambda flag: flag in flags, GetNameSingular=name, CanRulerChange=lambda ruler: can_change),
+    group = Obj(GetLawGroup=Obj(HasFlag=lambda flag: flag in flags, GetNameSingular=name, GetKey=name, CanRulerChange=lambda ruler: can_change),
+                GetNumberOfAvailableLaws=lambda ruler: sum(one.CanEnact for one in levels),
                 IsAvailable=available, GetLaws=levels, GetCanChangeTooltip=why)
     if current is not None:
         group.GetCurrentLevel = levels[current]
@@ -251,7 +252,8 @@ class RealmSheetTests(unittest.TestCase):
         government = Obj(GetName='Feudal', GetDescription='Gobierno de vasallaje', IsType=lambda kind: False,
                          HasRule=lambda rule: False, HasGovernmentFlag=lambda flag: False)
         self.e.environment['GetPlayer'].__dict__.update(
-            GetGovernment=government, HasTreasury=False, IsIndependentRuler=True, HasOverlord=False, GetPrimaryTitle=self.primary,
+            GetActiveLawInGroupWithFlag=lambda flag: Obj(IsValid=False),
+            GetGovernment=government, HasTreasury=False, IsIndependentRuler=True, IsRealmTreasuryBudgetController=True, HasOverlord=False, GetPrimaryTitle=self.primary,
             GetTopLiege=Obj(Custom=lambda key: 'el', GetTitleAsName='rey', GetPrimaryTitle=Obj(GetDefinitiveName='Noruega')))
         self.government = government
         self.window.__dict__.update(
@@ -280,7 +282,7 @@ class RealmSheetTests(unittest.TestCase):
         self.stranger.GetHouse.GetDynasty = other
         self.e.environment.update(StringIsEmpty=lambda text: text == '')
         player = self.e.environment['GetPlayer']
-        player.__dict__.update(GetActiveLawInGroupWithFlag=lambda flag: Obj(GetName='Reparto confederado'),
+        player.__dict__.update(GetActiveLawInGroupWithFlag=lambda flag: Obj(GetName='Reparto confederado', IsValid=False),
                                GetHouse=Obj(GetDynasty=dynasty), GetPlayerHeir=self.heir)
         player.GetGovernment.HasRule = lambda rule: False
         self.window.GetKurultaiSuccession.__dict__.update(IsStable=True, GetElectors=[], GetStatusTooltip='')
@@ -701,7 +703,7 @@ class RealmSheetTests(unittest.TestCase):
         # Ctrl+3 es nativo: el mod observa «bookmark» y anuncia la pestaña sin repetir su nombre.
         self.e.values['bookmark'] = 'laws'
         self.settle()
-        self.assertEqual(self.publish().speech, 'Pestaña Leyes. Leyes del señorío. Autoridad baja, nivel 1.')
+        self.assertEqual(self.publish().speech, 'Pestaña Leyes. Leyes del señorío. Autoridad baja, nivel 1 de 3. Intro: desplegar los niveles.')
         self.e.values['bookmark'] = 'subjects'
         self.settle()
         self.assertEqual(self.publish().speech, 'Pestaña Súbditos. Opinión de vasallos: 12.')
@@ -802,15 +804,14 @@ class RealmSheetTests(unittest.TestCase):
         return self.publish().speech
 
     def test_laws_tab_reads_each_group_in_one_line_and_skips_unavailable_ones(self):
-        self.assertEqual(self.open_laws(), 'Pestaña Leyes. Leyes del señorío. Autoridad baja, nivel 1.')
+        self.assertEqual(self.open_laws(), 'Pestaña Leyes. Leyes del señorío. Autoridad baja, nivel 1 de 3. Intro: desplegar los niveles.')
         self.assertEqual(self.speak('_shift_v', IsShiftDown=True), 'Autoridad baja')
         self.assertEqual(self.speak('_down'), 'Aprobación de vasallos poderosos: 3 a favor, 2 en contra, de 5.')
-        self.assertEqual(self.speak('_shift_v', IsShiftDown=True),
-                         'Para cambiar las leyes de tu señorío, necesitas la aprobación de tus vasallos poderosos.')
-        self.assertEqual(self.speak('_down'), 'Aprobación de vasallos poderosos: 3 a favor, 2 en contra, de 5.')
+        # 0.31.0: la frase gris de la ventana es una fila, no un detalle.
+        self.assertEqual(self.speak('_down'), 'MY_REALM_WINDOW_LAWS_PROGRESS_BAR_DESC.')
         self.assertEqual(self.speak('zoom_in'), 'Leyes de sucesión. Orden de sucesión: Primogenitura. No se puede cambiar.')
         # El grupo no disponible (política eclesiástica) no se lee y no se evalúa su ley vigente (no existe).
-        self.assertEqual(self.speak('_down'), 'Género de sucesión: Igualdad. Intro: cambiar.')
+        self.assertEqual(self.speak('_down'), 'Género de sucesión: Igualdad. Leyes disponibles: 0. Intro: cambiar.')
         self.assertEqual(self.speak('_down'), 'Ver elección: Reino de Noruega. Intro: abrir.')
 
     def test_authority_levels_unfold_with_enter_and_say_state_and_cost(self):
@@ -859,11 +860,24 @@ class RealmSheetTests(unittest.TestCase):
         self.assertEqual(self.e.values['aac_mr_law_open'], 'authority/0')
         for _ in range(3):
             self.speak('_down')
-        self.assertEqual(self.speak('_down'), 'Fuerte.')
+        self.assertEqual(self.speak('_down'), 'Fuerte. Intro: desplegar los niveles.')
         self.press('confirm')
         self.assertEqual(self.e.values['aac_mr_law_open'], 'authority/1')
         self.assertEqual(self.speak('_down'), 'Fuerte, vigente.')
         self.assertEqual(self.speak('_down'), 'Débil, no disponible.')
+
+    def test_republic_law_is_only_a_list_in_a_republic(self):
+        # 0.31.2: fuera de una república, la lista no existe y Abajo no recorre otra vez todos los grupos ocultos.
+        self.groups.append(law_group('Tipo de república', {'realm_law', 'republican_type_law'}, [law('Comunal', 0, enacted=True)], 0))
+        player = self.e.environment['GetPlayer']
+        self.e.environment['GetLawGroup'] = lambda key: Obj(GetName='Tipo de república')
+        for republic in (False, True):
+            player.GetActiveLawInGroupWithFlag = lambda flag: Obj(IsValid=republic and flag == 'republican_type_law', GetName='Comunal')
+            if not republic:
+                self.open_laws()
+            line = self.speak('_up' if republic else '_down')       # de la autoridad a los votos; después, hacia atrás
+            self.assertEqual(line.startswith('Tipo de república: Comunal'), republic, line)
+            self.assertEqual(any(b.get('name') == 'aac_mr_republic_law' for b, _ in self.live()), republic)
 
     def test_succession_laws_open_the_change_window_or_say_why_not(self):
         self.open_laws()
@@ -875,8 +889,10 @@ class RealmSheetTests(unittest.TestCase):
         self.assertEqual(self.e.values['aac_mr_said'], 'Solo el gobernante puede cambiarla')
         self.speak('_down')
         self.press('confirm')
-        self.assertEqual(self.views, ['succession_law_change'])
-        self.assertEqual(self.e.values['aac_mr_said'], 'Cambio de ley. Su ventana aún no tiene lectura; Escape la cierra')
+        # 0.31.0: la vista que existe en CK3 1.21 y la variable que marca la casilla abierta, como el botón nativo.
+        self.assertEqual(self.views, ['law_change'])
+        self.assertIs(self.elections[-1], self.groups[2])
+        self.assertEqual(self.e.values['law_change_open_group'], 'Género de sucesión')
 
     def test_elections_open_the_title_election_sheet(self):
         self.open_laws()
@@ -897,14 +913,14 @@ class RealmSheetTests(unittest.TestCase):
         self.open_laws()
         self.assertEqual(self.speak('zoom_in'), 'Leyes de sucesión. Orden de sucesión: Primogenitura. No se puede cambiar.')
         self.assertEqual(self.speak('zoom_in'), 'Leyes provinciales. Solo el rey de Noruega puede cambiar las leyes provinciales.')
-        self.assertEqual(self.speak('_down'), 'Reforma agraria: Tradicional. Intro: cambiar.')
+        self.assertEqual(self.speak('_down'), 'Reforma agraria: Tradicional. Leyes disponibles: 0. Intro: cambiar.')
         player.HasOverlord = True
-        self.assertEqual(self.speak('_alt_v', IsAltDown=True), 'Reforma agraria: Tradicional. No se puede cambiar.')
+        self.assertEqual(self.speak('_alt_v', IsAltDown=True), 'Reforma agraria: Tradicional. Leyes disponibles: 0. No se puede cambiar.')
         self.press('confirm')
         self.assertEqual(self.e.values['aac_mr_said'], 'Solo el rey de Noruega puede cambiar las leyes provinciales')
         player.HasOverlord = False
         # Sin tesoro ni presupuesto la categoría no existe (Av Pág no avanza); con ellos, grupos de solo lectura y el botón.
-        self.assertEqual(self.speak('zoom_in'), 'Leyes provinciales. Reforma agraria: Tradicional. Intro: cambiar.')
+        self.assertEqual(self.speak('zoom_in'), 'Leyes provinciales. Reforma agraria: Tradicional. Leyes disponibles: 0. Intro: cambiar.')
         player.HasTreasury = True
         self.window.HasBudgetLaws = True
         self.assertEqual(self.speak('zoom_in'), 'Leyes de presupuesto del tesoro. Presupuesto: Equilibrado.')
@@ -920,7 +936,7 @@ class RealmSheetTests(unittest.TestCase):
                                                 GetElectors=[], GetStatusTooltip='')
         self.open_laws()
         self.assertEqual(self.speak('_down'), 'Aprobación de sucesión de kurultái: 3 aprueban, 1 se oponen, de 4.')
-        self.assertEqual(self.speak('_shift_v', IsShiftDown=True), 'Los personajes obedientes aceptarán al sucesor que elijas.')
+        self.assertEqual(self.speak('_down'), 'Los personajes obedientes aceptarán al sucesor que elijas.')
 
     def test_unavailable_group_text_is_never_evaluated(self):
         """Su ley vigente no existe (GetCurrentLevel ausente): el productor del padre cuelga de un contenedor con el filtro."""

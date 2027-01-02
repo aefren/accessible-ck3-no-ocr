@@ -274,7 +274,9 @@ La ventana aparece sola. Para seguir jugando hay que elegir una salida.
 - **Intro sobre el título, un ducado o un condado**: abre su vista. **Sobre un mercado**: lo pliega o despliega. **Sobre un ingreso**: despliega su desglose. **Sobre tu señor**: su ficha. **Sobre la diarquía**: su ventana.
 - **Mayús+V**: tooltip del juego; en un condado, el detalle de su prosperidad, su control y su opinión popular.
 
-**Leyes** (Ctrl+3): Intro despliega los niveles de un grupo; **Ctrl+Intro promulga** la ley enfocada, con la confirmación del juego.
+**Leyes** (Ctrl+3): Intro despliega los niveles de un grupo; **Ctrl+Intro promulga** la ley enfocada, con la confirmación del juego. Sobre una ley de sucesión, de género, de guerras fronterizas o provincial, Intro abre la ventana «Change law».
+
+**Ventana «Change law»**: Re Pág y Av Pág pasan de las leyes a la ley elegida y a los vasallos poderosos. Intro elige una ley; Mayús+V lee sus efectos y por qué no está disponible; **Ctrl+Intro cambia la ley** a la elegida, con la confirmación del juego. Intro sobre un vasallo abre su ficha. Escape vuelve a Leyes. En una república, Ctrl+Intro propone la ley e Intro vota.
 
 **Súbditos** (Ctrl+2): tres líneas por súbdito. Intro abre su ficha, Mayús+Intro sus interacciones y **Ctrl+Intro** hace la acción de la línea: dar una directiva (línea 1), liberar al tributario (línea 2) o modificar el contrato (línea 3).
 
@@ -490,7 +492,7 @@ Son tres pestañas de la misma ventana: Ctrl+1 Situaciones, Ctrl+2 Leyendas y Ct
 - En los pasos que piden abrir una ayuda dentro de otra, pulsa **Intro en Continuar sin ratón** para avanzar al mismo paso que con el ratón.
 - Escape devuelve el foco a la partida sin cerrar la lección. Cuando el tutorial muestre tu retrato, F1 abre tu ficha aunque las pestañas principales estén ocultas. **Ctrl+Mayús+T** vuelve a la lección.
 - **M (juego)** abre Mensajes en su configuración. Pulsa **Ctrl+2** para leer los últimos 75 avisos y **Ctrl+1** para volver. Mayús+V lee cada tooltip.
-- **Registro de mensajes**: **Derecha** e **Izquierda** recorren los enlaces del mensaje (personajes, títulos, posesiones…) y sus retratos. **Intro** abre el enlace; Escape cierra lo abierto y vuelve a él. Izquierda en el primero vuelve al mensaje.
+- **Registro de mensajes**: **Derecha** e **Izquierda** recorren los enlaces del mensaje (personajes, títulos, posesiones, mercados, fes, ritos…) y sus retratos. **Intro** abre el enlace; una doctrina o un dogma abren tus Creencias personales en su pestaña; Escape cierra lo abierto y vuelve a él. Izquierda en el primero vuelve al mensaje.
 - **Configuración de mensajes**: cada mensaje dice su nombre, su aspecto (registro, aviso, ventana o nunca) y si pausa el juego.
   - **Intro** sobre un mensaje marca o quita la pausa; sobre un grupo, lo pliega o despliega.
   - **Ctrl+Arriba** y **Ctrl+Abajo** van de grupo en grupo.

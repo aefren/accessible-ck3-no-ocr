@@ -46,6 +46,22 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## 0.31.2 experimental · Leyes, más ágil
+
+Confirmado en partida que salir de «Change law» ya no cierra CK3. Corrige además un resto de ese fallo al pulsar Escape nada más abrirla, y la pestaña Laws responde antes. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).
+
+## 0.31.1 experimental · Cierre del juego al salir de «Change law»
+
+Corrige un fallo de 0.31.0: al cerrar con Escape la ventana «Change law», CK3 podía cerrarse. Confirmado en partida. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).
+
+## 0.31.0 experimental · Leyes del señorío
+
+En Mi señorío (F2, Ctrl+3), Intro sobre una ley de sucesión, de género, de guerras fronterizas o provincial abre la ventana «Change law», que ahora se lee entera: las leyes que se pueden elegir, sus efectos, su coste, por qué una no está disponible y qué vasallos poderosos aprueban o se oponen. Ctrl+Intro cambia la ley, con la confirmación del juego. La pestaña dice además cuántas leyes hay disponibles y la frase sobre la aprobación de los vasallos. Sin probar en partida. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).
+
+## 0.30.1 experimental · Más enlaces de los mensajes
+
+En el registro de mensajes, Intro abre también los enlaces a un mercado, una fe, un rito, una peste y una leyenda. Una doctrina o un dogma abren tus Creencias personales en su pestaña, como en el juego. Un rito se abre si es el del mensaje, el tuyo o el principal de tu fe. El mercado, probado en partida; los demás, sin probar. Detalle en [docs/enlaces-de-los-mensajes-0.30.1.md](docs/enlaces-de-los-mensajes-0.30.1.md).
+
 ## 0.30.0 experimental · Abrir los enlaces de un mensaje
 
 En el registro de mensajes (M y Ctrl+2), Derecha e Izquierda recorren los enlaces del mensaje enfocado e Intro los abre: personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Escape cierra lo abierto y vuelve al mismo enlace. Detrás de los enlaces del texto van los retratos y escudos del mensaje. Probado en partida con personajes, títulos y retratos. Detalle en [docs/enlaces-de-los-mensajes-0.30.0.md](docs/enlaces-de-los-mensajes-0.30.0.md).

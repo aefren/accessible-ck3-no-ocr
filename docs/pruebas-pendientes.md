@@ -1,13 +1,29 @@
 # Pruebas pendientes en partida
 
-Actualizada el 2 de enero de 2027, para 0.30.0. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+Actualizada el 2 de enero de 2027, para 0.31.2. De la más fácil a la más difícil. Campaña de referencia: Irlanda, 1066. El jugador usa CK3 en inglés: entre comillas va lo que se oye.
+
+## Leyes (0.31.2)
+
+Las sesiones `6d602051`, `4d588648` y `4559d8a6` confirmaron la pestaña Laws, la ventana «Change law» con las tres leyes, volver con Escape y la ficha de un vasallo. Falta, cuando haya una ley disponible (ahora hay 0; decide el jugador si le conviene, y guardando antes):
+
+1. **Cambiar una ley**: Intro la elige, Ctrl+Intro abre la confirmación del juego y Escape la cancela. Aceptarla cierra la ventana.
+2. Una república, un clan y un señorío administrativo.
+
+## Muy fácil: más enlaces de los mensajes (0.30.1)
+
+En el registro de mensajes (M, Ctrl+2), con Derecha hasta el enlace e Intro. Escape vuelve siempre al mismo enlace. Al cargar la partida, el registro empieza vacío: «No messages.». Los mercados y los ritos salen mucho en la campaña de Irlanda.
+
+1. **Volver de un mercado**: abrirlo quedó confirmado en `c6705380` («The Connachtian Market, market»). Falta Escape: debe volver al mismo enlace.
+2. **«Rite Changed»**: «Insularism, rite» abre la vista de la fe, en el insularismo. «…, doctrine» abre Personal Beliefs y dice la pestaña Doctrines; «…, tenet», la pestaña Tenets.
+3. **Una fe, una peste o una leyenda**, cuando salgan en un mensaje.
+4. **Volver desde más adentro**: desde un retrato, F1, Memories y dos Escape. Debe volver al mensaje; una vez acabó en el menú de pausa.
 
 ## Muy fácil: enlaces de los mensajes (0.30.0)
 
 La sesión `71025441` confirmó recorrer, abrir y volver con personajes, títulos y un retrato. Queda, cuando salgan en un mensaje:
 
 1. **Una posesión**: «…, holding on the map». Intro abre la vista de condado; Escape vuelve al mismo enlace.
-2. **Una cultura, una casa, una dinastía o un artefacto**: lo mismo.
+2. **Una cultura, una dinastía o un artefacto**: lo mismo. Las casas quedaron confirmadas en `c6705380`.
 3. **M con F1 debajo**: abrir la ficha, pulsar M y abrir un título desde un mensaje. Escape vuelve al mensaje, no a la ficha.
 
 ## Muy fácil: propuesta de matrimonio recibida (0.28.1)

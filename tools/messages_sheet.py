@@ -377,7 +377,7 @@ def adapt_window(source: str, session: str) -> str:
                                     f'\t\t\t\t\t\toneditingfinished = "[{END}]"')
     block = main_tab_sheet.root_block(adapted, ROOT)
     # Abierta o cerrada la ventana, ya no cede nada: su observador no late mientras no se ve.
-    forget = '\n'.join(set_value(name, "''", 'on_start') for name in (message_links.GO, message_links.VIEW))
+    forget = '\n'.join(set_value(name, "''", 'on_start') for name in (message_links.GO, message_links.VIEW, message_links.TAB))
     states = [s for s in block.children if s.kind == 'state' and s.get('name') in ('_show', '_hide')]
     return apply_edits(adapted, [*((s.closing, s.closing, '\n' + forget + '\n') for s in states), (block.closing, block.closing, '\n' + watcher() + message_links.engine(SHEET) + pick_watcher(session) + pick_cover() + '\n')])
 

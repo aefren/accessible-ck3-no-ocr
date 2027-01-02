@@ -1,4 +1,4 @@
-"""Enlaces de un mensaje del registro (0.30.0): recorrerlos con Izquierda y Derecha, abrirlos con Intro y volver al mensaje."""
+"""Enlaces de un mensaje del registro (0.30.0 y 0.30.1): recorrerlos con Izquierda y Derecha, abrirlos con Intro y volver al mensaje."""
 from pathlib import Path
 import re
 import sys
@@ -10,11 +10,16 @@ import campaign_sheets  # noqa: E402
 import character_sheet  # noqa: E402
 import character_sheet_model as model  # noqa: E402
 import county_sheet  # noqa: E402
+import epidemics_sheet  # noqa: E402
+import faith_sheet  # noqa: E402
 from gui_source import parse  # noqa: E402
+import legends_sheet  # noqa: E402
 import message_links as links  # noqa: E402
 import messages_sheet as ms  # noqa: E402
+import personal_beliefs_sheet  # noqa: E402
 from sheet_harness import Obj, number  # noqa: E402
-from test_main_tab_sheets import BINDINGS, GUI, GAME, SESSION, environment, harness  # noqa: E402
+from test_main_tab_sheets import BINDINGS, GUI, GAME, SESSION, environment, harness, player  # noqa: E402
+import trade_market_sheet  # noqa: E402
 import voice_text  # noqa: E402
 
 OFF = '\x15!'
@@ -42,8 +47,13 @@ LOC = {links.MARK_KEY: '\x15L \x15!',
 NOBODY = Obj(IsValid=False)
 
 
+def rite(ident: int, name: str) -> Obj:
+    """El nombre de un rito trae su enlace (game_rite_struct), como en los mensajes."""
+    return Obj(IsValid=True, GetName=link('RITE', ident, name, 1))
+
+
 def entry(title: str, description: str, **icons) -> Obj:
-    slots = {f'Get{side}{what}': NOBODY for side in ('Left', 'Right') for what in ('Character', 'Dynasty', 'House', 'Title')}
+    slots = {f'Get{side}{what}': NOBODY for side in ('Left', 'Right') for what in ('Character', 'Dynasty', 'House', 'Title', 'Rite')}
     message = Obj(GetTitle=title, GetDescription=description, GetTooltip='', GetArrivalDate=Obj(GetStringShort='1 Jan 1067'),
                   **{**slots, **{f'Get{slot}': value for slot, value in icons.items()}})
     return Obj(GetMessage=message)
@@ -57,20 +67,24 @@ class MessageLinksTests(unittest.TestCase):
     CONTEXTS = {'MessageSettingsWindow.GetMessageLogHistoryItems': 'MessageLogHistoryItem'}
     DATACONTEXTS = {'MessageLogHistoryItem.GetMessage': 'PlayerMessageItem',
                     **{f'PlayerMessageItem.Get{side}{what}': context for side in ('Left', 'Right') for what, context in (
-                        ('Character', 'Character'), ('Dynasty', 'Dynasty'), ('House', 'DynastyHouse'), ('Title', 'Title'))}}
+                        ('Character', 'Character'), ('Dynasty', 'Dynasty'), ('House', 'DynastyHouse'), ('Title', 'Title'), ('Rite', 'Rite'))},
+                    'GetPlayer.GetRite': 'Rite', 'GetPlayer.GetFaith.GetMainRite': 'Rite'}
+    RITE, MAIN_RITE = rite(1, 'Insularism'), rite(0, 'Roman Rite')
 
     def start(self, *entries):
         self.opened = []
         called = lambda kind: lambda *args: self.opened.append((kind, *args))
         window = Obj(GetMessageLogHistoryItems=list(entries), IsTextFilterEmpty=True, GetTextFilter='', GetMessageGroupItems=[],
                      GetFilteredFilterItems=[])
+        self.player = player()
+        self.player.GetRite, self.player.GetFaith = self.RITE, Obj(GetMainRite=self.MAIN_RITE)
         self.h = harness(self, ms, self.CONTEXTS, self.DATACONTEXTS, MessageSettingsWindow=window, **{
             **environment((), []), 'Localize': lambda key: LOC.get(key, key), 'TrimFrontChars': trim_front,
             'IntToUnsigned': lambda value: ('uint32', number(value) % 2**32), 'UIntToString': lambda v: str(v[1] if isinstance(v, tuple) else v),
             'Select_int32': lambda c, a, b: number(a if c else b), 'Add_int32': lambda a, b: wrap(number(a) + number(b)),
             'Multiply_int32': lambda a, b: wrap(number(a) * number(b)), 'DefaultOnCharacterClick': called('character'),
             'DefaultOnCoatOfArmsClick': called('title'), 'DefaultOnHouseCoatOfArmsClick': called('house'),
-            'DefaultOnDynastyCoatOfArmsClick': called('dynasty'), 'OpenGameViewData': called('view')})
+            'DefaultOnDynastyCoatOfArmsClick': called('dynasty'), 'OpenGameViewData': called('view'), 'GetPlayer': self.player})
         self.h.e.values.update(aac_ms_open='yes', log='true')
         self.engine = parse(links.engine(ms.SHEET)).children
         self.h.claim()
@@ -84,9 +98,12 @@ class MessageLinksTests(unittest.TestCase):
                                and any(c.kind == 'state' for c in pair[0].children)]:
             if h.evaluate(block.get('visible'), **context):
                 h.step(block, context)
-        for block in self.engine:
-            if block.kind == 'widget' and h.evaluate(block.get('visible')):
-                h.step(block)
+        for block, context in self.engine_live():
+            if block.kind == 'widget' and any(c.kind == 'state' for c in block.children):
+                h.step(block, context)
+
+    def engine_live(self):
+        return [pair for top in self.engine for pair in self.h.walk(top, {})]
 
     def say(self, limit: int = 60) -> str:
         for self.pulses in range(1, limit):
@@ -103,12 +120,16 @@ class MessageLinksTests(unittest.TestCase):
         return self.say()
 
     def enter(self):
-        """Intro: el único botón habilitado del análisis."""
-        enabled = [b for b in self.engine if b.kind == 'button' and self.h.evaluate(b.get('enabled'))]
-        self.assertEqual(len(enabled), 1, [b.get('name') for b in enabled])
+        """Intro: el único botón habilitado, entre los del análisis y los de las filas."""
+        enabled = self.confirms()
+        self.assertEqual(len(enabled), 1, [b.get('name') for b, _ in enabled])
         before = len(self.opened)
-        self.h.execute(enabled[0], 'onclick')
+        self.h.execute(enabled[0][0], 'onclick', **enabled[0][1])
         return self.opened[-1] if len(self.opened) > before else self.h.announce()
+
+    def confirms(self, **keys):
+        return [(b, c) for b, c in [*self.engine_live(), *self.h.live()] if b.kind == 'button'
+                and any(p.key == 'shortcut' and p.value == 'confirm' for p in b.properties) and self.h.evaluate(b.get('enabled'), **c, **keys)]
 
     def test_right_and_left_go_through_the_links_of_the_text(self):
         h = self.start(entry('Raid', f'{link("CHARACTER", 62135, "Earl Fiachnae")} has raided {link("TITLE", 606, "Dubhlinn", 1)} in '
@@ -157,13 +178,52 @@ class MessageLinksTests(unittest.TestCase):
                 self.assertEqual(self.enter(), ('character', ('uint32', ident)))
 
     def test_a_message_without_links_and_one_that_cannot_open_yet(self):
-        h = self.start(entry('Plain', 'nothing here'), entry('Faith', link('FAITH', 12, 'Catholicism')))
+        h = self.start(entry('Plain', 'nothing here'), entry('Decision', link('DECISION', 'found_kingdom', 'Found a Kingdom')))
         self.assertEqual(self.key('_right'), 'Este mensaje no tiene enlaces.')
         self.assertEqual(h.e.values['aac_ms_cursor'], 'messages/0')
         h.speak('_down')
-        self.assertEqual(self.key('_right'), 'Catholicism, fe.')
+        self.assertEqual(self.key('_right'), 'Found a Kingdom, decisión.')
         self.assertEqual(self.enter(), 'Este enlace todavía no se puede abrir.')
         self.assertEqual(self.opened, [])
+
+    def test_markets_faiths_epidemics_and_legends_open_by_their_number(self):
+        for kind, ident, view, heard in (('TRADE_MARKET', 20, 'trade_market_window', 'mercado'), ('FAITH', 14, 'faith', 'fe'),
+                                         ('EPIDEMIC', 3, 'epidemics', 'epidemia'), ('LEGEND', 16777217, 'legends', 'leyenda')):
+            with self.subTest(kind):
+                self.start(entry('', link(kind, ident, 'Ulster')))
+                self.assertEqual(self.key('_right'), f'Ulster, {heard}.')
+                self.assertEqual(self.enter(), ('view', view, ('uint32', ident)))
+
+    def test_tenets_and_doctrines_open_the_personal_beliefs_in_their_tab(self):
+        """Llevan una clave («doctrine_…»), también con cifras, y no un número."""
+        h = self.start(entry('Rite Changed', f'{link("DOCTRINE", "doctrine_pilgrimage_2", "Local Rites")} {link("TENET", "tenet_astrology", "Astrology")} '
+                                             f'{link("CHARACTER", 5, "Ana")}'))
+        for heard, tab in (('Local Rites, doctrina.', 'tab_doctrines'), ('Astrology, dogma.', 'tab_tenets')):
+            self.assertEqual(self.key('_right'), heard)
+            self.assertEqual(self.enter(), ('view', 'personal_beliefs_window', self.player))
+            self.assertEqual(h.e.values[campaign_sheets.LINK_TAB], tab)
+        self.key('_right')
+        self.assertEqual(self.enter(), ('character', ('uint32', 5)))
+        self.assertEqual(h.e.values[campaign_sheets.LINK_TAB], '')
+
+    def test_a_rite_opens_only_with_its_own_object(self):
+        """La ventana de la fe toma un número como el de una fe: con el de un rito abriría otra cosa."""
+        left = rite(11, 'Lollard Rite')
+        h = self.start(entry('Rite Changed', ' '.join(link('RITE', n, name) for n, name in ((1, 'Insularism'), (0, 'Roman Rite'), (11, 'Lollard Rite'),
+                                                                                            (111, 'Other Rite'))), LeftRite=left),
+                       entry('Later', link('RITE', 11, 'Lollard Rite')))
+        for heard, target in (('Insularism', self.RITE), ('Roman Rite', self.MAIN_RITE), ('Lollard Rite', left)):
+            self.assertEqual(self.key('_right'), f'{heard}, rito.')
+            self.assertEqual(self.enter(), ('view', 'faith', target))
+        self.assertEqual(self.key('_right'), 'Other Rite, rito.')
+        self.assertEqual(self.enter(), 'Este enlace todavía no se puede abrir.')
+        self.assertEqual(self.key('_left'), 'Lollard Rite, rito.')
+        self.assertEqual(self.enter(), ('view', 'faith', left))
+        opened = len(self.opened)
+        h.speak('_down')                                                        # el rito del mensaje de arriba no vale para este
+        self.assertEqual(self.key('_right'), 'Lollard Rite, rito.')
+        self.assertEqual(self.enter(), 'Este enlace todavía no se puede abrir.')
+        self.assertEqual(len(self.opened), opened)
 
     def test_the_portraits_follow_and_are_not_repeated(self):
         self.start(entry('War Declared', 'Declared war on Earl Báetán', LeftCharacter=person(33, 'Queen Aoife'),
@@ -202,7 +262,7 @@ class MessageLinksTests(unittest.TestCase):
     def test_enter_waits_for_the_search_and_ignores_modifiers(self):
         h = self.start(entry('', f'{link("CHARACTER", 1, "Ana")} {link("CHARACTER", 2, "Bea")}'))
         self.key('_right')
-        enabled = lambda **keys: [b.get('name') for b in self.engine if b.kind == 'button' and h.evaluate(b.get('enabled'), **keys)]
+        enabled = lambda **keys: [b.get('name') for b, _ in self.confirms(**keys)]
         self.assertEqual(enabled(), ['aac_ms_ln_open_character'])
         self.assertEqual(enabled(IsShiftDown=True), [])
         h.press('_right')
@@ -212,18 +272,20 @@ class MessageLinksTests(unittest.TestCase):
 
     # --- el foco mientras la ventana abierta tapa la de mensajes ---
     def world(self, *entries):
-        """La hoja de mensajes con el HUD real de F1 y de la vista de condado."""
+        """La hoja de mensajes con el HUD real de las ventanas que abren sus enlaces."""
         h = self.start(*entries)
-        self.others = [b for sheet in (character_sheet.SHEET, county_sheet.SHEET) for b in parse(sheet.hud_widgets(SESSION)).children]
+        self.others = [b for sheet in (module.SHEET for module in self.LINKED) for b in parse(sheet.hud_widgets(SESSION)).children]
         self.viewer = next(b for b in self.engine if b.get('name') == 'aac_ms_ln_viewer')
         return h
+
+    LINKED = (character_sheet, county_sheet, faith_sheet, trade_market_sheet, epidemics_sheet, legends_sheet, personal_beliefs_sheet)
 
     def beat(self, pulses: int = 4) -> str:
         h = self.h
         for _ in range(pulses):
             if h.evaluate(self.viewer.get('visible')):
                 h.step(self.viewer)
-            for name in ('aac_cs_alive', 'aac_co_alive'):                       # sus ventanas laten
+            for name in (module.SHEET.v('alive') for module in self.LINKED):    # sus ventanas laten
                 h.e.values[name] = 'yes'
             for block in self.others:
                 if (block.get('name') or '').endswith('_release') and h.evaluate(block.get('visible')):
@@ -235,6 +297,9 @@ class MessageLinksTests(unittest.TestCase):
     def show(self, view: str, shown: bool) -> None:
         """Abre o cierra F1 o el condado en la variable de su apertura."""
         raw = campaign_sheets.spec(view).raw
+        if view == 'trade_market':
+            self.h.e.environment['IsGameViewOpen'] = lambda name: shown and name == 'trade_market_window'
+            return
         self.h.e.values[re.fullmatch(r"GetVariableSystem\.HasValue\('(\w+)', 'yes'\)", raw).group(1)] = 'yes' if shown else ''
 
     def test_the_opened_window_gets_the_focus_and_returns_it_to_the_same_link(self):
@@ -257,6 +322,28 @@ class MessageLinksTests(unittest.TestCase):
         self.show('character', True)                                            # una ficha abierta después por otra vía no cuenta
         self.assertEqual(self.beat(), 'messages')
 
+    def test_every_new_window_gets_the_focus_and_returns_it(self):
+        texts = (('faith', link('FAITH', 14, 'Catholic'), 'Catholic, fe.'), ('faith', link('RITE', 1, 'Insularism'), 'Insularism, rito.'),
+                 ('trade_market', link('TRADE_MARKET', 20, 'Ulster'), 'Ulster, mercado.'),
+                 ('epidemics', link('EPIDEMIC', 3, 'Plague'), 'Plague, epidemia.'), ('legends', link('LEGEND', 9, 'Saga'), 'Saga, leyenda.'),
+                 ('personal_beliefs', link('DOCTRINE', 'doctrine_x', 'Local'), 'Local, doctrina.'),
+                 ('personal_beliefs', link('TENET', 'tenet_x', 'Astrology'), 'Astrology, dogma.'))
+        h = self.world(entry('All', ' '.join(text for _, text, _ in texts)))
+        for view, _, heard in texts:
+            with self.subTest(heard):
+                self.assertEqual(self.key('_right'), heard)
+                self.enter()
+                self.assertEqual(self.beat(1), 'messages')
+                self.show(view, True)
+                self.assertEqual(self.beat(), view)
+                self.assertTrue(h.evaluate(campaign_sheets.LINK_VIEWING))
+                self.show(view, False)
+                self.assertEqual(self.beat(), 'messages')
+                self.assertEqual(h.e.values['aac_ms_cursor'], 'messages/0/link')
+                self.beat()
+                self.assertFalse(h.e.values.get(links.GO))
+                self.assertFalse(h.e.values.get(links.TAB))                     # sin la ventana que la aplique, la pestaña se olvida
+
     def test_a_window_already_open_below_does_not_keep_the_focus(self):
         """F1 abierta y M encima: al cerrar el condado, el foco vuelve al mensaje y no a F1."""
         h = self.world(entry('Raid', f'{link("PROVINCE", 28, "Mayo")} {link("CHARACTER", 7, "Ana")}'))
@@ -278,13 +365,15 @@ class MessageLinksTests(unittest.TestCase):
 
     def test_an_absent_portrait_is_never_read(self):
         """Un ciclo con trigger_on_create corre al crearse aunque esté oculto: leería un personaje o un título nulo."""
-        reads = re.compile(r'(?<![A-Za-z])(Character|Dynasty|DynastyHouse|Title)\.Get')
+        reads = re.compile(r'(?<![A-Za-z.])(Character|Dynasty|DynastyHouse|Title|Rite)\.Get')
         rows = [b for b in self.start(entry('', '')).window.descendants() if (b.get('name') or '') == 'aac_ms_ln_load'][0]
-        states = [s for s in rows.descendants() if s.kind == 'state' and any(reads.search(p.value) for p in s.properties)]
-        self.assertEqual(len(states), len(links.ICONS))
-        fills = [b for b in rows.descendants() if (b.get('name') or '').endswith('_fill')]
-        self.assertEqual(len(fills), len(links.ICONS))
-        for fill, (getter, *_) in zip(fills, links.ICONS):
+        outside = next(b for b in self.engine if b.get('name') == 'aac_ms_ln_rites')
+        getters = [*(icon[0] for icon in links.ICONS), *links.RITES]
+        states = [s for s in (*rows.descendants(), *outside.descendants()) if s.kind == 'state' and any(reads.search(p.value) for p in s.properties)]
+        self.assertEqual(len(states), len(getters))
+        fills = [b for b in (*rows.descendants(), *outside.descendants()) if (b.get('name') or '').endswith('_fill')]
+        self.assertEqual(len(fills), len(getters))
+        for fill, getter in zip(fills, getters):
             cycles = [c for c in fill.children if c.kind == 'state']
             self.assertFalse([c for c in cycles if c.get('trigger_on_create')])
             self.assertEqual([c.get('trigger_when') for c in cycles if c.get('trigger_when')], [f'[{getter}.IsValid]'])

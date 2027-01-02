@@ -30,7 +30,7 @@ Detrás van los retratos y los escudos de la fila, que también se pueden pulsar
 | Cultura, casa, dinastía, artefacto | su ventana |
 | Fe, rito, bien comercial, mercado y otros | no: «This link cannot be opened yet» |
 
-En los del último grupo no se ha encontrado una función del juego que los abra con el número del enlace.
+Desde [0.30.1](enlaces-de-los-mensajes-0.30.1.md) también se abren mercados, fes, ritos, doctrinas, dogmas, pestes y leyendas. Aquí se decía que el juego no tenía una función para ello, y no era cierto.
 
 ## Cómo funciona
 

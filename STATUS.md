@@ -1,6 +1,6 @@
 # Accessible CK3 (No OCR): what works today and what is missing
 
-Mod version: **0.30.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
+Mod version: **0.31.2 experimental**. Game version: **Crusader Kings III 1.21.x**. Status reviewed on 2 January 2027.
 
 This document tries to be honest: it says what the mod already lets you do with a screen reader, what cannot be done yet, and the known bugs. The keys for each window are in [KEYS.md](KEYS.md). Spanish version: `ESTADO.md`.
 
@@ -100,7 +100,8 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Tested**: Tips and Alerts, with a third category for diplomatic offers and battle results. "New tip", "New alert" and "New diplomatic notice" are announced.
 - **Unconfirmed** (new in 1.13.2): ten alerts that were read as a technical key, such as "action_being_raided_label", now say their name: being raided, nominate a successor, nomadic authority, house ambition, republic tier, company purpose and size, escaping to another realm, and the two great project attacks, which read the game's tooltip. The Ulster log shows the corrected raid alert. Confirmation of all ten with a screen reader is pending.
 - **Tested**: the game's notices that appear and disappear on their own (those in the middle of the screen and those in the message log) are read when they appear, and the Message Log keeps the last 75 to read them again.
-- **Partly tested** (new in 0.30.0): going through the links and portraits of a message in the log with Right and Left, and opening them with Enter. Characters, titles, holdings, cultures, houses, dynasties and artifacts open. Links to a faith, a trade good or a market are read but cannot be opened yet. Not tested: opening a holding, a culture, a house, a dynasty and an artifact.
+- **Partly tested** (new in 0.30.0): going through the links and portraits of a message in the log with Right and Left, and opening them with Enter. Characters, titles, holdings, cultures, houses, dynasties and artifacts open. Not tested: opening a holding, a culture, a dynasty and an artifact.
+- **Partly tested** (new in 0.30.1): opening the links of a message to a market, a faith, a rite, an epidemic and a legend. The market opens and is read. Not tested: returning from it with Escape, and the others. A doctrine or a tenet opens your Personal Beliefs in its tab, as in the game. A rite opens if it is the one of the message, yours or the main rite of your faith. Links to a trade good, a decision, a holy site, a region or a situation are read but do not open; no message that uses them has been found.
 - **Partly tested** (0.27.0 to 0.27.3): Message Settings (M). Reading the groups and each message, with its appearance and its pause, works in a game. So does changing the appearance with Left and Right, since 0.27.3. Searching, toggling the pause, resetting and applying have not been tested yet.
 - **Tested**: the outliner: pinned characters, armies, holdings, domicile and titles.
 - **Tested**: anyone's interaction menu, with its categories, its difficulty and the reason for unavailable ones.
@@ -140,6 +141,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 
 - **Tested** in 1.20: the summary, domain and income of My Realm. In 1.21 development became prosperity and the domain is grouped by markets; this is also **tested**, including the prosperity, control and popular opinion breakdowns, except for the expanded income breakdowns. **Tested** (0.27.1): each market says your toll, if it is yours, and the goods it is missing.
 - **Tested**: laws: reading each group and enacting a new law, with its confirmation.
+- **Unconfirmed** (new in 0.31.0; in 0.31.2, opening the window, reading it, going back with Escape and opening a vassal's sheet are confirmed, but changing a law is not): changing the succession, gender, border wars and provincial laws in the "Change law" window: the laws you can choose with their effects and cost, and which powerful vassals approve or oppose. In republics, also the assembly and its votes.
 - **Partly tested**: succession and subjects (vassals with their contracts and opinion). Not tested: actions on each subject (give a directive, release a tributary, modify the contract) and the kurultai.
 - **Partly tested**: the diarchy. Not tested: moving the balance and ending or securing the regency.
 - **Tested**: the county view: data, baronies, modifiers, selected holding and, in 1.21, districts and construction (choose a building, build, upgrade, cancel and queue). **Tested** in 1.13.1 (new in CK3 1.21.2): the district type, "can be built once affordable" and what prevents building, with Shift+V. **Tested** in 0.26.2: the additional buildings and free slots of each district in the list. **Known issue**: the first time you reach a possible building or district, "you cannot afford it" may be missing; Shift+V does say how much gold you lack.
@@ -150,7 +152,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Partly tested** (new in 0.21.0): customising a title. The window is read. Not tested: changing the name and the adjective. The coat of arms and the map colour cannot be changed.
 - **Partly tested** (new in 0.16.0): designating an heir from Succession in My Realm. You hear that it is not available, and why. Not tested: the window where you choose the heir.
 - **Partly tested** (new in 0.16.0): a title's history. The changes of holder are read. Escape returns to the title view (fixed in 0.16.1). Not tested: opening a holder's sheet with Enter.
-- **Unconfirmed** (new in 0.16.0): finding a vassal to grant it to (or creating a noble and granting it to them) and adding a succession law to it. Changing the succession law of the whole realm is still not read.
+- **Unconfirmed** (new in 0.16.0): finding a vassal to grant it to (or creating a noble and granting it to them) and adding a succession law to it.
 - **Unconfirmed** (new in 0.16.0): the Tax Jurisdictions of clan governments: appointing, replacing and dismissing Tax Collectors, changing the Tax Decree and distributing the taxpayers.
 - **Partly tested**. Eight county tasks, including Fabricate Claim and Integrate Title, use the focused county. Check it with Alt+X before assigning a task. Court tasks requiring the map and other unrecognised map tasks are still inaccessible.
 - **Partly tested**: transferring a vassal, title elections and the vassal contract, opened from Tips. They are read, but sending each one has not been tested.
@@ -237,7 +239,7 @@ These are the main limitations of this version.
 3. **Large windows without reading**: the ledger (Shift+F1), government administration (Alt+F1), encyclopedia (F10), a legend's chronicle and creation, dynasty tree, College of Cardinals (Alt+G), great holy war, great projects, travel, a struggle's own window, confederations, the Silk Road and rally points.
 4. **Interactions with their own window**: granting appointments, making someone a concubine, starting a claimant faction and migrating. The common window does not read scheme details yet.
 5. **Some decisions with their own window**: creating a holy order, revoking a holy order's lease, and those that ask you to choose a kingdom, or a county or barony of a title in your realm. The list to choose from is not read and the mod does not warn you.
-6. **Succession laws and treasury**: changing the realm's succession law, provincial laws and the treasury budget.
+6. **Treasury**: changing the treasury budget.
 7. **Faith and culture**: hybridising or reforming a culture, comparing faiths, saints, and choosing the name, icon or colour of a new faith or culture.
 8. **Royal court and artifacts**: the Grandeur, Artifacts and Visuals tabs say "Reading pending". Artifacts cannot be placed in the court, repaired, reforged, renamed or enshrined.
 9. **Court**: the spouse's council position, which in 1.21 appears in the list of positions, is not read; that is why positions no longer say "1 of N".

@@ -8,11 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'companion'), str(ROOT / 'tests')]
 from build_mod import GAME  # noqa: E402
 import campaign_sheets  # noqa: E402
+from gui_source import parse  # noqa: E402
 import personal_beliefs_sheet as pb  # noqa: E402
 from sheet_engine import key_bindings  # noqa: E402
 from sheet_harness import number  # noqa: E402
 from test_faith_culture_sheets import Loose  # noqa: E402
-from test_main_tab_sheets import environment, harness, with_toggle  # noqa: E402
+from test_main_tab_sheets import SESSION, environment, harness, with_toggle  # noqa: E402
 
 GUI = GAME / 'game/gui'
 BINDINGS = key_bindings((GUI / 'shortcuts.shortcuts').read_text(encoding='utf-8-sig'))
@@ -142,6 +143,43 @@ class PersonalBeliefsTests(unittest.TestCase):
                          'Insularismo. Rito de fe calcedonia. Tu rito. Divergencia: 0,4. El rito de Irlanda. Cabeza del rito: nadie')
         self.assertEqual(h.speak('_down'), 'Parte de la fe calcedonia.')
         self.assertEqual(h.speak('_shift_v', IsShiftDown=True), 'Calcedonia. Familia cristiana')
+
+    def asked(self):
+        """Un pulso de los ciclos que ponen la pestaña pedida por un enlace, con su condición."""
+        for top in parse(pb.requested_tab()).children:
+            for block, context in self.h.walk(top, {}):
+                self.h.step(block, context)
+
+    def test_opened_from_the_link_of_a_doctrine_or_a_tenet(self):
+        """0.30.1: empieza en la pestaña pedida, la dice una vez y olvida la petición."""
+        h = self.h
+        for last, tab, heard in (('tab_tenets', 'tab_doctrines', 'Pestaña PERSONAL_BELIEFS_VIEW_TAB_DOCTRINES. Ir a la pestaña Dogmas: Intro o Control 1.'),
+                                 ('tab_doctrines', 'tab_tenets', 'Pestaña PERSONAL_BELIEFS_VIEW_TAB_TENETS. Ir a la pestaña Doctrinas: Intro o Control 2.'),
+                                 ('tab_tenets', 'tab_tenets', 'Pestaña PERSONAL_BELIEFS_VIEW_TAB_TENETS. Ir a la pestaña Doctrinas: Intro o Control 2.')):
+            with self.subTest(last=last, tab=tab):
+                h.e.values.update({campaign_sheets.LINK_TAB: tab, 'aac_campaign_focus': 'campaign', 'aac_pb_char': '', 'aac_pb_open': 'yes'})
+                self.state['tab'] = last
+                self.asked()                                                    # la ventana se ve antes de que la hoja tome el foco
+                self.assertEqual((self.state['tab'], h.e.values[campaign_sheets.LINK_TAB]), (tab, tab))
+                self.state['tab'] = 'tab_tenets'                                # default_tab, al crearse la ventana
+                self.asked()
+                h.claim()
+                self.assertEqual(h.speak(), heard)
+                self.asked()
+                self.assertEqual(h.e.values[campaign_sheets.LINK_TAB], '')
+                h.settle()
+                self.assertIsNone(h.speak())
+                self.state['tab'] = last                                        # la petición ya no manda
+                self.asked()
+                self.assertEqual(self.state['tab'], last)
+
+    def test_the_requested_tab_never_runs_by_itself(self):
+        """trigger_on_create correría al crearse la ventana, también abierta con Ctrl+Alt+R."""
+        states = [s for b in parse(pb.requested_tab()).children for s in b.children if s.kind == 'state']
+        self.assertFalse([s for s in states if s.get('trigger_on_create')])
+        self.assertEqual(len([s for s in states if s.get('trigger_when')]), 2)
+        _, windows = pb.build(GAME, (GUI / 'hud.gui').read_text(encoding='utf-8-sig'), SESSION, BINDINGS)
+        self.assertEqual(windows['gui/window_personal_beliefs.gui'].count('name = aac_pb_asked_doctrines size'), 1)
 
     def test_personal_tenets_with_their_buttons_and_the_empty_slot(self):
         h = self.h

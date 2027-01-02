@@ -16,6 +16,10 @@ Tercera comprobación (0.18.1): las funciones que el juego no usa en su GUI ni e
 CharacterListItem.GetProwessSkill existe y cerró CK3 al leer su valor. Las de VETTED ya las usaba el mod antes de 0.18.1; una
 nueva se rechaza hasta buscar otra que el juego sí use o probarla en una partida y añadirla. Mira nombres, no tipos.
 
+Cuarta comprobación (0.31.0): las vistas que abre, cierra o mira el mod (OpenGameViewData('law_change', …)). Su nombre es un texto,
+no una función: CK3 1.21 cambió «succession_law_change» por «law_change» y la fila no abría nada, con un solo «unknown game view» en
+error.log al pulsarla.
+
 Uso: python -B tools/check_engine_api.py <carpeta de una generación>
 Lista cada nombre que falta con los archivos del mod (tools/*.py) que lo usan; termina con código 1 si alguno lo usa el
 propio mod (no solo el original del juego copiado en la generación).
@@ -119,6 +123,18 @@ def database_getter(name: str, exe: bytes) -> bool:
     return name.startswith('Get') and exe.find(f'{name[3:]}Database'.encode()) >= 0
 
 
+VIEW_CALL = re.compile(r"\b(?:Open|Toggle|Close|Is)GameView(?:Data|Open)?\(\s*'([^'{}]+)'")
+
+
+def missing_views(payload: Path, exe: bytes) -> dict[str, list[str]]:
+    """Vistas usadas en la generación cuyo nombre no está en el ejecutable como texto completo."""
+    found: dict[str, set[str]] = {}
+    for path in payload.rglob('*.gui'):
+        for view in VIEW_CALL.findall(path.read_text(encoding='utf-8-sig', errors='replace')):
+            found.setdefault(view, set()).add(path.relative_to(payload).as_posix())
+    return {view: sorted(files) for view, files in sorted(found.items()) if b'\0' + view.encode() + b'\0' not in exe}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('payload', type=Path)
@@ -149,7 +165,11 @@ def main() -> int:
     for name in unused:
         print(f'{name}: el juego no la usa nunca; sin comprobar en una partida ({", ".join(sorted(used[name])[:3])})')
     print(f'{len(unused)} funciones del mod sin uso en el juego y sin comprobar.')
-    return 1 if missing or wrong or unused else 0
+    views = missing_views(args.payload, exe)
+    for view, files in views.items():
+        print(f'{view}: vista desconocida ({", ".join(files[:3])})')
+    print(f'{len(views)} vistas del mod no existen en el juego.')
+    return 1 if missing or wrong or unused or views else 0
 
 
 if __name__ == '__main__':

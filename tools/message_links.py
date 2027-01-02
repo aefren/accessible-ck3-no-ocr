@@ -7,7 +7,11 @@ Solo los ONCLICK se pueden pulsar; un TOOLTIP suelto (un concepto, un rasgo) no 
 La hoja analiza ese texto con TrimFrontChars(texto, conjunto), que quita del principio los bytes que estén en el conjunto (visto en
 ck3.exe 1.21.2; el juego solo usa TrimBackChars, su gemela). De marca en marca (\\x15) llega a cada ONCLICK, lee su tipo y su número, y
 abre la ventana con la misma función que el juego usa con ese número. Detrás van los retratos y escudos de la fila que no estén ya en el
-texto: también se pueden pulsar, y hay mensajes sin más acceso a su personaje («War Declared»).
+texto: también se pueden pulsar, y hay mensajes sin más acceso a su personaje («War Declared»). Los iconos de fe, rito, dogma, doctrina
+y artefacto solo llevan explicación: el juego tampoco los abre.
+
+0.30.1 (docs/enlaces-de-los-mensajes-0.30.1.md): mercados, fes, pestes y leyendas se abren por número; dogmas y doctrinas, en las creencias
+personales, como en el juego; un rito, solo con su objeto (RITES), porque la ventana de la fe toma un número como el de una fe.
 
 El análisis corre una vez fuera de las filas y solo con trabajo pendiente. Fases (PH): load, la fila copia su texto y sus iconos; seen, se
 quitan los iconos que ya están en el texto; go, se busca el enlace número TARGET; parse, su tipo y su número; «», nada pendiente.
@@ -16,7 +20,7 @@ Los ordinales son cadenas de «x», porque las variables de la GUI solo guardan 
 from __future__ import annotations
 
 import campaign_sheets
-from gui_expr import INDEX, PLAIN, any_of, chain, q, tick
+from gui_expr import INDEX, PLAIN, YES, any_of, chain, q, tick
 from sheet_engine import PORTRAITS, Sheet
 from shortcut_diagnostics import get, join, set_value
 
@@ -31,9 +35,9 @@ ROUNDS, JUMPS = 4, 8            # por pulso: enlaces contados y marcas saltadas 
 LATE = 12                       # pulsos de espera a los iconos
 
 VARS = ('ask', 'ask_row', 'row', 'ph', 'text', 's', 'n', 'before', 'target', 'hit', 'old', 'age', 'act', 'found',
-        'cur', 'cur_n', 'cur_before', 'type', 'rest', 'digits', 'd', 'tail', 'mark', 'plain', 'go', 'view', 'seen', 'gone')
+        'cur', 'cur_n', 'cur_before', 'type', 'rest', 'digits', 'd', 'tail', 'mark', 'plain', 'go', 'view', 'seen', 'gone', 'rite', 'tab')
 ASK, ASK_ROW, ROW, PH, TEXT, S, N, BEFORE, TARGET, HIT, OLD, AGE, ACT, FOUND, CUR, CUR_N, CUR_BEFORE, TYPE, REST, NUMBER, D, TAIL, MARK, PLAIN_SET, \
-    GO, VIEW, SEEN, GONE = (P + name for name in VARS)
+    GO, VIEW, SEEN, GONE, RITE, TAB = (P + name for name in VARS)
 
 # Retratos y escudos pulsables de la fila: (función, contexto, tipo del enlace, nombre).
 ICONS = tuple((f'{MESSAGE}.Get{side}{what}', context, kind, name) for side in ('Left', 'Right') for what, context, kind, name in (
@@ -44,6 +48,13 @@ ICONS = tuple((f'{MESSAGE}.Get{side}{what}', context, kind, name) for side in ('
 KEYS = tuple(f'{P}k{n}' for n in range(len(ICONS)))         # «CHARACTER,62135»
 NAMES = tuple(f'{P}name{n}' for n in range(len(ICONS)))
 WAITS = tuple(f'{P}wait{n}' for n in range(len(ICONS)))     # «yes»: el icono existe y aún no ha dejado su clave
+# 0.30.1: ritos a mano para abrir un enlace RITE: los del mensaje (en la fila), el del jugador y el principal de su fe (fuera). Son los
+# únicos de los que avisa el juego (religion_on_actions.txt, msg_rite_updated). Se reconocen por su nombre, que trae el mismo enlace;
+# la GUI del juego no usa ningún Rite.GetID.
+RITES = (f'{MESSAGE}.GetLeftRite', f'{MESSAGE}.GetRightRite', 'GetPlayer.GetRite', 'GetPlayer.GetFaith.GetMainRite')
+ROW_RITES = 2
+RITE_LINKS = tuple(f'{P}rite{n}' for n in range(len(RITES)))        # «ONCLICK:RITE,1 …», desde su marca
+RITE_WAITS = tuple(f'{P}rite_wait{n}' for n in range(len(RITES)))
 PLACES = tuple(f'{P}c{n}' for n in range(DIGITS))           # una cifra por variable, de izquierda a derecha
 
 # La marca y los caracteres que se saltan hasta la siguiente. TrimFrontChars compara bytes: hacen falta todos los de UTF-8, no todas
@@ -119,16 +130,83 @@ OPENERS = {
     'PROVINCE': f"OpenGameViewData('holding_view', {value()})",
     'CULTURE': f"OpenGameViewData('culture_window', {UNSIGNED})",
     'ARTIFACT': f"OpenGameViewData('artifact_details', {UNSIGNED})",
+    'TRADE_MARKET': f"OpenGameViewData('trade_market_window', {UNSIGNED})",
+    'FAITH': f"OpenGameViewData('faith', {UNSIGNED})",
+    'EPIDEMIC': f"OpenGameViewData('epidemics', {UNSIGNED})",
+    'LEGEND': f"OpenGameViewData('legends', {UNSIGNED})",
+    # Su enlace lleva una clave, no un número, y el juego no la usa: abre las creencias del jugador en la pestaña de KEYED.
+    'DOCTRINE': "OpenGameViewData('personal_beliefs_window', GetPlayer.Self)",
+    'TENET': "OpenGameViewData('personal_beliefs_window', GetPlayer.Self)",
 }
+KEYED = {'DOCTRINE': 'tab_doctrines', 'TENET': 'tab_tenets'}
+OPEN_RITE = "OpenGameViewData('faith', Rite.Self)"
 REFUSED = "'Este enlace todavía no se puede abrir'"
 # Hoja de la ventana que abre cada tipo. Con una de ellas abierta desde un enlace, la de mensajes le cede el foco y lo recupera al
 # cerrarse. Las que ya estaban abiertas debajo (M sobre F1) no cuentan, salvo que el enlace cambie su contenido.
 LEADS_TO = {'CHARACTER': 'character', 'TITLE': 'title', 'DYNASTY_HOUSE': 'house', 'DYNASTY': 'house', 'PROVINCE': 'county',
-            'CULTURE': 'culture', 'ARTIFACT': 'artifact_details'}
+            'CULTURE': 'culture', 'ARTIFACT': 'artifact_details', 'TRADE_MARKET': 'trade_market', 'FAITH': 'faith', 'RITE': 'faith',
+            'EPIDEMIC': 'epidemics', 'LEGEND': 'legends', 'DOCTRINE': 'personal_beliefs', 'TENET': 'personal_beliefs'}
 TARGETS = tuple(dict.fromkeys(LEADS_TO.values()))
 WAS = {focus: f'{P}was_{focus}' for focus in TARGETS}
 VIEWING = campaign_sheets.LINK_VIEWING
-VARIABLES = tuple(P + name for name in VARS) + KEYS + NAMES + WAITS + PLACES + tuple(WAS.values())
+VARIABLES = tuple(P + name for name in VARS) + KEYS + NAMES + WAITS + RITE_LINKS + RITE_WAITS + PLACES + tuple(WAS.values())
+if TAB != campaign_sheets.LINK_TAB or VIEWING != is_(VIEW, 'yes'):
+    raise ValueError('Las variables de los enlaces no coinciden con las de campaign_sheets.')
+
+
+def idle() -> str:
+    return same(get(PH), EMPTY)
+
+
+def opener(sheet: Sheet, name: str, kind: str, condition: str, action: str) -> str:
+    """Botón de Intro que abre un enlace: anota las ventanas que ya estaban abiertas y cede el foco a la que se abra."""
+    was = chr(10).join(set_value(WAS[f], EMPTY if f == LEADS_TO[kind] else f"Select_CString({campaign_sheets.spec(f).raw}, 'yes', '')",
+                                 'onclick') for f in TARGETS)
+    return f'''button = {{ name = {P}open_{name} {BUTTON}
+        enabled = "[And({enter(sheet)}, And({is_(TYPE, kind)}, {condition}))]"
+        {set_value(GO, "'yes'", 'onclick')}
+        {set_value(SEEN, EMPTY, 'onclick')}
+        {set_value(GONE, EMPTY, 'onclick')}
+        {was}
+        {set_value(TAB, q(KEYED.get(kind, '')), 'onclick')}
+        {set_value(sheet.v('detail'), EMPTY, 'onclick')}
+        {set_value(sheet.v('sig'), sheet.signature(), 'onclick')}
+        onclick = "[{action}]"
+    }}'''
+
+
+def enter(sheet: Sheet) -> str:
+    """Intro es del enlace enfocado: el cursor está en él y no hay una búsqueda en marcha."""
+    opened = f"And({sheet.live}, {same(sheet.g('cursor'), f'Concatenate({get(ROW)}, {q(SUFFIX)})')})"
+    return f'And({opened}, And({PLAIN}, {idle()}))'
+
+
+BUTTON = 'size = { 1 1 } alpha = 0 shortcut = confirm shortcut = confirm_2'
+
+
+def copied(name: str, getter: str, loading: str, wait: str, fill: list[tuple[str, str]]) -> str:
+    """Copia de un objeto que puede no existir.
+
+    Un personaje o un título nulo no se lee: un ciclo corre una vez al crearse aunque no se vea, así que arranca con IsValid y no con
+    trigger_on_create (domicile_guard.guarded, 0.6).
+    """
+    cycle = tick(f'{name}_fill', '\n'.join((*(when(loading, variable, value_) for variable, value_ in fill), when(loading, wait, EMPTY))))
+    return f'''widget = {{ name = {name} size = {{ 1 1 }} alwaystransparent = yes datacontext = "[{getter}]"
+            visible = "[{getter}.IsValid]"
+            widget = {{ name = {name}_fill size = {{ 1 1 }} alwaystransparent = yes
+                visible = "[And({loading}, {is_(wait, 'yes')})]"
+                {cycle.replace('trigger_on_create = yes', f'trigger_when = "[{getter}.IsValid]"')}
+            }}
+        }}'''
+
+
+def rite_widgets(sheet: Sheet, numbers, loading: str, here_: str) -> tuple[str, str]:
+    """La copia del enlace de cada rito a mano y el botón que lo abre. El botón solo existe con el rito que coincide (RITE)."""
+    load = ''.join(copied(f'{P}rite_icon{n}', RITES[n], loading, RITE_WAITS[n], [(RITE_LINKS[n], jump('Rite.GetName'))]) for n in numbers)
+    return load, ''.join(f'''widget = {{ name = {P}rite_open{n} size = {{ 1 1 }} alwaystransparent = yes datacontext = "[{RITES[n]}]"
+            visible = "[And({is_(RITE, str(n))}, {here_})]"
+            {opener(sheet, f'rite{n}', 'RITE', is_(RITE, str(n)), OPEN_RITE)}
+        }}''' for n in numbers)
 
 
 # --- en la fila -----------------------------------------------------------------------------------------------------------------------
@@ -149,27 +227,17 @@ def row_widgets(sheet: Sheet, session: str, rows, row: str, moves: dict[str, str
     ready = '\n'.join((
         when(f'And({loading}, {same(get(AGE), EMPTY)})', TEXT, join([f'{MESSAGE}.GetTitle', "' '", f'{MESSAGE}.GetDescription'])),
         *(when(f'And({loading}, {same(get(AGE), EMPTY)})', wait, f"Select_CString({getter}.IsValid, 'yes', '')")
-          for wait, (getter, *_) in zip(WAITS, ICONS)),
+          for wait, getter in (*zip(WAITS, (icon[0] for icon in ICONS)), *zip(RITE_WAITS, RITES))),
         when(f"And({loading}, Not({same(get(AGE), q('x' * LATE))}))", AGE, f"Concatenate({get(AGE)}, 'x')")))
-    icons = ''
-    for n, (getter, context, kind, label) in enumerate(ICONS):
-        # Un personaje o un título nulo no se lee: un ciclo corre una vez al crearse aunque no se vea, así que arranca con IsValid y no
-        # con trigger_on_create (domicile_guard.guarded, 0.6).
-        fill = '\n'.join((when(loading, NAMES[n], label), when(loading, KEYS[n], join([q(kind + ','), f'UIntToString({context}.GetID)'])),
-                          when(loading, WAITS[n], EMPTY)))
-        cycle = tick(f'{P}icon{n}_fill', fill).replace('trigger_on_create = yes', f'trigger_when = "[{getter}.IsValid]"')
-        icons += f'''widget = {{ name = {P}icon{n} size = {{ 1 1 }} alwaystransparent = yes datacontext = "[{getter}]"
-                visible = "[{getter}.IsValid]"
-                widget = {{ name = {P}icon{n}_fill size = {{ 1 1 }} alwaystransparent = yes
-                    visible = "[And({loading}, {is_(WAITS[n], 'yes')})]"
-                    {cycle}
-                }}
-            }}'''
+    icons = ''.join(copied(f'{P}icon{n}', getter, loading, WAITS[n],
+                           [(NAMES[n], label), (KEYS[n], join([q(kind + ','), f'UIntToString({context}.GetID)']))])
+                    for n, (getter, context, kind, label) in enumerate(ICONS))
+    rites, openers = rite_widgets(sheet, range(ROW_RITES), loading, same(get(ROW), row))
     return keys + f'''widget = {{ name = {P}load size = {{ 1 1 }} alwaystransparent = yes
             visible = "[{loading}]"
             {tick(P + 'load', ready)}
-            {icons}
-        }}''' + sheet.publisher(session, f'{name}_link_publish', on_link, 'row', join([q(LINK), get(CUR)]), EMPTY, INDEX, sheet.size(rows))
+            {icons}{rites}
+        }}''' + openers + sheet.publisher(session, f'{name}_link_publish', on_link, 'row', join([q(LINK), get(CUR)]), EMPTY, INDEX, sheet.size(rows))
 
 
 # --- fuera de las filas ---------------------------------------------------------------------------------------------------------------
@@ -208,7 +276,7 @@ def _parse(sheet: Sheet) -> list[str]:
     """Tipo y número del enlace encontrado; después se enfoca."""
     on = is_(PH, 'parse')
     result = [set_value(PH, f'Select_CString({here(sheet, ROW)}, {get(PH)}, {EMPTY})'), when(on, REST, trim(trim(get(CUR), q(CAPITALS)), q(','))),
-              when(on, TYPE, chain([(same(join([q(f'ONCLICK:{kind},'), get(REST)]), get(CUR)), q(kind)) for kind in OPENERS], EMPTY)),
+              when(on, TYPE, chain([(same(join([q(f'ONCLICK:{kind},'), get(REST)]), get(CUR)), q(kind)) for kind in (*OPENERS, 'RITE')], EMPTY)),
               when(on, NUMBER, EMPTY)]
     for place in PLACES:
         run = [get(D)]
@@ -220,8 +288,13 @@ def _parse(sheet: Sheet) -> list[str]:
         result += [when(on, D, chain([(f"Not({same(trim(get(REST), q(str(n))), get(REST))})", q(str(n))) for n in range(10)], EMPTY)),
                    when(on, TAIL, trim(get(REST), get(D))), when(on, place, get(D)), when(on, NUMBER, f'Concatenate({get(NUMBER)}, {get(D)})'),
                    when(f'And({on}, Not({same(get(D), EMPTY)}))', REST, less)]
-    # Sin todas las cifras no se abre nada: sería otro personaje.
-    result += [when(f'And({on}, Not({same(f"UIntToString({UNSIGNED})", get(NUMBER))}))', TYPE, EMPTY),
+    # Sin todas las cifras no se abre nada: sería otro personaje. Un dogma y una doctrina llevan una clave.
+    keyed, rite = any_of([is_(TYPE, kind) for kind in KEYED]), f"And({on}, {is_(TYPE, 'RITE')})"
+    result += [when(f'And({on}, Not(Or({keyed}, {same(f"UIntToString({UNSIGNED})", get(NUMBER))})))', TYPE, EMPTY),
+               when(rite, RITE, chain(
+                   [(same(join([q('ONCLICK:RITE,'), get(NUMBER), trim(get(known), q(CAPITALS + ',0123456789'))]), get(known)), q(str(n)))
+                    for n, known in enumerate(RITE_LINKS)], EMPTY)),
+               when(f'And({rite}, {same(get(RITE), EMPTY)})', TYPE, EMPTY),
                when(on, sheet.v('cursor'), f"Concatenate({get(ROW)}, '{SUFFIX}')"),
                *(when(on, name, value_) for name, value_ in sheet.quiet()),
                when(on, PH, EMPTY)]
@@ -230,9 +303,8 @@ def _parse(sheet: Sheet) -> list[str]:
 
 def engine(sheet: Sheet) -> str:
     """Órdenes de las teclas, búsqueda y apertura."""
-    cursor = sheet.g('cursor')
-    idle, act = same(get(PH), EMPTY), lambda *names: any_of([is_(ACT, name) for name in names])
-    icons_ready = f"And(Not({same(get(AGE), EMPTY)}), Or({same(get(AGE), q('x' * LATE))}, Not({any_of([is_(w, 'yes') for w in WAITS])})))"
+    act = lambda *names: any_of([is_(ACT, name) for name in names])
+    icons_ready = f"And(Not({same(get(AGE), EMPTY)}), Or({same(get(AGE), q('x' * LATE))}, Not({any_of([is_(w, 'yes') for w in (*WAITS, *RITE_WAITS)])})))"
     said = sheet.v('said')
     statements = [
         set_value(MARK, f"Localize('{MARK_KEY}')"), set_value(PLAIN_SET, f"Localize('{PLAIN_KEY}')"),
@@ -241,10 +313,10 @@ def engine(sheet: Sheet) -> str:
         set_value(ASK, f'Select_CString({here(sheet, ASK_ROW)}, {get(ASK)}, {EMPTY})'),
         # Otra pulsación de Derecha antes de enfocar el primer enlace pide el segundo.
         when(f"And({is_(ASK, 'first')}, {sheet.cursor_is(f'Concatenate({get(ROW)}, {q(SUFFIX)})')})", ASK, "'next'"),
-        set_value(ACT, f"Select_CString({idle}, Select_CString(And({is_(ASK, 'previous')}, {same(get(CUR_BEFORE), EMPTY)}), 'row', {get(ASK)}), '')"),
+        set_value(ACT, f"Select_CString({idle()}, Select_CString(And({is_(ASK, 'previous')}, {same(get(CUR_BEFORE), EMPTY)}), 'row', {get(ASK)}), '')"),
         when(f'Not({same(get(ACT), EMPTY)})', ROW, get(ASK_ROW)), when(f'Not({same(get(ACT), EMPTY)})', ASK, EMPTY),
         when(act('row'), sheet.v('cursor'), get(ROW)), *(when(act('row'), name, value_) for name, value_ in sheet.quiet()),
-        *(when(act('first'), name, EMPTY) for name in (*KEYS, *NAMES, *WAITS, TEXT, AGE)),
+        *(when(act('first'), name, EMPTY) for name in (*KEYS, *NAMES, *WAITS, *RITE_LINKS, *RITE_WAITS, TEXT, AGE)),
         set_value(TARGET, chain([(act('first'), "'x'"), (act('next'), f"Concatenate({get(CUR_N)}, 'x')"), (act('previous'), get(CUR_BEFORE))],
                                 get(TARGET))),
         set_value(S, chain([(act('next'), jump(get(CUR))), (act('previous'), jump(get(TEXT)))], get(S))),
@@ -259,30 +331,20 @@ def engine(sheet: Sheet) -> str:
     after = [when(is_(HIT, 'go'), said, chain([(f'Not({same(get(S), EMPTY)})', "'No se pueden leer los demás enlaces de este mensaje.'"),
                                                  (same(get(N), EMPTY), "'Este mensaje no tiene enlaces.'")], "'Sin más enlaces.'"))]
     searching = f"Or({is_(PH, 'seen')}, {is_(PH, 'go')})"
-    opened = f"And({sheet.live}, {same(cursor, f'Concatenate({get(ROW)}, {q(SUFFIX)})')})"
-    enter = f'And({opened}, And({PLAIN}, {idle}))'
-    button = 'size = { 1 1 } alpha = 0 shortcut = confirm shortcut = confirm_2'
-    before = lambda kind: chr(10).join(set_value(WAS[f], EMPTY if f == LEADS_TO[kind] else f"Select_CString({campaign_sheets.spec(f).raw}, 'yes', '')",
-                                                'onclick') for f in TARGETS)
-    openers = ''.join(f'''button = {{ name = {P}open_{kind.lower()} {button}
-        enabled = "[And({enter}, {f"And({is_(TYPE, kind)}, {PORTRAITS})" if kind == 'CHARACTER' else is_(TYPE, kind)})]"
-        {set_value(GO, "'yes'", 'onclick')}
-        {set_value(SEEN, EMPTY, 'onclick')}
-        {set_value(GONE, EMPTY, 'onclick')}
-        {before(kind)}
-        {set_value(sheet.v('detail'), EMPTY, 'onclick')}
-        {set_value(sheet.v('sig'), sheet.signature(), 'onclick')}
-        onclick = "[{action}]"
-    }}''' for kind, action in OPENERS.items())
+    openers = ''.join(opener(sheet, kind.lower(), kind, PORTRAITS if kind == 'CHARACTER' else YES, action) for kind, action in OPENERS.items())
+    rites, rite_openers = rite_widgets(sheet, range(ROW_RITES, len(RITES)), is_(PH, 'load'), YES)
     block = lambda name, visible, lines: f'''widget = {{ name = {P}{name} size = {{ 1 1 }} alwaystransparent = yes
         visible = "[{visible}]"
         {tick(P + name, chr(10).join(lines))}
     }}'''
-    return (block('orders', f'And({sheet.live}, Not(And({same(get(ASK), EMPTY)}, {idle})))', statements + begin) +
+    return (block('orders', f'And({sheet.live}, Not(And({same(get(ASK), EMPTY)}, {idle()})))', statements + begin) +
             block('search', f'And({sheet.live}, {searching})', _search() + after) +
             block('parse', f"And({sheet.live}, {is_(PH, 'parse')})", _parse(sheet)) +
-            openers + f'''button = {{ name = {P}refused {button}
-        enabled = "[And({enter}, {same(get(TYPE), EMPTY)})]"
+            f'''widget = {{ name = {P}rites size = {{ 1 1 }} alwaystransparent = yes
+        visible = "[{is_(PH, 'load')}]"
+        {rites}
+    }}''' + openers + rite_openers + f'''button = {{ name = {P}refused {BUTTON}
+        enabled = "[And({enter(sheet)}, {same(get(TYPE), EMPTY)})]"
         {set_value(sheet.v('said'), REFUSED, 'onclick')}
     }}''' + viewer())
 
@@ -300,7 +362,9 @@ def viewer() -> str:
              set_value(VIEW, f"Select_CString(And({going}, {opened}), 'yes', '')"),
              when(is_(VIEW, 'yes'), SEEN, "'yes'"),
              set_value(GONE, f"Select_CString({is_(VIEW, 'yes')}, '', Concatenate({get(GONE)}, 'x'))"),
-             set_value(GO, f'Select_CString({over}, {EMPTY}, {get(GO)})')]
+             set_value(GO, f'Select_CString({over}, {EMPTY}, {get(GO)})'),
+             # La pestaña pedida a una ventana que no llegó a abrirse no le toca a la siguiente.
+             set_value(TAB, f'Select_CString({going}, {get(TAB)}, {EMPTY})')]
     return f'''widget = {{ name = {P}viewer size = {{ 1 1 }} alwaystransparent = yes
         visible = "[Or({going}, {VIEWING})]"
         {tick(P + 'viewer', chr(10).join(lines))}

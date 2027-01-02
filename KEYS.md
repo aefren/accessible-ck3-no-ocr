@@ -276,7 +276,9 @@ The window appears by itself. To keep playing you must choose a way out.
 - **Enter on the title, a duchy or a county**: opens its view. **On a market**: collapses or expands it. **On an income**: expands its breakdown. **On your liege**: their sheet. **On the diarchy**: its window.
 - **Shift+V**: the game's tooltip; on a county, the detail of its prosperity, control and popular opinion.
 
-**Laws** (Ctrl+3): Enter expands a group's levels; **Ctrl+Enter enacts** the focused law, with the game's confirmation.
+**Laws** (Ctrl+3): Enter expands a group's levels; **Ctrl+Enter enacts** the focused law, with the game's confirmation. On a succession, gender, border wars or provincial law, Enter opens the "Change law" window.
+
+**"Change law" window**: Page Up and Page Down move between the laws, the chosen law and the powerful vassals. Enter chooses a law; Shift+V reads its effects and why it is not available; **Ctrl+Enter changes the law** to the chosen one, with the game's confirmation. Enter on a vassal opens their sheet. Escape goes back to Laws. In a republic, Ctrl+Enter proposes the law and Enter votes.
 
 **Subjects** (Ctrl+2): three lines per subject. Enter opens their sheet, Shift+Enter their interactions and **Ctrl+Enter** performs the line's action: give a directive (line 1), release the tributary (line 2) or modify the contract (line 3).
 
@@ -492,7 +494,7 @@ They are three tabs of the same window: Ctrl+1 Situations, Ctrl+2 Legends and Ct
 - When the lesson asks you to open a tooltip inside another tooltip, press **Enter on Continue without the mouse** to reach the same step.
 - Escape returns focus to the campaign and leaves the lesson open. Once your portrait appears, F1 opens your character sheet even if the main tabs are hidden. **Ctrl+Shift+T** returns to the lesson.
 - **M (game)** opens Messages on its settings. Press **Ctrl+2** for the last 75 notices and **Ctrl+1** to go back. Shift+V reads each tooltip.
-- **Message Log**: **Right** and **Left** go through the links of the message (characters, titles, holdings…) and its portraits. **Enter** opens the link; Escape closes what you opened and returns to it. Left on the first one returns to the message.
+- **Message Log**: **Right** and **Left** go through the links of the message (characters, titles, holdings, markets, faiths, rites…) and its portraits. **Enter** opens the link; a doctrine or a tenet opens your Personal Beliefs in its tab; Escape closes what you opened and returns to it. Left on the first one returns to the message.
 - **Message Settings**: each message says its name, its appearance (Feed, Toast, Popup or Never) and whether it pauses the game.
   - **Enter** on a message toggles the pause; on a group, it collapses or expands it.
   - **Ctrl+Up** and **Ctrl+Down** move from group to group.

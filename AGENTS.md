@@ -1,3 +1,58 @@
+## Estado de 0.31.2 experimental · Escape rápido en «Change law» y pestaña Laws más ágil
+
+2 de enero de 2027. Revisado el registro de la prueba de 0.31.1 («Listo. Revisa.»), sesión `4d588648`: **CK3 no se cerró**. Siete aperturas de la ventana, con las tres leyes, cerradas con Escape; se volvió a la misma línea. Sin `console.cpp:1245`. Del registro salen tres arreglos:
+
+- **Escape a los 0,14 s de Intro** dejó un error en `error.log`: la toma del foco vaciaba la petición de cierre (`SHUT`) y la hoja leyó la ventana mientras se cerraba. Era el mismo riesgo que el cierre de 0.31.0. Ahora solo la vacía la ventana siguiente al crearse, y `realm_laws.CHANGE` antes de abrirla.
+- **Mi señorío tardaba de 0,8 a 1 s en responder tras Escape**, y se perdían teclas. El latido para al pedir el cierre, no al acabar el fundido: debería bajar unas tres décimas.
+- **Abajo desde «Autonomous Vassals» tardaba 1,7 s**: la fila de las repúblicas, nueva en 0.31.0, recorría otra vez todos los grupos de leyes ocultos. Ahora solo existe si tienes una ley de tipo de república.
+
+**Regla**: una bandera que calla una ventana que se cierra no la puede vaciar la toma del foco: puede llegar después del cierre.
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 2 pruebas nuevas (Escape antes de tomar el foco y la fila de las repúblicas), y `check_engine_api` da 0/0/0 y 0 vistas desconocidas. **Instalada y lanzada**, sesión `4559d8a6`: pasó el menú principal y el jugador continuó su partida. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado en el registro** de la prueba del jugador («Listo.»), sesión `4559d8a6`: 14 aperturas de la ventana con las tres leyes, 12 cerradas con Escape y 2 al abrir la ficha de un vasallo; todas se leyeron, también las siguientes a abrir una ficha, y se volvió a la misma línea. Ningún error de leyes en `error.log`, ningún `console.cpp:1245`, y salida normal desde el menú. Mi señorío responde 0,6 s después de Escape (antes, 0,9). Abajo desde «Autonomous Vassals», 0,86 s (antes, 1,7): lo que queda son los demás grupos ocultos de la propia lista.
+
+**Sin probar en partida**: cambiar una ley (0 disponibles), una república, un clan y un señorío administrativo. Ningún Escape fue tan rápido como el de 0,14 s que dejó el error (el más rápido, 0,46 s).
+
+## Estado de 0.31.1 experimental · Cierre de CK3 al cerrar «Change law»
+
+2 de enero de 2027. El jugador probó 0.31.0: «Hubo un bug. Ck3 crasheó.» **Causa**, volcado `ck3_20270102_091812` (C0000005, `ck3+0x45bb0bd`; en la pila, `aac_cg_first_law_selected` y `GetSelectedLaw`): tras Escape, el ciclo de 0,2 s de la hoja volvió a leer la ley elegida, que la ventana ya había liberado. Las dos veces anteriores el mismo ciclo leyó datos sin dueño y dejó seis errores en `error.log`, sin cerrarse. **Corregido** (`law_change_sheet.py`): los ciclos leen variables, no la ventana; Escape y «Cancel» callan la hoja y cierran 0,1 s después. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).
+
+**Regla**: los ciclos (`state`) de una ventana siguen corriendo mientras se desvanece, y lo que tenía elegido puede estar ya liberado. Un ciclo que late con la hoja quieta no lee objetos de la ventana (`GetSelected…`, su grupo, sus listas): la condición va en el `visible` de un widget cuyo ciclo solo escribe una constante (`FACTS`). Lo comprueba `test_no_cycle_reads_the_window_after_it_closes`. Se deduce, sin sonda, que CK3 no vuelve a evaluar los `visible` durante el fundido: si lo hiciera, habría muchos más errores. «Añadir ley a un título» se parece, pero su ciclo no lee la ley elegida.
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 4 pruebas nuevas (una ejecuta todos los ciclos visibles con la ventana ya liberada), y `check_engine_api` da 0/0/0 y 0 vistas desconocidas. **Instalada y lanzada**, sesión `4d588648`: llega al menú principal con `error.log` vacío. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Confirmado en el registro** de `6d602051`, antes del cierre: la pestaña Laws con «level 1 of 4» y «Laws available: 0»; las ventanas de Succession, Gender y Border Wars; elegir una ley; los motivos y efectos con Mayús+V; los cuatro vasallos a favor; y dos veces Escape a la misma línea. **Sin probar en partida**: el arreglo, abrir la ficha de un vasallo y cambiar una ley.
+
+## Estado de 0.31.0 experimental · Leyes de Mi señorío y ventana «Change law»
+
+2 de enero de 2027. Pedido del jugador con una captura de la pestaña Laws: «Investiga terminar de hacer accesible la vista de leyes. Se debe mostrar todo lo que se ve en pantalla al lector de pantalla.» **Investigado**: la captura contra el registro de `c6705380` y las dos ventanas nativas. Faltaban el número de leyes disponibles, la frase gris y la ventana de cambio de ley, que no llegaba a abrirse. **Implementado** (`realm_laws.py` y la hoja nueva `law_change_sheet.py`, `AACCG1`): Intro abre `law_change` con los dos `onclick` del botón del juego; la ventana lee las leyes con sus títulos, la ley elegida con su coste y su motivo, los vasallos a favor y en contra, y la asamblea y las votaciones de una república. Corrige el fallo anotado en 0.30.1. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).
+
+**Regla**: una ventana que se abre por su nombre puede cambiar de nombre en un parche, y el juego solo lo dice en `error.log` al pulsar la fila. `check_engine_api` busca ahora en `ck3.exe` el nombre de cada vista que usa el mod (59; faltaba solo esa).
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 11 pruebas nuevas, y `check_engine_api` da 0/0/0 y 0 vistas desconocidas. **Instalada y lanzada**, sesión `6d602051`: llega al menú principal con `error.log` vacío. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Sin probar en partida**: todo lo nuevo. En la partida del jugador hay 0 leyes disponibles: se puede abrir y leer, no cambiar una ley. Sin lectura: la ventana del presupuesto del tesoro y las casillas de una compañía de mercaderes.
+
+## Estado de 0.30.1 experimental · Más enlaces de los mensajes
+
+2 de enero de 2027. El jugador aceptó añadir los enlaces que se pudieran abrir: «Si. Revisa bien los que se pueden abrir.» **Investigado** en `ck3.exe` 1.21.2: el manejador de clic de los 20 tipos de enlace, la ventana que abre cada uno y el dato que admite. **Implementado** (`message_links.py`): mercado, fe, peste y leyenda se abren por número; rito, con su objeto; doctrina y dogma abren las Creencias personales del jugador en su pestaña, como el juego. Siguen sin abrirse bien comercial, decisión, lugar sagrado, región y situación; no se ha encontrado ningún mensaje que los use. Detalle en [docs/enlaces-de-los-mensajes-0.30.1.md](docs/enlaces-de-los-mensajes-0.30.1.md).
+
+**Corrección**: 0.30.0 decía que el juego no tenía una función para abrir mercados y fes. La tenía: `OpenGameViewData` con `IntToUnsigned(n)`.
+
+**Regla**: que una ventana admita un número no dice de qué es. La de la fe toma el número de un rito como el de una fe y abriría otra. Comprobar el tipo que espera antes de abrir por número. **Regla**: el nombre con ayuda de un objeto (`Rite.GetName`) trae, según su plantilla de localización, su enlace con su número; sirve para reconocer un objeto sin usar un `GetID` que la GUI del juego no usa. Falta verlo en partida.
+
+**Clases de ventana** (método 10 de cada `CInGameView` y tabla de `ck3.exe`): mensajes, Creencias personales y el detalle de un artefacto son de la clase suelta, que ninguna otra cierra al abrirse y que no cierra ninguna. Ficha, título, fe y cultura se cierran entre sí y cierran las del mapa (condado, mercado).
+
+**Comprobado técnicamente**: pasan los módulos afectados, con 6 pruebas nuevas, y `check_engine_api` da 0/0/0. Comparado con el paquete de 0.30.0, solo cambian la ventana de mensajes, la de Creencias personales y la limpieza de variables del menú. **Instalada y lanzada**, sesión `c6705380`: CK3 cargó la interfaz sin errores en `error.log` y el jugador continuó su partida; los errores de esa carga son de los scripts del juego. No se pasaron la suite completa ni `tests/test-dev-install.ps1`.
+
+**Revisado el registro** de la prueba del jugador («Listo»), misma sesión `c6705380`, 23 minutos: seis aperturas desde enlaces: dos personajes por su retrato (uno, el propio jugador), otro por el texto, un título y dos casas por su escudo. Las casas quedan confirmadas. Sin `console.cpp:1245`. **Mercado, probado después por el jugador** («Ahora si abrí lo del market»): en «An Longphort Raided», cuatro veces Derecha hasta «The Connachtian Market, market.» e Intro abrió su ventana, que se leyó entera en Resumen y dos grupos de Trade Goods. El registro acaba con ella abierta: falta ver la vuelta con Escape. **Sin probar en partida**: fe, rito, doctrina, dogma, peste y leyenda; no salió ningún mensaje con ellos.
+
+**Visto en ese registro, sin corregir**:
+
+- **Succession Laws (F2, Ctrl+3)**: Intro sobre una ley no abre nada, aunque se oye «Law change. Its window cannot be read yet; Escape closes it.». `error.log`: «unknown game view 'succession_law_change'». `realm_laws.CHANGE` usa un nombre que no está en `ck3.exe` 1.21.2; la GUI nativa usa `law_change` (`window_change_law.gui`). Es el único nombre de ventana del mod que el juego no conoce. `check_engine_api` no mira esos nombres.
+- **Una vez**, desde un retrato de un mensaje, F1 y Memories: dos Escape en 0,4 s llevaron al menú de pausa y, al cerrarlo, a Campaign, no al mensaje. Causa sin encontrar. En las demás aperturas Escape volvió al mismo enlace.
+
 ## Estado de 0.30.0 experimental · Abrir los enlaces de un mensaje (M, Ctrl+2)
 
 2 de enero de 2027. Pedido del jugador con capturas del Message Log y de Comercio: «Me gustaría agregar la opción de abrir links de la vista de mensajes. […] left y right arrow para enfocar cada link disponible.» **Implementado** (`message_links.py`): Derecha e Izquierda recorren los enlaces del mensaje y después sus retratos y escudos; Intro los abre; Escape cierra lo abierto y vuelve al mismo enlace. Se abren personajes, títulos, posesiones, culturas, casas, dinastías y artefactos. Fe, rito, bien comercial y mercado se leen y dicen que todavía no se pueden abrir. Detalle en [docs/enlaces-de-los-mensajes-0.30.0.md](docs/enlaces-de-los-mensajes-0.30.0.md).
