@@ -647,8 +647,9 @@ class RegistryTests(unittest.TestCase):
         # corte real; 0.7.2: las creencias personales; 0.7.4: Pestes; 0.7.16: el planificador de actividades; 0.10.2: las interacciones de mercado.
         # 0.23.0: la intención, el registro y la actividad en curso. 0.26.0: Leyendas.
         # 0.21.0: personalizar título, convertirse, el detalle de un artefacto, el inventario y el linaje.
+        # 0.31.0: cambiar una ley.
         self.assertEqual([s.focus for s in campaign_sheets.SHEETS if s.gui_mode],
-                         ['succession', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'title_election', 'title_customization', 'diverge_culture', 'rite_creation',
+                         ['succession', 'war_results', 'transfer_vassal', 'vassal_contract', 'trade_interaction', 'interaction_choice', 'title_election', 'law_change', 'title_customization', 'diverge_culture', 'rite_creation',
                           'personal_beliefs', 'faith_conversion', 'domicile', 'lifestyle', 'education_focus', 'declare_war', 'war_choice',
                           'war_overview', 'artifact_details', 'inventory', 'lineage', 'battle_summary', 'activity_intent', 'activity_log', 'guests', 'activity_planner', 'royal_court', 'trade_planner', 'epidemics', 'legends', 'activity_ongoing'])
 

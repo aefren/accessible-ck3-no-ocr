@@ -1,12 +1,12 @@
 # Accessible CK3 (No OCR) keyboard guide
 
-Mod version: **0.24.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 31 December 2026.
+Mod version: **0.15.0 experimental**. Game version: **Crusader Kings III 1.21.x**. Reviewed on 2 January 2027.
 
 This guide explains how to play CK3 with the mod, window by window. What already works and what is missing is in [STATUS.md](STATUS.md). Spanish version: `ATAJOS.md`.
 
 Keys marked **(game)** are CK3's own: the mod does not change them, but it reads the window they open or announces what they do. The rest are added by the mod.
 
-The mod's own spoken messages follow the game's language in almost every window. The translation started in 0.9.2 with the campaign summary (Alt+Z), the clock, numbers and the companion's speech; 0.9.3 added the character window (F1), the top panel, events and the menus, 0.9.4 every other window except the county view, and 0.9.5 the county view. Where this guide quotes something you will hear in Spanish, it gives the Spanish words followed by their meaning in English.
+The mod's own spoken messages are in Spanish when CK3 is in Spanish and in English otherwise.
 
 ## How it works
 
@@ -24,7 +24,7 @@ If you hear “Game window not read yet”, the next Enter may go to the game. T
 - **Up and Down**: previous and next element.
 - **Page Up and Page Down**: previous and next category or section. Its name is said when it changes.
 - **Home and End**: first and last element of the category, in every window the mod reads. In most windows of a running game, also with Ctrl. While you type in a text field, they move the cursor of that field.
-- **Ctrl+Up and Ctrl+Down**: in lists with three lines per character (courtiers, subjects, marriage candidates and the finder), jump from name to name. From another line, Ctrl+Up first returns to that character's name.
+- **Ctrl+Up and Ctrl+Down**: in lists with several lines per character (courtiers, prisoners, subjects, marriage candidates and the finder), jump from name to name. From another line, Ctrl+Up first returns to that character's name.
 - **Enter**: choose, open or expand. On a person, opens their sheet.
 - **Ctrl+Enter**: final action.
 - **Shift+V**: reads the game's tooltip for the element: breakdowns, requirements and the reason for an "unavailable".
@@ -132,6 +132,7 @@ All are the game's except Shift+F9. The mod reads the window when it opens.
 - **F7**: intrigue.
 - **F8**: factions.
 - **F9**: decisions.
+- **C**: Character Finder. **V**: Find Title.
 - **Shift+F9 (mod)**: activities. Pressing it again closes the window.
 - **Alt+A**: your ongoing activity, if there is one.
 - **Shift+F2**: royal court.

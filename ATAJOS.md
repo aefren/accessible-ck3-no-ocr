@@ -1,10 +1,12 @@
 # Atajos de teclado de Accessible CK3 (No OCR)
 
-Versión del mod: **0.24.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 31 de diciembre de 2026.
+Versión del mod: **0.15.0 experimental**. Versión del juego: **Crusader Kings III 1.21.x**. Revisado el 2 de enero de 2027.
 
 Esta guía explica cómo se maneja CK3 con el mod, ventana por ventana. Lo que ya funciona y lo que falta está en [ESTADO.md](ESTADO.md). Versión en inglés: `KEYS.md`.
 
 Las teclas marcadas como **(juego)** son las originales de CK3: el mod no las cambia, pero lee la ventana que abren o anuncia lo que hacen. Las demás las añade el mod.
+
+Los avisos propios del mod se oyen en español si CK3 está en español y en inglés en los demás casos.
 
 ## Cómo funciona
 
@@ -22,7 +24,7 @@ Si oyes «Ventana del juego sin lectura todavía», el juego puede recibir el si
 - **Arriba y Abajo**: elemento anterior y siguiente.
 - **Re Pág y Av Pág**: categoría o sección anterior y siguiente. Al cambiar se dice su nombre.
 - **Inicio y Fin**: primer y último elemento de la categoría, en todas las ventanas que lee el mod. En la mayoría de las de la partida, también con Ctrl. Mientras escribes en un campo de texto, mueven el cursor de ese campo.
-- **Ctrl+Arriba y Ctrl+Abajo**: en las listas con tres líneas por personaje (cortesanos, súbditos, candidatos de matrimonio y buscador), saltan de nombre a nombre. Desde otra línea, Ctrl+Arriba vuelve primero al nombre de ese personaje.
+- **Ctrl+Arriba y Ctrl+Abajo**: en las listas con varias líneas por personaje (cortesanos, prisioneros, súbditos, candidatos de matrimonio y buscador), saltan de nombre a nombre. Desde otra línea, Ctrl+Arriba vuelve primero al nombre de ese personaje.
 - **Intro**: elegir, abrir o desplegar. Sobre una persona, abre su ficha.
 - **Ctrl+Intro**: acción definitiva.
 - **Mayús+V**: lee el tooltip del juego del elemento: desgloses, requisitos y el motivo de un «no disponible».
@@ -130,6 +132,7 @@ Todas son del juego salvo Mayús+F9. El mod lee la ventana al abrirse.
 - **F7**: intriga.
 - **F8**: facciones.
 - **F9**: decisiones.
+- **C**: buscador de personajes. **V**: Buscar título.
 - **Mayús+F9 (mod)**: actividades. Pulsarla otra vez cierra la ventana.
 - **Alt+A**: tu actividad en curso, si la hay.
 - **Mayús+F2**: corte real.
@@ -274,9 +277,9 @@ La ventana aparece sola. Para seguir jugando hay que elegir una salida.
 - **Intro sobre el título, un ducado o un condado**: abre su vista. **Sobre un mercado**: lo pliega o despliega. **Sobre un ingreso**: despliega su desglose. **Sobre tu señor**: su ficha. **Sobre la diarquía**: su ventana.
 - **Mayús+V**: tooltip del juego; en un condado, el detalle de su prosperidad, su control y su opinión popular.
 
-**Leyes** (Ctrl+3): Intro despliega los niveles de un grupo; **Ctrl+Intro promulga** la ley enfocada, con la confirmación del juego. Sobre una ley de sucesión, de género, de guerras fronterizas o provincial, Intro abre la ventana «Change law».
+**Leyes** (Ctrl+3): Intro despliega los niveles de un grupo; **Ctrl+Intro promulga** la ley enfocada, con la confirmación del juego. Sobre una ley de sucesión, de género, de guerras fronterizas o provincial, Intro abre la ventana «Cambiar ley».
 
-**Ventana «Change law»**: Re Pág y Av Pág pasan de las leyes a la ley elegida y a los vasallos poderosos. Intro elige una ley; Mayús+V lee sus efectos y por qué no está disponible; **Ctrl+Intro cambia la ley** a la elegida, con la confirmación del juego. Intro sobre un vasallo abre su ficha. Escape vuelve a Leyes. En una república, Ctrl+Intro propone la ley e Intro vota.
+**Ventana «Cambiar ley»**: Re Pág y Av Pág pasan de las leyes a la ley elegida y a los vasallos poderosos. Intro elige una ley; Mayús+V lee sus efectos y por qué no está disponible; **Ctrl+Intro cambia la ley** a la elegida, con la confirmación del juego. Intro sobre un vasallo abre su ficha. Escape vuelve a Leyes. En una república, Ctrl+Intro propone la ley e Intro vota.
 
 **Súbditos** (Ctrl+2): tres líneas por súbdito. Intro abre su ficha, Mayús+Intro sus interacciones y **Ctrl+Intro** hace la acción de la línea: dar una directiva (línea 1), liberar al tributario (línea 2) o modificar el contrato (línea 3).
 
@@ -353,7 +356,7 @@ Se abre con la coma (juego). El juego la oculta mientras hay abierta una ventana
 - **Intro sobre «Cambiar comandante»**: la lista de candidatos con la ventaja de cada uno. Intro abre su ficha; **Ctrl+Intro lo nombra** o, si es un invitado, lo recluta. La última fila quita al comandante, también con Ctrl+Intro. Av Pág, ordenar y filtrar.
 - **J (disolver) no funciona** mientras el mod lee el ejército, para que no lo disuelvas sin querer.
 
-**Incursión** (Intro sobre la alerta «Being Raided» de Pistas, o seleccionar un ejército que saquea):
+**Incursión** (Intro sobre la alerta «Sufriendo asalto» de Pistas, o seleccionar un ejército que saquea):
 
 - **Arriba y Abajo**: tiempo restante, progreso, incursor, defensor, soldados, posesión, botín, fuerte y terreno.
 - **Mayús+V**: la fecha de final, el desglose del progreso, el del nivel de fuerte o los efectos del terreno.

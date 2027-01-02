@@ -46,6 +46,10 @@ Copyright © 2026 Alfred. El código de este proyecto es software libre: puedes 
 
 Lo que sigue es el historial de entregas, de la más reciente a la más antigua.
 
+## Quinta release pública · 0.15.0 experimental
+
+Reúne todo lo que ha cambiado desde la 0.14.0, es decir, las entregas internas de la 0.15.0 a la 0.31.2 que siguen en este historial. El mod responde antes, Mensajes (M) se lee entera y abre sus enlaces, se buscan personajes (C) y títulos (V), y hay más de veinte ventanas nuevas con lectura. La lista completa está en [Novedades desde la 0.14.0](ESTADO.md#novedades-desde-la-0140). [Notas de la versión en inglés](docs/release-notes-0.15.0.md).
+
 ## 0.31.2 experimental · Leyes, más ágil
 
 Confirmado en partida que salir de «Change law» ya no cierra CK3. Corrige además un resto de ese fallo al pulsar Escape nada más abrirla, y la pestaña Laws responde antes. Detalle en [docs/leyes-0.31.0.md](docs/leyes-0.31.0.md).

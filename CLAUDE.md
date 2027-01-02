@@ -8,17 +8,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Leer primero `AGENTS.md`**: contiene las reglas obligatorias del proyecto (sin OCR ni ratón, fidelidad al juego original, contrato de accesibilidad, cesión de atajos mediante `enabled`) y el estado vivo por versión, con las sesiones que acreditan cada resultado. Las secciones de estado van al principio, de la más nueva a la más antigua; las reglas fijas, al final (desde «Objetivo y autoridad»). Cada entrega añade una sección al principio de `AGENTS.md` y otra al principio de `README.md`, y crea `docs/<tema>-<versión>.md`.
 
-La versión del mod está en `build_mod.VERSION` y en las cuatro pruebas de versión (0.31.2-experimental el 2 de enero de 2027; la serie 0.x se retomó en 0.14.0). Tras 0.11.1 el jugador decidió saltar a 1.13.0 para la tercera release pública; los arreglos siguientes son 1.13.x.
+La versión del mod está en `build_mod.VERSION` y en las cuatro pruebas de versión (0.15.0-experimental el 2 de enero de 2027: quinta release pública, que reúne las entregas internas 0.15.0 a 0.31.2; la serie 0.x se retomó en 0.14.0). Las guías de jugador solo nombran versiones publicadas (docs/release-0.15.0.md). Tras 0.11.1 el jugador decidió saltar a 1.13.0 para la tercera release pública; los arreglos siguientes son 1.13.x.
 
 La [integración del tutorial](docs/tutorial-1.13.8.md) está instalada en el perfil habitual, sesión `c89ff93d`. Desde el resumen de Nueva partida, Arriba e Intro vuelven a abrir la bienvenida del tutorial. El jugador pidió dejar CK3 cerrado. Las pruebas de arranque fueron simuladas. El jugador confirmó el tutorial de China con lector, sin confirmar el recorrido completo.
 
 ## Comandos
 
 ```powershell
-python -m unittest discover -s tests -p "test_*.py"     # suite completa (~4-5 min; usa los archivos reales de CK3)
+python -m unittest discover -s tests -p "test_*.py"     # suite completa (1633 pruebas; ~27 min el 2 de enero de 2027 con la prueba del instalador en paralelo, sin medir sola; usa los archivos reales de CK3)
 cd tests; python -m unittest test_province_navigation test_events   # solo los módulos afectados por el cambio
 cd tests; python -m unittest test_events.CampaignTransportTests.test_priority_one_command_per_pulse_and_single_retry   # una prueba
-powershell -NoProfile -File tests/test-dev-install.ps1  # instalación/reversión en perfiles desechables
+powershell -NoProfile -File tests/test-dev-install.ps1  # instalación/reversión en perfiles desechables (~34 min, 55 casos)
 python -B tools/build_mod.py --game "D:/SteamLibrary/steamapps/common/Crusader Kings III" --output out/dev-builds/<nombre>   # solo generar
 python -B tools/build_release.py                          # release local en la raíz: carpeta y zip con install/start/uninstall.bat, Python propio y el mod ya generado (app/payload; install.bat comprueba la versión y copia) (docs/release-local-0.9.1.md)
 ```

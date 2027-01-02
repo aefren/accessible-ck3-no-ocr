@@ -1,3 +1,13 @@
+## Release pública 0.15.0
+
+2 de enero de 2027. Pedido del jugador: «Prepara la nueva release. La 0.15.» Reúne las entregas internas de la 0.15.0 a la 0.31.2, no publicadas. `VERSION` pasa de 0.31.2 a **0.15.0-experimental** sin cambiar el mod. Detalle en [docs/release-0.15.0.md](docs/release-0.15.0.md) y mensaje en [docs/release-notes-0.15.0.md](docs/release-notes-0.15.0.md).
+
+**Regla**: las guías de jugador (STATUS, ESTADO, KEYS, ATAJOS) solo nombran versiones publicadas. Una entrega interna nueva dice «nuevo de» la próxima release, no su número interno. **Regla**: al cerrar una prueba en docs/pruebas-pendientes.md, pasar el resultado a STATUS y ESTADO; en esta revisión varias filas seguían sin confirmar y ya estaban probadas.
+
+**Comprobado**, a petición del jugador («Ahora haz todas las pruebas. El mensaje está bien»): la suite completa (1633, un fallo de la propia prueba, corregido), `tests/test-dev-install.ps1` (55), `test-dev-start`, `test-dev-logs` y `test-dev-game-root` (33), `check_engine_api` (0/0/0) y la actualización real del zip publicado de la 0.14.0 a un paquete de ensayo en un perfil desechable. El instalador y el mod no necesitaron cambios. `test-domicile-install.ps1` no se ejecutó: pide dos paquetes de la 0.5.9 y la 0.5.10. **Instalada y lanzada**, sesión `d1099ba9`: el menú se lee y el jugador continuó su partida, sin errores del mod ni `console.cpp:1245`. **Publicación autorizada** por el jugador («Sí, publícala»): commit, paquete, etiqueta `v0.15.0` y release en GitHub.
+
+**Regla**: los tres fallos eran pruebas que se quedaron atrás porque no están entre los módulos afectados. Una hoja nueva con `gui_mode` se añade a la lista de `test_war_sheets`; un grupo nuevo de archivos en `tools/dev-common.ps1`, a los casos de `tests/test-dev-install.ps1`, con el suyo propio.
+
 ## Estado de 0.31.2 experimental · Escape rápido en «Change law» y pestaña Laws más ágil
 
 2 de enero de 2027. Revisado el registro de la prueba de 0.31.1 («Listo. Revisa.»), sesión `4d588648`: **CK3 no se cerró**. Siete aperturas de la ventana, con las tres leyes, cerradas con Escape; se volvió a la misma línea. Sin `console.cpp:1245`. Del registro salen tres arreglos:
